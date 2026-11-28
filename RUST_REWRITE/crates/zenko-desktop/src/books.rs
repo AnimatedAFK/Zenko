@@ -406,6 +406,9 @@ impl Companion {
         }
         if rx!(r"^(?:is it |how'?s (?:the |my )?|check (?:the )?)?(?:download(?:ing)?|model download|pull)(?: status| progress)?$").is_match(&lw)
             || rx!(r"^how do i know (?:it'?s|its|if it'?s) downloading$").is_match(&lw) {
+            if let Some(r) = self.pull_status_reply(crate::unix_now()) {
+                return Some(r);
+            }
             return Some("Nothing is downloading right now~ press 'Get ...' in a study book's Tutor brain card to start one.".into());
         }
         if rx!(r"^(?:get|download|install) (?:my |your |the )?(?:eyes|vision(?: model)?|screenshot reader)$").is_match(&lw) {
@@ -413,7 +416,7 @@ impl Companion {
                 Some(Value::String(s)) if !s.is_empty() => s.clone(),
                 _ => routes_data()["VISION_PULL"].as_str().unwrap().into(),
             };
-            self.later(now, Later::Command(format!("brain_pull:{m}")));
+            self.brain_pull(now, &m);
             return Some(format!("Downloading my eyes ({m}, about 3 GB, free). I'll show the progress here and pop up when it's done~"));
         }
         if rx!(r"^(?:give me )?(?:a )?(?:bio(?:logy)? fact|syllabus fact)$").is_match(&lw) {

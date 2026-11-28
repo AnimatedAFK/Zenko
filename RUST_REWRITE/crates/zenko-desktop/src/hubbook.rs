@@ -93,7 +93,7 @@ pub(super) fn build(x: &mut HubW, pg: usize) {
 }
 
 /// nb_render: the shelf, or the open book, made again
-fn render(x: &mut HubW) {
+pub(super) fn render(x: &mut HubW) {
     let Some(nb) = x.nb.as_mut() else { return };
     let kids = x.hub.ui.ws[nb.host].kids.clone();
     for k in kids {
@@ -269,6 +269,7 @@ pub(super) fn step(x: &mut HubW, n: f64) {
         let nb = x.nb.as_mut().unwrap();
         let p = nb.book.as_mut().unwrap();
         let waiting = p.prac.next_at.is_some();
+        p.pull_draw(&mut x.hub.ui, un);
         p.tick(&mut x.hub.ui, un, &mut nb.teach_next);
         if waiting && p.prac.next_at.is_none() {
             // (the psychology corner's next question: the page's words changed)
@@ -392,10 +393,13 @@ fn run(x: &mut HubW, c: &str) {
                 }
             } else if let Some(t) = c.strip_prefix("tool:") {
                 out(&format!("run:{t}"));
+            } else if let Some(m) = c.strip_prefix("brain_pull:") {
+                let m = m.to_string();
+                crate::win::with_fox(move |fox, t| fox.brain_pull(t, &m));
             } else if c == "edit_distractions" {
                 crate::win::with_fox(|fox, _| fox.events.push(zenko_desktop::Ev::Command("edit_distractions".into())));
             } else {
-                // (the sources' files, a brain download and the distraction list's editor aren't ported yet)
+                // (the sources' files and the distraction list's editor aren't ported yet)
                 let s = c.replace('\t', " ");
                 crate::win::with_fox(move |fox, _| fox.trace.push(format!("nb:{s}")));
             }

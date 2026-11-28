@@ -253,7 +253,7 @@ impl Companion {
     }
 
     /// notes_llm(task, name, question): without the brain running she shows the notes instead
-    pub(crate) fn notes_llm(&mut self, now: f64, task: &str, name: &str, _question: &str) -> String {
+    pub fn notes_llm(&mut self, now: f64, task: &str, name: &str, _question: &str) -> String {
         let mut hit = if name.is_empty() { None } else { notes_find(name) };
         if hit.is_none() {
             let idx = notes_index();

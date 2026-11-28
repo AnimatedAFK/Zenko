@@ -145,6 +145,9 @@ pub struct BookPage {
     pub prac: Prac,
     /// the tutor brain card's label and button row
     pub brain: (usize, usize),
+    /// nb["pull_ui"]: the download's label and bar, and when they were last drawn
+    pub pull_ui: Option<(usize, usize)>,
+    pub pull_next: f64,
     /// nb_subject_page: the question box, the answer, the status line, the mode radios, the history frame
     pub ask: usize,
     pub ans: usize,
@@ -484,7 +487,7 @@ impl BookPage {
         let mut p = BookPage {
             host, key: key.clone(), page: th.card.clone(), col: col.clone(), hdr: 0, rule: 0, inner: 0, left: 0,
             lsc: Scroller { boxf: 0, cv: 0, sb: 0, inner: 0 }, rsc: Scroller { boxf: 0, cv: 0, sb: 0, inner: 0 }, lbody: 0,
-            rbody: 0, teach: Teach::default(), prac: Prac::default(), brain: (0, 0), ask: 0, ans: 0, status: 0,
+            rbody: 0, teach: Teach::default(), prac: Prac::default(), brain: (0, 0), pull_ui: None, pull_next: 0.0, ask: 0, ans: 0, status: 0,
             mode: "explain".into(), modes: vec![], hist: 0, nbwrap: vec![], focus_cv: 0, links: vec![], bars: vec![], rnd,
             imgs: HashMap::new(), wrap: Default::default(), life: d.life.clone(), cfg: d.cfg.clone(), th: th.clone(),
             ui_font: ui_font.into(), cm10, d,
@@ -1235,6 +1238,36 @@ impl BookPage {
         let bg = ui.ws[c].bg.clone();
         let row = Self::frame(ui, c, &bg, Pack::default().fill(Fill::X).padx(14, 14).pady(0, 10));
         self.brain = (lab, row);
+        if crate::pull::card(self.d.now).is_some() {
+            let ink = self.th.ink.clone();
+            let pl = self.lbl(ui, c, "", &ink, &f, 8, true, false);
+            Self::set_wrap(ui, pl, 320, true, true);
+            ui.pack(pl, Pack::default().fill(Fill::X).padx(14, 14));
+            let pb = ui.canvas(c, &bg, 300, 13);
+            ui.pack(pb, Pack::default().anchor(Anchor::W).padx(14, 14).pady(2, 8));
+            self.pull_ui = Some((pl, pb));
+            self.pull_draw(ui, self.d.now);
+        }
+    }
+
+    /// pull_watch's every second: the download's words and bar in the card
+    pub fn pull_draw(&mut self, ui: &mut Ui, now: f64) {
+        let Some((pl, pb)) = self.pull_ui else { return };
+        if now < self.pull_next {
+            return;
+        }
+        self.pull_next = now + 1.0;
+        let Some((t, f)) = crate::pull::card(now) else { return };
+        Self::set_text(ui, pl, &t);
+        let bg = ui.ws[pb].bg.clone();
+        let (line, gold) = (self.th.line.clone(), self.th.gold.clone());
+        let w = 300;
+        let c = canvas_of(ui, pb);
+        c.delete("all");
+        crate::rempage::rbox_pub(c, 1.0, 1.0, (w - 1) as f64, 11.0, 99, &mixhex(&bg, "#000000", 0.25), &line, &[], "pill");
+        if f > 0.0 {
+            crate::rempage::rbox_pub(c, 1.0, 1.0, 13f64.max(1.0 + (w - 2) as f64 * f), 11.0, 99, &gold, "", &[], "pill");
+        }
     }
 
     /// brain_card's done(names, err): which brain answers in this book
@@ -1261,7 +1294,8 @@ impl BookPage {
             txt += bookgen::data()["SUBJECT_MODEL_WHY"][&key].as_str().unwrap_or("");
         }
         Self::set_text(ui, lab, &txt);
-        if let (false, Some(w)) = (special, want) {
+        let busy = crate::pull::get().is_some_and(|p| p.end.is_none());
+        if let (false, Some(w), false) = (special, want, busy) {
             let st = self.th.start.clone();
             let ink = self.th.ink.clone();
             let b = self.btn(ui, row, &format!("Get {w} (free, a few GB)"), &format!("bk:pull:{w}"), &st, &ink, 8, 8, 1, true);
@@ -2382,7 +2416,7 @@ impl BookPage {
                     return vec![Act::Run(format!("tool:{t}"))];
                 }
                 if let Some(w) = c.strip_prefix("pull:") {
-                    return vec![Act::Run(format!("brain_pull:{w}"))];
+                    return vec![Act::Run(format!("brain_pull:{w}")), Act::Render];
                 }
                 if let Some(rest) = c.strip_prefix("gr_set:") {
                     let (which, v) = rest.split_once(':').unwrap_or((rest, ""));

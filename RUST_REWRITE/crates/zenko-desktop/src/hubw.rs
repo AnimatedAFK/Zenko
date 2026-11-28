@@ -1562,6 +1562,18 @@ pub fn garden_pond_changed() {
 
 /// food_fix_grams' answer (from its little dialog)
 /// gym_refresh(): the Exercise page again, when it is open
+thread_local! {
+    static PULL_AT: std::cell::Cell<f64> = const { std::cell::Cell::new(0.0) };
+}
+
+/// hub_refresh_page("notebook"): an open book or shelf made again
+pub fn nb_refresh() {
+    with(|x| if x.nb.is_some() {
+        hubbook::render(x);
+    });
+    with(|x| unsafe { InvalidateRect(x.hwnd, std::ptr::null(), 0) });
+}
+
 pub fn gym_refresh() {
     with(|x| if x.gym.is_some() {
         hubgym::render(x);
@@ -1667,6 +1679,16 @@ fn step(x: &mut HubW) -> bool {
             None => {
                 x.att_status = false;
                 set_status(x, "");
+            }
+        }
+    }
+    // pull_watch: the model download's progress on the chat's status line, every second
+    if !x.att_status && x.chat.is_some() {
+        let tt = zenko_desktop::unix_now();
+        if PULL_AT.with(|a| tt - a.get() >= 1.0) {
+            PULL_AT.with(|a| a.set(tt));
+            if let Some(m) = zenko_desktop::pull::chat_status(tt) {
+                set_status(x, &m);
             }
         }
     }

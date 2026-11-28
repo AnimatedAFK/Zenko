@@ -42,6 +42,8 @@ mod smallwins;
 #[cfg(windows)]
 mod eyeshost;
 #[cfg(windows)]
+mod rmwin;
+#[cfg(windows)]
 mod voicehost;
 #[cfg(windows)]
 mod ears;
@@ -565,6 +567,9 @@ mod win {
                 if crate::smallwins::out(&o, &mut app.fox, t) {
                     continue;
                 }
+                if crate::rmwin::out(&o, &mut app.fox, t) {
+                    continue;
+                }
                 app.fox.events.push(Ev::Ui("tap".into())); // PixelButton._release: ui_sound("tap")
                 if o.win == "askstring" {
                     // New folder's name
@@ -602,6 +607,7 @@ mod win {
             crate::toolwins::tick(&mut app.fox, t);
             crate::smallwins::tick(&mut app.fox, t);
             crate::eyeshost::tick(&mut app.fox, t);
+            crate::rmwin::tick();
             crate::voicehost::tick(&mut app.fox, t);
             crate::ears::tick(&mut app.fox, t);
             crate::spotifyhost::tick(&mut app.fox, t);
@@ -817,6 +823,10 @@ mod win {
                 return;
             }
             if crate::smallwins::open(c, &mut app.fox, &th, &fu, app.dpi) {
+                return;
+            }
+            if c == "rm_window" {
+                crate::rmwin::open(&mut app.fox, &th, &fu, app.dpi);
                 return;
             }
         }
@@ -1356,6 +1366,7 @@ mod win {
                 "Consolas".to_string()
             };
             let mut fox = Companion::new(cfg, u, 1000.0);
+            fox.open_app_hook = Some(crate::eyeshost::open_app_hook);
             fox.life_startup();
             let (x, y) = start_pos(&fox);
             let (w, h) = (fox.w, fox.h);

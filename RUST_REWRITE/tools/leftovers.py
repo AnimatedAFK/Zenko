@@ -33,15 +33,16 @@ tot = sum(len(v) for v in miss.values())
 lines = ["# What the Rust code never names", "",
          "Made by `tools/leftovers.py`: %d of %d zenko.py functions and methods are named somewhere in the Rust code; "
          "these %d are not." % (seen, len(items), tot), "",
-         "Triage (2026-11-28, after 5d):",
-         "- **Stage 5b (brains and web, deferred by the user):** web search and summaries (search_*, wiki_*, page_text, "
-         "research_text, web_route, start_web/web_worker), Ollama and the online brain (llm_*, online_*, parse_brain, "
-         "ib_recheck, nb_answer, src_llm), the food lookup online, screenshot/vision reading (ollama_vision, grab_screen_png, "
-         "clipboard_image).",
-         "- **Not ported, outside 5b:** the reMarkable link (rm_*: pairing, downloads, page reading, which also needs the "
-         "vision model), the timetable PDF export (make_timetable_pdf; its menu item says \"later\"), files dropped on "
-         "her or attached in chat (drop_files_hook, read_any_file, extract_deadlines, _ics_items, _xlsx_text, pdf_text), "
-         "zenko.py's own code updater (code_*, run_code_update: the Rust exe updates itself instead).",
+         "Triage (2026-11-28, after 5b and the leftovers):",
+         "- **Done since 5d:** 5b (web search and summaries, Ollama and the online brain, the study-book tutor, the food "
+         "lookup online, screenshot and screen reading), the reMarkable link (helper install, pairing, browser, notebook "
+         "reading with strokes and typed text, My notes window), the timetable PDF export, files dropped on her or "
+         "attached in chat (deadlines review card), open_app's Start-menu search and the tutor-brain download "
+         "(brain_pull with its progress). Many of those keep zenko.py's names inside differently named Rust modules.",
+         "- **Known gaps:** the chat's inline picture of an attached image (the Text port has no embedded images; the "
+         "attachment chip and thumbnail are there), pdf_text is our own extractor (close to pypdf, not byte-exact on odd "
+         "PDFs), nb_start_test does nothing visible in zenko.py either, zenko.py's own code updater (code_*, "
+         "run_code_update: the Rust exe updates itself instead).",
          "- **The rest** are mostly ported under other names (Tk event plumbing, cards built inside a page module, "
          "helpers folded into callers); tools/leftovers.py only checks names.", ""]
 for cls, v in sorted(miss.items(), key=lambda kv: -len(kv[1])):

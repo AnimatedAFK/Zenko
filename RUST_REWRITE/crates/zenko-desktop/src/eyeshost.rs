@@ -129,6 +129,14 @@ pub fn command(fox: &mut Companion, t: f64, c: &str, fox_pos: (i32, i32), dpi: f
         }
         return true;
     }
+    if c == "hub_refresh_page:notebook" {
+        crate::hubw::nb_refresh();
+        return true;
+    }
+    if let Some(m) = c.strip_prefix("brain_pull:") {
+        fox.brain_pull(t, m);
+        return true;
+    }
     if c == "gym_refresh" {
         crate::hubw::gym_refresh();
         return true;
@@ -166,6 +174,7 @@ fn ask_now(fox: &mut Companion, t: f64, q: &str) {
 
 /// the pending grab, and the pointer's flight
 pub fn tick(fox: &mut Companion, t: f64) {
+    fox.pull_watch();
     let due = PENDING.with(|p| {
         let mut g = p.borrow_mut();
         if g.as_ref().is_some_and(|(at, _)| t >= *at) { g.take().map(|x| x.1) } else { None }
@@ -377,8 +386,21 @@ pub fn pick_files(owner: HWND) -> Vec<std::path::PathBuf> {
     }
 }
 
-/// the file dialog, once the app's tick is done with (the dialog runs a message loop of its own)
+thread_local! {
+    static DEFER: std::cell::RefCell<Vec<Box<dyn FnOnce()>>> = std::cell::RefCell::new(Vec::new());
+}
+
+/// Queue work (usually a modal dialog) to run outside the app borrow.
+pub fn defer(f: Box<dyn FnOnce()>) {
+    DEFER.with(|d| d.borrow_mut().push(f));
+}
+
+/// the file dialog (and deferred dialogs), once the app's tick is done with (they run a message loop of their own)
 pub fn pick_pending(owner: HWND) {
+    let fs: Vec<Box<dyn FnOnce()>> = DEFER.with(|d| std::mem::take(&mut *d.borrow_mut()));
+    for f in fs {
+        f();
+    }
     if !PICK.with(|p| std::mem::take(&mut *p.borrow_mut())) {
         return;
     }
@@ -386,4 +408,27 @@ pub fn pick_pending(owner: HWND) {
     if !fs.is_empty() {
         crate::win::with_fox(move |fox, t| fox.import_files(t, fs));
     }
+}
+
+/// os.startfile(target): true when Windows opened it
+fn startfile(t: &str) -> bool {
+    let w: Vec<u16> = t.encode_utf16().chain(std::iter::once(0)).collect();
+    let verb: Vec<u16> = "open\0".encode_utf16().collect();
+    let r = unsafe {
+        windows_sys::Win32::UI::Shell::ShellExecuteW(std::ptr::null_mut(), verb.as_ptr(), w.as_ptr(), std::ptr::null(),
+                                                     std::ptr::null(), windows_sys::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL)
+    };
+    r as isize > 32
+}
+
+/// Companion::open_app_hook: open_app's Windows half
+pub fn open_app_hook(n: &str, raw: &str) -> String {
+    let roots = || {
+        let pd = std::env::var("ProgramData").unwrap_or_else(|_| r"C:\ProgramData".into());
+        let ad = std::env::var("APPDATA").unwrap_or_default();
+        let sub = ["Microsoft", "Windows", "Start Menu", "Programs"];
+        let mk = |b: &str| sub.iter().fold(std::path::PathBuf::from(b), |p, s| p.join(s));
+        zenko_desktop::apps::start_menu_apps(&[mk(&pd), mk(&ad)])
+    };
+    zenko_desktop::apps::open_app_with(n, raw, &roots, &mut |t| startfile(t), &mut |u| crate::toolwins::open_url(u))
 }

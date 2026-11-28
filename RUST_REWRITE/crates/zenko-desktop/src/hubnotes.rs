@@ -262,8 +262,8 @@ pub(super) fn cmd(x: &mut HubW, c: &str) {
                 loaded(x);
             }
             "notes_import" => out("run:notes_import_ask"),
+            "notes_rm" => out("run:rm_window"),
             _ => {
-                // (the reMarkable window isn't ported yet)
                 let s = c.to_string();
                 crate::win::with_fox(move |fox, _| fox.trace.push(s));
             }

@@ -32,6 +32,8 @@ pub enum Job {
     Shot(Box<crate::eyes::ShotJob>),
     /// ask_screen's job
     Screen(Box<crate::eyes::ScreenJob>),
+    /// brain_pull's job (the model's name)
+    Pull(String),
     /// import_files' job
     Files(Box<crate::files::FilesJob>),
     /// gym_food_add's online lookup
@@ -49,6 +51,7 @@ pub enum JobOut {
     Shot(crate::eyes::ShotRes),
     Screen(String, crate::eyes::ScreenRes),
     Files(crate::files::FilesRes),
+    Pull(String, Result<String, String>),
     Food(Box<crate::food::FoodJob>, crate::food::FoodRes),
 }
 
@@ -69,6 +72,10 @@ impl Job {
             Job::Food(j) => {
                 let r = crate::food::food_job(&j);
                 JobOut::Food(j, r)
+            }
+            Job::Pull(n) => {
+                let r = crate::pull::pull_run(&n);
+                JobOut::Pull(n, r)
             }
             Job::Files(j) => JobOut::Files(crate::files::files_job(&j)),
             Job::Shot(j) => JobOut::Shot(crate::eyes::shot_answer(&j)),
@@ -372,6 +379,7 @@ impl Companion {
             JobOut::Nb(j, r) => self.nb_finish(now, &j, r),
             JobOut::Food(j, r) => self.food_done(now, &j, r),
             JobOut::Files(r) => self.files_done(now, r),
+            JobOut::Pull(n, r) => self.pull_fin(now, &n, r),
             JobOut::Shot(r) => self.shot_finish(now, r),
             JobOut::Screen(m, r) => self.screen_finish(now, &m, r),
             JobOut::Web(r) => {
