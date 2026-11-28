@@ -219,6 +219,25 @@ fn with<R>(f: impl FnOnce(&mut HubW) -> R) -> Option<R> {
     HUB.with(|h| h.try_borrow_mut().ok().and_then(|mut v| v.as_mut().map(f)))
 }
 
+/// the Timetable page's day (days from today; 0 when it isn't open)
+pub fn tt_day() -> i64 {
+    with(|x| x.tt.as_ref().map(|t| t.day)).flatten().unwrap_or(0)
+}
+
+/// a canvas widget's Tk items
+pub fn canvas(ui: &mut zenko_desktop::ui::Ui, id: usize) -> &mut zenko_desktop::tkcanvas::Canvas {
+    zenko_desktop::hubwin::canvas_of_pub(ui, id)
+}
+
+/// the Zenko window's screen rect (x, y, w, h), when it's open
+pub fn rect() -> Option<(i32, i32, i32, i32)> {
+    with(|x| {
+        let mut r = windows_sys::Win32::Foundation::RECT { left: 0, top: 0, right: 0, bottom: 0 };
+        unsafe { windows_sys::Win32::UI::WindowsAndMessaging::GetWindowRect(x.hwnd, &mut r) };
+        (r.left, r.top, r.right - r.left, r.bottom - r.top)
+    })
+}
+
 /// the Zenko Browser inbox: a note into the open Notes page's scratchpad (false when the page isn't built)
 pub fn notes_append(block: &str) -> bool {
     with(|x| hubnotes::append(x, block)).unwrap_or(false)
@@ -1558,6 +1577,7 @@ fn step(x: &mut HubW) -> bool {
     if x.slide.is_none() {
         hubrem::step(x, n);
         hubset::step(x);
+        hubset::online_test_tick(x);
         home_music_apply(x);
         hubcust::step(x, n);
         hubbook::step(x, n);

@@ -336,6 +336,18 @@ pub(super) fn cmd(x: &mut HubW, c: &str) {
     relayout(x);
 }
 
+/// online_test's answers from its thread: (worked, message)
+pub(super) static ONLINE_TEST: std::sync::Mutex<Vec<(bool, String)>> = std::sync::Mutex::new(vec![]);
+
+/// the online card's Test result arrives
+pub(super) fn online_test_tick(x: &mut HubW) {
+    let got = std::mem::take(&mut *ONLINE_TEST.lock().unwrap());
+    for (ok, msg) in got {
+        let c = if ok { x.hub.t.start.clone() } else { x.hub.t.acc.clone() };
+        set_label(x, "online_status", &msg, Some(&c));
+    }
+}
+
 fn button(x: &mut HubW, b: &str) {
     let th = x.hub.t.clone();
     match b {
@@ -456,6 +468,53 @@ fn button(x: &mut HubW, b: &str) {
                 crate::ears::restart();
                 stt_refresh(x);
             }
+        }
+        "brain" | "distractions" | "breathing" => {
+            let c = match b { "brain" => "open_brain", "distractions" => "edit_distractions", _ => "open_breathing" };
+            crate::win::with_fox(move |fox, _| fox.events.push(zenko_desktop::Ev::Command(c.into())));
+        }
+        "free_hours" => {
+            crate::win::with_fox(|fox, _| fox.events.push(zenko_desktop::Ev::Command("open_hub:deadlines".into())));
+        }
+        "unblock" => {
+            cfg_set("square_block", json!([]));
+            set_label(x, "blocked", "0 blocked", None);
+        }
+        "online_signup" => {
+            let p = cfg_get("online_provider").as_str().unwrap_or("gemini").to_string();
+            let d = &zenko_desktop::brain::data()["ONLINE_SIGNUP"];
+            let u = d.get(&p).or_else(|| d.get("gemini")).and_then(|v| v.as_str()).unwrap_or("").to_string();
+            crate::toolwins::open_url(&u);
+        }
+        "online_test" => {
+            // save_key(), then online_test() on a thread (the status line says how it went)
+            let p = cfg_get("online_provider").as_str().unwrap_or("gemini").to_string();
+            let key = entry_text(x, "online_key").trim().to_string();
+            let mut ks = cfg_get("online_keys").as_object().cloned().unwrap_or_default();
+            ks.insert(p, json!(key));
+            cfg_set("online_keys", Value::Object(ks));
+            crate::win::with_fox(|fox, _| zenko_desktop::brain::online_set(&fox.cfg.raw));
+            if key.is_empty() {
+                set_label(x, "online_status", "Paste your key first~", Some(&th.grey));
+                return;
+            }
+            set_label(x, "online_status", "Testing...", Some(&th.grey));
+            std::thread::spawn(|| {
+                let was = zenko_desktop::brain::online().on;
+                zenko_desktop::brain::online_do(|o| {
+                    o.on = true;
+                    o.cool = 0.0;
+                });
+                let (ok, msg) = zenko_desktop::brain::online_test();
+                zenko_desktop::brain::online_do(|o| o.on = was);
+                ONLINE_TEST.lock().unwrap().push((ok, msg));
+            });
+        }
+        "clear_art" => {
+            crate::win::with_fox(|fox, _| fox.say("Picture cache cleared. I'll redraw everything as I need it~", 6.0));
+        }
+        "export_pdf" => {
+            crate::win::with_fox(|fox, _| fox.events.push(zenko_desktop::Ev::Command("export_pdf".into())));
         }
         _ if b.starts_with("preset_use:") || b.starts_with("preset_play:") => {
             save_presets(x);

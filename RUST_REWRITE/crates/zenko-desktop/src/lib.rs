@@ -19,6 +19,7 @@ pub mod life;
 pub mod lockin;
 pub mod rewards;
 pub mod tt;
+pub mod ttpdf;
 pub mod music;
 pub mod slow;
 pub mod battery;

@@ -74,6 +74,11 @@ impl Companion {
 
     /// delay_schedule(mins, why): push today's remaining timetable back
     pub fn delay_schedule(&mut self, now: f64, mins: f64, why: &str) -> String {
+        self.delay_schedule_ex(now, mins, why, None, true)
+    }
+
+    /// delay_schedule(mins, why, only, pause): `only` = the tt indexes the picker ticked
+    pub fn delay_schedule_ex(&mut self, now: f64, mins: f64, why: &str, only: Option<&[usize]>, pause: bool) -> String {
         let mins = mins.clamp(1.0, 240.0) as i64;
         let nl = naive(unix_now());
         let today = nl.div_euclid(86400.0) as i64;
@@ -82,13 +87,14 @@ impl Companion {
         let (mut moved, mut dropped, mut extra): (Vec<(String, String)>, Vec<String>, Vec<Value>) = (vec![], vec![], vec![]);
         for i in tt_today(&self.tt, &d) {
             let it = &self.tt[i];
-            if tt_done(it, &d) {
+            if tt_done(it, &d) || only.is_some_and(|o| !o.contains(&i)) {
                 continue;
             }
             let Some((h, m)) = it["start"].as_str().and_then(|s| s.split_once(':')) else { continue };
             let (Ok(h), Ok(m)) = (h.parse::<i64>(), m.parse::<i64>()) else { continue };
             let st = (today * 86400 + h * 3600 + m * 60) as f64;
-            if st < nl - 300.0 {
+            let en = st + it["mins"].as_f64().unwrap_or(0.0) * 60.0;
+            if st < nl - 300.0 && !(only.is_some() && en > nl) {
                 continue;
             }
             let ns = st + (mins * 60) as f64;
@@ -127,7 +133,7 @@ impl Companion {
         self.tt.extend(extra);
         save_tt(&self.tt);
         let mut paused = false;
-        if let Some(s) = self.session.as_mut().filter(|s| !s.paused) {
+        if let Some(s) = self.session.as_mut().filter(|s| !s.paused && pause) {
             s.paused = true;
             self.watch.alerted = false;
             self.watch.dist_run = 0.0;
@@ -153,7 +159,8 @@ impl Companion {
             bits.push(format!("{} thing{} moved back {mins} min (next: \u{201c}{}\u{201d} at {})", moved.len(),
                               if moved.len() == 1 { "" } else { "s" }, clip(&first.0, 26), first.1));
         } else {
-            bits.push("nothing else on today's timetable needed moving".into());
+            bits.push(if only.is_some() { "nothing on today's timetable moved" } else {
+                "nothing else on today's timetable needed moving" }.into());
         }
         let mut msg = format!("\u{6025}! Go~ {}.", bits.join(", "));
         if !dropped.is_empty() {

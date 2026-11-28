@@ -190,6 +190,15 @@ pub fn open_window(name: &str, title: &str, ui: Ui, t: Theme, dpi: f64, x: i32, 
     }
 }
 
+/// open_window at the size its widgets ask for (a Toplevel with no geometry); `place(w, h)` gives its top-left
+pub fn open_window_fit(name: &str, title: &str, mut ui: Ui, t: Theme, dpi: f64, place: impl FnOnce(i32, i32) -> (i32, i32)) {
+    let fonts = GdiFonts::new(dpi);
+    ui.layout(&fonts);
+    let (w, h) = (ui.ws[0].w, ui.ws[0].h);
+    let (x, y) = place(w, h);
+    open_window(name, title, ui, t, dpi, x, y, w, h);
+}
+
 /// change a window's widgets (and lay it out again at its size), then repaint it
 pub fn with_ui<R>(name: &str, f: impl FnOnce(&mut Ui, &dyn Fonts) -> R) -> Option<R> {
     let mut hwnd = std::ptr::null_mut();

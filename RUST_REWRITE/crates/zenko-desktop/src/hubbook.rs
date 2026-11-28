@@ -392,6 +392,8 @@ fn run(x: &mut HubW, c: &str) {
                 }
             } else if let Some(t) = c.strip_prefix("tool:") {
                 out(&format!("run:{t}"));
+            } else if c == "edit_distractions" {
+                crate::win::with_fox(|fox, _| fox.events.push(zenko_desktop::Ev::Command("edit_distractions".into())));
             } else {
                 // (the sources' files, a brain download and the distraction list's editor aren't ported yet)
                 let s = c.replace('\t', " ");

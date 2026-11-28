@@ -53,6 +53,14 @@ pub fn tt_btn(ui: &mut Ui, parent: usize, text: &str, cmd: &str, bg: Option<&str
     ui.button(parent, text, cmd, &bg, fg.unwrap_or(&th.ink), &f.ui, size, padx, pady, true)
 }
 
+/// b.configure(bg=..., fg=...) on a PixelButton
+pub fn btn_colors(ui: &mut Ui, id: usize, bg: &str, fg: &str) {
+    if let crate::ui::Kind::Button { color, fg: f, .. } = &mut ui.ws[id].kind {
+        *color = bg.into();
+        *f = fg.into();
+    }
+}
+
 /// tt_entry(parent, var, width): FIELD background, (FONT_UI, 11), a 1-pixel highlight ring
 pub fn tt_entry(ui: &mut Ui, parent: usize, text: &str, chars: i32, th: &Theme, f: &Faces) -> usize {
     ui.entry(parent, chars, Font::new(&f.ui, 11, false), text, &th.field)

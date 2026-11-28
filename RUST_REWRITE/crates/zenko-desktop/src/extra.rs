@@ -216,6 +216,10 @@ impl Companion {
         out.join("\n")
     }
 
+    pub fn extra_route_pub(&mut self, now: f64, text: &str) -> Option<String> {
+        self.extra_route(now, text)
+    }
+
     pub(crate) fn extra_route(&mut self, now: f64, text: &str) -> Option<String> {
         let raw = text.trim();
         let low = raw.to_lowercase();

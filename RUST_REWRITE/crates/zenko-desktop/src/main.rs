@@ -38,6 +38,8 @@ mod koiwin;
 #[cfg(windows)]
 mod toolwins;
 #[cfg(windows)]
+mod smallwins;
+#[cfg(windows)]
 mod voicehost;
 #[cfg(windows)]
 mod ears;
@@ -558,6 +560,9 @@ mod win {
                 if crate::toolwins::out(&o, &mut app.fox, t) {
                     continue;
                 }
+                if crate::smallwins::out(&o, &mut app.fox, t) {
+                    continue;
+                }
                 app.fox.events.push(Ev::Ui("tap".into())); // PixelButton._release: ui_sound("tap")
                 if o.win == "askstring" {
                     // New folder's name
@@ -593,6 +598,7 @@ mod win {
             }
             crate::sqnet::boot(t, &app.fox.cfg);
             crate::toolwins::tick(&mut app.fox, t);
+            crate::smallwins::tick(&mut app.fox, t);
             crate::voicehost::tick(&mut app.fox, t);
             crate::ears::tick(&mut app.fox, t);
             crate::spotifyhost::tick(&mut app.fox, t);
@@ -807,6 +813,9 @@ mod win {
             if crate::toolwins::open(c, &mut app.fox, &th, &fu, app.dpi) {
                 return;
             }
+            if crate::smallwins::open(c, &mut app.fox, &th, &fu, app.dpi) {
+                return;
+            }
         }
         if c == "focus" {
             open_dialog(app, t);
@@ -917,6 +926,29 @@ mod win {
             fox.start_break(t, None);
         } else if c == "endbreak" {
             fox.end_break(t, false);
+        } else if let Some(n) = c.strip_prefix("delay_min:") {
+            let m = fox.delay_schedule(t, n.parse().unwrap_or(20.0), "");
+            fox.say(&m, 10.0);
+        } else if c == "omikuji" {
+            let m = fox.omikuji(t);
+            fox.fox_reply(t, &m);
+        } else if c == "wotd" {
+            let m = fox.extra_route_pub(t, "word of the day").unwrap_or_default();
+            fox.fox_reply(t, &m);
+        } else if c == "edit_settings" {
+            // save_config, then os.startfile(CONFIG_PATH): Notepad opens it
+            update_config(&mut fox.cfg, |_| {});
+            crate::toolwins::open_url(&zenko_desktop::data_dir().join("config.json").to_string_lossy());
+        } else if c == "reload_settings" {
+            fox.cfg = zenko_desktop::Cfg::load();
+            zenko_desktop::brain::online_set(&fox.cfg.raw);
+            fox.apply_look();
+            fox.say("Settings reloaded.", 4.0);
+        } else if c == "export_pdf" {
+            let day = crate::hubw::tt_day();
+            if let Some(dir) = fox.export_pdf(t, day) {
+                crate::toolwins::open_url(&dir);
+            }
         } else if c == "quit" {
             unsafe { DestroyWindow(app.hwnd) };
         }
@@ -1086,17 +1118,31 @@ mod win {
         }
         m.push(Item::Sep);
         m.push(cmd("Open Zenko window", "open_hub"));
-        m.push(later("Chat with the fox..."));
-        m.push(later("Talk with her out loud"));
-        m.push(later("Breathe with me (Zen garden)"));
-        m.push(later("Today's timetable..."));
-        m.push(later("\u{6025} Something urgent (push my day back)"));
+        m.push(cmd("Chat with the fox...", "open_hub:chat"));
+        m.push(cmd(if crate::ears::conv_on() { "Stop talking" } else { "Talk with her out loud" }, "conv_start"));
+        m.push(cmd("Breathe with me (Zen garden)", "open_hub:garden"));
+        m.push(cmd("Today's timetable...", "open_hub:timetable"));
+        // delay_menu (zenko23: Choose what to delay first)
+        let mut dm = vec![cmd("Choose what to delay\u{2026}", "delay_picker"), Item::Sep];
+        for n in [10i64, 15, 20, 30, 45, 60, 90] {
+            let lab = if n < 60 { format!("{n} min") } else if n == 60 { "1 hour".into() } else { "1.5 hours".into() };
+            dm.push(cmd(lab, &format!("delay_min:{n}")));
+        }
+        if fox.books.delay.is_some() {
+            dm.push(Item::Sep);
+            dm.push(cmd("I'm back", "delay_resume"));
+            dm.push(cmd("Undo the delay", "delay_undo"));
+        }
+        m.push(sub("\u{6025} Something urgent (push my day back)", dm));
+        if fox.books.delay.is_some() {
+            m.push(cmd("I'm back (resume)", "delay_resume"));
+        }
         if fox.brk.is_some() {
             m.push(cmd("End break", "endbreak"));
         } else {
             m.push(cmd(format!("Take a {}-min break", c.f("break_minutes", 5.0) as i64), "break"));
         }
-        m.push(later("Export timetable as PDF (reMarkable)..."));
+        m.push(cmd("Export timetable as PDF (reMarkable)...", "export_pdf"));
         m.push(Item::Sep);
         // menu_extras (ZenkoExtras)
         let mut pm: Vec<Item> = [
@@ -1122,8 +1168,8 @@ mod win {
             pm.push(cmd("Say sorry", "sorry"));
         }
         pm.push(Item::Sep);
-        pm.push(later("Draw an omikuji fortune"));
-        pm.push(later("Japanese word of the day"));
+        pm.push(cmd("Draw an omikuji fortune", "omikuji"));
+        pm.push(cmd("Japanese word of the day", "wotd"));
         m.push(sub(format!("Play with {name}"), pm));
         if fox.lockin.is_some() {
             m.push(cmd(format!("Exit lock-in ({} min left)", fox.lockin_left_min()), "lockout"));
@@ -1131,14 +1177,14 @@ mod win {
             let lm = c.f("lockin_minutes", 50.0) as i64;
             m.push(cmd(format!("Lock-in mode ({} min)", if lm == 0 { 50 } else { lm }), "lockin"));
         }
-        m.push(later(format!("Customize {name}...")));
+        m.push(cmd(format!("Customize {name}..."), "open_hub:customize"));
         // menu_extras (ZenkoLife)
         let mut lm = vec![
-            later("Breathing exercise"),
+            cmd("Breathing exercise", "open_breathing"),
             cmd("Daily check-in", "open_checkin_force"),
-            later("Review flashcards"),
-            later("My study plan"),
-            later("Streak and badges"),
+            cmd(format!("Review flashcards ({} due)", fox.cards_due().len()), "hub_ask:review flashcards"),
+            cmd("My study plan", "open_hub:deadlines"),
+            cmd("Streak and badges", "open_hub:daily"),
             Item::Sep,
         ];
         for (lab, key) in [("Roaming", "roam"), ("Seasons and weather", "seasons"), ("Day and night", "daynight")] {
@@ -1164,9 +1210,9 @@ mod win {
         m.push(Item::Check { label: "Start with Windows".into(), cmd: String::new(), on: false, enabled: false });
         m.push(Item::Sep);
         m.push(check("Internet lookups (weather, search...)", "toggle:web_enabled", c.b("web_enabled", true)));
-        m.push(later("Smart brain (offline AI) setup..."));
-        m.push(later("Edit settings (distraction list)..."));
-        m.push(later("Reload settings"));
+        m.push(cmd("Smart brain (offline AI) setup...", "open_brain"));
+        m.push(cmd("Edit settings (distraction list)...", "edit_settings"));
+        m.push(cmd("Reload settings", "reload_settings"));
         m.push(Item::Sep);
         m.push(cmd("Quit", "quit"));
         m
