@@ -525,6 +525,7 @@ mod win {
                 let (title, proc_) = app.fg.clone();
                 app.fox.tick_1s(t, dt, idle_seconds(), &title, &proc_);
                 app.fox.study_tick(t);
+                zenko_desktop::brain::online_set(&app.fox.cfg.raw);
                 let (hwnd, own) = unsafe {
                     use windows_sys::Win32::System::Threading::GetCurrentProcessId;
                     let h = GetForegroundWindow();
@@ -598,6 +599,10 @@ mod win {
             crate::install::tick(&mut app.fox, t);
             let fishing = crate::hubw::fishing();
             app.fox.zb_tick(t, idle_seconds(), fishing, &mut |b| crate::hubw::notes_append(b));
+            // the smart brain's and the web lookups' worker threads (llm_worker, web_worker, bg)
+            for j in app.fox.take_jobs() {
+                crate::voicehost::bg(move || j.run(), |fox, t, o| fox.job_done(t, o));
+            }
             if !app.vv_started && t >= 1001.5 {
                 app.vv_started = true;
                 crate::voicehost::autostart(&app.fox, false, None);

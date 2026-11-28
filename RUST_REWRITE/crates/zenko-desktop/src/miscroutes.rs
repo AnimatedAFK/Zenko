@@ -110,7 +110,7 @@ impl Companion {
     }
 
     /// music(action, arg): not connected -> she says so; otherwise the host's Spotify player does it (stage 5c)
-    fn music(&mut self, now: f64, action: &str, arg: Option<&str>) -> Option<String> {
+    pub(crate) fn music(&mut self, now: f64, action: &str, arg: Option<&str>) -> Option<String> {
         if !self.spotify_connected() {
             let msg = "Spotify isn't connected yet. Settings > Spotify (one-time setup, about 3 minutes).".to_string();
             self.fox_reply(now, &msg);
@@ -128,7 +128,7 @@ impl Companion {
     }
 
     /// ask_screen(question, typed=True)
-    fn ask_screen(&mut self, q: &str) -> String {
+    pub(crate) fn ask_screen(&mut self, q: &str) -> String {
         if !cfg!(windows) {
             return "Looking at the screen works on Windows.".into();
         }
@@ -140,7 +140,7 @@ impl Companion {
     }
 
     /// open_app(name): the host opens it (Windows); elsewhere she says it only works on Windows
-    fn open_app(&mut self, name: &str) -> String {
+    pub(crate) fn open_app(&mut self, name: &str) -> String {
         let n = rx!(r"\b(the|app|application|program|please|for me|up)\b").replace_all(&name.to_lowercase(), " ").into_owned();
         let n = rx!(r"\s+").replace_all(&n, " ").trim_matches([' ', '.', '!', '?']).to_string();
         if n.is_empty() {
@@ -249,7 +249,7 @@ impl Companion {
     }
 
     /// notes_llm(task, name, question): without the brain running she shows the notes instead
-    fn notes_llm(&mut self, now: f64, task: &str, name: &str, _question: &str) -> String {
+    pub(crate) fn notes_llm(&mut self, now: f64, task: &str, name: &str, _question: &str) -> String {
         let mut hit = if name.is_empty() { None } else { notes_find(name) };
         if hit.is_none() {
             let idx = notes_index();

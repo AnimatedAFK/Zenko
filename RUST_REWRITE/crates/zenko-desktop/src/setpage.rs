@@ -458,7 +458,7 @@ impl SetPage {
         b.check(c, "Allow internet lookups (weather, news, web search)", "web_enabled", true);
         b.check(c, "Search the web when Zenko doesn't know something", "auto_search", true);
         b.label(c, "Home city (used when you just say 'weather')");
-        let hv = b.get("home_city", "");
+        let hv = b.get("home_city", "Basseterre");
         let e = self.entry_for(b, c, "home_city", &hv, 26);
         b.ui.pack(e, Pack::default().anchor(Anchor::W).padx(14, 14).pady(2, 4));
         b.label(c, "Temperature unit");

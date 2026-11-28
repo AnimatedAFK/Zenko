@@ -188,7 +188,7 @@ pub fn vv_url() -> String {
 }
 
 fn local(url: &str, method: &str, body: Vec<u8>, ctype: &str, timeout_s: f64) -> Result<Vec<u8>, String> {
-    let r = Req { url: url.into(), method: method.into(), ua: "Python-urllib/3.12".into(),
+    let r = Req { no_proxy: false, url: url.into(), method: method.into(), ua: "Python-urllib/3.12".into(),
                   headers: if ctype.is_empty() { String::new() } else { format!("Content-Type: {ctype}") }, body,
                   timeout_ms: (timeout_s * 1000.0) as i32 };
     let mut out = vec![];

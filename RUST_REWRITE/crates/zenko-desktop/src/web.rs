@@ -17,6 +17,22 @@ pub struct Req {
     pub headers: String,
     pub body: Vec<u8>,
     pub timeout_ms: i32,
+    /// straight to the address, never through a proxy (zenko.py's _OPENER for Ollama on 127.0.0.1)
+    pub no_proxy: bool,
+}
+
+thread_local! {
+    static CTYPE: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) };
+}
+
+/// the fetcher tells which Content-Type the last answer on this thread had
+pub fn set_content_type(ct: &str) {
+    CTYPE.with(|c| *c.borrow_mut() = ct.to_string());
+}
+
+/// the Content-Type of the last answer fetched on this thread ("" when it had none)
+pub fn content_type() -> String {
+    CTYPE.with(|c| c.borrow().clone())
 }
 
 /// sends a request and hands each piece of the answer to `chunk(bytes, content_length or 0)` (false stops reading);
@@ -36,6 +52,7 @@ pub fn test_lock() -> std::sync::MutexGuard<'static, ()> {
 }
 
 pub fn fetch(r: &Req, chunk: &mut dyn FnMut(&[u8], u64) -> bool) -> Result<u32, String> {
+    set_content_type("");
     let f = FETCH.read().unwrap().clone();
     match f {
         Some(f) => f(r, chunk),

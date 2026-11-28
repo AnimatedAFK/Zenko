@@ -152,24 +152,6 @@ impl Companion {
         ("\u{2665}".repeat(h) + &"\u{2661}".repeat(5 - h), NAMES[h.min(5)], b)
     }
 
-    /// web_job: online lookups go to the host (stage 5b); with lookups off she says so
-    pub fn web_job(&mut self, now: f64, cmd: String, intro: &str) -> String {
-        if !self.cfg.b("web_enabled", true) {
-            return "Internet lookups are off. Turn them on in Settings (or right-click me) and ask again~".into();
-        }
-        self.later(now, crate::rewards::Later::Command(cmd));
-        intro.to_string()
-    }
-
-    /// quiz_start(topic)
-    pub fn quiz_start(&mut self, now: f64, topic: &str) -> String {
-        if !self.cfg.b("web_enabled", true) {
-            return "Internet lookups are off, so I can't fetch flashcards. Turn them on in Settings~".into();
-        }
-        self.later(now, crate::rewards::Later::Command(format!("quiz_start:{topic}")));
-        format!("Kon kon~ making flashcards on '{topic}'... (one moment)")
-    }
-
     /// The omikuji's own random.Random(): seeded from the OS, or fixed by tests
     fn omikuji_rng(&mut self) -> PyRandom {
         match self.omikuji_seed {

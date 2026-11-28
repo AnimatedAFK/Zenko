@@ -187,7 +187,7 @@ fn part_of_day(h: i64) -> &'static str {
     }
 }
 
-fn shorthand_aliases() -> Vec<(String, String)> {
+pub(crate) fn shorthand_aliases() -> Vec<(String, String)> {
     let d = crate::watch::load_learned();
     d["style"]["aliases"].as_object().map(|o| {
         o.iter().map(|(k, v)| (k.clone(), v.as_str().unwrap_or("").to_string())).collect()
@@ -452,23 +452,8 @@ impl Companion {
     /// ask_llm without a smart brain (Ollama not running, or turned off): she says she doesn't know. (Web lookups and
     /// the brains come in a later stage.)
     pub fn brain_fallback(&mut self, now: f64) {
-        const FALLBACK: [&str; 3] = ["Uu~ I only know focus things. Type 'help' to see what I can do~kon!",
-                                     "Auu... I'm a small fox with a small brain. Try 'help'!",
-                                     "Hmm hmm~ not sure about that one. Try 'help', or 'tip' for a focus tip, ne~?"];
-        const NO_BRAIN: &str = "\n(Install the free offline smart brain and I'll understand anything: right-click me > Smart brain setup.)";
-        let on = self.cfg.b("llm_enabled", true);
-        if on {
-            self.chat_line(now, "Fox", "(thinking...)");
-            self.set_mood(now, "happy", 1.5);
-        }
-        let msg = format!("{}{NO_BRAIN}", self.brain.rng.choice(&FALLBACK));
-        self.chat_line(now, "Fox", &msg);
-        if on {
-            let first = crate::mdtext::md_plain(&msg).split('\n').next().unwrap_or("").to_string();
-            self.say(&first, 12.0);
-            self.set_mood(now, "happy", 2.0);
-            self.events.push(crate::Ev::Beep { kind: "hello".into(), variety: false });
-        }
+        let q = self.brain.miss.as_ref().map(|m| m.0.clone()).unwrap_or_default();
+        self.ask_llm(now, &q);
     }
 
     /// zenko19 z19_route: poses and outfits by chat
@@ -737,6 +722,10 @@ impl Companion {
         }
         if let Some(r) = self.misc_routes(now, text, &low) {
             return Some(r);
+        }
+        if !rx!(r"(?i)^(add|schedule|start)\b").is_match(&cmd)
+            && let Some((kind, arg)) = crate::lookup::web_route(text) {
+            return Some(self.start_web(now, &kind, arg));
         }
         if rx!(r"^(add|schedule)\b").is_match(&low) {
             if let Some(r) = self.tt_from_text(&cmd) {

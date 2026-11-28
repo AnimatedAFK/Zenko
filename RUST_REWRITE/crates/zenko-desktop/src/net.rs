@@ -35,6 +35,7 @@ pub struct Req<'a> {
     pub timeout_ms: i32,
     /// set to the answer's Content-Length (0 when it has none)
     pub len: Option<&'a std::cell::Cell<u64>>,
+    pub no_proxy: bool,
 }
 
 /// sends `r` through WinHTTP and hands each piece of the answer to `chunk` as it arrives (false stops reading);
@@ -55,7 +56,7 @@ pub fn request(r: &Req, chunk: &mut dyn FnMut(&[u8]) -> bool) -> Result<u32, Str
     let method = if r.method.is_empty() { "GET" } else { r.method };
     let t = if r.timeout_ms > 0 { r.timeout_ms } else { 30000 };
     unsafe {
-        let s = WinHttpOpen(wide(r.ua).as_ptr(), WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, std::ptr::null(), std::ptr::null(), 0);
+        let s = WinHttpOpen(wide(r.ua).as_ptr(), if r.no_proxy { WINHTTP_ACCESS_TYPE_NO_PROXY } else { WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY }, std::ptr::null(), std::ptr::null(), 0);
         if s.is_null() {
             return Err("WinHttpOpen failed".into());
         }
@@ -81,6 +82,14 @@ pub fn request(r: &Req, chunk: &mut dyn FnMut(&[u8]) -> bool) -> Result<u32, Str
                         let ok = WinHttpQueryHeaders(q, WINHTTP_QUERY_CONTENT_LENGTH | WINHTTP_QUERY_FLAG_NUMBER, std::ptr::null(),
                                                      &mut n as *mut u32 as *mut _, &mut sz, std::ptr::null_mut());
                         l.set(if ok != 0 { n as u64 } else { 0 });
+                    }
+                    {
+                        let mut ct = vec![0u16; 512];
+                        let mut sz = (ct.len() * 2) as u32;
+                        if WinHttpQueryHeaders(q, WINHTTP_QUERY_CONTENT_TYPE, std::ptr::null(), ct.as_mut_ptr() as *mut _, &mut sz,
+                                               std::ptr::null_mut()) != 0 {
+                            zenko_desktop::web::set_content_type(&String::from_utf16_lossy(&ct[..sz as usize / 2]));
+                        }
                     }
                     if status >= 400 {
                         res = Err(format!("HTTP Error {status}"));
@@ -149,7 +158,7 @@ pub fn register() {
     zenko_desktop::web::set_fetch(std::sync::Arc::new(|r: &zenko_desktop::web::Req, chunk: &mut dyn FnMut(&[u8], u64) -> bool| {
         let len = std::cell::Cell::new(0u64);
         request(&Req { url: &r.url, method: &r.method, ua: &r.ua, headers: &r.headers, body: &r.body, timeout_ms: r.timeout_ms,
-                       len: Some(&len) },
+                       len: Some(&len), no_proxy: r.no_proxy },
                 &mut |b| chunk(b, len.get()))
     }));
 }

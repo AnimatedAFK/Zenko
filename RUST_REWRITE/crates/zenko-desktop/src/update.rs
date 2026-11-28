@@ -99,7 +99,7 @@ pub fn lnk_bytes(target: &str, args: &str, workdir: &str, icon: &str, desc: &str
 
 /// _github_api(url)
 fn github_api(url: &str, timeout_s: f64) -> Result<Value, String> {
-    let r = Req { url: url.into(), method: String::new(), ua: "Zenko-updater".into(), headers: "Accept: application/vnd.github+json".into(),
+    let r = Req { no_proxy: false, url: url.into(), method: String::new(), ua: "Zenko-updater".into(), headers: "Accept: application/vnd.github+json".into(),
                   body: vec![], timeout_ms: (timeout_s * 1000.0) as i32 };
     let mut out = vec![];
     match web::fetch(&r, &mut |b, _| {
@@ -201,7 +201,7 @@ pub fn exe_ok(path: &Path) -> (bool, String) {
 /// update_download(info, dest, progress): the file checked (checksum, the exe check) and moved into place
 pub fn update_download(info: &Value, dest: &Path, progress: &mut dyn FnMut(f64)) -> Result<(), String> {
     let tmp = std::path::PathBuf::from(format!("{}.part", dest.display()));
-    let r = Req { url: info["url"].as_str().unwrap_or("").into(), method: String::new(), ua: "Zenko-updater".into(), headers: String::new(),
+    let r = Req { no_proxy: false, url: info["url"].as_str().unwrap_or("").into(), method: String::new(), ua: "Zenko-updater".into(), headers: String::new(),
                   body: vec![], timeout_ms: 30000 };
     let mut f = std::fs::File::create(&tmp).map_err(|e| e.to_string())?;
     let mut h = web::Sha256::new();

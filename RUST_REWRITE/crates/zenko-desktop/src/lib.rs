@@ -73,6 +73,9 @@ pub mod ema;
 pub mod plan;
 pub mod z22;
 pub mod zblink;
+pub mod lookup;
+pub mod brain;
+pub mod brainflow;
 pub mod routes17;
 pub mod gym;
 pub mod books;
@@ -508,6 +511,9 @@ pub struct Companion {
     pub lockin: Option<lockin::Lockin>,
     /// the Zenko Browser link's timers and state (zblink.rs)
     pub zb: zblink::Zb,
+    /// the smart brain's and web lookups' state, and the slow jobs waiting for a thread (brainflow.rs)
+    pub bstate: brainflow::BrainState,
+    pub jobs: Vec<brainflow::Job>,
     pub lock_eating: bool,
     pub esc_t: f64,
     pub rewards: rewards::Rewards,
@@ -596,6 +602,8 @@ impl Companion {
             win_move: None,
             lockin: None,
             zb: Default::default(),
+            bstate: Default::default(),
+            jobs: vec![],
             lock_eating: false,
             esc_t: 0.0,
             rewards: Default::default(),

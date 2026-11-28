@@ -542,7 +542,7 @@ impl Companion {
 
     /// weather_poll is wanted (every 45 min) when seasons, real weather and internet lookups are on
     pub fn weather_wanted(&self) -> Option<String> {
-        let city = self.cfg.s("home_city", "");
+        let city = self.cfg.s("home_city", "Basseterre");
         (self.cfg.b("seasons", true) && self.cfg.b("seasons_weather", true) && self.cfg.b("web_enabled", true)
             && !city.is_empty())
             .then_some(city)

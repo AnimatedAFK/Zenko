@@ -166,7 +166,7 @@ impl Spotify {
     }
 
     fn req(url: &str, method: &str, headers: String, body: Vec<u8>, timeout_s: i32) -> (Result<u32, String>, Vec<u8>) {
-        let r = Req { url: url.into(), method: method.into(), ua: "Python-urllib/3.12".into(), headers, body, timeout_ms: timeout_s * 1000 };
+        let r = Req { no_proxy: false, url: url.into(), method: method.into(), ua: "Python-urllib/3.12".into(), headers, body, timeout_ms: timeout_s * 1000 };
         let mut out = vec![];
         let s = web::fetch(&r, &mut |b, _| {
             out.extend_from_slice(b);

@@ -159,7 +159,7 @@ pub fn post(uid: String, name: String, text: String, rep: Option<String>, done: 
     let (url, body) = l.lock().unwrap().post_req(&uid, &name, &text, rep.as_deref());
     std::thread::spawn(move || {
         let ua = ua();
-        let r = request(&Req { url: &url, method: "POST", ua: &ua, headers: "Content-Type: text/plain", body: body.as_bytes(),
+        let r = request(&Req { no_proxy: false, url: &url, method: "POST", ua: &ua, headers: "Content-Type: text/plain", body: body.as_bytes(),
                                timeout_ms: 15000, len: None }, &mut |_| true);
         done(r.err());
     });
