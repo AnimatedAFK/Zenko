@@ -26,6 +26,8 @@ pub enum Job {
     Llm { text: String, ctx: String, model: String, hist: Vec<Value> },
     /// web_job / quiz_start lambdas: "define:<word>", "translate:<code>:<src>:<Title>:<text>", "quiz_start:<topic>"
     Cmd { cmd: String, model: Option<String> },
+    /// nb_ask's job (nb_answer)
+    Nb(Box<crate::nbbrain::NbJob>),
 }
 
 #[derive(Clone, Debug)]
@@ -35,6 +37,7 @@ pub enum JobOut {
     Llm(String, String, String),
     Reply(Result<String, String>),
     Quiz(Result<(String, Vec<(String, String)>), String>),
+    Nb(Box<crate::nbbrain::NbJob>, crate::nbbrain::NbRes),
 }
 
 fn rand_pick(rng: &mut zenko_sound::mt::PyRandom, v: &[&str]) -> String {
@@ -47,6 +50,10 @@ impl Job {
         match self {
             Job::Web { kind, arg, unit, learn, model, intro } => JobOut::Web(web_worker(&kind, &arg, &unit, learn, model, intro)),
             Job::Llm { text, ctx, model, hist } => llm_worker(&text, &ctx, &model, hist),
+            Job::Nb(j) => {
+                let r = crate::nbbrain::nb_answer(&j);
+                JobOut::Nb(j, r)
+            }
             Job::Cmd { cmd, model } => {
                 if let Some(w) = cmd.strip_prefix("define:") {
                     return JobOut::Reply(lookup::define_word(w));
@@ -343,6 +350,7 @@ impl Companion {
     /// poll_llm / poll_web / web_job's done: a job's answer
     pub fn job_done(&mut self, now: f64, out: JobOut) {
         match out {
+            JobOut::Nb(j, r) => self.nb_finish(now, &j, r),
             JobOut::Web(r) => {
                 self.bstate.web_busy = false;
                 let (msg, err) = match r {
@@ -545,7 +553,7 @@ fn py_str_or(v: &Value, d: &str) -> String {
 }
 
 /// str(v) the way Python prints it
-fn py_text(v: &Value) -> String {
+pub(crate) fn py_text(v: &Value) -> String {
     match v {
         Value::String(s) => s.clone(),
         Value::Null => "None".into(),

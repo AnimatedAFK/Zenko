@@ -199,6 +199,17 @@ pub(super) fn step(x: &mut HubW, n: f64) {
         return;
     }
     let un = zenko_desktop::unix_now();
+    // nb_ask's answers: the asking book shows it (done), any open book's Zenko reads out its first sentence (fin)
+    let answers = crate::win::with_fox(|fox, _| std::mem::take(&mut fox.nb_done)).unwrap_or_default();
+    for (sid, txt, to_chat) in answers {
+        if let Some(p) = x.nb.as_mut().and_then(|n| n.book.as_mut()) {
+            if !to_chat && p.key == sid {
+                p.answer(&mut x.hub.ui, &txt, un);
+            } else {
+                p.teach_read(&mut x.hub.ui, &txt, un);
+            }
+        }
+    }
     let f = x.hub.ui.focus;
     let nb = x.nb.as_mut().unwrap();
     if f != nb.focus {
@@ -332,7 +343,7 @@ fn apply(x: &mut HubW, acts: Vec<Act>) {
                 crate::win::with_fox(move |fox, _| fox.cfg_set(&k, v));
             }
             Act::Ask(sid, q, mode) => {
-                let t = crate::win::with_fox(|fox, _| fox.nb_ask_chat(zenko_desktop::unix_now(), Some(sid), &q, &mode))
+                let t = crate::win::with_fox(|fox, _| fox.nb_ask(zenko_desktop::unix_now(), Some(sid), &q, &mode, false))
                     .unwrap_or_default();
                 if let Some(p) = x.nb.as_ref().and_then(|n| n.book.as_ref()) {
                     BookPage::set_text(&mut x.hub.ui, p.status, &t);

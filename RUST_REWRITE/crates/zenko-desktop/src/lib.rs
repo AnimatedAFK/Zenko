@@ -76,6 +76,7 @@ pub mod zblink;
 pub mod lookup;
 pub mod brain;
 pub mod brainflow;
+pub mod nbbrain;
 pub mod routes17;
 pub mod gym;
 pub mod books;
@@ -514,6 +515,8 @@ pub struct Companion {
     /// the smart brain's and web lookups' state, and the slow jobs waiting for a thread (brainflow.rs)
     pub bstate: brainflow::BrainState,
     pub jobs: Vec<brainflow::Job>,
+    /// nb_ask answers for the study book page: (sid, text, asked from chat)
+    pub nb_done: Vec<(String, String, bool)>,
     pub lock_eating: bool,
     pub esc_t: f64,
     pub rewards: rewards::Rewards,
@@ -604,6 +607,7 @@ impl Companion {
             zb: Default::default(),
             bstate: Default::default(),
             jobs: vec![],
+            nb_done: vec![],
             lock_eating: false,
             esc_t: 0.0,
             rewards: Default::default(),

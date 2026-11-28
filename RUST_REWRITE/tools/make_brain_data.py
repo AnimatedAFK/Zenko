@@ -8,8 +8,14 @@ os.environ.setdefault("APPDATA", tempfile.mkdtemp())
 import zenko as Z  # noqa: E402
 
 NAMES = ["BRAIN_PROMPT", "FOX_VOICE", "IB_RULE", "SHOT_READ", "VISION_FAMILIES", "VISION_PULL", "GEMINI_MODELS", "OPENAI_LIKE",
-         "ONLINE_PROVIDERS", "ONLINE_SIGNUP", "FALLBACK", "NO_BRAIN", "OLLAMA"]
+         "ONLINE_PROVIDERS", "ONLINE_SIGNUP", "FALLBACK", "NO_BRAIN", "OLLAMA",
+         # the study brain (nb_answer, ib_recheck, nb_compose)
+         "IB_NOTES", "COMMAND_TERMS", "SUBJECT_STYLE", "NB_MODE_PROMPT", "SUBJECT_QUERY", "SUBJECT_WIKI_HINT", "SYLLABUS_2027",
+         "IB_CHECK", "SUBJECT_MODELS"]
 d = {n: getattr(Z, n) for n in NAMES if hasattr(Z, n)}
+d["SUBJECT_SITES"] = {x[0]: list(x[6]) for x in Z.SUBJECT_DEFS}
+d["NOTE_COMMON"] = sorted(Z._NOTE_COMMON)
+d["COMMAND_TERM_ORDER"] = sorted(Z.COMMAND_TERMS, key=len, reverse=True)   # command_term's search order (stable sort)
 missing = [n for n in NAMES if not hasattr(Z, n)]
 out = os.path.join(os.path.dirname(__file__), "..", "crates", "zenko-desktop", "data", "brain.json")
 with open(out, "w", encoding="utf-8") as f:

@@ -2002,6 +2002,11 @@ impl BookPage {
             Self::set_text(ui, self.status, "");
         }
         self.hist_refresh(ui);
+        self.teach_read(ui, txt, now);
+    }
+
+    /// nb_ask's fin: she reads out the answer's first sentence on the board
+    pub fn teach_read(&mut self, ui: &mut Ui, txt: &str, now: f64) {
         let flat = txt.replace('\n', " ").replace("Kon! ", "");
         let first = fancy_regex::Regex::new(r"(?<=[.!?])\s").unwrap().split(&flat).next().and_then(|r| r.ok()).unwrap_or("").to_string();
         let secs = 9.0f64.min(2.5 + txt.chars().count() as f64 / 220.0);

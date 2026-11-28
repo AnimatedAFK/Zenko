@@ -364,3 +364,61 @@ fn brain_chat_matches_zenko_py() {
     zenko_desktop::set_fake_now(None);
     assert!(bad.is_empty(), "{} problems:\n{}", bad.len(), bad.join("\n"));
 }
+
+/// the study books' tutor: command_term, ib_notes_for, cards_from_text and nb_answer (notes + web summary, the
+/// subject model, the online brain re-checked on the PC, the calculator, French verbs)
+#[test]
+fn notebook_tutor_matches_zenko_py() {
+    use zenko_desktop::nbbrain::{self, NbJob};
+    let _l = web::test_lock();
+    let g = golden();
+    env(&g);
+    let base = s_(&g["base"]).to_string();
+    install();
+    zenko_desktop::set_fake_now(Some(1765443600.0 + 11.0 * 36.0));
+    let p = &g["nb_pure"];
+    let mut bad = vec![];
+    for c in p["command_term"].as_array().unwrap() {
+        let got = json!(nbbrain::command_term(s_(&c[0])));
+        if got != c[1] {
+            bad.push(format!("command_term {}: want {} got {got}", c[0], c[1]));
+        }
+    }
+    for c in p["ib_notes_for"].as_array().unwrap() {
+        let got = json!(nbbrain::ib_notes_for(c[0].as_str(), s_(&c[1]), 2.max(if s_(&c[1]).contains("multi-store") { 3 } else { 2 }))
+            .into_iter().map(|(a, b)| json!([a, b])).collect::<Vec<_>>());
+        if got != c[2] {
+            bad.push(format!("ib_notes_for {} {}: want {} got {got}", c[0], c[1], c[2]));
+        }
+    }
+    let names = json!({"bio": "Biology HL", "chem": "Chemistry HL"});
+    for c in p["cards"].as_array().unwrap() {
+        let subj = c[0].as_str().map(|s| s_(&names[s])).unwrap_or_else(|| "notes".into());
+        let got = json!(nbbrain::cards_from_text(s_(&c[1]), &subj).into_iter().map(|(q, a)| json!({"q": q, "a": a})).collect::<Vec<_>>());
+        if got != c[2] {
+            bad.push(format!("cards {}: want {} got {got}", c[1], c[2]));
+        }
+    }
+    brain::online_do(|o| {
+        o.gem_model = Some("gemini-flash-latest".into());
+        o.cool = 0.0;
+    });
+    for c in g["nb"].as_array().unwrap() {
+        ollama(c["ollama"].as_bool().unwrap(), &base);
+        brain::online_set(&json!({"online_on": c["online"], "online_provider": "gemini", "online_keys": {"gemini": "k1"}}));
+        arm(&c["log"]);
+        let j = NbJob {
+            sid: c["sid"].as_str().map(String::from), q: s_(&c["q"]).into(), mode: s_(&c["mode"]).into(), name: s_(&c["name"]).into(),
+            model: c["model"].as_str().map(String::from), web: c["web"].as_bool().unwrap(), hist: c["hist"].as_array().unwrap().clone(),
+            prof: s_(&c["prof"]).into(), subject_models: true, online_check: true, llm_model: String::new(), web_enabled: true, to_chat: false,
+        };
+        let got = res(nbbrain::nb_answer(&j), |(t, s)| json!([t, srcs(s)]));
+        let name = format!("nb {} {}", c["sid"], c["q"]);
+        if got != c["out"] {
+            bad.push(format!("{name}\n  want {}\n  got  {got}", c["out"]));
+        }
+        check_requests(&name, &mut bad);
+    }
+    zenko_desktop::set_fake_now(None);
+    assert!(bad.is_empty(), "{} differ:\n{}", bad.len(), bad.join("\n"));
+}

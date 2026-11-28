@@ -461,9 +461,51 @@ for i, (oll, onl, q) in enumerate(CONVO):
                       "tt": [[x["start"], x["mins"], x["task"], x["daily"], x["date"]] for x in app.tt],
                       "deadlines": [[d.get("title"), d.get("date"), d.get("time"), d.get("source")] for d in Z.load_deadlines()],
                       "hist": list(app.llm_hist)})
+
+# ---- the study books' tutor (nb_answer) and its helpers -----------------------------------------------------------
+g["nb_pure"] = {
+    "command_term": [[t, Z.command_term(t)] for t in ["Define osmosis", "explain why", "To what extent is it true", "Outline and evaluate",
+                                                      "describe the shape", "Show that x = 2", "calculated value?", "hello", "Discuss" + " x" * 50 + " evaluate"]],
+    "ib_notes_for": [[sid, q, Z.ib_notes_for(sid, q, n)] for sid, q, n in [
+        ("bio", "what is osmosis and water potential", 2), ("bio", "explain how enzymes work", 2), ("chem", "ionisation energy trend", 2),
+        ("psych", "multi-store model of memory", 3), (None, "hydrogen bonding in water", 2), ("math", "differentiation chain rule", 2),
+        ("bio", "replicate dna", 2), ("english", "zzz", 2)]],
+    "cards": [[sid, t, app.cards_from_text(t, None, sid)] for sid, t in [
+        ("bio", "Osmosis: the movement of water across a membrane. Diffusion is the net movement of particles from high to low concentration.\n"
+                "• Active transport - movement against the gradient using ATP\nThe mitochondrion is the site of aerobic respiration in cells."),
+        (None, "Photosynthesis makes glucose from carbon dioxide and water using light energy in the chloroplasts. It releases oxygen."),
+        ("chem", "Short.")]],
+}
+NB = [  # (sid, q, mode, model, web, hist, ollama, online)
+    ("bio", "what is osmosis", "explain", "llama3.2:3b", True, [], False, False),
+    ("bio", "explain how enzymes work", "explain", None, True, [], False, False),
+    ("bio", "define the active site of enzymes", "exam", "llama3.2:3b", True, [], True, False),
+    ("chem", "outline the trend in ionisation energy", "eli12", "llama3.2:3b", True, [], False, False),
+    ("math", "2^10 + 5 =", "explain", "llama3.2:3b", True, [], True, False),
+    ("french", "conjugate the verb parler", "explain", "llama3.2:3b", True, [], True, False),
+    ("psych", "evaluate the multi-store model of memory", "exam", "llama3.2:3b", False, [], False, False),
+    ("bio", "describe photosynthesis in plants", "explain", "llama3.2:3b", True, [], True, True),
+    (None, "what is a black hole", "explain", "llama3.2:3b", True, [], True, False),
+    ("english", "analyse the use of imagery", "eli12", "llama3.2:3b", True,
+     [{"q": "what is tone", "a": "Tone is the writer's attitude. " * 60, "mode": "explain", "t": 1}], True, False),
+    ("chem", "zzzz qqqq", "explain", "llama3.2:3b", False, [], False, False),
+]
+g["nb"] = []
+Z.threading = types.SimpleNamespace(**{k: getattr(threading, k) for k in dir(threading) if not k.startswith('__')})
+for sid, q, mode, model, web, hist, oll, onl in NB:
+    Z.OLLAMA = OLLAMA_ON if oll else OLLAMA_OFF
+    app.cfg["online_on"] = onl
+    Z.online_set(app.cfg)
+    take_log()
+    prof = app.user_profile_text()
+    r = ex(lambda: list(app.nb_answer(sid, q, mode, model, web, hist, prof)))
+    g["nb"].append({"sid": sid, "q": q, "mode": mode, "model": model, "web": web, "hist": hist, "ollama": oll, "online": onl,
+                    "prof": prof, "name": Z.subject_name(sid, app.life, False) if sid else "your subjects", "out": r, "log": take_log()})
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "golden", "brain.json"), "w", encoding="utf-8") as f:
     json.dump(g, f, ensure_ascii=False, indent=0)
 for c in g["calls"]:
     print(c["name"], "->", repr(c["out"])[:150])
+for c in g["nb"]:
+    print("nb", c["sid"], c["q"], "->", repr(c["out"])[:200])
 for c in g["chat"]:
     print(repr(c["q"]), "->", [x[2][:90] for x in c["out"]])

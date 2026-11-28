@@ -1,5 +1,5 @@
 {
-"base": "http://127.0.0.1:39589",
+"base": "http://127.0.0.1:34109",
 "pure": {
 "web_route": [
 [
@@ -756,7 +756,7 @@ null
 ],
 [
 "How volcanoes work",
-"http://127.0.0.1:39589/page/volcano1"
+"http://127.0.0.1:34109/page/volcano1"
 ]
 ]
 ]
@@ -776,7 +776,7 @@ null
 "q=how+do+volcanoes+work&kl=wt-wt",
 200,
 "text/html; charset=utf-8",
-"<html><body><div class=\"result results_links\"><a class=\"result__a\" href=\"//duckduckgo.com/l/?uddg=http%3A%2F%2F127.0.0.1%3A39589%2Fpage%2Fvolcano1&amp;rut=x\">How <b>volcanoes</b> work</a><a class=\"result__snippet\" href=\"x\">Volcanoes are openings in the crust where <b>magma</b> escapes, and they form at plate boundaries.</a></div><div class=\"result result--ad\"><a class=\"result__a\" href=\"http://ads.example/\">Buy lava lamps</a></div><div class=\"result\"><a href=\"http://localhost:39589/page/volcano2\" class=\"result__a\">Volcano facts</a><td class=\"result__snippet\">Shield and strato volcanoes differ in shape, lava and danger to people.</td></div><div class=\"result\"><a class=\"result__a\" href=\"https://www.youtube.com/watch?v=1\">Volcano video</a></div></body></html>"
+"<html><body><div class=\"result results_links\"><a class=\"result__a\" href=\"//duckduckgo.com/l/?uddg=http%3A%2F%2F127.0.0.1%3A34109%2Fpage%2Fvolcano1&amp;rut=x\">How <b>volcanoes</b> work</a><a class=\"result__snippet\" href=\"x\">Volcanoes are openings in the crust where <b>magma</b> escapes, and they form at plate boundaries.</a></div><div class=\"result result--ad\"><a class=\"result__a\" href=\"http://ads.example/\">Buy lava lamps</a></div><div class=\"result\"><a href=\"http://localhost:34109/page/volcano2\" class=\"result__a\">Volcano facts</a><td class=\"result__snippet\">Shield and strato volcanoes differ in shape, lava and danger to people.</td></div><div class=\"result\"><a class=\"result__a\" href=\"https://www.youtube.com/watch?v=1\">Volcano video</a></div></body></html>"
 ],
 [
 "GET",
@@ -810,7 +810,7 @@ null
 ],
 [
 "How volcanoes work",
-"http://127.0.0.1:39589/page/volcano1"
+"http://127.0.0.1:34109/page/volcano1"
 ]
 ]
 ]
@@ -830,7 +830,7 @@ null
 "q=volcano+eruptions&kl=wt-wt",
 200,
 "text/html; charset=utf-8",
-"<html><body><div class=\"result results_links\"><a class=\"result__a\" href=\"//duckduckgo.com/l/?uddg=http%3A%2F%2F127.0.0.1%3A39589%2Fpage%2Fvolcano1&amp;rut=x\">How <b>volcanoes</b> work</a><a class=\"result__snippet\" href=\"x\">Volcanoes are openings in the crust where <b>magma</b> escapes, and they form at plate boundaries.</a></div><div class=\"result result--ad\"><a class=\"result__a\" href=\"http://ads.example/\">Buy lava lamps</a></div><div class=\"result\"><a href=\"http://localhost:39589/page/volcano2\" class=\"result__a\">Volcano facts</a><td class=\"result__snippet\">Shield and strato volcanoes differ in shape, lava and danger to people.</td></div><div class=\"result\"><a class=\"result__a\" href=\"https://www.youtube.com/watch?v=1\">Volcano video</a></div></body></html>"
+"<html><body><div class=\"result results_links\"><a class=\"result__a\" href=\"//duckduckgo.com/l/?uddg=http%3A%2F%2F127.0.0.1%3A34109%2Fpage%2Fvolcano1&amp;rut=x\">How <b>volcanoes</b> work</a><a class=\"result__snippet\" href=\"x\">Volcanoes are openings in the crust where <b>magma</b> escapes, and they form at plate boundaries.</a></div><div class=\"result result--ad\"><a class=\"result__a\" href=\"http://ads.example/\">Buy lava lamps</a></div><div class=\"result\"><a href=\"http://localhost:34109/page/volcano2\" class=\"result__a\">Volcano facts</a><td class=\"result__snippet\">Shield and strato volcanoes differ in shape, lava and danger to people.</td></div><div class=\"result\"><a class=\"result__a\" href=\"https://www.youtube.com/watch?v=1\">Volcano video</a></div></body></html>"
 ],
 [
 "GET",
@@ -2193,7 +2193,7 @@ false,
 [
 "line",
 "Fox",
-"Kon! Yatta, I found it~\nA volcano is a rupture in the crust of a planetary-mass object. When the pressure from gases dissolved in the magma becomes too great, an eruption happens and lava flows out over the land. Volcanoes are openings in the crust where magma escapes, and they form at plate boundaries.\n\nSources:\n• Volcano - https://en.wikipedia.org/wiki/Volcano\n• How volcanoes work - http://127.0.0.1:39589/page/volcano1"
+"Kon! Yatta, I found it~\nA volcano is a rupture in the crust of a planetary-mass object. When the pressure from gases dissolved in the magma becomes too great, an eruption happens and lava flows out over the land. Volcanoes are openings in the crust where magma escapes, and they form at plate boundaries.\n\nSources:\n• Volcano - https://en.wikipedia.org/wiki/Volcano\n• How volcanoes work - http://127.0.0.1:34109/page/volcano1"
 ]
 ],
 "log": [
@@ -2211,7 +2211,7 @@ false,
 "q=volcano+eruptions&kl=wt-wt",
 200,
 "text/html; charset=utf-8",
-"<html><body><div class=\"result results_links\"><a class=\"result__a\" href=\"//duckduckgo.com/l/?uddg=http%3A%2F%2F127.0.0.1%3A39589%2Fpage%2Fvolcano1&amp;rut=x\">How <b>volcanoes</b> work</a><a class=\"result__snippet\" href=\"x\">Volcanoes are openings in the crust where <b>magma</b> escapes, and they form at plate boundaries.</a></div><div class=\"result result--ad\"><a class=\"result__a\" href=\"http://ads.example/\">Buy lava lamps</a></div><div class=\"result\"><a href=\"http://localhost:39589/page/volcano2\" class=\"result__a\">Volcano facts</a><td class=\"result__snippet\">Shield and strato volcanoes differ in shape, lava and danger to people.</td></div><div class=\"result\"><a class=\"result__a\" href=\"https://www.youtube.com/watch?v=1\">Volcano video</a></div></body></html>"
+"<html><body><div class=\"result results_links\"><a class=\"result__a\" href=\"//duckduckgo.com/l/?uddg=http%3A%2F%2F127.0.0.1%3A34109%2Fpage%2Fvolcano1&amp;rut=x\">How <b>volcanoes</b> work</a><a class=\"result__snippet\" href=\"x\">Volcanoes are openings in the crust where <b>magma</b> escapes, and they form at plate boundaries.</a></div><div class=\"result result--ad\"><a class=\"result__a\" href=\"http://ads.example/\">Buy lava lamps</a></div><div class=\"result\"><a href=\"http://localhost:34109/page/volcano2\" class=\"result__a\">Volcano facts</a><td class=\"result__snippet\">Shield and strato volcanoes differ in shape, lava and danger to people.</td></div><div class=\"result\"><a class=\"result__a\" href=\"https://www.youtube.com/watch?v=1\">Volcano video</a></div></body></html>"
 ],
 [
 "GET",
@@ -2257,7 +2257,7 @@ false,
 [
 "line",
 "Fox",
-"Kon! Yatta, I found it~\nA volcano is a rupture in the crust of a planetary-mass object. When the pressure from gases dissolved in the magma becomes too great, an eruption happens and lava flows out over the land. Volcanoes are openings in the crust where magma escapes, and they form at plate boundaries.\n\nSources:\n• Volcano - https://en.wikipedia.org/wiki/Volcano\n• How volcanoes work - http://127.0.0.1:39589/page/volcano1"
+"Kon! Yatta, I found it~\nA volcano is a rupture in the crust of a planetary-mass object. When the pressure from gases dissolved in the magma becomes too great, an eruption happens and lava flows out over the land. Volcanoes are openings in the crust where magma escapes, and they form at plate boundaries.\n\nSources:\n• Volcano - https://en.wikipedia.org/wiki/Volcano\n• How volcanoes work - http://127.0.0.1:34109/page/volcano1"
 ]
 ],
 "log": [
@@ -2275,7 +2275,7 @@ false,
 "q=volcano+eruptions&kl=wt-wt",
 200,
 "text/html; charset=utf-8",
-"<html><body><div class=\"result results_links\"><a class=\"result__a\" href=\"//duckduckgo.com/l/?uddg=http%3A%2F%2F127.0.0.1%3A39589%2Fpage%2Fvolcano1&amp;rut=x\">How <b>volcanoes</b> work</a><a class=\"result__snippet\" href=\"x\">Volcanoes are openings in the crust where <b>magma</b> escapes, and they form at plate boundaries.</a></div><div class=\"result result--ad\"><a class=\"result__a\" href=\"http://ads.example/\">Buy lava lamps</a></div><div class=\"result\"><a href=\"http://localhost:39589/page/volcano2\" class=\"result__a\">Volcano facts</a><td class=\"result__snippet\">Shield and strato volcanoes differ in shape, lava and danger to people.</td></div><div class=\"result\"><a class=\"result__a\" href=\"https://www.youtube.com/watch?v=1\">Volcano video</a></div></body></html>"
+"<html><body><div class=\"result results_links\"><a class=\"result__a\" href=\"//duckduckgo.com/l/?uddg=http%3A%2F%2F127.0.0.1%3A34109%2Fpage%2Fvolcano1&amp;rut=x\">How <b>volcanoes</b> work</a><a class=\"result__snippet\" href=\"x\">Volcanoes are openings in the crust where <b>magma</b> escapes, and they form at plate boundaries.</a></div><div class=\"result result--ad\"><a class=\"result__a\" href=\"http://ads.example/\">Buy lava lamps</a></div><div class=\"result\"><a href=\"http://localhost:34109/page/volcano2\" class=\"result__a\">Volcano facts</a><td class=\"result__snippet\">Shield and strato volcanoes differ in shape, lava and danger to people.</td></div><div class=\"result\"><a class=\"result__a\" href=\"https://www.youtube.com/watch?v=1\">Volcano video</a></div></body></html>"
 ],
 [
 "GET",
@@ -2326,7 +2326,7 @@ false,
 [
 "line",
 "Fox",
-"Uwaa~ I had to look that one up! Here's what I found, kon:\nA volcano is a rupture in the crust of a planetary-mass object. Volcanoes are openings in the crust where magma escapes, and they form at plate boundaries. Shield and strato volcanoes differ in shape, lava and danger to people.\n\nSources:\n• Volcano - https://en.wikipedia.org/wiki/Volcano\n• How volcanoes work - http://127.0.0.1:39589/page/volcano1"
+"Uwaa~ I had to look that one up! Here's what I found, kon:\nA volcano is a rupture in the crust of a planetary-mass object. Volcanoes are openings in the crust where magma escapes, and they form at plate boundaries. Shield and strato volcanoes differ in shape, lava and danger to people.\n\nSources:\n• Volcano - https://en.wikipedia.org/wiki/Volcano\n• How volcanoes work - http://127.0.0.1:34109/page/volcano1"
 ]
 ],
 "log": [
@@ -2344,7 +2344,7 @@ false,
 "q=what+makes+volcanoes+erupt+so+violently&kl=wt-wt",
 200,
 "text/html; charset=utf-8",
-"<html><body><div class=\"result results_links\"><a class=\"result__a\" href=\"//duckduckgo.com/l/?uddg=http%3A%2F%2F127.0.0.1%3A39589%2Fpage%2Fvolcano1&amp;rut=x\">How <b>volcanoes</b> work</a><a class=\"result__snippet\" href=\"x\">Volcanoes are openings in the crust where <b>magma</b> escapes, and they form at plate boundaries.</a></div><div class=\"result result--ad\"><a class=\"result__a\" href=\"http://ads.example/\">Buy lava lamps</a></div><div class=\"result\"><a href=\"http://localhost:39589/page/volcano2\" class=\"result__a\">Volcano facts</a><td class=\"result__snippet\">Shield and strato volcanoes differ in shape, lava and danger to people.</td></div><div class=\"result\"><a class=\"result__a\" href=\"https://www.youtube.com/watch?v=1\">Volcano video</a></div></body></html>"
+"<html><body><div class=\"result results_links\"><a class=\"result__a\" href=\"//duckduckgo.com/l/?uddg=http%3A%2F%2F127.0.0.1%3A34109%2Fpage%2Fvolcano1&amp;rut=x\">How <b>volcanoes</b> work</a><a class=\"result__snippet\" href=\"x\">Volcanoes are openings in the crust where <b>magma</b> escapes, and they form at plate boundaries.</a></div><div class=\"result result--ad\"><a class=\"result__a\" href=\"http://ads.example/\">Buy lava lamps</a></div><div class=\"result\"><a href=\"http://localhost:34109/page/volcano2\" class=\"result__a\">Volcano facts</a><td class=\"result__snippet\">Shield and strato volcanoes differ in shape, lava and danger to people.</td></div><div class=\"result\"><a class=\"result__a\" href=\"https://www.youtube.com/watch?v=1\">Volcano video</a></div></body></html>"
 ],
 [
 "GET",
@@ -2395,7 +2395,7 @@ false,
 [
 "line",
 "Fox",
-"Uwaa~ I had to look that one up! Here's what I found, kon:\nA volcano is a rupture in the crust of a planetary-mass object. Volcanoes are openings in the crust where magma escapes, and they form at plate boundaries. Shield and strato volcanoes differ in shape, lava and danger to people.\n\nSources:\n• Volcano - https://en.wikipedia.org/wiki/Volcano\n• How volcanoes work - http://127.0.0.1:39589/page/volcano1\n(Ehehe~ I looked this up earlier, so I remembered it!)"
+"Uwaa~ I had to look that one up! Here's what I found, kon:\nA volcano is a rupture in the crust of a planetary-mass object. Volcanoes are openings in the crust where magma escapes, and they form at plate boundaries. Shield and strato volcanoes differ in shape, lava and danger to people.\n\nSources:\n• Volcano - https://en.wikipedia.org/wiki/Volcano\n• How volcanoes work - http://127.0.0.1:34109/page/volcano1\n(Ehehe~ I looked this up earlier, so I remembered it!)"
 ]
 ],
 "log": [],
@@ -5041,6 +5041,829 @@ false,
 "content": "{\"action\": \"start_session\", \"args\": {\"task\": \"chemistry\", \"minutes\": 30}, \"reply\": \"\"}"
 }
 ]
+}
+],
+"nb_pure": {
+"command_term": [
+[
+"Define osmosis",
+"define"
+],
+[
+"explain why",
+"explain"
+],
+[
+"To what extent is it true",
+"to what extent"
+],
+[
+"Outline and evaluate",
+"evaluate"
+],
+[
+"describe the shape",
+"describe"
+],
+[
+"Show that x = 2",
+"show that"
+],
+[
+"calculated value?",
+""
+],
+[
+"hello",
+""
+],
+[
+"Discuss x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x evaluate",
+"discuss"
+]
+],
+"ib_notes_for": [
+[
+"bio",
+"what is osmosis and water potential",
+[
+[
+"Membranes and transport",
+"Fluid mosaic model: phospholipid bilayer with integral and peripheral proteins, cholesterol (regulates fluidity in animal cells), glycoproteins/glycolipids. Simple diffusion: small non-polar molecules down a concentration gradient. Facilitated diffusion: through channel proteins (e.g. aquaporins, gated ion channels) or carriers. Osmosis: net movement of water across a partially permeable membrane from lower to higher solute concentration (higher to lower water potential). Active transport uses ATP and pump proteins against the gradient (e.g. Na+/K+ pump: 3 Na+ out, 2 K+ in). Endocytosis/exocytosis use vesicles and rely on membrane fluidity."
+]
+]
+],
+[
+"bio",
+"explain how enzymes work",
+[
+[
+"Enzymes and metabolism",
+"Enzymes are globular proteins that speed up reactions by lowering activation energy. The substrate binds the active site (induced fit), forming an enzyme-substrate complex; specificity comes from shape and chemical properties. Rate rises with temperature (more collisions) up to an optimum, then falls as the enzyme denatures; each enzyme has an optimum pH; rate rises with substrate concentration until all active sites are saturated. Competitive inhibitors bind the active site (overcome by more substrate, Vmax unchanged); non-competitive inhibitors bind elsewhere (allosteric site) and change the shape (Vmax lowered). End-product inhibition: e.g. isoleucine inhibits threonine deaminase - negative feedback in a metabolic pathway."
+]
+]
+],
+[
+"chem",
+"ionisation energy trend",
+[
+[
+"Atomic structure and electron configuration",
+"Isotopes: same protons, different neutrons. Electrons fill orbitals by the Aufbau principle (1s 2s 2p 3s 3p 4s 3d...), Hund's rule and Pauli exclusion; exceptions Cr [Ar]3d5 4s1 and Cu [Ar]3d10 4s1. Hydrogen's emission spectrum: lines converge at higher energy; electrons falling to n = 1 give UV (Lyman), to n = 2 visible (Balmer). First ionisation energy rises across a period (more protons, same shielding) and falls down a group; dips at group 13 and 16 show subshells."
+]
+]
+],
+[
+"psych",
+"multi-store model of memory",
+[
+[
+"Cognitive approach: memory models",
+"Multi-store model (Atkinson and Shiffrin, 1968): sensory - short-term - long-term memory; rehearsal transfers. Glanzer and Cunitz (1966): the serial position effect (primacy from LTM, recency from STM; a 30 s delay removed recency). Working memory model (Baddeley and Hitch, 1974): central executive, phonological loop, visuospatial sketchpad, episodic buffer; supported by Landry and Bartling (2011) - articulatory suppression reduced recall."
+]
+]
+],
+[
+null,
+"hydrogen bonding in water",
+[
+[
+"Water and hydrogen bonding",
+"Water is polar (O is slightly negative, H slightly positive), so molecules form hydrogen bonds. Results: cohesion (surface tension; water pulled up xylem in continuous columns), adhesion (to cellulose walls - capillary action), an excellent solvent for polar/ionic substances (medium for metabolism, transport in blood/sap), high specific heat capacity (stable habitats and body temperature) and high latent heat of vaporisation (cooling by sweating/transpiration). Ice is less dense than liquid water, so it floats and insulates water below."
+]
+]
+],
+[
+"math",
+"differentiation chain rule",
+[
+[
+"Differentiation rules",
+"d/dx x^n = n x^(n-1); d/dx e^x = e^x; d/dx ln x = 1/x; d/dx sin x = cos x; d/dx cos x = -sin x. Chain rule: dy/dx = dy/du x du/dx. Product rule: (uv)' = u'v + uv'. Quotient rule: (u/v)' = (u'v - uv')/v^2. Tangent at x = a: y - f(a) = f'(a)(x - a); the normal has gradient -1/f'(a). Stationary points where f'(x) = 0; f''(x) > 0 minimum, < 0 maximum; points of inflexion where f''(x) = 0 and changes sign."
+]
+]
+],
+[
+"bio",
+"replicate dna",
+[
+[
+"Nucleic acids and DNA replication",
+"Nucleotides = phosphate + pentose sugar + base, linked by phosphodiester bonds into a sugar-phosphate backbone. DNA is a double helix of antiparallel strands with complementary base pairing (A-T, C-G, H-bonds); RNA is single-stranded with ribose and uracil. Replication is semi-conservative: helicase unwinds and breaks H-bonds; DNA polymerase III adds nucleotides 5' to 3' (leading strand continuous, lagging strand as Okazaki fragments joined by ligase); primase lays RNA primers, DNA polymerase I replaces them. PCR copies DNA (denature ~95 C, anneal primers ~55 C, extend ~72 C with Taq polymerase); gel electrophoresis separates fragments by size (DNA profiling)."
+]
+]
+],
+[
+"english",
+"zzz",
+[]
+]
+],
+"cards": [
+[
+"bio",
+"Osmosis: the movement of water across a membrane. Diffusion is the net movement of particles from high to low concentration.\n• Active transport - movement against the gradient using ATP\nThe mitochondrion is the site of aerobic respiration in cells.",
+[
+{
+"q": "What is osmosis?",
+"a": "the movement of water across a membrane"
+},
+{
+"q": "What is diffusion?",
+"a": "net movement of particles from high to low concentration"
+},
+{
+"q": "What is active transport?",
+"a": "movement against the gradient using ATP"
+},
+{
+"q": "What is the mitochondrion?",
+"a": "site of aerobic respiration in cells"
+},
+{
+"q": "Fill the blank: Diffusion is the net movement of particles from high to low concentration. • _____ transport - movement against the gradient using ATP The mitochondrion is the site of aerobic respiration in cells.",
+"a": "Active"
+}
+]
+],
+[
+null,
+"Photosynthesis makes glucose from carbon dioxide and water using light energy in the chloroplasts. It releases oxygen.",
+[
+{
+"q": "Fill the blank: _____ makes glucose from carbon dioxide and water using light energy in the chloroplasts.",
+"a": "Photosynthesis"
+}
+]
+],
+[
+"chem",
+"Short.",
+[]
+]
+]
+},
+"nb": [
+{
+"sid": "bio",
+"q": "what is osmosis",
+"mode": "explain",
+"model": "llama3.2:3b",
+"web": true,
+"hist": [],
+"ollama": false,
+"online": false,
+"prof": "",
+"name": "Biology HL",
+"out": [
+"ok",
+[
+"Kon! From my IB notes (Membranes and transport):\nFluid mosaic model: phospholipid bilayer with integral and peripheral proteins, cholesterol (regulates fluidity in animal cells), glycoproteins/glycolipids. Simple diffusion: small non-polar molecules down a concentration gradient. Facilitated diffusion: through channel proteins (e.g. aquaporins, gated ion channels) or carriers. Osmosis: net movement of water across a partially permeable membrane from lower to higher solute concentration (higher to lower water potential). Active transport uses ATP and pump proteins against the gradient (e.g. Na+/K+ pump: 3 Na+ out, 2 K+ in). Endocytosis/exocytosis use vesicles and rely on membrane fluidity.\n\nFrom the web:\nOsmosis Biology is a well known topic. Ib Biology What Is Osmosis is a thing people study a lot in school.\n\nExam tip: use the exact IB terms, and link every point to the question.\n\n(For full tutor-style answers, turn on the free smart brain: Settings > Smart brain setup. It stays on your PC.)",
+[
+[
+"Osmosis Biology (Wikipedia)",
+"https://en.wikipedia.org/wiki/Osmosis_Biology"
+]
+]
+]
+],
+"log": [
+[
+"POST",
+"/ddg_html",
+"q=IB+Biology+what+is+osmosis&kl=wt-wt",
+200,
+"text/html",
+"<html><body></body></html>"
+],
+[
+"GET",
+"/bing?q=IB%20Biology%20what%20is%20osmosis&setlang=en",
+"",
+200,
+"text/html",
+"<html></html>"
+],
+[
+"GET",
+"/wiki_api?action=query&list=search&srsearch=IB%20Biology%20what%20is%20osmosis&srlimit=8&format=json",
+"",
+200,
+"application/json",
+"{\"query\": {\"search\": [{\"title\": \"Ib Biology What Is Osmosis\", \"snippet\": \"<span>Ib Biology What Is Osmosis</span> is a thing people study a lot in school\"}]}}"
+],
+[
+"GET",
+"/wiki_api?action=query&list=search&srsearch=osmosis%20biology&srlimit=1&format=json",
+"",
+200,
+"application/json",
+"{\"query\": {\"search\": [{\"title\": \"Osmosis Biology\", \"snippet\": \"<span>Osmosis Biology</span> is a thing people study a lot in school\"}]}}"
+],
+[
+"GET",
+"/wiki_sum/Osmosis_Biology",
+"",
+200,
+"application/json",
+"{\"type\": \"standard\", \"title\": \"Osmosis Biology\", \"extract\": \"Osmosis Biology is a well known topic. It has a long history! People have written about it for centuries. More facts follow here.\", \"content_urls\": {\"desktop\": {\"page\": \"https://en.wikipedia.org/wiki/Osmosis_Biology\"}}}"
+]
+]
+},
+{
+"sid": "bio",
+"q": "explain how enzymes work",
+"mode": "explain",
+"model": null,
+"web": true,
+"hist": [],
+"ollama": false,
+"online": false,
+"prof": "",
+"name": "Biology HL",
+"out": [
+"ok",
+[
+"Kon! From my IB notes (Enzymes and metabolism):\nEnzymes are globular proteins that speed up reactions by lowering activation energy. The substrate binds the active site (induced fit), forming an enzyme-substrate complex; specificity comes from shape and chemical properties. Rate rises with temperature (more collisions) up to an optimum, then falls as the enzyme denatures; each enzyme has an optimum pH; rate rises with substrate concentration until all active sites are saturated. Competitive inhibitors bind the active site (overcome by more substrate, Vmax unchanged); non-competitive inhibitors bind elsewhere (allosteric site) and change the shape (Vmax lowered). End-product inhibition: e.g. isoleucine inhibits threonine deaminase - negative feedback in a metabolic pathway.\n\nFrom the web:\nEnzymes Work Biology is a well known topic. Ib Biology How Enzymes Work is a thing people study a lot in school.\n\nExam tip: Explain: give a detailed account including reasons or causes - use 'because', 'therefore', 'this leads to'.",
+[
+[
+"Enzymes Work Biology (Wikipedia)",
+"https://en.wikipedia.org/wiki/Enzymes_Work_Biology"
+]
+]
+]
+],
+"log": [
+[
+"POST",
+"/ddg_html",
+"q=IB+Biology+how+enzymes+work&kl=wt-wt",
+200,
+"text/html",
+"<html><body></body></html>"
+],
+[
+"GET",
+"/bing?q=IB%20Biology%20how%20enzymes%20work&setlang=en",
+"",
+200,
+"text/html",
+"<html></html>"
+],
+[
+"GET",
+"/wiki_api?action=query&list=search&srsearch=IB%20Biology%20how%20enzymes%20work&srlimit=8&format=json",
+"",
+200,
+"application/json",
+"{\"query\": {\"search\": [{\"title\": \"Ib Biology How Enzymes Work\", \"snippet\": \"<span>Ib Biology How Enzymes Work</span> is a thing people study a lot in school\"}]}}"
+],
+[
+"GET",
+"/wiki_api?action=query&list=search&srsearch=enzymes%20work%20biology&srlimit=1&format=json",
+"",
+200,
+"application/json",
+"{\"query\": {\"search\": [{\"title\": \"Enzymes Work Biology\", \"snippet\": \"<span>Enzymes Work Biology</span> is a thing people study a lot in school\"}]}}"
+],
+[
+"GET",
+"/wiki_sum/Enzymes_Work_Biology",
+"",
+200,
+"application/json",
+"{\"type\": \"standard\", \"title\": \"Enzymes Work Biology\", \"extract\": \"Enzymes Work Biology is a well known topic. It has a long history! People have written about it for centuries. More facts follow here.\", \"content_urls\": {\"desktop\": {\"page\": \"https://en.wikipedia.org/wiki/Enzymes_Work_Biology\"}}}"
+]
+]
+},
+{
+"sid": "bio",
+"q": "define the active site of enzymes",
+"mode": "exam",
+"model": "llama3.2:3b",
+"web": true,
+"hist": [],
+"ollama": true,
+"online": false,
+"prof": "",
+"name": "Biology HL",
+"out": [
+"ok",
+[
+"{\"action\": \"chat\", \"args\": {}, \"reply\": \"Kon kon~ (define the active site of enzy)\"}",
+[
+[
+"The Active Site Of Enzymes Biology (Wikipedia)",
+"https://en.wikipedia.org/wiki/The_Active_Site_Of_Enzymes_Biology"
+]
+]
+]
+],
+"log": [
+[
+"POST",
+"/ddg_html",
+"q=IB+Biology+the+active+site+of+enzymes&kl=wt-wt",
+200,
+"text/html",
+"<html><body></body></html>"
+],
+[
+"GET",
+"/bing?q=IB%20Biology%20the%20active%20site%20of%20enzymes&setlang=en",
+"",
+200,
+"text/html",
+"<html></html>"
+],
+[
+"GET",
+"/wiki_api?action=query&list=search&srsearch=IB%20Biology%20the%20active%20site%20of%20enzymes&srlimit=8&format=json",
+"",
+200,
+"application/json",
+"{\"query\": {\"search\": [{\"title\": \"Ib Biology The Active Site Of Enzymes\", \"snippet\": \"<span>Ib Biology The Active Site Of Enzymes</span> is a thing people study a lot in school\"}]}}"
+],
+[
+"GET",
+"/wiki_api?action=query&list=search&srsearch=the%20active%20site%20of%20enzymes%20biology&srlimit=1&format=json",
+"",
+200,
+"application/json",
+"{\"query\": {\"search\": [{\"title\": \"The Active Site Of Enzymes Biology\", \"snippet\": \"<span>The Active Site Of Enzymes Biology</span> is a thing people study a lot in school\"}]}}"
+],
+[
+"GET",
+"/wiki_sum/The_Active_Site_Of_Enzymes_Biology",
+"",
+200,
+"application/json",
+"{\"type\": \"standard\", \"title\": \"The Active Site Of Enzymes Biology\", \"extract\": \"The Active Site Of Enzymes Biology is a well known topic. It has a long history! People have written about it for centuries. More facts follow here.\", \"content_urls\": {\"desktop\": {\"page\": \"https://en.wikipedia.org/wiki/The_Active_Site_Of_Enzymes_Biology\"}}}"
+],
+[
+"GET",
+"/ollama/api/tags",
+"",
+200,
+"application/json",
+"{\"models\": [{\"name\": \"llama3.2:3b\"}, {\"name\": \"qwen2.5vl:3b\"}, {\"name\": \"nomic-embed-text:latest\"}]}"
+],
+[
+"POST",
+"/ollama/api/chat",
+"{\"model\": \"llama3.2:3b\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"You are Zenko, a kind fox-girl study buddy and an expert IB Diploma Programme Biology HL teacher and examiner. Stay focused on Biology HL: answer from that subject's point of view at IB DP level, using the current IB syllabus. Use precise IB Biology terminology (as in the current IB DP Biology guide), structure-function links, and mark-scheme style points. Mention named examples the IB expects where relevant. Write a model top-band IB exam answer. First line: the command term and what it requires (and likely marks). Then the model answer. Then 'Mark points:' as a bullet list of the separate creditable points. Under 340 words. Be accurate; if you are not sure about a fact, say so. Format with clear Markdown (short headings, **bold** key terms, lists, a table if it helps, maths as LaTeX in $...$). You may start with one short 'kon!' but keep the rest clear.  The student sits their exams in May 2027. Course: IB Biology guide (first assessment 2025, valid for 2027), HL. Themes A Unity and diversity, B Form and function, C Interaction and interdependence, D Continuity and change; levels of organisation molecules, cells, organisms, ecosystems; topics are coded like A1.1 Water, B2.1 Membranes, C1.2 Cell respiration, D3.3 Homeostasis. Assessment HL: Paper 1 (1A multiple choice + 1B data questions), Paper 2 (data, short answer, extended response), Scientific investigation (IA) 20%. Use the new guide's terms, not the old 2016 topic numbers. The question uses the IB command term 'define': Define: give the precise meaning (1-2 marks). One accurate sentence with the key term, no examples needed.\\n\\nTerminology rule: whenever you explain, define or answer anything academic, use ONLY IB Diploma Programme terminology: the exact key terms, definitions, notation and command terms of the current IB subject guides and markschemes (first assessment 2027), the way an IB examiner expects them. Do not use AP, A-level, GCSE or other curriculum wording where the IB uses different terms. You may format with Markdown (headings, **bold** key terms, lists, tables) and write maths as LaTeX between $...$.\"}, {\"role\": \"user\", \"content\": \"define the active site of enzymes\\n\\nReference material (may be incomplete; correct it if wrong):\\n[IB notes: Enzymes and metabolism] Enzymes are globular proteins that speed up reactions by lowering activation energy. The substrate binds the active site (induced fit), forming an enzyme-substrate complex; specificity comes from shape and chemical properties. Rate rises with temperature (more collisions) up to an optimum, then falls as the enzyme denatures; each enzyme has an optimum pH; rate rises with substrate concentration until all active sites are saturated. Competitive inhibitors bind the active site (overcome by more substrate, Vmax unchanged); non-competitive inhibitors bind elsewhere (allosteric site) and change the shape (Vmax lowered). End-product inhibition: e.g. isoleucine inhibits threonine deaminase - negative feedback in a metabolic pathway.\\n\\n[1] The Active Site Of Enzymes Biology (Wikipedia)\\nThe Active Site Of Enzymes Biology is a well known topic. It has a long history! People have written about it for centuries. More facts follow here.\\n\\n[2] search results (Wikipedia)\\nIb Biology The Active Site Of Enzymes is a thing people study a lot in school.\"}], \"options\": {\"temperature\": 0.3, \"num_predict\": 900}}",
+200,
+"application/json",
+"{\"message\": {\"role\": \"assistant\", \"content\": \"{\\\"action\\\": \\\"chat\\\", \\\"args\\\": {}, \\\"reply\\\": \\\"Kon kon~ (define the active site of enzy)\\\"}\"}}"
+]
+]
+},
+{
+"sid": "chem",
+"q": "outline the trend in ionisation energy",
+"mode": "eli12",
+"model": "llama3.2:3b",
+"web": true,
+"hist": [],
+"ollama": false,
+"online": false,
+"prof": "",
+"name": "Chemistry HL",
+"out": [
+"ok",
+[
+"Kon! In simple words~\nOutline The Trend In Ionisation Energy is a well known topic. It has a long history! People have written about it for centuries. More facts follow here.\n\nIn IB words: Isotopes: same protons, different neutrons.\n\n(For full tutor-style answers, turn on the free smart brain: Settings > Smart brain setup. It stays on your PC.)",
+[
+[
+"Outline The Trend In Ionisation Energy (Simple Wikipedia)",
+"https://en.wikipedia.org/wiki/Outline_The_Trend_In_Ionisation_Energy"
+],
+[
+"Outline The Trend In Ionisation Energy Chemistry (Wikipedia)",
+"https://en.wikipedia.org/wiki/Outline_The_Trend_In_Ionisation_Energy_Chemistry"
+]
+]
+]
+],
+"log": [
+[
+"POST",
+"/ddg_html",
+"q=IB+Chemistry+outline+the+trend+in+ionisation+energy&kl=wt-wt",
+200,
+"text/html",
+"<html><body></body></html>"
+],
+[
+"GET",
+"/bing?q=IB%20Chemistry%20outline%20the%20trend%20in%20ionisation%20energy&setlang=en",
+"",
+200,
+"text/html",
+"<html></html>"
+],
+[
+"GET",
+"/wiki_api?action=query&list=search&srsearch=IB%20Chemistry%20outline%20the%20trend%20in%20ionisation%20energy&srlimit=8&format=json",
+"",
+200,
+"application/json",
+"{\"query\": {\"search\": [{\"title\": \"Ib Chemistry Outline The Trend In Ionisation Energy\", \"snippet\": \"<span>Ib Chemistry Outline The Trend In Ionisation Energy</span> is a thing people study a lot in school\"}]}}"
+],
+[
+"GET",
+"/wiki_api?action=query&list=search&srsearch=outline%20the%20trend%20in%20ionisation%20energy%20chemistry&srlimit=1&format=json",
+"",
+200,
+"application/json",
+"{\"query\": {\"search\": [{\"title\": \"Outline The Trend In Ionisation Energy Chemistry\", \"snippet\": \"<span>Outline The Trend In Ionisation Energy Chemistry</span> is a thing people study a lot in school\"}]}}"
+],
+[
+"GET",
+"/wiki_sum/Outline_The_Trend_In_Ionisation_Energy_Chemistry",
+"",
+200,
+"application/json",
+"{\"type\": \"standard\", \"title\": \"Outline The Trend In Ionisation Energy Chemistry\", \"extract\": \"Outline The Trend In Ionisation Energy Chemistry is a well known topic. It has a long history! People have written about it for centuries. More facts follow here.\", \"content_urls\": {\"desktop\": {\"page\": \"https://en.wikipedia.org/wiki/Outline_The_Trend_In_Ionisation_Energy_Chemistry\"}}}"
+],
+[
+"GET",
+"/wiki_api?action=query&list=search&srsearch=outline%20the%20trend%20in%20ionisation%20energy&srlimit=1&format=json",
+"",
+200,
+"application/json",
+"{\"query\": {\"search\": [{\"title\": \"Outline The Trend In Ionisation Energy\", \"snippet\": \"<span>Outline The Trend In Ionisation Energy</span> is a thing people study a lot in school\"}]}}"
+],
+[
+"GET",
+"/wiki_sum/Outline_The_Trend_In_Ionisation_Energy",
+"",
+200,
+"application/json",
+"{\"type\": \"standard\", \"title\": \"Outline The Trend In Ionisation Energy\", \"extract\": \"Outline The Trend In Ionisation Energy is a well known topic. It has a long history! People have written about it for centuries. More facts follow here.\", \"content_urls\": {\"desktop\": {\"page\": \"https://en.wikipedia.org/wiki/Outline_The_Trend_In_Ionisation_Energy\"}}}"
+]
+]
+},
+{
+"sid": "math",
+"q": "2^10 + 5 =",
+"mode": "explain",
+"model": "llama3.2:3b",
+"web": true,
+"hist": [],
+"ollama": true,
+"online": false,
+"prof": "",
+"name": "Math AA SL",
+"out": [
+"ok",
+[
+"Kon! 2^10 + 5 = 1,029\n(Paper 1 = no calculator, so practise the working by hand too~)",
+[]
+]
+],
+"log": []
+},
+{
+"sid": "french",
+"q": "conjugate the verb parler",
+"mode": "explain",
+"model": "llama3.2:3b",
+"web": true,
+"hist": [],
+"ollama": true,
+"online": false,
+"prof": "",
+"name": "French ab initio SL",
+"out": [
+"ok",
+[
+"parler (conjugated with avoir)\nPrésent: je parle, tu parles, il/elle/on parle, nous parlons, vous parlez, ils/elles parlent\nPassé composé: j'ai parlé, tu as parlé, il/elle/on a parlé, nous avons parlé, vous avez parlé, ils/elles ont parlé\nImparfait: je parlais, tu parlais, il/elle/on parlait, nous parlions, vous parliez, ils/elles parlaient\nFutur simple: je parlerai, tu parleras, il/elle/on parlera, nous parlerons, vous parlerez, ils/elles parleront\nFutur proche: je vais parler, nous allons parler",
+[]
+]
+],
+"log": []
+},
+{
+"sid": "psych",
+"q": "evaluate the multi-store model of memory",
+"mode": "exam",
+"model": "llama3.2:3b",
+"web": false,
+"hist": [],
+"ollama": false,
+"online": false,
+"prof": "",
+"name": "Psychology SL",
+"out": [
+"ok",
+[
+"Command term - Evaluate: weigh strengths and limitations (assess implications), then judge.\n\nMark points:\n• Multi-store model (Atkinson and Shiffrin, 1968): sensory - short-term - long-term memory;\n• Glanzer and Cunitz (1966): the serial position effect (primacy from LTM, recency from STM;\n• a 30 s delay removed recency).\n• Working memory model (Baddeley and Hitch, 1974): central executive, phonological loop, visuospatial sketchpad, episodic buffer;\n\n(For full tutor-style answers, turn on the free smart brain: Settings > Smart brain setup. It stays on your PC.)",
+[]
+]
+],
+"log": []
+},
+{
+"sid": "bio",
+"q": "describe photosynthesis in plants",
+"mode": "explain",
+"model": "llama3.2:3b",
+"web": true,
+"hist": [],
+"ollama": true,
+"online": true,
+"prof": "",
+"name": "Biology HL",
+"out": [
+"ok",
+[
+"{\"action\": \"chat\", \"args\": {}, \"reply\": \"Kon kon~ (Student's question:\\ndescribe p)\"}\n\n(found online by gemini-flash-latest, checked for IB DP terms by llama3.2:3b on your PC)",
+[
+[
+"A",
+"https://a.example"
+],
+[
+"Describe Photosynthesis In Plants Biology (Wikipedia)",
+"https://en.wikipedia.org/wiki/Describe_Photosynthesis_In_Plants_Biology"
+]
+]
+]
+],
+"log": [
+[
+"POST",
+"/ddg_html",
+"q=IB+Biology+describe+photosynthesis+in+plants&kl=wt-wt",
+200,
+"text/html",
+"<html><body></body></html>"
+],
+[
+"GET",
+"/bing?q=IB%20Biology%20describe%20photosynthesis%20in%20plants&setlang=en",
+"",
+200,
+"text/html",
+"<html></html>"
+],
+[
+"GET",
+"/wiki_api?action=query&list=search&srsearch=IB%20Biology%20describe%20photosynthesis%20in%20plants&srlimit=8&format=json",
+"",
+200,
+"application/json",
+"{\"query\": {\"search\": [{\"title\": \"Ib Biology Describe Photosynthesis In Plants\", \"snippet\": \"<span>Ib Biology Describe Photosynthesis In Plants</span> is a thing people study a lot in school\"}]}}"
+],
+[
+"GET",
+"/wiki_api?action=query&list=search&srsearch=describe%20photosynthesis%20in%20plants%20biology&srlimit=1&format=json",
+"",
+200,
+"application/json",
+"{\"query\": {\"search\": [{\"title\": \"Describe Photosynthesis In Plants Biology\", \"snippet\": \"<span>Describe Photosynthesis In Plants Biology</span> is a thing people study a lot in school\"}]}}"
+],
+[
+"GET",
+"/wiki_sum/Describe_Photosynthesis_In_Plants_Biology",
+"",
+200,
+"application/json",
+"{\"type\": \"standard\", \"title\": \"Describe Photosynthesis In Plants Biology\", \"extract\": \"Describe Photosynthesis In Plants Biology is a well known topic. It has a long history! People have written about it for centuries. More facts follow here.\", \"content_urls\": {\"desktop\": {\"page\": \"https://en.wikipedia.org/wiki/Describe_Photosynthesis_In_Plants_Biology\"}}}"
+],
+[
+"GET",
+"/ollama/api/tags",
+"",
+200,
+"application/json",
+"{\"models\": [{\"name\": \"llama3.2:3b\"}, {\"name\": \"qwen2.5vl:3b\"}, {\"name\": \"nomic-embed-text:latest\"}]}"
+],
+[
+"POST",
+"/gemini/v1beta/models/gemini-flash-latest:generateContent",
+"{\"contents\": [{\"role\": \"user\", \"parts\": [{\"text\": \"describe photosynthesis in plants\\n\\nReference material (may be incomplete; correct it if wrong):\\n[IB notes: Photosynthesis] Photosynthesis makes carbohydrates from CO2 and water using light energy. Light-dependent reactions (thylakoids): chlorophyll in photosystems absorbs light (red and blue; green is reflected), electrons are excited; photolysis of water releases O2 and replaces electrons; the electron transport chain pumps H+ and ATP is made by chemiosmosis (photophosphorylation); NADP is reduced. Light-independent reactions / Calvin cycle (stroma): RuBisCO fixes CO2 to RuBP; glycerate-3-phosphate is reduced to triose phosphate using ATP and reduced NADP; RuBP is regenerated. Limiting factors: light intensity, CO2 concentration, temperature. Chromatography separates pigments (Rf = distance spot / distance solvent).\\n\\n[1] Describe Photosynthesis In Plants Biology (Wikipedia)\\nDescribe Photosynthesis In Plants Biology is a well known topic. It has a long history! People have written about it for centuries. More facts follow here.\\n\\n[2] search results (Wikipedia)\\nIb Biology Describe Photosynthesis In Plants is a thing people study a lot in school.\"}]}], \"generationConfig\": {\"temperature\": 0.3, \"maxOutputTokens\": 1400}, \"system_instruction\": {\"parts\": [{\"text\": \"You are Zenko, a kind fox-girl study buddy and an expert IB Diploma Programme Biology HL teacher and examiner. Stay focused on Biology HL: answer from that subject's point of view at IB DP level, using the current IB syllabus. Use precise IB Biology terminology (as in the current IB DP Biology guide), structure-function links, and mark-scheme style points. Mention named examples the IB expects where relevant. Explain clearly and correctly. Use short paragraphs or numbered steps. Then write 'Key points:' with 3-6 bullet points an IB examiner would credit, and finish with one line starting 'Exam tip:'. Under 320 words. Be accurate; if you are not sure about a fact, say so. Format with clear Markdown (short headings, **bold** key terms, lists, a table if it helps, maths as LaTeX in $...$). You may start with one short 'kon!' but keep the rest clear.  The student sits their exams in May 2027. Course: IB Biology guide (first assessment 2025, valid for 2027), HL. Themes A Unity and diversity, B Form and function, C Interaction and interdependence, D Continuity and change; levels of organisation molecules, cells, organisms, ecosystems; topics are coded like A1.1 Water, B2.1 Membranes, C1.2 Cell respiration, D3.3 Homeostasis. Assessment HL: Paper 1 (1A multiple choice + 1B data questions), Paper 2 (data, short answer, extended response), Scientific investigation (IA) 20%. Use the new guide's terms, not the old 2016 topic numbers. The question uses the IB command term 'describe': Describe: give a detailed account - what it is / what happens, step by step. No 'why' needed.\\n\\nTerminology rule: whenever you explain, define or answer anything academic, use ONLY IB Diploma Programme terminology: the exact key terms, definitions, notation and command terms of the current IB subject guides and markschemes (first assessment 2027), the way an IB examiner expects them. Do not use AP, A-level, GCSE or other curriculum wording where the IB uses different terms. You may format with Markdown (headings, **bold** key terms, lists, tables) and write maths as LaTeX between $...$.\"}]}, \"tools\": [{\"google_search\": {}}]}",
+200,
+"application/json",
+"{\"candidates\": [{\"content\": {\"parts\": [{\"text\": \"{\\\"action\\\": \\\"chat\\\", \\\"args\\\": {}, \\\"reply\\\": \\\"Online kon~ (describe photosynthesis in pla)\\\"}\"}]}, \"groundingMetadata\": {\"groundingChunks\": [{\"web\": {\"uri\": \"https://a.example\", \"title\": \"A\"}}]}}]}"
+],
+[
+"GET",
+"/ollama/api/tags",
+"",
+200,
+"application/json",
+"{\"models\": [{\"name\": \"llama3.2:3b\"}, {\"name\": \"qwen2.5vl:3b\"}, {\"name\": \"nomic-embed-text:latest\"}]}"
+],
+[
+"POST",
+"/ollama/api/chat",
+"{\"model\": \"llama3.2:3b\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"You are a strict IB Diploma Programme Biology HL examiner (first assessment 2027). Below is a draft answer to a student's question that another tutor found online. Rewrite it so that it: uses correct IB DP terminology and command terms, matches the current IB syllabus content (IB Biology guide (first assessment 2025, valid for 2027), HL. Themes A Unity and diversity, B Form and function, C Interaction and interdependence, D Continuity and change; levels of organisation molecules, cells, organisms, ecosystems; topics are coded like A1.1 Water, B2.1 Membranes, C1.2 Cell respiration, D3.3 Homeostasis. Assessment HL: Paper 1 (1A multiple choice + 1B data questions), Paper 2 (data, short answer, extended response), Scientific investigation (IA) 20%. Use the new guide's terms, not the old 2016 topic numbers.), removes anything beyond or outside the syllabus, fixes any factual or calculation mistakes, and keeps the useful steps. Keep it about the same length or shorter. Keep or improve the Markdown formatting (headings, **bold** key terms, lists, LaTeX maths). Output ONLY the final answer for the student.\\n\\nTerminology rule: whenever you explain, define or answer anything academic, use ONLY IB Diploma Programme terminology: the exact key terms, definitions, notation and command terms of the current IB subject guides and markschemes (first assessment 2027), the way an IB examiner expects them. Do not use AP, A-level, GCSE or other curriculum wording where the IB uses different terms. You may format with Markdown (headings, **bold** key terms, lists, tables) and write maths as LaTeX between $...$.\"}, {\"role\": \"user\", \"content\": \"Student's question:\\ndescribe photosynthesis in plants\\n\\nDraft answer:\\n{\\\"action\\\": \\\"chat\\\", \\\"args\\\": {}, \\\"reply\\\": \\\"Online kon~ (describe photosynthesis in pla)\\\"}\"}], \"options\": {\"temperature\": 0.2, \"num_predict\": 1000}}",
+200,
+"application/json",
+"{\"message\": {\"role\": \"assistant\", \"content\": \"{\\\"action\\\": \\\"chat\\\", \\\"args\\\": {}, \\\"reply\\\": \\\"Kon kon~ (Student's question:\\\\ndescribe p)\\\"}\"}}"
+]
+]
+},
+{
+"sid": null,
+"q": "what is a black hole",
+"mode": "explain",
+"model": "llama3.2:3b",
+"web": true,
+"hist": [],
+"ollama": true,
+"online": false,
+"prof": "",
+"name": "your subjects",
+"out": [
+"ok",
+[
+"{\"action\": \"chat\", \"args\": {}, \"reply\": \"Kon kon~ (what is a black hole\\n\\nReferenc)\"}",
+[
+[
+"Black Hole (Wikipedia)",
+"https://en.wikipedia.org/wiki/Black_Hole"
+]
+]
+]
+],
+"log": [
+[
+"GET",
+"/ddg_api?q=what%20is%20a%20black%20hole&format=json&no_html=1&skip_disambig=1&t=zenko",
+"",
+200,
+"application/json",
+"{\"Heading\": \"\", \"Answer\": \"\"}"
+],
+[
+"POST",
+"/ddg_html",
+"q=what+is+a+black+hole&kl=wt-wt",
+200,
+"text/html",
+"<html><body></body></html>"
+],
+[
+"GET",
+"/bing?q=what%20is%20a%20black%20hole&setlang=en",
+"",
+200,
+"text/html",
+"<html></html>"
+],
+[
+"GET",
+"/wiki_api?action=query&list=search&srsearch=what%20is%20a%20black%20hole&srlimit=6&format=json",
+"",
+200,
+"application/json",
+"{\"query\": {\"search\": [{\"title\": \"What Is A Black Hole\", \"snippet\": \"<span>What Is A Black Hole</span> is a thing people study a lot in school\"}]}}"
+],
+[
+"GET",
+"/wiki_api?action=query&list=search&srsearch=black%20hole&srlimit=1&format=json",
+"",
+200,
+"application/json",
+"{\"query\": {\"search\": [{\"title\": \"Black Hole\", \"snippet\": \"<span>Black Hole</span> is a thing people study a lot in school\"}]}}"
+],
+[
+"GET",
+"/wiki_sum/Black_Hole",
+"",
+200,
+"application/json",
+"{\"type\": \"standard\", \"title\": \"Black Hole\", \"extract\": \"Black Hole is a well known topic. It has a long history! People have written about it for centuries. More facts follow here.\", \"content_urls\": {\"desktop\": {\"page\": \"https://en.wikipedia.org/wiki/Black_Hole\"}}}"
+],
+[
+"GET",
+"/ollama/api/tags",
+"",
+200,
+"application/json",
+"{\"models\": [{\"name\": \"llama3.2:3b\"}, {\"name\": \"qwen2.5vl:3b\"}, {\"name\": \"nomic-embed-text:latest\"}]}"
+],
+[
+"POST",
+"/ollama/api/chat",
+"{\"model\": \"llama3.2:3b\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"You are Zenko, a kind fox-girl study buddy and an expert IB Diploma Programme your subjects teacher and examiner. Stay focused on your subjects: answer from that subject's point of view at IB DP level, using the current IB syllabus.  Explain clearly and correctly. Use short paragraphs or numbered steps. Then write 'Key points:' with 3-6 bullet points an IB examiner would credit, and finish with one line starting 'Exam tip:'. Under 320 words. Be accurate; if you are not sure about a fact, say so. Format with clear Markdown (short headings, **bold** key terms, lists, a table if it helps, maths as LaTeX in $...$). You may start with one short 'kon!' but keep the rest clear. \\n\\nTerminology rule: whenever you explain, define or answer anything academic, use ONLY IB Diploma Programme terminology: the exact key terms, definitions, notation and command terms of the current IB subject guides and markschemes (first assessment 2027), the way an IB examiner expects them. Do not use AP, A-level, GCSE or other curriculum wording where the IB uses different terms. You may format with Markdown (headings, **bold** key terms, lists, tables) and write maths as LaTeX between $...$.\"}, {\"role\": \"user\", \"content\": \"what is a black hole\\n\\nReference material (may be incomplete; correct it if wrong):\\n[1] Black Hole (Wikipedia)\\nWhat Is A Black Hole is a thing people study a lot in school.\"}], \"options\": {\"temperature\": 0.3, \"num_predict\": 900}}",
+200,
+"application/json",
+"{\"message\": {\"role\": \"assistant\", \"content\": \"{\\\"action\\\": \\\"chat\\\", \\\"args\\\": {}, \\\"reply\\\": \\\"Kon kon~ (what is a black hole\\\\n\\\\nReferenc)\\\"}\"}}"
+]
+]
+},
+{
+"sid": "english",
+"q": "analyse the use of imagery",
+"mode": "eli12",
+"model": "llama3.2:3b",
+"web": true,
+"hist": [
+{
+"q": "what is tone",
+"a": "Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. ",
+"mode": "explain",
+"t": 1
+}
+],
+"ollama": true,
+"online": false,
+"prof": "",
+"name": "English Lang & Lit HL",
+"out": [
+"ok",
+[
+"{\"action\": \"chat\", \"args\": {}, \"reply\": \"Kon kon~ (analyse the use of imagery\\n\\nRe)\"}",
+[
+[
+"Analyse The Use Of Imagery (Simple Wikipedia)",
+"https://en.wikipedia.org/wiki/Analyse_The_Use_Of_Imagery"
+]
+]
+]
+],
+"log": [
+[
+"POST",
+"/ddg_html",
+"q=IB+English+Language+and+Literature+analyse+the+use+of+imagery&kl=wt-wt",
+200,
+"text/html",
+"<html><body></body></html>"
+],
+[
+"GET",
+"/bing?q=IB%20English%20Language%20and%20Literature%20analyse%20the%20use%20of%20imagery&setlang=en",
+"",
+200,
+"text/html",
+"<html></html>"
+],
+[
+"GET",
+"/wiki_api?action=query&list=search&srsearch=IB%20English%20Language%20and%20Literature%20analyse%20the%20use%20of%20imagery&srlimit=8&format=json",
+"",
+200,
+"application/json",
+"{\"query\": {\"search\": [{\"title\": \"Ib English Language And Literature Analyse The Use Of Imagery\", \"snippet\": \"<span>Ib English Language And Literature Analyse The Use Of Imagery</span> is a thing people study a lot in school\"}]}}"
+],
+[
+"GET",
+"/wiki_api?action=query&list=search&srsearch=analyse%20the%20use%20of%20imagery&srlimit=1&format=json",
+"",
+200,
+"application/json",
+"{\"query\": {\"search\": [{\"title\": \"Analyse The Use Of Imagery\", \"snippet\": \"<span>Analyse The Use Of Imagery</span> is a thing people study a lot in school\"}]}}"
+],
+[
+"GET",
+"/wiki_sum/Analyse_The_Use_Of_Imagery",
+"",
+200,
+"application/json",
+"{\"type\": \"standard\", \"title\": \"Analyse The Use Of Imagery\", \"extract\": \"Analyse The Use Of Imagery is a well known topic. It has a long history! People have written about it for centuries. More facts follow here.\", \"content_urls\": {\"desktop\": {\"page\": \"https://en.wikipedia.org/wiki/Analyse_The_Use_Of_Imagery\"}}}"
+],
+[
+"GET",
+"/ollama/api/tags",
+"",
+200,
+"application/json",
+"{\"models\": [{\"name\": \"llama3.2:3b\"}, {\"name\": \"qwen2.5vl:3b\"}, {\"name\": \"nomic-embed-text:latest\"}]}"
+],
+[
+"POST",
+"/ollama/api/chat",
+"{\"model\": \"llama3.2:3b\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"You are Zenko, a kind fox-girl study buddy and an expert IB Diploma Programme English Lang & Lit HL teacher and examiner. Stay focused on English Lang & Lit HL: answer from that subject's point of view at IB DP level, using the current IB syllabus. This is IB English A: Language and Literature HL. Discuss authorial choices, techniques and their effects on the reader, audience and purpose, context, and link to Paper 1 / Paper 2 / IO / HL essay skills. Use embedded quotations. Explain it like the student is 12 years old: simple words, short sentences, one friendly everyday analogy, no unexplained jargon. Then one line starting 'In IB words:' giving the precise term or definition. Under 200 words. Be accurate; if you are not sure about a fact, say so. Format with clear Markdown (short headings, **bold** key terms, lists, a table if it helps, maths as LaTeX in $...$). You may start with one short 'kon!' but keep the rest clear.  The student sits their exams in May 2027. Course: IB English A: Language and literature HL (guide for first assessment 2021, valid for 2027). Areas of exploration: Readers, writers and texts; Time and space; Intertextuality: connecting texts. Paper 1 guided analysis of unseen non-literary texts (HL: two essays), Paper 2 comparative essay on two literary works, Individual oral on a global issue (literary + non-literary), HL essay. Reward analysis of HOW meaning is made (techniques -> effects -> purpose/audience), not retelling. The question uses the IB command term 'analyse': Analyse: break it down to bring out the essential elements or structure.\\n\\nTerminology rule: whenever you explain, define or answer anything academic, use ONLY IB Diploma Programme terminology: the exact key terms, definitions, notation and command terms of the current IB subject guides and markschemes (first assessment 2027), the way an IB examiner expects them. Do not use AP, A-level, GCSE or other curriculum wording where the IB uses different terms. You may format with Markdown (headings, **bold** key terms, lists, tables) and write maths as LaTeX between $...$.\"}, {\"role\": \"user\", \"content\": \"what is tone\"}, {\"role\": \"assistant\", \"content\": \"Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's attitude. Tone is the writer's a\"}, {\"role\": \"user\", \"content\": \"analyse the use of imagery\\n\\nReference material (may be incomplete; correct it if wrong):\\n[IB notes: Literary and rhetorical techniques] Imagery (sensory language), metaphor/simile, symbolism, personification, juxtaposition, irony, motif, foreshadowing, narrative perspective, enjambment, caesura, rhyme, structure. Rhetorical: ethos, pathos, logos, rhetorical questions, tricolon (rule of three), anaphora, inclusive pronouns, imperatives, hyperbole. Always say the EFFECT on the reader and how it serves the writer's purpose.\\n\\n[IB notes: Paper 1: guided textual analysis] Paper 1 (HL: two unseen non-literary texts, write an analysis of each; 2h15). Identify text type, audience, purpose, context. Structure: introduction with a thesis answering the guiding question; body paragraphs each on one idea (technique - quotation - effect on the reader - link to purpose); conclusion. Analyse how meaning is constructed: layout, images, headings, tone, register, rhetorical devices (ethos, pathos, logos), syntax and diction.\\n\\n[1] Analyse The Use Of Imagery (Simple Wikipedia)\\nAnalyse The Use Of Imagery is a well known topic. It has a long history! People have written about it for centuries. More facts follow here.\\n\\n[2] search results (Wikipedia)\\nIb English Language And Literature Analyse The Use Of Imagery is a thing people study a lot in school.\"}], \"options\": {\"temperature\": 0.3, \"num_predict\": 900}}",
+200,
+"application/json",
+"{\"message\": {\"role\": \"assistant\", \"content\": \"{\\\"action\\\": \\\"chat\\\", \\\"args\\\": {}, \\\"reply\\\": \\\"Kon kon~ (analyse the use of imagery\\\\n\\\\nRe)\\\"}\"}}"
+]
+]
+},
+{
+"sid": "chem",
+"q": "zzzz qqqq",
+"mode": "explain",
+"model": "llama3.2:3b",
+"web": false,
+"hist": [],
+"ollama": false,
+"online": false,
+"prof": "",
+"name": "Chemistry HL",
+"out": [
+"ok",
+[
+"Uu~ I couldn't find a good answer for that. Try fewer words, or the topic name (like 'cell respiration').",
+[]
+]
+],
+"log": []
 }
 ]
 }

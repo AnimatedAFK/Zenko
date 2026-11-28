@@ -1167,17 +1167,7 @@ impl Companion {
 
     /// nb_ask's part in chat: she says she's thinking; the answer itself comes from the brains (Ev::Command nb_ask)
     pub fn nb_ask_chat(&mut self, now: f64, sid: Option<String>, q: &str, mode: &str) -> String {
-        let q = q.trim();
-        if q.is_empty() {
-            return "Ask me something first~".into();
-        }
-        if self.stat_add("homework", 1) >= 5 {
-            self.award(now, "homework");
-        }
-        self.events.push(Ev::Command(format!("nb_ask:{mode}:{}:{q}", sid.clone().unwrap_or_default())));
-        self.set_mood(now, "focus", 4.0);
-        let nm = sid.map(|s| self.subject_full(&s)).unwrap_or_else(|| "your question".into());
-        format!("Fumu fumu~ thinking about {nm}{}...", if mode == "eli12" { " (like you're 12)" } else { "" })
+        self.nb_ask(now, sid, q, mode, true)
     }
 
     pub(crate) fn study_route(&mut self, now: f64, text: &str) -> Option<String> {
