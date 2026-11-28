@@ -6,7 +6,6 @@ use crate::plan::iso;
 use crate::pydifflib::get_close_matches;
 use crate::rewards::{Later, local_days};
 use crate::routes17::routes_data;
-use crate::session::clip;
 use crate::{Companion, read_json};
 use fancy_regex::Regex as FRegex;
 use regex::Regex;
@@ -318,7 +317,7 @@ impl Companion {
         txt + tail
     }
 
-    fn gym_food_today_sum(&self) -> i64 {
+    pub(crate) fn gym_food_today_sum(&self) -> i64 {
         let today = iso(local_days());
         read_json("zenko_life.json")["gym"]["food"][today.as_str()].as_array()
             .map(|a| a.iter().map(|i| i["kcal"].as_f64().unwrap_or(0.0)).sum::<f64>() as i64).unwrap_or(0)
@@ -367,13 +366,8 @@ impl Companion {
                     }
                 });
                 if !unknown.is_empty() {
-                    // (zenko.py looks the rest up online; this build has no lookup yet, so it answers like a failed one)
-                    let web = self.cfg.b("web_enabled", true);
-                    let miss = unknown.iter().map(|u| clip(u, 30)).collect::<Vec<_>>().join(", ");
-                    let msg = format!("I couldn't find {miss}{}. Try a simpler name with a weight, like '150 g rice', or tell me \
-                                       the calories: 'protein bar 210 kcal 20 g protein'.",
-                                      if web { "" } else { " (internet lookups are off in Settings)" });
-                    self.later(now + 0.5, Later::FoxReply(msg));
+                    // gym_food_add(what, done=fox_reply(err or "Added~ ...")): the rest is looked up online
+                    self.food_lookup(unknown, true);
                     return Some("Itadakimasu! Estimating that for you...".into());
                 }
                 let kcal: i64 = items.iter().map(|i| i.1).sum();

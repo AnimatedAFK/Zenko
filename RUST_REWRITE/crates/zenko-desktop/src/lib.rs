@@ -80,6 +80,7 @@ pub mod brainflow;
 pub mod nbbrain;
 pub mod eyes;
 pub mod files;
+pub mod food;
 pub mod routes17;
 pub mod gym;
 pub mod books;

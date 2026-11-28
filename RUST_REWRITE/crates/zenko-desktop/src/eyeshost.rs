@@ -129,6 +129,10 @@ pub fn command(fox: &mut Companion, t: f64, c: &str, fox_pos: (i32, i32), dpi: f
         }
         return true;
     }
+    if c == "gym_refresh" {
+        crate::hubw::gym_refresh();
+        return true;
+    }
     if c == "pick_files" {
         PICK.with(|p| *p.borrow_mut() = true);
         return true;

@@ -34,6 +34,8 @@ pub enum Job {
     Screen(Box<crate::eyes::ScreenJob>),
     /// import_files' job
     Files(Box<crate::files::FilesJob>),
+    /// gym_food_add's online lookup
+    Food(Box<crate::food::FoodJob>),
 }
 
 #[derive(Clone, Debug)]
@@ -47,6 +49,7 @@ pub enum JobOut {
     Shot(crate::eyes::ShotRes),
     Screen(String, crate::eyes::ScreenRes),
     Files(crate::files::FilesRes),
+    Food(Box<crate::food::FoodJob>, crate::food::FoodRes),
 }
 
 fn rand_pick(rng: &mut zenko_sound::mt::PyRandom, v: &[&str]) -> String {
@@ -62,6 +65,10 @@ impl Job {
             Job::Nb(j) => {
                 let r = crate::nbbrain::nb_answer(&j);
                 JobOut::Nb(j, r)
+            }
+            Job::Food(j) => {
+                let r = crate::food::food_job(&j);
+                JobOut::Food(j, r)
             }
             Job::Files(j) => JobOut::Files(crate::files::files_job(&j)),
             Job::Shot(j) => JobOut::Shot(crate::eyes::shot_answer(&j)),
@@ -363,6 +370,7 @@ impl Companion {
     pub fn job_done(&mut self, now: f64, out: JobOut) {
         match out {
             JobOut::Nb(j, r) => self.nb_finish(now, &j, r),
+            JobOut::Food(j, r) => self.food_done(now, &j, r),
             JobOut::Files(r) => self.files_done(now, r),
             JobOut::Shot(r) => self.shot_finish(now, r),
             JobOut::Screen(m, r) => self.screen_finish(now, &m, r),

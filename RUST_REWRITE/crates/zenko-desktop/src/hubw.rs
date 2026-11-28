@@ -1114,7 +1114,7 @@ fn set_status(x: &mut HubW, txt: &str) {
 
 pub fn chat_status(txt: &str) {
     with(|x| set_status(x, txt));
-    unsafe { InvalidateRect(std::ptr::null_mut(), std::ptr::null(), 0) };
+    with(|x| unsafe { InvalidateRect(x.hwnd, std::ptr::null(), 0) });
 }
 
 /// chat_set_attachment(data, name): the thumbnail (PNGs), "<name> (w×h) attached...", and a ✕
@@ -1153,7 +1153,7 @@ fn set_attachment(x: &mut HubW, data: Vec<u8>, name: &str) {
 pub fn chat_set_attachment(data: Vec<u8>, name: &str) {
     let name = name.to_string();
     with(move |x| set_attachment(x, data, &name));
-    unsafe { InvalidateRect(std::ptr::null_mut(), std::ptr::null(), 0) };
+    with(|x| unsafe { InvalidateRect(x.hwnd, std::ptr::null(), 0) });
 }
 
 /// chat_clear_attachment()
@@ -1561,6 +1561,14 @@ pub fn garden_pond_changed() {
 }
 
 /// food_fix_grams' answer (from its little dialog)
+/// gym_refresh(): the Exercise page again, when it is open
+pub fn gym_refresh() {
+    with(|x| if x.gym.is_some() {
+        hubgym::render(x);
+    });
+    with(|x| unsafe { InvalidateRect(x.hwnd, std::ptr::null(), 0) });
+}
+
 pub fn gym_fix(i: usize, ans: &str) {
     with(|x| hubgym::fix_grams(x, i, ans));
 }

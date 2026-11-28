@@ -1,0 +1,327 @@
+{
+"portion": [
+[
+"2 bowls of chicken biryani",
+[
+"chicken biryani",
+440.0,
+2.0,
+"bowls"
+]
+],
+[
+"150 g quinoa",
+[
+"quinoa",
+150.0,
+1.0,
+""
+]
+],
+[
+"a large plate of pasta",
+[
+"pasta",
+461.99999999999994,
+1,
+"plate"
+]
+],
+[
+"half cup rice",
+[
+"rice",
+100.0,
+0.5,
+"cup"
+]
+],
+[
+"1/2 kg chicken",
+[
+"chicken",
+2000.0,
+1.0,
+""
+]
+],
+[
+"3 eggs 50g each",
+[
+"eggs each",
+150.0,
+3.0,
+""
+]
+],
+[
+"some small cookies",
+[
+"cookies",
+null,
+0.7,
+""
+]
+],
+[
+"1,5 l milk",
+[
+"milk",
+1500.0,
+1.0,
+""
+]
+],
+[
+"a couple of rotis for dinner",
+[
+"rotis",
+null,
+2.0,
+""
+]
+],
+[
+"I ate 2 slices pizza",
+[
+"pizza",
+60.0,
+2.0,
+"slices"
+]
+],
+[
+"30 oz steak",
+[
+"steak",
+850.5,
+1.0,
+""
+]
+],
+[
+"25 pieces",
+[
+"",
+null,
+1.0,
+""
+]
+],
+[
+"0 apples",
+[
+"apples",
+null,
+1.0,
+""
+]
+],
+[
+"homemade dal",
+[
+"dal",
+null,
+1.0,
+""
+]
+],
+[
+"a few tbsp ghee",
+[
+"ghee",
+45.0,
+3,
+"tbsp"
+]
+],
+[
+"big mug coffee",
+[
+"coffee",
+420.0,
+1.0,
+"mug"
+]
+]
+],
+"parts": [
+{
+"part": "2 bowls of chicken biryani",
+"out": [
+"2 bowls of chicken biryani (440g · USDA)",
+726,
+43.1,
+{
+"g": 440,
+"k100": 165.0,
+"p100": 9.8,
+"src": "USDA",
+"match": "Chicken biryani, home style"
+}
+],
+"log": [
+[
+"/usda?api_key=DEMO_KEY&pageSize=12&query=chicken%20biryani&dataType=Survey%20%28FNDDS%29%2CSR%20Legacy%2CFoundation",
+"{\"foods\": [{\"description\": \"CHICKEN BIRYANI, home style\", \"dataType\": \"Survey (FNDDS)\", \"foodNutrients\": [{\"nutrientName\": \"Protein\", \"unitName\": \"G\", \"value\": 9.8}, {\"nutrientName\": \"Energy\", \"unitName\": \"KCAL\", \"value\": 165}, {\"nutrientName\": \"Energy\", \"unitName\": \"kJ\", \"value\": 690}]}, {\"description\": \"Rice, white\", \"dataType\": \"SR Legacy\", \"foodNutrients\": [{\"nutrientName\": \"Energy\", \"unitName\": \"KCAL\", \"value\": 130}, {\"nutrientName\": \"Protein\", \"unitName\": \"G\", \"value\": 2.7}]}]}"
+]
+]
+},
+{
+"part": "150 g quinoa",
+"out": [
+"150 g quinoa (150g · USDA)",
+180,
+6.6,
+{
+"g": 150,
+"k100": 120.0,
+"p100": 4.4,
+"src": "USDA",
+"match": "Quinoa, cooked"
+}
+],
+"log": [
+[
+"/usda?api_key=DEMO_KEY&pageSize=12&query=quinoa&dataType=Survey%20%28FNDDS%29%2CSR%20Legacy%2CFoundation",
+"{\"foods\": [{\"description\": \"Quinoa, cooked\", \"dataType\": \"SR Legacy\", \"foodNutrients\": [{\"nutrientName\": \"Energy\", \"unitName\": \"KCAL\", \"value\": \"120\"}, {\"nutrientName\": \"Protein\", \"unitName\": \"G\", \"value\": \"4,4\"}]}]}"
+],
+[
+"/off?search_terms=quinoa&search_simple=1&action=process&json=1&page_size=15&fields=product_name,brands,nutriments,serving_quantity",
+"{\"products\": [{\"product_name\": \"Organic Quinoa Seeds\", \"nutriments\": {\"energy-kcal_100g\": 368, \"proteins_100g\": 14.1}}]}"
+]
+]
+},
+{
+"part": "1 packet kurkure masala munch",
+"out": [
+"1 packet kurkure masala munch (60g · Open Food Facts)",
+331,
+3.7,
+{
+"g": 60,
+"k100": 552.1,
+"p100": 6.2,
+"src": "Open Food Facts",
+"match": "Kurkure Masala Munch (PepsiCo)"
+}
+],
+"log": [
+[
+"/usda?api_key=DEMO_KEY&pageSize=12&query=kurkure%20masala%20munch&dataType=Survey%20%28FNDDS%29%2CSR%20Legacy%2CFoundation",
+"{\"foods\": []}"
+],
+[
+"/off?search_terms=kurkure%20masala%20munch&search_simple=1&action=process&json=1&page_size=15&fields=product_name,brands,nutriments,serving_quantity",
+"{\"products\": [{\"product_name\": \"Kurkure Masala Munch\", \"brands\": \"PepsiCo,Lays\", \"serving_quantity\": \"30\", \"nutriments\": {\"energy_100g\": 2310, \"proteins_100g\": 6.2}}, {\"product_name\": \"Other snack\", \"nutriments\": {\"energy-kcal_100g\": 500, \"proteins_100g\": 5}}]}"
+]
+]
+},
+{
+"part": "2 protein bar",
+"out": [
+"2 protein bar (120g · Open Food Facts)",
+420,
+40.1,
+{
+"g": 120,
+"k100": 350.0,
+"p100": 33.4,
+"src": "Open Food Facts",
+"match": "Choco Protein Bar"
+}
+],
+"log": [
+[
+"/usda?api_key=DEMO_KEY&pageSize=12&query=protein%20bar&dataType=Survey%20%28FNDDS%29%2CSR%20Legacy%2CFoundation",
+"{\"foods\": []}"
+],
+[
+"/off?search_terms=protein%20bar&search_simple=1&action=process&json=1&page_size=15&fields=product_name,brands,nutriments,serving_quantity",
+"{\"products\": [{\"product_name\": \"Choco Protein Bar\", \"brands\": \"\", \"serving_quantity\": 60, \"nutriments\": {\"energy-kcal_100g\": 350.04, \"proteins_100g\": 33.35}}]}"
+]
+]
+},
+{
+"part": "weird thing",
+"out": null,
+"log": [
+[
+"/usda?api_key=DEMO_KEY&pageSize=12&query=weird%20thing&dataType=Survey%20%28FNDDS%29%2CSR%20Legacy%2CFoundation",
+"{\"foods\": [{\"description\": \"Weird\", \"foodNutrients\": [{\"nutrientName\": \"Energy\", \"unitName\": \"KCAL\", \"value\": 50}, {\"nutrientName\": \"Protein\", \"unitName\": \"G\", \"value\": 40}]}]}"
+],
+[
+"/off?search_terms=weird%20thing&search_simple=1&action=process&json=1&page_size=15&fields=product_name,brands,nutriments,serving_quantity",
+"{\"products\": []}"
+]
+]
+},
+{
+"part": "nothing known",
+"out": null,
+"log": [
+[
+"/usda?api_key=DEMO_KEY&pageSize=12&query=nothing%20known&dataType=Survey%20%28FNDDS%29%2CSR%20Legacy%2CFoundation",
+"{\"foods\": []}"
+],
+[
+"/off?search_terms=nothing%20known&search_simple=1&action=process&json=1&page_size=15&fields=product_name,brands,nutriments,serving_quantity",
+"{\"products\": []}"
+]
+]
+},
+{
+"part": "x",
+"out": null,
+"log": []
+},
+{
+"part": "quinoa",
+"out": [
+"Quinoa (100g · USDA)",
+120,
+4.4,
+{
+"g": 100,
+"k100": 120.0,
+"p100": 4.4,
+"src": "USDA",
+"match": "Quinoa, cooked"
+}
+],
+"log": []
+}
+],
+"cache": {
+"chicken biryani": {
+"name": "Chicken biryani, home style",
+"kcal100": 165.0,
+"p100": 9.8,
+"serving": null,
+"src": "USDA"
+},
+"quinoa": {
+"name": "Quinoa, cooked",
+"kcal100": 120.0,
+"p100": 4.4,
+"serving": null,
+"src": "USDA"
+},
+"kurkure masala munch": {
+"name": "Kurkure Masala Munch (PepsiCo)",
+"kcal100": 552.1,
+"p100": 6.2,
+"serving": 30.0,
+"src": "Open Food Facts"
+},
+"protein bar": {
+"name": "Choco Protein Bar",
+"kcal100": 350.0,
+"p100": 33.4,
+"serving": 60.0,
+"src": "Open Food Facts"
+},
+"weird thing": null,
+"nothing known": null
+}
+}

@@ -297,15 +297,13 @@ pub(super) fn cmd(x: &mut HubW, cmd: &str) {
                 render(x);
                 return;
             }
-            // (the online lookup comes with the brains and web stage: what the table doesn't know is reported now)
+            // gym_food_add(t, done=say(err)): the rest is looked up online, the page redraws when it's back
             let short: Vec<String> = unknown.iter().map(|u| zenko_desktop::extra::clip(u, 24)).collect();
             if let Kind::Label { text, .. } = &mut x.hub.ui.ws[st].kind {
                 *text = format!("Estimating {} with your smart brain...", short.join(", "));
             }
-            let miss: Vec<String> = unknown.iter().map(|u| zenko_desktop::extra::clip(u, 30)).collect();
-            render(x);
-            say(format!("I couldn't find {}. Try a simpler name with a weight, like '150 g rice', or tell me the calories: \
-'protein bar 210 kcal 20 g protein'.", miss.join(", ")), 8.0);
+            crate::win::with_fox(move |fox, _| fox.food_lookup(unknown, false));
+            relayout(x);
         }
         "gym_food_rm" => {
             let i = num(1) as usize;
