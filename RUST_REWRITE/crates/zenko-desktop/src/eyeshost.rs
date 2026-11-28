@@ -6,7 +6,7 @@ use windows_sys::Win32::Graphics::Gdi::*;
 use windows_sys::Win32::System::DataExchange::*;
 use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows_sys::Win32::System::Memory::*;
-use windows_sys::Win32::UI::Shell::{DragQueryFileW, HDROP};
+use windows_sys::Win32::UI::Shell::{DragAcceptFiles, DragFinish, DragQueryFileW, HDROP};
 use windows_sys::Win32::UI::WindowsAndMessaging::*;
 use zenko_desktop::Companion;
 
@@ -31,6 +31,7 @@ thread_local! {
     /// ask_screen hid the hub: it comes back when she has answered
     static HID: RefCell<bool> = const { RefCell::new(false) };
     static PTR: RefCell<Option<Pointer>> = const { RefCell::new(None) };
+    static PICK: RefCell<bool> = const { RefCell::new(false) };
     static PTR_DRAW: RefCell<Option<(String, String, String, String, String, f64)>> = const { RefCell::new(None) };
 }
 
@@ -126,6 +127,14 @@ pub fn command(fox: &mut Companion, t: f64, c: &str, fox_pos: (i32, i32), dpi: f
         } else {
             ask_now(fox, t, q);
         }
+        return true;
+    }
+    if c == "pick_files" {
+        PICK.with(|p| *p.borrow_mut() = true);
+        return true;
+    }
+    if c == "dl_render" {
+        // the Upcoming page draws the review list when the status line arrives (hubup::files_tick)
         return true;
     }
     if c == "screen_done" {
@@ -307,5 +316,70 @@ fn pointer_step() {
     };
     unsafe {
         SetWindowPos(hwnd, HWND_TOPMOST, (cx - 3.0) as i32, (cy - 3.0) as i32, wp, hp, SWP_NOACTIVATE);
+    }
+}
+
+/// drop_files_hook(widget): files dragged from Explorer onto the window
+pub fn accept_files(hwnd: HWND) {
+    unsafe { DragAcceptFiles(hwnd, 1) };
+}
+
+/// WM_DROPFILES: the dropped paths, handed to on_files_dropped
+pub fn dropped(wp: WPARAM) {
+    let hd = wp as HDROP;
+    let mut files = vec![];
+    unsafe {
+        let n = DragQueryFileW(hd, 0xFFFF_FFFF, std::ptr::null_mut(), 0);
+        for i in 0..n {
+            let mut b = vec![0u16; 520];
+            let l = DragQueryFileW(hd, i, b.as_mut_ptr(), 520) as usize;
+            files.push(std::path::PathBuf::from(String::from_utf16_lossy(&b[..l])));
+        }
+        DragFinish(hd);
+    }
+    crate::win::with_fox(move |fox, t| fox.on_files_dropped(t, files));
+}
+
+/// pick_files(): askopenfilenames for an exam schedule, syllabus or calendar
+pub fn pick_files(owner: HWND) -> Vec<std::path::PathBuf> {
+    use windows_sys::Win32::UI::Controls::Dialogs::*;
+    let mut filt: Vec<u16> = vec![];
+    for (n, p) in [("Documents", "*.pdf;*.docx;*.xlsx;*.pptx;*.txt;*.csv;*.ics;*.md;*.png;*.jpg;*.jpeg"), ("All files", "*.*")] {
+        filt.extend(format!("{n} ({p})").encode_utf16());
+        filt.push(0);
+        filt.extend(p.encode_utf16());
+        filt.push(0);
+    }
+    filt.push(0);
+    let t = crate::gdi::wide("Pick your exam schedule, syllabus or calendar");
+    let mut buf = vec![0u16; 32768];
+    let mut ofn: OPENFILENAMEW = unsafe { std::mem::zeroed() };
+    ofn.lStructSize = std::mem::size_of::<OPENFILENAMEW>() as u32;
+    ofn.hwndOwner = owner;
+    ofn.lpstrFilter = filt.as_ptr();
+    ofn.lpstrFile = buf.as_mut_ptr();
+    ofn.nMaxFile = buf.len() as u32;
+    ofn.lpstrTitle = t.as_ptr();
+    ofn.Flags = OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR | OFN_EXPLORER | OFN_ALLOWMULTISELECT;
+    if unsafe { GetOpenFileNameW(&mut ofn) } == 0 {
+        return vec![];
+    }
+    // one file: its full path; several: the folder, then each name (each ends with a 0, the list with two)
+    let parts: Vec<String> = buf.split(|&c| c == 0).take_while(|s| !s.is_empty()).map(String::from_utf16_lossy).collect();
+    match parts.len() {
+        0 => vec![],
+        1 => vec![std::path::PathBuf::from(&parts[0])],
+        _ => parts[1..].iter().map(|n| std::path::Path::new(&parts[0]).join(n)).collect(),
+    }
+}
+
+/// the file dialog, once the app's tick is done with (the dialog runs a message loop of its own)
+pub fn pick_pending(owner: HWND) {
+    if !PICK.with(|p| std::mem::take(&mut *p.borrow_mut())) {
+        return;
+    }
+    let fs = pick_files(owner);
+    if !fs.is_empty() {
+        crate::win::with_fox(move |fox, t| fox.import_files(t, fs));
     }
 }

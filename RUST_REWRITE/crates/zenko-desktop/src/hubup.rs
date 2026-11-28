@@ -203,6 +203,23 @@ pub(super) fn cmd(x: &mut HubW, cmd: &str) {
         return;
     }
     match cmd {
+        "up_rev_keep" => {}
+        "up_rev_add" | "up_rev_discard" => {
+            if cmd == "up_rev_add" {
+                let rows: Vec<(bool, String, String, String, serde_json::Value)> = up.rev.iter().map(|(k, tv, dv, mv, it)| {
+                    let on = matches!(&x.hub.ui.ws[*k].kind, Kind::Check { on: true, .. });
+                    (on, x.hub.ui.text_of(*tv), x.hub.ui.text_of(*dv), x.hub.ui.text_of(*mv), it.clone())
+                }).collect();
+                let msg = crate::win::with_fox(move |fox, t| fox.dl_review_add(t, &rows)).unwrap_or_default();
+                if let Some(up) = x.up.as_mut() {
+                    up.set_status(&mut x.hub.ui, &msg);
+                }
+            } else {
+                crate::win::with_fox(|fox, _| fox.dl_review = None);
+            }
+            render(x);
+            redraw_clock(x);
+        }
         "up_file" => crate::win::with_fox(|fox, _| fox.events.push(zenko_desktop::Ev::Command("pick_files".into()))).unwrap_or(()),
         "up_add" => {
             let e = up.entry;
@@ -565,4 +582,21 @@ pub(super) fn focus_left(x: &mut HubW, old: Option<usize>) {
     if let Some(&(_, de, ti)) = up.ib_entries.iter().find(|e| Some(e.1) == old) {
         ib_due(x, de, ti);
     }
+}
+
+/// import_files' status line and review list, once she has read the files (dl_status / dl_render)
+pub(super) fn files_tick(x: &mut HubW) {
+    if x.up.is_none() {
+        return;
+    }
+    let Some(msg) = crate::win::with_fox(|fox, _| fox.dl_status.take()).flatten() else { return };
+    let rerender = msg.starts_with("Found") || msg.starts_with("No new");
+    if rerender {
+        render(x);
+        redraw_clock(x);
+    }
+    if let Some(up) = x.up.as_mut() {
+        up.set_status(&mut x.hub.ui, &msg);
+    }
+    relayout(x);
 }

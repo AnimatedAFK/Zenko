@@ -1229,6 +1229,12 @@ mod win {
             match msg {
                 WM_TIMER => {
                     tick(hwnd);
+                    crate::eyeshost::pick_pending(hwnd);
+                    0
+                }
+                0x0233 => {
+                    // WM_DROPFILES: drop_files_hook(root, on_files_dropped)
+                    crate::eyeshost::dropped(wp);
                     0
                 }
                 WM_LBUTTONDOWN => {
@@ -1438,6 +1444,7 @@ mod win {
             tick(hwnd);
             ShowWindow(hwnd, SW_SHOWNOACTIVATE);
             SetTimer(hwnd, 1, 60, None);
+            crate::eyeshost::accept_files(hwnd);
             let mut msg: MSG = std::mem::zeroed();
             while GetMessageW(&mut msg, std::ptr::null_mut(), 0, 0) > 0 {
                 TranslateMessage(&msg);

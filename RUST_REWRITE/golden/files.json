@@ -1,0 +1,401 @@
+{
+"today": "2025-12-11",
+"extract": [
+[
+"Biology exam: 12 Dec 9am\nChem test due 2025-12-20 14:30\nIrrelevant line\nEnglish essay | 3/1\n\nSubmit report by Friday 9th January 2026",
+true,
+[
+{
+"title": "Biology exam",
+"date": "2025-12-12",
+"time": "09:00",
+"kind": "Exam"
+},
+{
+"title": "Chem test",
+"date": "2025-12-20",
+"time": "14:30",
+"kind": "Exam"
+},
+{
+"title": "English essay",
+"date": "2026-01-03",
+"time": "",
+"kind": "Assignment"
+},
+{
+"title": "Submit report",
+"date": "2026-01-09",
+"time": "",
+"kind": "Assignment"
+}
+]
+],
+[
+"Biology exam: 12 Dec 9am\nChem test due 2025-12-20 14:30\nIrrelevant line\nEnglish essay | 3/1\n\nSubmit report by Friday 9th January 2026",
+false,
+[
+{
+"title": "Biology exam",
+"date": "2025-12-12",
+"time": "09:00",
+"kind": "Exam"
+},
+{
+"title": "Chem test",
+"date": "2025-12-20",
+"time": "14:30",
+"kind": "Exam"
+},
+{
+"title": "English essay",
+"date": "2026-03-01",
+"time": "",
+"kind": "Assignment"
+},
+{
+"title": "Submit report",
+"date": "2026-01-09",
+"time": "",
+"kind": "Assignment"
+}
+]
+],
+[
+"Exam timetable\n  Paper 1\t15/12/2025 09:00\nMaths\n12.1.26\nthe 3.5 grade boundary\nPsych IA draft - due tomorrow\nFrench oral next friday at 10:15am",
+true,
+[
+{
+"title": "Paper 1",
+"date": "2025-12-15",
+"time": "09:00",
+"kind": "Deadline"
+},
+{
+"title": "Maths",
+"date": "2026-01-12",
+"time": "",
+"kind": "Deadline"
+},
+{
+"title": "Psych IA draft",
+"date": "2025-12-12",
+"time": "",
+"kind": "Deadline"
+},
+{
+"title": "French oral",
+"date": "2025-12-12",
+"time": "10:15",
+"kind": "Deadline"
+}
+]
+],
+[
+"Exam timetable\n  Paper 1\t15/12/2025 09:00\nMaths\n12.1.26\nthe 3.5 grade boundary\nPsych IA draft - due tomorrow\nFrench oral next friday at 10:15am",
+false,
+[
+{
+"title": "Paper 1",
+"date": "2025-12-15",
+"time": "09:00",
+"kind": "Deadline"
+},
+{
+"title": "Maths",
+"date": "2026-12-01",
+"time": "",
+"kind": "Deadline"
+},
+{
+"title": "Psych IA draft",
+"date": "2025-12-12",
+"time": "",
+"kind": "Deadline"
+},
+{
+"title": "French oral",
+"date": "2025-12-12",
+"time": "10:15",
+"kind": "Deadline"
+}
+]
+],
+[
+"Dec 24 party\nDecember 24th, 2025 party\nproject on 31-12\n2/30/2026 bad\n13/05 swap\nx 2025-13-40\nab 1/2",
+true,
+[
+{
+"title": "party",
+"date": "2025-12-24",
+"time": "",
+"kind": "Deadline"
+},
+{
+"title": "project",
+"date": "2025-12-31",
+"time": "",
+"kind": "Project"
+},
+{
+"title": "swap",
+"date": "2026-05-13",
+"time": "",
+"kind": "Deadline"
+},
+{
+"title": "x 2025-13-40",
+"date": "2026-02-01",
+"time": "",
+"kind": "Deadline"
+}
+]
+],
+[
+"Dec 24 party\nDecember 24th, 2025 party\nproject on 31-12\n2/30/2026 bad\n13/05 swap\nx 2025-13-40\nab 1/2",
+false,
+[
+{
+"title": "party",
+"date": "2025-12-24",
+"time": "",
+"kind": "Deadline"
+},
+{
+"title": "project",
+"date": "2025-12-31",
+"time": "",
+"kind": "Project"
+},
+{
+"title": "swap",
+"date": "2026-05-13",
+"time": "",
+"kind": "Deadline"
+},
+{
+"title": "x 2025-13-40",
+"date": "2026-01-02",
+"time": "",
+"kind": "Deadline"
+}
+]
+],
+[
+"Week 3 –– quiz on March 3rd\nTOK essay;  due: 2026-03-14 –\nmeeting 5pm 1 Feb",
+true,
+[
+{
+"title": "Week 3 - quiz",
+"date": "2026-03-03",
+"time": "",
+"kind": "Quiz"
+},
+{
+"title": "TOK essay - due",
+"date": "2026-03-14",
+"time": "",
+"kind": "Assignment"
+},
+{
+"title": "meeting",
+"date": "2026-02-01",
+"time": "17:00",
+"kind": "Event"
+}
+]
+],
+[
+"Week 3 –– quiz on March 3rd\nTOK essay;  due: 2026-03-14 –\nmeeting 5pm 1 Feb",
+false,
+[
+{
+"title": "Week 3 - quiz",
+"date": "2026-03-03",
+"time": "",
+"kind": "Quiz"
+},
+{
+"title": "TOK essay - due",
+"date": "2026-03-14",
+"time": "",
+"kind": "Assignment"
+},
+{
+"title": "meeting",
+"date": "2026-02-01",
+"time": "17:00",
+"kind": "Event"
+}
+]
+]
+],
+"files": [
+[
+"a.txt",
+"QmlvbG9neSBleGFtOiAxMiBEZWMgOWFtCkNoZW0gdGVzdCBkdWUgMjAyNS0xMi0yMCAxNDozMApJcnJlbGV2YW50IGxpbmUKRW5nbGlzaCBlc3NheSB8IDMvMQoKU3VibWl0IHJlcG9ydCBieSBGcmlkYXkgOXRoIEphbnVhcnkgMjAyNg==",
+[
+"ok",
+[
+"Biology exam: 12 Dec 9am\nChem test due 2025-12-20 14:30\nIrrelevant line\nEnglish essay | 3/1\n\nSubmit report by Friday 9th January 2026",
+null
+]
+]
+],
+[
+"b.md",
+"IyBQbGFuCi0gQmlvIGV4YW0gMjAyNS0xMi0xOA==",
+[
+"ok",
+[
+"# Plan\n- Bio exam 2025-12-18",
+null
+]
+]
+],
+[
+"c.csv",
+"U3ViamVjdCxEYXRlLFRpbWUKQmlvLDE4LzEyLzIwMjUsMDk6MDAKQ2hlbSwxOS8xMi8yMDI1LA==",
+[
+"ok",
+[
+"Subject  |  Date  |  Time\nBio  |  18/12/2025  |  09:00\nChem  |  19/12/2025  |  ",
+null
+]
+]
+],
+[
+"d.tsv",
+"eAkyMDI2LTAxLTA1CXk=",
+[
+"ok",
+[
+"x  |  2026-01-05  |  y",
+null
+]
+]
+],
+[
+"e.html",
+"PHA+RXhhbSA8Yj5EZWMgMTU8L2I+PC9wPjxici8+RXNzYXkgZHVlIDIwMjYtMDEtMDk8bGk+eDwvbGk+",
+[
+"ok",
+[
+" Exam  Dec 15 \n\nEssay due 2026-01-09 x\n",
+null
+]
+]
+],
+[
+"f.rtf",
+"e1xydGYxXGFuc2kgQmlvIGV4YW0gXGIgMTIgRGVjXGIwXHBhciBDaGVtIDIwMjUtMTItMTlccGFyfQ==",
+[
+"ok",
+[
+"   Bio exam  12 Dec  Chem 2025-12-19\n ",
+null
+]
+]
+],
+[
+"g.ics",
+"QkVHSU46VkNBTEVOREFSDQpCRUdJTjpWRVZFTlQNCkRUU1RBUlQ7VkFMVUU9REFURToyMDI1MTIxNQ0KU1VNTUFSWTpCaW8gZXhhbVwsIHBhcGVyIDENCkVORDpWRVZFTlQNCkJFR0lOOlZFVkVOVA0KU1VNTUFSWTtMQU5HVUFHRT1lbjpDaGVtIHF1aXogd2l0aCBhIGxvbmcgZm9sZGVkDQogIHRpdGxlDQpEVFNUQVJUOjIwMjUxMjE2VDA5MzAwMFoNCkVORDpWRVZFTlQNCkJFR0lOOlZFVkVOVA0KU1VNTUFSWTpubyBkYXRlDQpFTkQ6VkVWRU5UDQpFTkQ6VkNBTEVOREFSDQo=",
+[
+"ok",
+[
+"BEGIN:VCALENDAR\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20251215\nSUMMARY:Bio exam\\, paper 1\nEND:VEVENT\nBEGIN:VEVENT\nSUMMARY;LANGUAGE=en:Chem quiz with a long folded\n  title\nDTSTART:20251216T093000Z\nEND:VEVENT\nBEGIN:VEVENT\nSUMMARY:no date\nEND:VEVENT\nEND:VCALENDAR\n",
+[
+{
+"title": "Bio exam, paper 1",
+"date": "2025-12-15",
+"time": "",
+"kind": "Exam"
+},
+{
+"title": "Chem quiz with a long folded title",
+"date": "2025-12-16",
+"time": "09:30",
+"kind": "Quiz"
+}
+]
+]
+]
+],
+[
+"h.docx",
+"UEsDBBQAAAAAACWVfF2Iba4J8QAAAPEAAAARAAAAd29yZC9kb2N1bWVudC54bWw8dzpkb2N1bWVudD48dzpib2R5Pjx3OnA+PHc6cj48dzp0PkJpbyBleGFtPC93OnQ+PC93OnI+PHc6cj48dzp0YWIvPjx3OnQ+MTIgRGVjICZhbXA7IDlhbTwvdzp0PjwvdzpyPjwvdzpwPjx3OnRibD48dzp0cj48dzp0Yz48dzpwPjx3OnQ+Q2hlbTwvdzp0PjwvdzpwPjwvdzp0Yz48dzp0Yz48dzpwPjx3OnQ+MjAyNS0xMi0xOTwvdzp0PjwvdzpwPjwvdzp0Yz48L3c6dHI+PC93OnRibD48L3c6Ym9keT48L3c6ZG9jdW1lbnQ+UEsDBBQAAAAAACWVfF000rayNAAAADQAAAAQAAAAd29yZC9oZWFkZXIxLnhtbDx3Omhkcj48dzpwPjx3OnQ+VGVybSAyIHNjaGVkdWxlPC93OnQ+PC93OnA+PC93Omhkcj5QSwMEFAAAAAAAJZV8XdSmOV8YAAAAGAAAAA8AAAB3b3JkL3N0eWxlcy54bWw8eD5pZ25vcmUgMjAyNS0wMS0wMTwveD5QSwECFAMUAAAAAAAllXxdiG2uCfEAAADxAAAAEQAAAAAAAAAAAAAAgAEAAAAAd29yZC9kb2N1bWVudC54bWxQSwECFAMUAAAAAAAllXxdNNK2sjQAAAA0AAAAEAAAAAAAAAAAAAAAgAEgAQAAd29yZC9oZWFkZXIxLnhtbFBLAQIUAxQAAAAAACWVfF3UpjlfGAAAABgAAAAPAAAAAAAAAAAAAACAAYIBAAB3b3JkL3N0eWxlcy54bWxQSwUGAAAAAAMAAwC6AAAAxwEAAAAA",
+[
+"ok",
+[
+"Bio exam  12 Dec & 9am\nChem\n  2025-12-19\n  \nTerm 2 schedule\n",
+null
+]
+]
+],
+[
+"i.pptx",
+"UEsDBBQAAAAAACWVfF3yWzC/OQAAADkAAAAWAAAAcHB0L3NsaWRlcy9zbGlkZTEwLnhtbDxwOnNsZD48YTpwPjxhOnQ+U2xpZGUgdGVuIDIwMjYtMDItMDI8L2E6dD48L2E6cD48L3A6c2xkPlBLAwQUAAAAAAAllXxdRbQ3+UUAAABFAAAAFQAAAHBwdC9zbGlkZXMvc2xpZGUyLnhtbDxwOnNsZD48YTpwPjxhOnQ+UXVpejwvYTp0PjwvYTpwPjxhOnA+PGE6dD5KYW4gMjA8L2E6dD48L2E6cD48L3A6c2xkPlBLAQIUAxQAAAAAACWVfF3yWzC/OQAAADkAAAAWAAAAAAAAAAAAAACAAQAAAABwcHQvc2xpZGVzL3NsaWRlMTAueG1sUEsBAhQDFAAAAAAAJZV8XUW0N/lFAAAARQAAABUAAAAAAAAAAAAAAIABbQAAAHBwdC9zbGlkZXMvc2xpZGUyLnhtbFBLBQYAAAAAAgACAIcAAADlAAAAAAA=",
+[
+"ok",
+[
+"Quiz\nJan 20\n\nSlide ten 2026-02-02\n",
+null
+]
+]
+],
+[
+"j.xlsx",
+"UEsDBBQAAAAAACWVfF187mHufgAAAH4AAAAUAAAAeGwvc2hhcmVkU3RyaW5ncy54bWw8c3N0PjxzaT48dD5CaW8gZXhhbTwvdD48L3NpPjxzaT48cj48dD5DaGVtPC90Pjwvcj48cj48dCB4bWw6c3BhY2U9InByZXNlcnZlIj4gdGVzdDwvdD48L3I+PC9zaT48c2k+PHQ+YSAmbHQ7IGI8L3Q+PC9zaT48L3NzdD5QSwMEFAAAAAAAJZV8XQqUxrYuAQAALgEAABgAAAB4bC93b3Jrc2hlZXRzL3NoZWV0MS54bWw8d29ya3NoZWV0PjxzaGVldERhdGE+PHJvdyByPSIxIj48YyByPSJBMSIgdD0icyI+PHY+MDwvdj48L2M+PGMgcj0iQjEiIHM9IjMiPjx2PjQ2MDA1PC92PjwvYz48L3Jvdz48cm93IHI9IjIiPjxjIHQ9InMiPjx2PjE8L3Y+PC9jPjxjIHQ9ImlubGluZVN0ciI+PGlzPjx0PjIwMjUtMTItMjI8L3Q+PC9pcz48L2M+PGM+PHY+MTIuNTwvdj48L2M+PC9yb3c+PHJvdyByPSIzIj48YyB0PSJzIj48dj45PC92PjwvYz48YyB0PSJzIj48dj4yPC92PjwvYz48L3Jvdz48cm93IHI9IjQiPjwvcm93Pjwvc2hlZXREYXRhPjwvd29ya3NoZWV0PlBLAwQUAAAAAAAllXxd9jaqP2UAAABlAAAAGAAAAHhsL3dvcmtzaGVldHMvc2hlZXQyLnhtbDx3b3Jrc2hlZXQ+PHNoZWV0RGF0YT48cm93PjxjPjx2PjQ2MDEwPC92PjwvYz48YyBzPSIxIj48dj40NjAxMDwvdj48L2M+PC9yb3c+PC9zaGVldERhdGE+PC93b3Jrc2hlZXQ+UEsBAhQDFAAAAAAAJZV8XXzuYe5+AAAAfgAAABQAAAAAAAAAAAAAAIABAAAAAHhsL3NoYXJlZFN0cmluZ3MueG1sUEsBAhQDFAAAAAAAJZV8XQqUxrYuAQAALgEAABgAAAAAAAAAAAAAAIABsAAAAHhsL3dvcmtzaGVldHMvc2hlZXQxLnhtbFBLAQIUAxQAAAAAACWVfF32Nqo/ZQAAAGUAAAAYAAAAAAAAAAAAAACAARQCAAB4bC93b3Jrc2hlZXRzL3NoZWV0Mi54bWxQSwUGAAAAAAMAAwDOAAAArwIAAAAA",
+[
+"ok",
+[
+"Bio exam  |  2025-12-14\nChem test  |  2025-12-22  |  12.5\na < b\n46010  |  2025-12-19",
+null
+]
+]
+],
+[
+"k.xyz",
+"bm9wZQ==",
+[
+"err",
+"I can't read .xyz files yet. Try PDF, Word, Excel, PowerPoint, text, calendar (.ics) or a picture."
+]
+]
+],
+"ics": [],
+"llm": [
+[
+"{\"items\": [{\"title\": \"Bio exam\", \"date\": \"2025-12-18\", \"time\": \"09:00\", \"kind\": \"Exam\"}, {\"title\": \" x \", \"date\": \"2025-12-19T10:00\", \"time\": \"9am\"}, {\"title\": \"\", \"date\": \"2025-12-20\"}, {\"title\": \"bad\", \"date\": \"soon\"}, \"str\", {\"title\": \"Long kind here\", \"date\": \"2026-01-02\", \"kind\": \"AssignmentDeadlineX\"}]}",
+[
+{
+"title": "Bio exam",
+"date": "2025-12-18",
+"time": "09:00",
+"kind": "Exam"
+},
+{
+"title": "x",
+"date": "2025-12-19",
+"time": "",
+"kind": "Deadline"
+},
+{
+"title": "Long kind here",
+"date": "2026-01-02",
+"time": "",
+"kind": "AssignmentDead"
+}
+]
+],
+[
+"no json",
+[]
+],
+[
+"{\"items\": null}",
+[]
+]
+],
+"prompt": "Today is 2025-12-11. Find every exam, test, assignment, submission, deadline or important dated event in this text. Use the year that makes sense (upcoming). Dates in this text are written day-first unless obviously not. Reply with ONLY JSON: {\"items\": [{\"title\": \"short name\", \"date\": \"YYYY-MM-DD\", \"time\": \"HH:MM or empty\", \"kind\": \"Exam|Quiz|Assignment|Deadline|Presentation|Class|Event\"}]}"
+}

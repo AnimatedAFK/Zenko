@@ -1493,6 +1493,7 @@ pub fn open(page: Option<&str>, init: HubInit) {
         ShowWindow(hwnd, SW_SHOW);
         SetForegroundWindow(hwnd);
         SetTimer(hwnd, 1, 45, None);
+        crate::eyeshost::accept_files(hwnd);
         out("sound:open");
     }
 }
@@ -1766,6 +1767,7 @@ fn step(x: &mut HubW) -> bool {
         hubrem::step(x, n);
         hubset::step(x);
         hubset::online_test_tick(x);
+        hubup::files_tick(x);
         home_music_apply(x);
         hubcust::step(x, n);
         hubbook::step(x, n);
@@ -2150,6 +2152,11 @@ unsafe extern "system" fn proc_(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) ->
                     _ => {}
                 }
                 redraw();
+                0
+            }
+            0x0233 => {
+                // WM_DROPFILES: drop_files_hook(w, on_files_dropped)
+                crate::eyeshost::dropped(wp);
                 0
             }
             WM_CLOSE => {

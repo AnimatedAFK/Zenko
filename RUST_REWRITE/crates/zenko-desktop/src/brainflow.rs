@@ -32,6 +32,8 @@ pub enum Job {
     Shot(Box<crate::eyes::ShotJob>),
     /// ask_screen's job
     Screen(Box<crate::eyes::ScreenJob>),
+    /// import_files' job
+    Files(Box<crate::files::FilesJob>),
 }
 
 #[derive(Clone, Debug)]
@@ -44,6 +46,7 @@ pub enum JobOut {
     Nb(Box<crate::nbbrain::NbJob>, crate::nbbrain::NbRes),
     Shot(crate::eyes::ShotRes),
     Screen(String, crate::eyes::ScreenRes),
+    Files(crate::files::FilesRes),
 }
 
 fn rand_pick(rng: &mut zenko_sound::mt::PyRandom, v: &[&str]) -> String {
@@ -60,6 +63,7 @@ impl Job {
                 let r = crate::nbbrain::nb_answer(&j);
                 JobOut::Nb(j, r)
             }
+            Job::Files(j) => JobOut::Files(crate::files::files_job(&j)),
             Job::Shot(j) => JobOut::Shot(crate::eyes::shot_answer(&j)),
             Job::Screen(j) => JobOut::Screen(j.model.clone(), crate::eyes::screen_answer(&j)),
             Job::Cmd { cmd, model } => {
@@ -359,6 +363,7 @@ impl Companion {
     pub fn job_done(&mut self, now: f64, out: JobOut) {
         match out {
             JobOut::Nb(j, r) => self.nb_finish(now, &j, r),
+            JobOut::Files(r) => self.files_done(now, r),
             JobOut::Shot(r) => self.shot_finish(now, r),
             JobOut::Screen(m, r) => self.screen_finish(now, &m, r),
             JobOut::Web(r) => {

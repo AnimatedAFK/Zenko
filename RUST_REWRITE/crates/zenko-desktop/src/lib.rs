@@ -79,6 +79,7 @@ pub mod brain;
 pub mod brainflow;
 pub mod nbbrain;
 pub mod eyes;
+pub mod files;
 pub mod routes17;
 pub mod gym;
 pub mod books;
@@ -520,6 +521,9 @@ pub struct Companion {
     /// nb_ask answers for the study book page: (sid, text, asked from chat)
     /// screen_busy: ask_screen is still looking at the last one
     pub screen_busy: bool,
+    /// import_files: the Upcoming page's review list (dl_review) and its status line (dl_status), for the hub to show
+    pub dl_review: Option<Vec<Value>>,
+    pub dl_status: Option<String>,
     pub nb_done: Vec<(String, String, bool)>,
     pub lock_eating: bool,
     pub esc_t: f64,
@@ -612,6 +616,8 @@ impl Companion {
             bstate: Default::default(),
             jobs: vec![],
             screen_busy: false,
+            dl_review: None,
+            dl_status: None,
             nb_done: vec![],
             lock_eating: false,
             esc_t: 0.0,

@@ -68,6 +68,8 @@ pub struct UpData {
     pub mincho: String,
     /// SUBJECT_DEFS order: (sid, short name)
     pub subjects: Vec<(String, String)>,
+    /// dl_review: what import_files found, for the "Found in your file" card
+    pub review: Vec<Value>,
 }
 
 pub struct UpPage {
@@ -106,6 +108,8 @@ pub struct UpPage {
     fox: Option<Rc<Photo>>,
     /// the clock's painting drag: (marking free?, painting)
     pub paint: Option<bool>,
+    /// dl_review_card's rows: (keep check, title, date, time entries, the item)
+    pub rev: Vec<(usize, usize, usize, usize, Value)>,
 }
 
 fn lbl(ui: &mut Ui, parent: usize, text: &str, bg: &str, fg: &str, font: Font) -> usize {
@@ -204,7 +208,7 @@ impl UpPage {
         let mut p = UpPage { pg, title, sc, body, entry: 0, status: 0, status_text: DEFAULT_STATUS.into(), day: None, pm: false,
                              month: (y as i64, m as i64), dl_day: None, clock: 0, s, info: 0, m1: 0, m2: 0, cal: 0,
                              bars: vec![], clicks: vec![], ib_entries: vec![], cmds: vec![], made: (wide, s),
-                             wrap: WrapState::default(), drawn: vec![], seig: None, fox: None, paint: None };
+                             wrap: WrapState::default(), drawn: vec![], seig: None, fox: None, paint: None, rev: vec![] };
         p.render(ui, th, f, cm10, d, wide, s);
         p
     }
@@ -260,6 +264,10 @@ impl UpPage {
         wl(ui, st, 900, true);
         ui.pack(st, Pack::default().fill(Fill::X).padx(16, 16).pady(0, 10));
         self.status = st;
+        self.rev.clear();
+        if !d.review.is_empty() {
+            self.review_card(ui, th, f, d);
+        }
         self.up_row(ui, th, f, cm10, d, wide, s);
         let row = ui.frame(body, &th.paper);
         ui.pack(row, Pack::default().fill(Fill::X).pady(12, 0));
@@ -277,6 +285,36 @@ impl UpPage {
         ui.pack(lst, Pack::default().side(Side::Left).fill(Fill::Both).expand().padx(12, 0));
         self.list(ui, th, f, d, lst);
         self.ib_card(ui, th, f, d);
+    }
+
+    /// dl_review_card(body, rev): keep which? (a tick, the title, date and time boxes, the kind and when), Add selected / Discard
+    fn review_card(&mut self, ui: &mut Ui, th: &Theme, f: &Faces, d: &UpData) {
+        let bg = th.card.clone();
+        let c = hub_card(ui, self.body, Some("Found in your file - keep which?"), "round", th, f);
+        ui.pack(c, Pack::default().fill(Fill::X).pady(12, 0));
+        for it in d.review.iter().take(40) {
+            let r = ui.frame(c, &bg);
+            ui.pack(r, Pack::default().fill(Fill::X).padx(16, 16).pady(1, 1));
+            let k = ui.check(r, "", &bg, &th.ink, Font::new(&f.ui, 9, false), true, &th.field, "up_rev_keep", 0, 1);
+            ui.pack(k, Pack::default().side(Side::Left));
+            let tv = tt_entry(ui, r, it["title"].as_str().unwrap_or(""), 40, th, f);
+            ui.pack(tv, Pack::default().side(Side::Left).padx(0, 8));
+            let dv = tt_entry(ui, r, it["date"].as_str().unwrap_or(""), 11, th, f);
+            ui.pack(dv, Pack::default().side(Side::Left).padx(0, 6));
+            let mv = tt_entry(ui, r, it["time"].as_str().unwrap_or(""), 6, th, f);
+            ui.pack(mv, Pack::default().side(Side::Left).padx(0, 8));
+            let kl = label_w(ui, r, it["kind"].as_str().unwrap_or(""), &bg, &th.accd, &f.ui, 9, true);
+            ui.pack(kl, Pack::default().side(Side::Left));
+            let wl_ = label_w(ui, r, &format!("  {}", crate::study::when_text(it["date"].as_str().unwrap_or(""), d.today)), &bg, &th.grey, &f.ui, 9, false);
+            ui.pack(wl_, Pack::default().side(Side::Left));
+            self.rev.push((k, tv, dv, mv, it.clone()));
+        }
+        let b = ui.frame(c, &bg);
+        ui.pack(b, Pack::default().fill(Fill::X).padx(16, 16).pady(8, 12));
+        let a = tt_btn(ui, b, "Add selected", "up_rev_add", Some(&th.acc), Some(&th.onacc), 10, 16, 3, th, f);
+        ui.pack(a, Pack::default().side(Side::Left));
+        let x = tt_btn(ui, b, "Discard", "up_rev_discard", Some(&th.field), None, 10, 12, 3, th, f);
+        ui.pack(x, Pack::default().side(Side::Left).padx(8, 8));
     }
 
     /// up_row: three columns on a wide main area (Zenko: two rows when it's under 1000 pixels)
@@ -1090,6 +1128,7 @@ impl crate::Companion {
             session: self.session.is_some(), emas, exam_days, exam_day: today + exam_days,
             jp: String::new(), serif: String::new(), mincho: String::new(),
             subjects: crate::watch::data().subjects.iter().map(|s| (s.sid.clone(), crate::study::sname(&s.sid))).collect(),
+            review: self.dl_review.clone().unwrap_or_default(),
         }
     }
 

@@ -622,6 +622,7 @@
   ]
  },
  "SCREEN_PROMPT": "You are Zenko, a friendly zenko (one of Inari's kind messenger foxes) and study buddy looking at the user's screen (a %dx%d screenshot). %s Answer their question about what is on screen clearly and briefly (at most 4 sentences, plain text). If your answer is about one particular spot on the screen (a button, word, image region...), give its centre in pixel coordinates of this screenshot. Reply with ONLY JSON: {\"answer\": \"...\", \"point\": [x, y] or null, \"label\": \"2-4 word name of that spot or empty\"}",
+ "DEADLINE_PROMPT": "Today is %s. Find every exam, test, assignment, submission, deadline or important dated event in this text. Use the year that makes sense (upcoming). Dates in this text are written day-first unless obviously not. Reply with ONLY JSON: {\"items\": [{\"title\": \"short name\", \"date\": \"YYYY-MM-DD\", \"time\": \"HH:MM or empty\", \"kind\": \"Exam|Quiz|Assignment|Deadline|Presentation|Class|Event\"}]}",
  "SUBJECT_SITES": {
   "bio": [
    "bioninja",
