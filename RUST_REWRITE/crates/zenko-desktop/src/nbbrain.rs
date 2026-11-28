@@ -427,11 +427,16 @@ pub fn nb_answer(j: &NbJob) -> NbRes {
 
 /// cards_from_text(text, None, sid): definitions ('Term: meaning', 'X is Y'), then fill-the-blanks
 pub fn cards_from_text(text: &str, subject: &str) -> Vec<(String, String)> {
-    let mut cards: Vec<(String, String)> = vec![];
-    let mut seen = std::collections::HashSet::new();
+    cards_fill(vec![], text, subject)
+}
+
+/// cards_from_text's second half: when the brain gave under 4 cards, the notes' own definitions, then fill-the-blanks
+pub fn cards_fill(mut cards: Vec<(String, String)>, text: &str, subject: &str) -> Vec<(String, String)> {
+    let local = cards.len() < 4;
+    let mut seen: std::collections::HashSet<String> = cards.iter().map(|c| c.0.clone()).collect();
     let re1 = fancy_regex::Regex::new(r"^([A-Za-zÀ-ÿ][\w\-' ()/]{1,50}?)\s*(?::|=| - | – | — )\s*(.{6,220})$").unwrap();
     let re2 = fancy_regex::Regex::new(r"^((?:The |An? )?[A-Za-zÀ-ÿ][\w\-' ]{2,40}?) (?:is|are|refers to|means) (?:the |an? )?(.{12,200}?)[.]?$").unwrap();
-    for line in fancy_regex::Regex::new(r"[\n\r]+|(?<=[.!?])\s+").unwrap().split(text).filter_map(|r| r.ok()) {
+    for line in fancy_regex::Regex::new(r"[\n\r]+|(?<=[.!?])\s+").unwrap().split(text).filter(|_| local).filter_map(|r| r.ok()) {
         let line = line.trim_matches([' ', '•', '-', '*', '\t']);
         let m = re1.captures(line).ok().flatten().or_else(|| re2.captures(line).ok().flatten());
         if let Some(m) = m

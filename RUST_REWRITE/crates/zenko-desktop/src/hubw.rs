@@ -1560,10 +1560,14 @@ pub fn garden_pond_changed() {
     });
 }
 
-/// food_fix_grams' answer (from its little dialog)
-/// gym_refresh(): the Exercise page again, when it is open
 thread_local! {
     static PULL_AT: std::cell::Cell<f64> = const { std::cell::Cell::new(0.0) };
+}
+
+/// teach_say in the open book (nothing when no book is open)
+pub fn book_teach_say(text: &str, secs: f64, happy: bool) {
+    with(|x| hubbook::teach_say(x, text, secs, happy));
+    with(|x| unsafe { InvalidateRect(x.hwnd, std::ptr::null(), 0) });
 }
 
 /// hub_refresh_page("notebook"): an open book or shelf made again
@@ -1574,6 +1578,7 @@ pub fn nb_refresh() {
     with(|x| unsafe { InvalidateRect(x.hwnd, std::ptr::null(), 0) });
 }
 
+/// gym_refresh(): the Exercise page again, when it is open
 pub fn gym_refresh() {
     with(|x| if x.gym.is_some() {
         hubgym::render(x);
@@ -1581,6 +1586,7 @@ pub fn gym_refresh() {
     with(|x| unsafe { InvalidateRect(x.hwnd, std::ptr::null(), 0) });
 }
 
+/// food_fix_grams' answer (from its little dialog)
 pub fn gym_fix(i: usize, ans: &str) {
     with(|x| hubgym::fix_grams(x, i, ans));
 }

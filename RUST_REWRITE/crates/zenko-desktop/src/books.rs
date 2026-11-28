@@ -416,7 +416,7 @@ impl Companion {
                 Some(Value::String(s)) if !s.is_empty() => s.clone(),
                 _ => routes_data()["VISION_PULL"].as_str().unwrap().into(),
             };
-            self.brain_pull(now, &m);
+            self.later(now, Later::Command(format!("brain_pull:{m}")));
             return Some(format!("Downloading my eyes ({m}, about 3 GB, free). I'll show the progress here and pop up when it's done~"));
         }
         if rx!(r"^(?:give me )?(?:a )?(?:bio(?:logy)? fact|syllabus fact)$").is_match(&lw) {

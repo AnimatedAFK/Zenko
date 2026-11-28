@@ -92,6 +92,14 @@ pub(super) fn build(x: &mut HubW, pg: usize) {
     render(x);
 }
 
+/// teach_say(text, secs, happy=...) from the app (the sources' job)
+pub(super) fn teach_say(x: &mut HubW, text: &str, secs: f64, happy: bool) {
+    let n = zenko_desktop::unix_now();
+    if let Some(p) = x.nb.as_mut().and_then(|nb| nb.book.as_mut()) {
+        p.teach_say(&mut x.hub.ui, Some(text), secs, None, happy, n);
+    }
+}
+
 /// nb_render: the shelf, or the open book, made again
 pub(super) fn render(x: &mut HubW) {
     let Some(nb) = x.nb.as_mut() else { return };
@@ -270,6 +278,7 @@ pub(super) fn step(x: &mut HubW, n: f64) {
         let p = nb.book.as_mut().unwrap();
         let waiting = p.prac.next_at.is_some();
         p.pull_draw(&mut x.hub.ui, un);
+        p.src_tick(&mut x.hub.ui, un);
         p.tick(&mut x.hub.ui, un, &mut nb.teach_next);
         if waiting && p.prac.next_at.is_none() {
             // (the psychology corner's next question: the page's words changed)
@@ -374,6 +383,35 @@ fn run(x: &mut HubW, c: &str) {
                 p.life["cards"] = cards;
             }
         }
+        "src_add" if parts.len() == 2 => {
+            // src_add: the file dialog runs once the app's tick is done (it has a message loop of its own)
+            let (sid, owner) = (parts[1].clone(), x.hwnd);
+            let title = format!("Add sources for {}", crate::win::with_fox(|fox, _| zenko_desktop::notes::subject_name(&sid, &fox.life_now(), false))
+                .unwrap_or_default());
+            crate::eyeshost::defer(Box::new(move || {
+                let fs = crate::eyeshost::pick_files_with(owner, &title, &[("Notes and slides",
+                    "*.pdf;*.docx;*.pptx;*.txt;*.md;*.rtf;*.html;*.png;*.jpg;*.jpeg"), ("All files", "*.*")]);
+                if !fs.is_empty() {
+                    crate::win::with_fox(move |fox, t| fox.src_add(t, &sid, fs));
+                }
+            }));
+        }
+        "src_remove" if parts.len() == 3 => {
+            let (sid, iid) = (parts[1].clone(), parts[2].clone());
+            crate::win::with_fox(move |fox, _| fox.src_remove(&sid, &iid));
+        }
+        "src_run" if parts.len() >= 3 => {
+            let (sid, kind, q) = (parts[1].clone(), parts[2].clone(), parts.get(3).cloned().unwrap_or_default());
+            crate::win::with_fox(move |fox, t| fox.src_run(t, &sid, &kind, &q));
+        }
+        "src_export" if parts.len() == 2 => {
+            let sid = parts[1].clone();
+            crate::win::with_fox(move |fox, _| fox.src_export(&sid));
+        }
+        "src_cards" if parts.len() == 2 => {
+            let sid = parts[1].clone();
+            crate::win::with_fox(move |fox, t| fox.src_cards(t, &sid));
+        }
         "study_sort" if parts.len() == 3 => {
             let (k, s) = (parts[1].clone(), parts[2].clone());
             crate::win::with_fox(move |fox, _| fox.study_sort(un, &k, if s.is_empty() { None } else { Some(&s) }));
@@ -399,7 +437,7 @@ fn run(x: &mut HubW, c: &str) {
             } else if c == "edit_distractions" {
                 crate::win::with_fox(|fox, _| fox.events.push(zenko_desktop::Ev::Command("edit_distractions".into())));
             } else {
-                // (the sources' files and the distraction list's editor aren't ported yet)
+                // (the distraction list's editor aren't ported yet)
                 let s = c.replace('\t', " ");
                 crate::win::with_fox(move |fox, _| fox.trace.push(format!("nb:{s}")));
             }

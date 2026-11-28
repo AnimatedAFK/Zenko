@@ -81,10 +81,10 @@ order is kept where it changes the result (tail outlines, eye cells).
 | Hub shell | sidebar with pixel icons, rearrange, accents, text scaling, themed scrollbars, Ctrl+K search, page transitions, living sidebar fox | **done** (window frame, sidebar, living fox, page slide, Ctrl+K palette, focus glow, themed scrollbars, text re-fit) |
 | Home, Daily, You | streak, mood/hunger, 61 badges, check-ins, journal | **done (4a)**: pages match zenko.py, golden-tested |
 | Timetable, Upcoming, Japanese clock, planner, reminders rack | free hours, half-hour slots, plan/replan, countdowns, emas that auto-plan, PDF export | **done (4b)**: pages match zenko.py, golden-tested |
-| Chat + brain | commands, shorthand learning, her voice, Ollama local models, online brain (Gemini) with IB-terms recheck, web search + summaries, Markdown/LaTeX, screenshot reading | **offline router about half done** (core, version routes, Exercise, books); brains/web to do |
-| Study | Notebook tutor, Notes scratchpad + folder import, Books + practice, IA/EE/TOK, grades, flashcards/SRS, pop quizzes | **pages done (4d)**; the Notebook tutor's brain is 5b |
-| Tool windows | periodic table, French dictionary, Casio CG50 calculator, Bible with Greek/Hebrew lexicon | **done (5a)**; their brain answers are 5b |
-| Exercise | 3-day split, pixel muscle map, weight, calories, food lookup, gym look | **done (4e)** except the online food lookup (5b) |
+| Chat + brain | commands, shorthand learning, her voice, Ollama local models, online brain (Gemini) with IB-terms recheck, web search + summaries, Markdown/LaTeX, screenshot reading | **done (3c-3g, 5b)**: offline router, web lookups, Ollama + online brain with the IB-terms recheck, screenshot and screen reading, files dropped or attached in chat |
+| Study | Notebook tutor, Notes scratchpad + folder import, Books + practice, IA/EE/TOK, grades, flashcards/SRS, pop quizzes | **done (4d, 5b)**: pages, the tutor brain, My sources (notes, briefing, ask, flashcards from your files), brain downloads, reMarkable link |
+| Tool windows | periodic table, French dictionary, Casio CG50 calculator, Bible with Greek/Hebrew lexicon | **done (5a, 5b)** |
+| Exercise | 3-day split, pixel muscle map, weight, calories, food lookup, gym look | **done (4e, 5b)** with the online food lookup |
 | Garden, zen garden, breathing, koi fishing | seasons, day/night, wilting, 32 fish, collection book | **done (4e)**: scene, koi and tones bit-exact; page, cards and koi book match zenko.py |
 | World map, journey, Town square | shrines to the Silk Road, quizzes, rewards, real-date festivals, ntfy chat street | **done (4f)**: paintings bit-exact, pages match zenko.py, the link's parsing golden-tested |
 | Screen time | per-app/site time, private windows skipped | **done (4e)** |
@@ -136,7 +136,10 @@ order is kept where it changes the result (tail outlines, eye cells).
    Stage 5a done: the periodic table, French dictionary, CG50 calculator and Bible windows.
    Stage 5c done: VOICEVOX, voice chat, Piper and the Spotify account.
    Stage 5d done: installer, updater, crash logs and the Zenko Browser link.
-   **Next:** 6, final checks; then 5b brains/web (deferred by the user to the end).
+   Stage 5b done (2026-11-28): web lookups and summaries, Ollama and the online brain, the study-book tutor, her eyes
+   (chat images, screen reading with the pointer), files to deadlines, the online food lookup, the reMarkable link and
+   window, the timetable PDF, open_app's Start-menu search, model downloads, and the books' My sources.
+   **Next:** the user's Windows try and side-by-side look check (docs/LEFTOVERS.md lists the known gaps).
 5. Brain, web, voice, music, tool windows, games, Town square, updater/installer.
 6. Speed (Phase 5): image cache and native code are already in; measure and tune at the end.
 

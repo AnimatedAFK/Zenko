@@ -32,6 +32,8 @@ pub enum Job {
     Shot(Box<crate::eyes::ShotJob>),
     /// ask_screen's job
     Screen(Box<crate::eyes::ScreenJob>),
+    /// src_add / src_run's job
+    Src(Box<crate::sources::SrcJob>),
     /// brain_pull's job (the model's name)
     Pull(String),
     /// import_files' job
@@ -52,6 +54,7 @@ pub enum JobOut {
     Screen(String, crate::eyes::ScreenRes),
     Files(crate::files::FilesRes),
     Pull(String, Result<String, String>),
+    Src(crate::sources::SrcRes),
     Food(Box<crate::food::FoodJob>, crate::food::FoodRes),
 }
 
@@ -73,6 +76,7 @@ impl Job {
                 let r = crate::food::food_job(&j);
                 JobOut::Food(j, r)
             }
+            Job::Src(j) => JobOut::Src(crate::sources::src_job(&j)),
             Job::Pull(n) => {
                 let r = crate::pull::pull_run(&n);
                 JobOut::Pull(n, r)
@@ -380,6 +384,7 @@ impl Companion {
             JobOut::Food(j, r) => self.food_done(now, &j, r),
             JobOut::Files(r) => self.files_done(now, r),
             JobOut::Pull(n, r) => self.pull_fin(now, &n, r),
+            JobOut::Src(r) => self.src_done(now, r),
             JobOut::Shot(r) => self.shot_finish(now, r),
             JobOut::Screen(m, r) => self.screen_finish(now, &m, r),
             JobOut::Web(r) => {

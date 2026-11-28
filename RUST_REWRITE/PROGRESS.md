@@ -14,12 +14,20 @@ Branch `claude/project-thread-cxqzjv` (PR #18). Full plan: docs/MIGRATION_PLAN.m
 8. ~~4e: Exercise, Garden (zen garden, fishing, koi book), Screen time pages~~ (done)
 9. ~~4f: World map and Town square~~ (done)
 10. ~~5a: tool windows: periodic table, French dictionary, CG50 calculator, Bible~~ (done)
-11. 5b: brains and web: Ollama, online brain, web search + summaries, food lookup, screenshot reading (DEFERRED by the user on 2026-11-28: do it last, after 6)
+11. ~~5b: brains and web, plus the non-5b leftovers (reMarkable, timetable PDF, files, Start-menu apps, model downloads, My sources)~~ (done 2026-11-28)
 12. ~~5c: voice (VOICEVOX, voice chat, Piper) and the Spotify account~~ (done)
 13. ~~5d: installer, updater, crash logs, Zenko Browser link~~ (done)
 14. 6: final checks. Done here: full test run (86 pass), clean Windows build, docs/LEFTOVERS.md (tools/leftovers.py). Still needs the user: running ZenkoRust.exe on real Windows and the side-by-side look check
 
 ## Done
+- **Stage 5b + leftovers (2026-11-28):** web.rs/lookup.rs/brain.rs/brainflow.rs (web lookups, Ollama, online brain,
+  IB-terms recheck, chat hand-off), nbbrain.rs (study-book tutor), eyes.rs + eyeshost.rs (chat image attach/paste/snap,
+  screen reading with the pointer arrow), files.rs (dropped/picked files to deadlines, review card), food.rs (USDA +
+  Open Food Facts), remarkable.rs + rmwin.rs (rmapi helper install/pair/browse, rmscene v6 strokes + typed text,
+  handwriting PNG, My notes window), timetable PDF, apps.rs (open_app's APPS/Start menu/SITES), pull.rs (brain_pull
+  with progress in the book card, chat status and bubbles), sources.rs (My sources: passages, BM25 rank, key
+  sentences, no-brain notes/briefing/answers, smart-brain notes in parts, flashcards, export). Goldens: brain, files,
+  food, remarkable, ttpdf, apps, sources (tools/make_golden_*.py).
 - **Stage 5d:** installer, updater, crash logs and the Zenko Browser link.
   - update.rs (lib): version_tuple/version_newer, write_lnk's [MS-SHLLINK] bytes, update_check (GitHub latest
     release or latest.json), the exe check (MZ, 2 MB), update_download (sha256, 400 MB cap, .part), zk_log_error.
@@ -224,7 +232,7 @@ Branch `claude/project-thread-cxqzjv` (PR #18). Full plan: docs/MIGRATION_PLAN.m
 - **Data files are written exactly like Python's.** Same files in %APPDATA%\FoxBuddy and the same JSON format, using read-modify-write of only our own keys.
 - **Quirks are copied too.** One example: zenko.py's window-edge nap never fires, so the port leaves it out.
 
-## Tests (all passing on 2026-11-28: 86 tests)
+## Tests (all passing on 2026-11-28: 102 tests)
 Run with `cargo test --release`. The golden files are made by the tools/ scripts.
 
 | Area | Checked against |
@@ -263,6 +271,7 @@ Run with `cargo test --release`. The golden files are made by the tools/ scripts
 | Tool windows: periodic table (2), French dictionary (3), CG50 (55 key steps), Bible (2); CG maths, molar mass, Bible parsing, network/disk layer | Real zenko.py, `tools/make_golden_tools.py`, `make_golden_page.py tools` |
 | Updater: shortcut bytes, version compare, update_check answers, exe check, download; browser link: summariser, cloze/split cards, inbox end to end, link file | zenko.py, `tools/make_golden_update.py`, `make_golden_zblink.py` |
 | VOICEVOX finders/speakers, STT status, Spotify login/refresh/api with a pretend server | zenko.py, `tools/make_golden_voice.py` |
+| 5b brains/web, eyes, files, food, reMarkable, timetable PDF, open_app, brain_pull, My sources | zenko.py with stub servers, `tools/make_golden_{brain,files,food,rm,apps,sources}.py`, `make_brain_data.py` |
 | Version routes, Exercise, study books: 127 lines (replies, bubbles, what opens, IB tasks, rules, gym, timetable, grades, session, bedtime) | zenko.py with screen time/garden/stats/browser link set up, `tools/make_golden_routes.py` |
 
 ## Open problems
@@ -280,18 +289,14 @@ Run with `cargo test --release`. The golden files are made by the tools/ scripts
 - Zenko Browser link: the session key the browser sees is a hash of the session (zenko.py uses id()); the same
   task restarted within 2 s keeps the key. A summary's "Reading..." bubble shows for 0.3 s (the built-in summariser
   is instant here; zenko.py runs it on a thread).
-- All offline chat routes are ported except web_route/start_web (5b). Lines that need a brain or the web are sent as
-  commands nobody handles yet: define:, translate:, quiz_start:, spotify:, ask_screen:, summarise_file:, nb_show:*,
-  nb_start_test (4d/5b/5c). last_file is never set (attachments, 5b). Homework passes
-  only subject_in (nb_sid isn't tracked until the Notebook page, 4d). plan_short {} comes from the Upcoming page's
-  up_plan (4b); the extra test normalises it.
-- Not ported: the food lookup online (an unknown
-  food answers like a failed lookup), the Exercise tab's own early tick that fills today's food list.
-  The smart brains (Ollama, online), web lookups, Mic/Talk/Image/Screen buttons and attachments are not ported.
+- Known gaps after 5b (docs/LEFTOVERS.md): the chat doesn't show an attached picture inline in the text (the chip and
+  thumbnail are there; the Text port has no embedded images); pdf_text is our own extractor (close to pypdf);
+  the reMarkable window has no scroll canvas; nb_start_test does nothing visible in zenko.py either.
+  Network parts (Ollama, online brains, rmapi, USDA/OFF, the web) are tested against stub servers only.
 - The rewards test doesn't replay the 5 s follow-up badge check (in these cases it awards nothing in Python either).
 
 ## Next recommended task
-5b (brains and web), then the non-5b leftovers in docs/LEFTOVERS.md (reMarkable link, timetable PDF export, dropped/attached files). Before that, the user should try ZenkoRust.exe on Windows: every Win32 part (bubble, menus, mic, VOICEVOX, Spotify login, installer, updater) is untested there.
+The user tries ZenkoRust.exe on Windows and reports differences; then fix what they find. The user should try ZenkoRust.exe on Windows: every Win32 part (bubble, menus, mic, VOICEVOX, Spotify login, installer, updater) is untested there.
 
 ## Gotchas
 - The repo root has a tracked `__pycache__/`. Never delete it, and run Python with bytecode writing turned off.

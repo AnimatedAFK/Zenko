@@ -147,6 +147,8 @@ pub struct BookPage {
     pub brain: (usize, usize),
     /// nb["pull_ui"]: the download's label and bar, and when they were last drawn
     pub pull_ui: Option<(usize, usize)>,
+    /// nb["src_ui"]: the sources card's status line and question entry
+    pub src_ui: Option<(usize, usize)>,
     pub pull_next: f64,
     /// nb_subject_page: the question box, the answer, the status line, the mode radios, the history frame
     pub ask: usize,
@@ -487,7 +489,7 @@ impl BookPage {
         let mut p = BookPage {
             host, key: key.clone(), page: th.card.clone(), col: col.clone(), hdr: 0, rule: 0, inner: 0, left: 0,
             lsc: Scroller { boxf: 0, cv: 0, sb: 0, inner: 0 }, rsc: Scroller { boxf: 0, cv: 0, sb: 0, inner: 0 }, lbody: 0,
-            rbody: 0, teach: Teach::default(), prac: Prac::default(), brain: (0, 0), pull_ui: None, pull_next: 0.0, ask: 0, ans: 0, status: 0,
+            rbody: 0, teach: Teach::default(), prac: Prac::default(), brain: (0, 0), pull_ui: None, pull_next: 0.0, src_ui: None, ask: 0, ans: 0, status: 0,
             mode: "explain".into(), modes: vec![], hist: 0, nbwrap: vec![], focus_cv: 0, links: vec![], bars: vec![], rnd,
             imgs: HashMap::new(), wrap: Default::default(), life: d.life.clone(), cfg: d.cfg.clone(), th: th.clone(),
             ui_font: ui_font.into(), cm10, d,
@@ -1475,6 +1477,8 @@ impl BookPage {
         let status = self.lbl(ui, c, "", &gold, &f, 8, true, false);
         ui.set_anchor(status, Anchor::W);
         ui.pack(status, Pack::default().fill(Fill::X).padx(16, 16));
+        self.src_ui = Some((status, qe));
+        self.src_tick(ui, self.d.now);
         let out = self.text_box(ui, c, 12, 20, 10, &mixhex(&bg, &field, 0.5), false, (10, 8), false);
         ui.pack(out, Pack::default().fill(Fill::X).padx(16, 16).pady(4, 4));
         let last = self.life["src_out"][sid]["text"].as_str().map(String::from);
@@ -1487,6 +1491,19 @@ impl BookPage {
         ui.pack(b, Pack::default().side(Side::Left));
         let b = self.btn(ui, sr, "Cards from these notes", "bk:src_cards", &field, &ink, 8, 8, 1, last.is_some());
         ui.pack(b, Pack::default().side(Side::Left).padx(6, 6));
+    }
+
+    /// src_watch: the sources job's message with its dots and seconds (only while it runs, or once it ended after
+    /// this page was made: zenko.py's card shows the line again only for a running job)
+    pub fn src_tick(&mut self, ui: &mut Ui, now: f64) {
+        let Some((status, _)) = self.src_ui else { return };
+        let Some(j) = crate::sources::state().filter(|j| j.sid == self.key) else { return };
+        if j.end.is_some_and(|e| e < self.d.now) {
+            return;
+        }
+        if let Some(t) = crate::sources::status_text(&self.key, now) {
+            Self::set_text(ui, status, &t);
+        }
     }
 
     /// nb_overview(body, stack=True): the study diary's right page
@@ -2107,6 +2124,9 @@ impl BookPage {
         if self.prac.entries.contains(&id) {
             return Some(self.entry_done(ui, id));
         }
+        if self.src_ui.is_some_and(|u| u.1 == id) {
+            return Some(self.command(ui, "bk:src:ask"));
+        }
         None
     }
 
@@ -2345,6 +2365,15 @@ impl BookPage {
                 vec![]
             }
             "distractions" => vec![Act::Run("edit_distractions".into())],
+            "src_add" => vec![Act::Run(format!("src_add\t{}", self.key))],
+            "src_export" => vec![Act::Run(format!("src_export\t{}", self.key))],
+            "src_cards" => vec![Act::Run(format!("src_cards\t{}", self.key))],
+            "src:ask" => {
+                let q = self.src_ui.map(|u| Self::entry_text(ui, u.1)).unwrap_or_default();
+                let q = q.trim();
+                if q.is_empty() { vec![] } else { vec![Act::Run(format!("src_run\t{}\task\t{q}", self.key))] }
+            }
+            "src:notes" | "src:brief" | "src:cards" => vec![Act::Run(format!("src_run\t{}\t{}\t", self.key, &c[4..]))],
             _ => {
                 if let Some(n) = c.strip_prefix("fr_theme:") {
                     self.life["book_state"]["french"]["theme"] = json!(n);

@@ -13,6 +13,7 @@ use zenko_art::{Grid, Look, core, curl, rig, sit};
 pub mod apps;
 pub mod play;
 pub mod pull;
+pub mod sources;
 pub mod session;
 pub mod shapes;
 pub mod watch;

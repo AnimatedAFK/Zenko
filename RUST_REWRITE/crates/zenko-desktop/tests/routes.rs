@@ -38,6 +38,13 @@ fn routes_match_zenko_py() {
         fox.chat_log.clear();
         fox.events.clear();
         let r = fox.chat_send(now, q, (0, 0));
+        // the online food lookup's job (zenko.py runs it on a thread; FOX_FOOD_BASE is a dead port in both)
+        for j in fox.take_jobs() {
+            if let zenko_desktop::brainflow::Job::Food(_) = j {
+                let o = j.run();
+                fox.job_done(now, o);
+            }
+        }
         fox.pump(now + 0.7);
         let mut got: Vec<Value> = fox.chat_log.iter().map(|(w, t)| json!(["line", w, t])).collect();
         if let zenko_desktop::chat::Sent::Brain(b) = r {
@@ -52,7 +59,8 @@ fn routes_match_zenko_py() {
                 Ev::Say { text, choices, .. } if !first.contains(text) => {
                     says.push(json!(["say", text, choices.iter().map(|c| c.0.clone()).collect::<Vec<_>>()]))
                 }
-                Ev::Command(c) => cmds.push(json!(c)),
+                // (gym_refresh is the Exercise page redrawing itself: a method call in zenko.py, not a command)
+                Ev::Command(c) if c != "gym_refresh" => cmds.push(json!(c)),
                 _ => {}
             }
         }

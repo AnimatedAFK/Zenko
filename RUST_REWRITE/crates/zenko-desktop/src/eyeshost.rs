@@ -129,6 +129,17 @@ pub fn command(fox: &mut Companion, t: f64, c: &str, fox_pos: (i32, i32), dpi: f
         }
         return true;
     }
+    if let Some(p) = c.strip_prefix("startfile:") {
+        startfile(p);
+        return true;
+    }
+    if let Some(r) = c.strip_prefix("teach_say:") {
+        // teach_say(text, secs, happy) in an open book
+        let mut it = r.splitn(3, ':');
+        let (secs, happy, text) = (it.next().unwrap_or("4").parse().unwrap_or(4.0), it.next() == Some("1"), it.next().unwrap_or("").to_string());
+        crate::hubw::book_teach_say(&text, secs, happy);
+        return true;
+    }
     if c == "hub_refresh_page:notebook" {
         crate::hubw::nb_refresh();
         return true;
@@ -355,16 +366,22 @@ pub fn dropped(wp: WPARAM) {
 
 /// pick_files(): askopenfilenames for an exam schedule, syllabus or calendar
 pub fn pick_files(owner: HWND) -> Vec<std::path::PathBuf> {
+    pick_files_with(owner, "Pick your exam schedule, syllabus or calendar",
+                    &[("Documents", "*.pdf;*.docx;*.xlsx;*.pptx;*.txt;*.csv;*.ics;*.md;*.png;*.jpg;*.jpeg"), ("All files", "*.*")])
+}
+
+/// filedialog.askopenfilenames(title, filetypes)
+pub fn pick_files_with(owner: HWND, title: &str, types: &[(&str, &str)]) -> Vec<std::path::PathBuf> {
     use windows_sys::Win32::UI::Controls::Dialogs::*;
     let mut filt: Vec<u16> = vec![];
-    for (n, p) in [("Documents", "*.pdf;*.docx;*.xlsx;*.pptx;*.txt;*.csv;*.ics;*.md;*.png;*.jpg;*.jpeg"), ("All files", "*.*")] {
+    for &(n, p) in types {
         filt.extend(format!("{n} ({p})").encode_utf16());
         filt.push(0);
         filt.extend(p.encode_utf16());
         filt.push(0);
     }
     filt.push(0);
-    let t = crate::gdi::wide("Pick your exam schedule, syllabus or calendar");
+    let t = crate::gdi::wide(title);
     let mut buf = vec![0u16; 32768];
     let mut ofn: OPENFILENAMEW = unsafe { std::mem::zeroed() };
     ofn.lStructSize = std::mem::size_of::<OPENFILENAMEW>() as u32;
