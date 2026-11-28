@@ -422,3 +422,97 @@ fn notebook_tutor_matches_zenko_py() {
     zenko_desktop::set_fake_now(None);
     assert!(bad.is_empty(), "{} differ:\n{}", bad.len(), bad.join("\n"));
 }
+
+/// her eyes: image_dims, dib_to_png, SCREEN_PROMPT, chat_image (online / the PC's eyes + subject brain / no Ollama /
+/// no vision model) and ask_screen (the JSON answer and the spot to point at)
+#[test]
+fn eyes_match_zenko_py() {
+    let _l = web::test_lock();
+    let g = golden();
+    env(&g);
+    let base = s_(&g["base"]).to_string();
+    install();
+    let b64 = |s: &Value| {
+        let al = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+        let (mut out, mut acc, mut n) = (vec![], 0u32, 0);
+        for c in s_(s).bytes().filter(|&c| c != b'=') {
+            acc = (acc << 6) | al.iter().position(|&a| a == c).unwrap() as u32;
+            n += 6;
+            if n >= 8 {
+                n -= 8;
+                out.push((acc >> n) as u8);
+            }
+        }
+        out
+    };
+    let p = &g["eyes_pure"];
+    let mut bad = vec![];
+    for d in p["dims"].as_array().unwrap() {
+        let got = zenko_desktop::eyes::image_dims(&b64(&d[0])).map(|(w, h)| json!([w, h])).unwrap_or(Value::Null);
+        if got != d[1] {
+            bad.push(format!("image_dims {}: want {} got {got}", d[0], d[1]));
+        }
+    }
+    for d in p["dib"].as_array().unwrap() {
+        // the same pixels (zlib's and miniz's deflate bytes differ)
+        let got = zenko_desktop::eyes::dib_to_png(&b64(&d[0])).unwrap();
+        let (a, b) = (zenko_desktop::eyes::png_decode(&got), zenko_desktop::eyes::png_decode(&b64(&d[1])));
+        if a.is_none() || a.map(|x| (x.0, x.1, x.2)) != b.map(|x| (x.0, x.1, x.2)) {
+            bad.push(format!("dib_to_png {}", d[0]));
+        }
+    }
+    for d in p["screen_prompt"].as_array().unwrap() {
+        let got = zenko_desktop::eyes::screen_prompt(s_(&d[0]), 1280, 720);
+        if got != s_(&d[1]) {
+            bad.push(format!("screen_prompt\n want {}\n got  {got}", d[1]));
+        }
+    }
+    let shot = b64(&p["shot"]);
+    let d = std::env::temp_dir().join(format!("zk_eyes_{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    std::fs::create_dir_all(&d).unwrap();
+    unsafe { std::env::set_var("APPDATA", &d) };
+    let mut fox = Companion::new(Cfg::from(json!({"robe": "none", "ema_plan": false})), 1.0, 1000.0);
+    brain::online_do(|o| {
+        o.gem_model = Some("gemini-flash-latest".into());
+        o.cool = 0.0;
+    });
+    for (i, e) in g["eyes"].as_array().unwrap().iter().enumerate() {
+        let q = s_(&e["q"]);
+        let now = e["now"].as_f64().unwrap();
+        zenko_desktop::set_fake_now(Some(now));
+        ollama(e["ollama"].as_bool().unwrap(), &base);
+        fox.cfg.raw["online_on"] = e["online"].clone();
+        fox.cfg.raw["online_provider"] = json!("gemini");
+        fox.cfg.raw["online_keys"] = json!({"gemini": "k1"});
+        fox.cfg.raw["llm_enabled"] = e["llm"].clone();
+        brain::online_set(&fox.cfg.raw);
+        fox.chat_log.clear();
+        fox.events.clear();
+        fox.screen_busy = false;
+        arm(&e["log"]);
+        if s_(&e["kind"]) == "shot" {
+            fox.chat_image(now, q, "shot.png", shot.clone());
+        } else {
+            fox.ask_screen_shot(shot.clone(), (1280, 720), (2560, 1440), q);
+        }
+        for j in fox.take_jobs() {
+            let o = j.run();
+            fox.job_done(now, o);
+        }
+        let got: Vec<Value> = fox.chat_log.iter().map(|(w, t)| json!(["line", w, t])).collect();
+        let ptr: Vec<Value> = fox.events.iter().filter_map(|ev| match ev {
+            zenko_desktop::Ev::Command(c) => c.strip_prefix("show_pointer:").map(|r| {
+                let v: Vec<&str> = r.splitn(3, ':').collect();
+                json!([v[0].parse::<i64>().unwrap(), v[1].parse::<i64>().unwrap(), v[2]])
+            }),
+            _ => None,
+        }).collect();
+        if Value::Array(got.clone()) != e["out"] || Value::Array(ptr.clone()) != e["pointer"] {
+            bad.push(format!("eyes #{i} {q:?}\n    want {} {}\n    got  {} {}", e["out"], e["pointer"], json!(got), json!(ptr)));
+        }
+        check_requests(&format!("eyes #{i} {q:?}"), &mut bad);
+    }
+    zenko_desktop::set_fake_now(None);
+    assert!(bad.is_empty(), "{} problems:\n{}", bad.len(), bad.join("\n"));
+}

@@ -1,5 +1,5 @@
 {
-"base": "http://127.0.0.1:34109",
+"base": "http://127.0.0.1:42749",
 "pure": {
 "web_route": [
 [
@@ -756,7 +756,7 @@ null
 ],
 [
 "How volcanoes work",
-"http://127.0.0.1:34109/page/volcano1"
+"http://127.0.0.1:42749/page/volcano1"
 ]
 ]
 ]
@@ -776,7 +776,7 @@ null
 "q=how+do+volcanoes+work&kl=wt-wt",
 200,
 "text/html; charset=utf-8",
-"<html><body><div class=\"result results_links\"><a class=\"result__a\" href=\"//duckduckgo.com/l/?uddg=http%3A%2F%2F127.0.0.1%3A34109%2Fpage%2Fvolcano1&amp;rut=x\">How <b>volcanoes</b> work</a><a class=\"result__snippet\" href=\"x\">Volcanoes are openings in the crust where <b>magma</b> escapes, and they form at plate boundaries.</a></div><div class=\"result result--ad\"><a class=\"result__a\" href=\"http://ads.example/\">Buy lava lamps</a></div><div class=\"result\"><a href=\"http://localhost:34109/page/volcano2\" class=\"result__a\">Volcano facts</a><td class=\"result__snippet\">Shield and strato volcanoes differ in shape, lava and danger to people.</td></div><div class=\"result\"><a class=\"result__a\" href=\"https://www.youtube.com/watch?v=1\">Volcano video</a></div></body></html>"
+"<html><body><div class=\"result results_links\"><a class=\"result__a\" href=\"//duckduckgo.com/l/?uddg=http%3A%2F%2F127.0.0.1%3A42749%2Fpage%2Fvolcano1&amp;rut=x\">How <b>volcanoes</b> work</a><a class=\"result__snippet\" href=\"x\">Volcanoes are openings in the crust where <b>magma</b> escapes, and they form at plate boundaries.</a></div><div class=\"result result--ad\"><a class=\"result__a\" href=\"http://ads.example/\">Buy lava lamps</a></div><div class=\"result\"><a href=\"http://localhost:42749/page/volcano2\" class=\"result__a\">Volcano facts</a><td class=\"result__snippet\">Shield and strato volcanoes differ in shape, lava and danger to people.</td></div><div class=\"result\"><a class=\"result__a\" href=\"https://www.youtube.com/watch?v=1\">Volcano video</a></div></body></html>"
 ],
 [
 "GET",
@@ -810,7 +810,7 @@ null
 ],
 [
 "How volcanoes work",
-"http://127.0.0.1:34109/page/volcano1"
+"http://127.0.0.1:42749/page/volcano1"
 ]
 ]
 ]
@@ -830,7 +830,7 @@ null
 "q=volcano+eruptions&kl=wt-wt",
 200,
 "text/html; charset=utf-8",
-"<html><body><div class=\"result results_links\"><a class=\"result__a\" href=\"//duckduckgo.com/l/?uddg=http%3A%2F%2F127.0.0.1%3A34109%2Fpage%2Fvolcano1&amp;rut=x\">How <b>volcanoes</b> work</a><a class=\"result__snippet\" href=\"x\">Volcanoes are openings in the crust where <b>magma</b> escapes, and they form at plate boundaries.</a></div><div class=\"result result--ad\"><a class=\"result__a\" href=\"http://ads.example/\">Buy lava lamps</a></div><div class=\"result\"><a href=\"http://localhost:34109/page/volcano2\" class=\"result__a\">Volcano facts</a><td class=\"result__snippet\">Shield and strato volcanoes differ in shape, lava and danger to people.</td></div><div class=\"result\"><a class=\"result__a\" href=\"https://www.youtube.com/watch?v=1\">Volcano video</a></div></body></html>"
+"<html><body><div class=\"result results_links\"><a class=\"result__a\" href=\"//duckduckgo.com/l/?uddg=http%3A%2F%2F127.0.0.1%3A42749%2Fpage%2Fvolcano1&amp;rut=x\">How <b>volcanoes</b> work</a><a class=\"result__snippet\" href=\"x\">Volcanoes are openings in the crust where <b>magma</b> escapes, and they form at plate boundaries.</a></div><div class=\"result result--ad\"><a class=\"result__a\" href=\"http://ads.example/\">Buy lava lamps</a></div><div class=\"result\"><a href=\"http://localhost:42749/page/volcano2\" class=\"result__a\">Volcano facts</a><td class=\"result__snippet\">Shield and strato volcanoes differ in shape, lava and danger to people.</td></div><div class=\"result\"><a class=\"result__a\" href=\"https://www.youtube.com/watch?v=1\">Volcano video</a></div></body></html>"
 ],
 [
 "GET",
@@ -2193,7 +2193,7 @@ false,
 [
 "line",
 "Fox",
-"Kon! Yatta, I found it~\nA volcano is a rupture in the crust of a planetary-mass object. When the pressure from gases dissolved in the magma becomes too great, an eruption happens and lava flows out over the land. Volcanoes are openings in the crust where magma escapes, and they form at plate boundaries.\n\nSources:\n• Volcano - https://en.wikipedia.org/wiki/Volcano\n• How volcanoes work - http://127.0.0.1:34109/page/volcano1"
+"Kon! Yatta, I found it~\nA volcano is a rupture in the crust of a planetary-mass object. When the pressure from gases dissolved in the magma becomes too great, an eruption happens and lava flows out over the land. Volcanoes are openings in the crust where magma escapes, and they form at plate boundaries.\n\nSources:\n• Volcano - https://en.wikipedia.org/wiki/Volcano\n• How volcanoes work - http://127.0.0.1:42749/page/volcano1"
 ]
 ],
 "log": [
@@ -2211,7 +2211,7 @@ false,
 "q=volcano+eruptions&kl=wt-wt",
 200,
 "text/html; charset=utf-8",
-"<html><body><div class=\"result results_links\"><a class=\"result__a\" href=\"//duckduckgo.com/l/?uddg=http%3A%2F%2F127.0.0.1%3A34109%2Fpage%2Fvolcano1&amp;rut=x\">How <b>volcanoes</b> work</a><a class=\"result__snippet\" href=\"x\">Volcanoes are openings in the crust where <b>magma</b> escapes, and they form at plate boundaries.</a></div><div class=\"result result--ad\"><a class=\"result__a\" href=\"http://ads.example/\">Buy lava lamps</a></div><div class=\"result\"><a href=\"http://localhost:34109/page/volcano2\" class=\"result__a\">Volcano facts</a><td class=\"result__snippet\">Shield and strato volcanoes differ in shape, lava and danger to people.</td></div><div class=\"result\"><a class=\"result__a\" href=\"https://www.youtube.com/watch?v=1\">Volcano video</a></div></body></html>"
+"<html><body><div class=\"result results_links\"><a class=\"result__a\" href=\"//duckduckgo.com/l/?uddg=http%3A%2F%2F127.0.0.1%3A42749%2Fpage%2Fvolcano1&amp;rut=x\">How <b>volcanoes</b> work</a><a class=\"result__snippet\" href=\"x\">Volcanoes are openings in the crust where <b>magma</b> escapes, and they form at plate boundaries.</a></div><div class=\"result result--ad\"><a class=\"result__a\" href=\"http://ads.example/\">Buy lava lamps</a></div><div class=\"result\"><a href=\"http://localhost:42749/page/volcano2\" class=\"result__a\">Volcano facts</a><td class=\"result__snippet\">Shield and strato volcanoes differ in shape, lava and danger to people.</td></div><div class=\"result\"><a class=\"result__a\" href=\"https://www.youtube.com/watch?v=1\">Volcano video</a></div></body></html>"
 ],
 [
 "GET",
@@ -2257,7 +2257,7 @@ false,
 [
 "line",
 "Fox",
-"Kon! Yatta, I found it~\nA volcano is a rupture in the crust of a planetary-mass object. When the pressure from gases dissolved in the magma becomes too great, an eruption happens and lava flows out over the land. Volcanoes are openings in the crust where magma escapes, and they form at plate boundaries.\n\nSources:\n• Volcano - https://en.wikipedia.org/wiki/Volcano\n• How volcanoes work - http://127.0.0.1:34109/page/volcano1"
+"Kon! Yatta, I found it~\nA volcano is a rupture in the crust of a planetary-mass object. When the pressure from gases dissolved in the magma becomes too great, an eruption happens and lava flows out over the land. Volcanoes are openings in the crust where magma escapes, and they form at plate boundaries.\n\nSources:\n• Volcano - https://en.wikipedia.org/wiki/Volcano\n• How volcanoes work - http://127.0.0.1:42749/page/volcano1"
 ]
 ],
 "log": [
@@ -2275,7 +2275,7 @@ false,
 "q=volcano+eruptions&kl=wt-wt",
 200,
 "text/html; charset=utf-8",
-"<html><body><div class=\"result results_links\"><a class=\"result__a\" href=\"//duckduckgo.com/l/?uddg=http%3A%2F%2F127.0.0.1%3A34109%2Fpage%2Fvolcano1&amp;rut=x\">How <b>volcanoes</b> work</a><a class=\"result__snippet\" href=\"x\">Volcanoes are openings in the crust where <b>magma</b> escapes, and they form at plate boundaries.</a></div><div class=\"result result--ad\"><a class=\"result__a\" href=\"http://ads.example/\">Buy lava lamps</a></div><div class=\"result\"><a href=\"http://localhost:34109/page/volcano2\" class=\"result__a\">Volcano facts</a><td class=\"result__snippet\">Shield and strato volcanoes differ in shape, lava and danger to people.</td></div><div class=\"result\"><a class=\"result__a\" href=\"https://www.youtube.com/watch?v=1\">Volcano video</a></div></body></html>"
+"<html><body><div class=\"result results_links\"><a class=\"result__a\" href=\"//duckduckgo.com/l/?uddg=http%3A%2F%2F127.0.0.1%3A42749%2Fpage%2Fvolcano1&amp;rut=x\">How <b>volcanoes</b> work</a><a class=\"result__snippet\" href=\"x\">Volcanoes are openings in the crust where <b>magma</b> escapes, and they form at plate boundaries.</a></div><div class=\"result result--ad\"><a class=\"result__a\" href=\"http://ads.example/\">Buy lava lamps</a></div><div class=\"result\"><a href=\"http://localhost:42749/page/volcano2\" class=\"result__a\">Volcano facts</a><td class=\"result__snippet\">Shield and strato volcanoes differ in shape, lava and danger to people.</td></div><div class=\"result\"><a class=\"result__a\" href=\"https://www.youtube.com/watch?v=1\">Volcano video</a></div></body></html>"
 ],
 [
 "GET",
@@ -2326,7 +2326,7 @@ false,
 [
 "line",
 "Fox",
-"Uwaa~ I had to look that one up! Here's what I found, kon:\nA volcano is a rupture in the crust of a planetary-mass object. Volcanoes are openings in the crust where magma escapes, and they form at plate boundaries. Shield and strato volcanoes differ in shape, lava and danger to people.\n\nSources:\n• Volcano - https://en.wikipedia.org/wiki/Volcano\n• How volcanoes work - http://127.0.0.1:34109/page/volcano1"
+"Uwaa~ I had to look that one up! Here's what I found, kon:\nA volcano is a rupture in the crust of a planetary-mass object. Volcanoes are openings in the crust where magma escapes, and they form at plate boundaries. Shield and strato volcanoes differ in shape, lava and danger to people.\n\nSources:\n• Volcano - https://en.wikipedia.org/wiki/Volcano\n• How volcanoes work - http://127.0.0.1:42749/page/volcano1"
 ]
 ],
 "log": [
@@ -2344,7 +2344,7 @@ false,
 "q=what+makes+volcanoes+erupt+so+violently&kl=wt-wt",
 200,
 "text/html; charset=utf-8",
-"<html><body><div class=\"result results_links\"><a class=\"result__a\" href=\"//duckduckgo.com/l/?uddg=http%3A%2F%2F127.0.0.1%3A34109%2Fpage%2Fvolcano1&amp;rut=x\">How <b>volcanoes</b> work</a><a class=\"result__snippet\" href=\"x\">Volcanoes are openings in the crust where <b>magma</b> escapes, and they form at plate boundaries.</a></div><div class=\"result result--ad\"><a class=\"result__a\" href=\"http://ads.example/\">Buy lava lamps</a></div><div class=\"result\"><a href=\"http://localhost:34109/page/volcano2\" class=\"result__a\">Volcano facts</a><td class=\"result__snippet\">Shield and strato volcanoes differ in shape, lava and danger to people.</td></div><div class=\"result\"><a class=\"result__a\" href=\"https://www.youtube.com/watch?v=1\">Volcano video</a></div></body></html>"
+"<html><body><div class=\"result results_links\"><a class=\"result__a\" href=\"//duckduckgo.com/l/?uddg=http%3A%2F%2F127.0.0.1%3A42749%2Fpage%2Fvolcano1&amp;rut=x\">How <b>volcanoes</b> work</a><a class=\"result__snippet\" href=\"x\">Volcanoes are openings in the crust where <b>magma</b> escapes, and they form at plate boundaries.</a></div><div class=\"result result--ad\"><a class=\"result__a\" href=\"http://ads.example/\">Buy lava lamps</a></div><div class=\"result\"><a href=\"http://localhost:42749/page/volcano2\" class=\"result__a\">Volcano facts</a><td class=\"result__snippet\">Shield and strato volcanoes differ in shape, lava and danger to people.</td></div><div class=\"result\"><a class=\"result__a\" href=\"https://www.youtube.com/watch?v=1\">Volcano video</a></div></body></html>"
 ],
 [
 "GET",
@@ -2395,7 +2395,7 @@ false,
 [
 "line",
 "Fox",
-"Uwaa~ I had to look that one up! Here's what I found, kon:\nA volcano is a rupture in the crust of a planetary-mass object. Volcanoes are openings in the crust where magma escapes, and they form at plate boundaries. Shield and strato volcanoes differ in shape, lava and danger to people.\n\nSources:\n• Volcano - https://en.wikipedia.org/wiki/Volcano\n• How volcanoes work - http://127.0.0.1:34109/page/volcano1\n(Ehehe~ I looked this up earlier, so I remembered it!)"
+"Uwaa~ I had to look that one up! Here's what I found, kon:\nA volcano is a rupture in the crust of a planetary-mass object. Volcanoes are openings in the crust where magma escapes, and they form at plate boundaries. Shield and strato volcanoes differ in shape, lava and danger to people.\n\nSources:\n• Volcano - https://en.wikipedia.org/wiki/Volcano\n• How volcanoes work - http://127.0.0.1:42749/page/volcano1\n(Ehehe~ I looked this up earlier, so I remembered it!)"
 ]
 ],
 "log": [],
@@ -5864,6 +5864,485 @@ null,
 ]
 ],
 "log": []
+}
+],
+"eyes_pure": {
+"shot": "iVBORw0KGgoAAAANSUhEUgAAAAYAAAAFCAIAAADpOgqxAAAAaElEQVR4XmNgYOcTlVHWMrSwd/MNiU7KLChn4BWRVtI0MLdz9QmOSszIL6ttYZBS1NA3s3XxDopMSM8rrWnumsigrmdq4+wVGBGflltS3dQ5Yfo8BhNrJ8+A8LjUnOKqxo7+aXOXrAYApHoeEIag4roAAAAASUVORK5CYII=",
+"dims": [
+[
+"iVBORw0KGgoAAAANSUhEUgAAAAYAAAAFCAIAAADpOgqxAAAAaElEQVR4XmNgYOcTlVHWMrSwd/MNiU7KLChn4BWRVtI0MLdz9QmOSszIL6ttYZBS1NA3s3XxDopMSM8rrWnumsigrmdq4+wVGBGflltS3dQ5Yfo8BhNrJ8+A8LjUnOKqxo7+aXOXrAYApHoeEIag4roAAAAASUVORK5CYII=",
+[
+6,
+5
+]
+],
+[
+"/9j/4AAEAQL/wAALCAB4AMgDAQEB",
+[
+200,
+120
+]
+],
+[
+"R0lGODlh",
+null
+],
+[
+"/9j/",
+null
+],
+[
+"",
+null
+]
+],
+"dib": [
+[
+"KAAAAAMAAAACAAAAAQAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAECAwQFBgcICQoLDGVmZ2hpamtsbW5vcA==",
+"iVBORw0KGgoAAAANSUhEUgAAAAMAAAACCAIAAAASFvFNAAAAHElEQVR4XmNIT0vNyszIzclmYGZiZGNl4eRgBwA39APfZdC9bwAAAABJRU5ErkJggg=="
+],
+[
+"KAAAAAIAAAD+////AQAgAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADIzNDU2Nzg5Ojs8PT4/QEE=",
+"iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4XmMwMTayMDdjsLG2crC3AwAR/gKt57KIOQAAAABJRU5ErkJggg=="
+]
+],
+"screen_prompt": [
+[
+"",
+"You are Zenko, a friendly zenko (one of Inari's kind messenger foxes) and study buddy looking at the user's screen (a 1280x720 screenshot).  Answer their question about what is on screen clearly and briefly (at most 4 sentences, plain text). If your answer is about one particular spot on the screen (a button, word, image region...), give its centre in pixel coordinates of this screenshot. Reply with ONLY JSON: {\"answer\": \"...\", \"point\": [x, y] or null, \"label\": \"2-4 word name of that spot or empty\"}"
+],
+[
+"They study IB at 100% effort.",
+"You are Zenko, a friendly zenko (one of Inari's kind messenger foxes) and study buddy looking at the user's screen (a 1280x720 screenshot). They study IB at 100% effort. Answer their question about what is on screen clearly and briefly (at most 4 sentences, plain text). If your answer is about one particular spot on the screen (a button, word, image region...), give its centre in pixel coordinates of this screenshot. Reply with ONLY JSON: {\"answer\": \"...\", \"point\": [x, y] or null, \"label\": \"2-4 word name of that spot or empty\"}"
+]
+]
+},
+"eyes": [
+{
+"kind": "shot",
+"q": "solve this for me",
+"ollama": false,
+"online": false,
+"llm": true,
+"novision": false,
+"now": 1765444007.0,
+"out": [
+[
+"line",
+"You",
+"solve this for me   [shot.png]"
+],
+[
+"line",
+"Fox",
+"To read screenshots I need the free Ollama app running on your PC (Settings > Smart brain setup). Everything stays on your computer."
+]
+],
+"pointer": [],
+"log": []
+},
+{
+"kind": "shot",
+"q": "solve this for me",
+"ollama": true,
+"online": false,
+"llm": true,
+"novision": false,
+"now": 1765444018.0,
+"out": [
+[
+"line",
+"You",
+"solve this for me   [shot.png]"
+],
+[
+"line",
+"Fox",
+"{\"action\": \"chat\", \"args\": {}, \"reply\": \"Kon kon~ (My question: solve this for me)\"}\n\n(read with qwen2.5vl:3b, answered with llama3.2:3b)"
+]
+],
+"pointer": [],
+"log": [
+[
+"GET",
+"/ollama/api/tags",
+"",
+200,
+"application/json",
+"{\"models\": [{\"name\": \"llama3.2:3b\"}, {\"name\": \"qwen2.5vl:3b\"}, {\"name\": \"nomic-embed-text:latest\"}]}"
+],
+[
+"GET",
+"/ollama/api/tags",
+"",
+200,
+"application/json",
+"{\"models\": [{\"name\": \"llama3.2:3b\"}, {\"name\": \"qwen2.5vl:3b\"}, {\"name\": \"nomic-embed-text:latest\"}]}"
+],
+[
+"POST",
+"/ollama/api/chat",
+"{\"model\": \"qwen2.5vl:3b\", \"messages\": [{\"role\": \"user\", \"content\": \"Look at this screenshot very carefully. 1) Transcribe ALL visible text exactly, line by line (write maths as plain text, e.g. x^2, sqrt(x), 3/4). 2) Describe every diagram, graph, table or picture precisely: axes, labels, values, arrows, colours, trends. 3) In one line, say what this is (exam question, notes, an error message, a website, a chat, a timetable...). Output only these three parts.\", \"images\": [\"iVBORw0KGgoAAAANSUhEUgAAAAYAAAAFCAIAAADpOgqxAAAAaElEQVR4XmNgYOcTlVHWMrSwd/MNiU7KLChn4BWRVtI0MLdz9QmOSszIL6ttYZBS1NA3s3XxDopMSM8rrWnumsigrmdq4+wVGBGflltS3dQ5Yfo8BhNrJ8+A8LjUnOKqxo7+aXOXrAYApHoeEIag4roAAAAASUVORK5CYII=\"]}], \"stream\": false, \"options\": {\"temperature\": 0.1, \"num_predict\": 700}}",
+200,
+"application/json",
+"{\"message\": {\"role\": \"assistant\", \"content\": \"Line 1: 2x + 3 = 7\\nSolve for x and show the working.\\nThis is an exam question (maths).\"}}"
+],
+[
+"POST",
+"/ollama/api/chat",
+"{\"model\": \"llama3.2:3b\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"You are Zenko, a kind fox-girl study buddy and an expert IB Diploma tutor. The student (IB DP, exams May 2027) sent a screenshot. Your eyes already read it for you (below). Work out what it is, then answer the question properly: solve or explain problems step by step with IB command terms and mark-scheme style points; for an error message or website, say what it means and what to do; if it lists dates or deadlines, list them and offer to add them to the planner. Be accurate, and say if part of the reading looks garbled. Format with clear Markdown (short headings, **bold** key terms, lists, a table if it helps, maths as LaTeX in $...$). Subject: Math AA SL. IB Mathematics: analysis and approaches SL (guide for first assessment 2021, still valid for 2027). Topics: 1 Number and algebra, 2 Functions, 3 Geometry and trigonometry, 4 Statistics and probability, 5 Calculus. Paper 1 no calculator (40%), Paper 2 GDC (40%), Exploration IA (20%). Show full working, exact values in Paper 1, 3 significant figures unless told otherwise. \\n\\nTerminology rule: whenever you explain, define or answer anything academic, use ONLY IB Diploma Programme terminology: the exact key terms, definitions, notation and command terms of the current IB subject guides and markschemes (first assessment 2027), the way an IB examiner expects them. Do not use AP, A-level, GCSE or other curriculum wording where the IB uses different terms. You may format with Markdown (headings, **bold** key terms, lists, tables) and write maths as LaTeX between $...$.\"}, {\"role\": \"user\", \"content\": \"My question: solve this for me\\n\\nWhat the screenshot shows:\\nLine 1: 2x + 3 = 7\\nSolve for x and show the working.\\nThis is an exam question (maths).\"}], \"options\": {\"temperature\": 0.3, \"num_predict\": 1000}}",
+200,
+"application/json",
+"{\"message\": {\"role\": \"assistant\", \"content\": \"{\\\"action\\\": \\\"chat\\\", \\\"args\\\": {}, \\\"reply\\\": \\\"Kon kon~ (My question: solve this for me)\\\"}\"}}"
+]
+]
+},
+{
+"kind": "shot",
+"q": "What's in this screenshot? Help me with it.",
+"ollama": true,
+"online": false,
+"llm": false,
+"novision": false,
+"now": 1765444029.0,
+"out": [
+[
+"line",
+"You",
+"What's in this screenshot? Help me with it.   [shot.png]"
+],
+[
+"line",
+"Fox",
+"{\"action\": \"chat\", \"args\": {}, \"reply\": \"Kon kon~ (\\n\\nAnswer the student's questio)\"}\n\n(read with qwen2.5vl:3b)"
+]
+],
+"pointer": [],
+"log": [
+[
+"GET",
+"/ollama/api/tags",
+"",
+200,
+"application/json",
+"{\"models\": [{\"name\": \"llama3.2:3b\"}, {\"name\": \"qwen2.5vl:3b\"}, {\"name\": \"nomic-embed-text:latest\"}]}"
+],
+[
+"GET",
+"/ollama/api/tags",
+"",
+200,
+"application/json",
+"{\"models\": [{\"name\": \"llama3.2:3b\"}, {\"name\": \"qwen2.5vl:3b\"}, {\"name\": \"nomic-embed-text:latest\"}]}"
+],
+[
+"POST",
+"/ollama/api/chat",
+"{\"model\": \"qwen2.5vl:3b\", \"messages\": [{\"role\": \"user\", \"content\": \"Look at this screenshot very carefully. 1) Transcribe ALL visible text exactly, line by line (write maths as plain text, e.g. x^2, sqrt(x), 3/4). 2) Describe every diagram, graph, table or picture precisely: axes, labels, values, arrows, colours, trends. 3) In one line, say what this is (exam question, notes, an error message, a website, a chat, a timetable...). Output only these three parts.\", \"images\": [\"iVBORw0KGgoAAAANSUhEUgAAAAYAAAAFCAIAAADpOgqxAAAAaElEQVR4XmNgYOcTlVHWMrSwd/MNiU7KLChn4BWRVtI0MLdz9QmOSszIL6ttYZBS1NA3s3XxDopMSM8rrWnumsigrmdq4+wVGBGflltS3dQ5Yfo8BhNrJ8+A8LjUnOKqxo7+aXOXrAYApHoeEIag4roAAAAASUVORK5CYII=\"]}], \"stream\": false, \"options\": {\"temperature\": 0.1, \"num_predict\": 700}}",
+200,
+"application/json",
+"{\"message\": {\"role\": \"assistant\", \"content\": \"Line 1: 2x + 3 = 7\\nSolve for x and show the working.\\nThis is an exam question (maths).\"}}"
+],
+[
+"GET",
+"/ollama/api/tags",
+"",
+200,
+"application/json",
+"{\"models\": [{\"name\": \"llama3.2:3b\"}, {\"name\": \"qwen2.5vl:3b\"}, {\"name\": \"nomic-embed-text:latest\"}]}"
+],
+[
+"POST",
+"/ollama/api/chat",
+"{\"model\": \"qwen2.5vl:3b\", \"messages\": [{\"role\": \"user\", \"content\": \"\\n\\nAnswer the student's question about this screenshot clearly and correctly, step by step if it's a problem. Question: What's in this screenshot? Help me with it.\", \"images\": [\"iVBORw0KGgoAAAANSUhEUgAAAAYAAAAFCAIAAADpOgqxAAAAaElEQVR4XmNgYOcTlVHWMrSwd/MNiU7KLChn4BWRVtI0MLdz9QmOSszIL6ttYZBS1NA3s3XxDopMSM8rrWnumsigrmdq4+wVGBGflltS3dQ5Yfo8BhNrJ8+A8LjUnOKqxo7+aXOXrAYApHoeEIag4roAAAAASUVORK5CYII=\"]}], \"stream\": false, \"options\": {\"temperature\": 0.1, \"num_predict\": 700}}",
+200,
+"application/json",
+"{\"message\": {\"role\": \"assistant\", \"content\": \"{\\\"action\\\": \\\"chat\\\", \\\"args\\\": {}, \\\"reply\\\": \\\"Kon kon~ (\\\\n\\\\nAnswer the student's questio)\\\"}\"}}"
+]
+]
+},
+{
+"kind": "shot",
+"q": "help with this osmosis question",
+"ollama": true,
+"online": false,
+"llm": true,
+"novision": true,
+"now": 1765444040.0,
+"out": [
+[
+"line",
+"You",
+"help with this osmosis question   [shot.png]"
+],
+[
+"line",
+"Fox",
+"I need my 'eyes' first: a free vision model (qwen2.5vl:3b, about 3 GB, one time). Say 'get my eyes' and I'll download it with a progress bar~"
+]
+],
+"pointer": [],
+"log": [
+[
+"GET",
+"/ollama/api/tags",
+"",
+200,
+"application/json",
+"{\"models\": [{\"name\": \"llama3.2:3b\"}]}"
+]
+]
+},
+{
+"kind": "shot",
+"q": "explain this enzyme diagram",
+"ollama": true,
+"online": true,
+"llm": true,
+"novision": false,
+"now": 1765444051.0,
+"out": [
+[
+"line",
+"You",
+"explain this enzyme diagram   [shot.png]"
+],
+[
+"line",
+"Fox",
+"{\"action\": \"chat\", \"args\": {}, \"reply\": \"Kon kon~ (Student's question:\\nexplain th)\"}\n\n(read online by gemini-flash-latest, checked for IB DP terms by llama3.2:3b on your PC)\nSources:\n• A - https://a.example"
+]
+],
+"pointer": [],
+"log": [
+[
+"POST",
+"/gemini/v1beta/models/gemini-flash-latest:generateContent",
+"{\"contents\": [{\"role\": \"user\", \"parts\": [{\"text\": \"My question: explain this enzyme diagram\"}, {\"inline_data\": {\"mime_type\": \"image/png\", \"data\": \"iVBORw0KGgoAAAANSUhEUgAAAAYAAAAFCAIAAADpOgqxAAAAaElEQVR4XmNgYOcTlVHWMrSwd/MNiU7KLChn4BWRVtI0MLdz9QmOSszIL6ttYZBS1NA3s3XxDopMSM8rrWnumsigrmdq4+wVGBGflltS3dQ5Yfo8BhNrJ8+A8LjUnOKqxo7+aXOXrAYApHoeEIag4roAAAAASUVORK5CYII=\"}}]}], \"generationConfig\": {\"temperature\": 0.3, \"maxOutputTokens\": 1500}, \"system_instruction\": {\"parts\": [{\"text\": \"You are Zenko, a kind fox-girl study buddy and an expert IB Diploma tutor. The student (IB DP, exams May 2027, subjects: Biology HL, Chemistry HL, Math AA SL, French ab initio SL, Psychology SL, English Lang & Lit HL) sent a screenshot. Work out what it is, then answer their question properly: solve or explain problems step by step with IB command terms and mark-scheme style points; for an error message or website, say what it means and what to do; if it lists dates or deadlines, list them. Be accurate. Format with clear Markdown (short headings, **bold** key terms, lists, a table if it helps, maths as LaTeX in $...$). \\n\\nTerminology rule: whenever you explain, define or answer anything academic, use ONLY IB Diploma Programme terminology: the exact key terms, definitions, notation and command terms of the current IB subject guides and markschemes (first assessment 2027), the way an IB examiner expects them. Do not use AP, A-level, GCSE or other curriculum wording where the IB uses different terms. You may format with Markdown (headings, **bold** key terms, lists, tables) and write maths as LaTeX between $...$.\"}]}, \"tools\": [{\"google_search\": {}}]}",
+200,
+"application/json",
+"{\"candidates\": [{\"content\": {\"parts\": [{\"text\": \"{\\\"action\\\": \\\"chat\\\", \\\"args\\\": {}, \\\"reply\\\": \\\"Online kon~ (My question: explain this enzy)\\\"}\"}]}, \"groundingMetadata\": {\"groundingChunks\": [{\"web\": {\"uri\": \"https://a.example\", \"title\": \"A\"}}]}}]}"
+],
+[
+"GET",
+"/ollama/api/tags",
+"",
+200,
+"application/json",
+"{\"models\": [{\"name\": \"llama3.2:3b\"}, {\"name\": \"qwen2.5vl:3b\"}, {\"name\": \"nomic-embed-text:latest\"}]}"
+],
+[
+"POST",
+"/ollama/api/chat",
+"{\"model\": \"llama3.2:3b\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"You are a strict IB Diploma Programme Biology HL examiner (first assessment 2027). Below is a draft answer to a student's question that another tutor found online. Rewrite it so that it: uses correct IB DP terminology and command terms, matches the current IB syllabus content (IB Biology guide (first assessment 2025, valid for 2027), HL. Themes A Unity and diversity, B Form and function, C Interaction and interdependence, D Continuity and change; levels of organisation molecules, cells, organisms, ecosystems; topics are coded like A1.1 Water, B2.1 Membranes, C1.2 Cell respiration, D3.3 Homeostasis. Assessment HL: Paper 1 (1A multiple choice + 1B data questions), Paper 2 (data, short answer, extended response), Scientific investigation (IA) 20%. Use the new guide's terms, not the old 2016 topic numbers.), removes anything beyond or outside the syllabus, fixes any factual or calculation mistakes, and keeps the useful steps. Keep it about the same length or shorter. Keep or improve the Markdown formatting (headings, **bold** key terms, lists, LaTeX maths). Output ONLY the final answer for the student.\\n\\nTerminology rule: whenever you explain, define or answer anything academic, use ONLY IB Diploma Programme terminology: the exact key terms, definitions, notation and command terms of the current IB subject guides and markschemes (first assessment 2027), the way an IB examiner expects them. Do not use AP, A-level, GCSE or other curriculum wording where the IB uses different terms. You may format with Markdown (headings, **bold** key terms, lists, tables) and write maths as LaTeX between $...$.\"}, {\"role\": \"user\", \"content\": \"Student's question:\\nexplain this enzyme diagram\\n\\nDraft answer:\\n{\\\"action\\\": \\\"chat\\\", \\\"args\\\": {}, \\\"reply\\\": \\\"Online kon~ (My question: explain this enzy)\\\"}\"}], \"options\": {\"temperature\": 0.2, \"num_predict\": 1000}}",
+200,
+"application/json",
+"{\"message\": {\"role\": \"assistant\", \"content\": \"{\\\"action\\\": \\\"chat\\\", \\\"args\\\": {}, \\\"reply\\\": \\\"Kon kon~ (Student's question:\\\\nexplain th)\\\"}\"}}"
+]
+]
+},
+{
+"kind": "screen",
+"q": "where is the save button?",
+"ollama": true,
+"online": false,
+"llm": true,
+"novision": false,
+"now": 1765444062.0,
+"out": [
+[
+"line",
+"Fox",
+"The save button is the floppy disk at the top left."
+]
+],
+"pointer": [
+[
+80,
+60,
+"Save button here ok"
+]
+],
+"log": [
+[
+"GET",
+"/ollama/api/tags",
+"",
+200,
+"application/json",
+"{\"models\": [{\"name\": \"llama3.2:3b\"}, {\"name\": \"qwen2.5vl:3b\"}, {\"name\": \"nomic-embed-text:latest\"}]}"
+],
+[
+"POST",
+"/ollama/api/chat",
+"{\"model\": \"qwen2.5vl:3b\", \"messages\": [{\"role\": \"system\", \"content\": \"You are Zenko, a friendly zenko (one of Inari's kind messenger foxes) and study buddy looking at the user's screen (a 1280x720 screenshot).  Answer their question about what is on screen clearly and briefly (at most 4 sentences, plain text). If your answer is about one particular spot on the screen (a button, word, image region...), give its centre in pixel coordinates of this screenshot. Reply with ONLY JSON: {\\\"answer\\\": \\\"...\\\", \\\"point\\\": [x, y] or null, \\\"label\\\": \\\"2-4 word name of that spot or empty\\\"}\"}, {\"role\": \"user\", \"content\": \"where is the save button?\", \"images\": [\"iVBORw0KGgoAAAANSUhEUgAAAAYAAAAFCAIAAADpOgqxAAAAaElEQVR4XmNgYOcTlVHWMrSwd/MNiU7KLChn4BWRVtI0MLdz9QmOSszIL6ttYZBS1NA3s3XxDopMSM8rrWnumsigrmdq4+wVGBGflltS3dQ5Yfo8BhNrJ8+A8LjUnOKqxo7+aXOXrAYApHoeEIag4roAAAAASUVORK5CYII=\"]}], \"stream\": false, \"options\": {\"temperature\": 0.1, \"num_predict\": 700}, \"format\": \"json\"}",
+200,
+"application/json",
+"{\"message\": {\"role\": \"assistant\", \"content\": \"{\\\"answer\\\": \\\"The save button is the floppy disk at the top left.\\\", \\\"point\\\": [40, 30], \\\"label\\\": \\\"Save button here ok\\\"}\"}}"
+]
+]
+},
+{
+"kind": "screen",
+"q": "what is this?",
+"ollama": true,
+"online": false,
+"llm": true,
+"novision": false,
+"now": 1765444073.0,
+"out": [
+[
+"line",
+"Fox",
+"It is a chemistry worksheet."
+]
+],
+"pointer": [
+[
+1800,
+40,
+""
+]
+],
+"log": [
+[
+"GET",
+"/ollama/api/tags",
+"",
+200,
+"application/json",
+"{\"models\": [{\"name\": \"llama3.2:3b\"}, {\"name\": \"qwen2.5vl:3b\"}, {\"name\": \"nomic-embed-text:latest\"}]}"
+],
+[
+"POST",
+"/ollama/api/chat",
+"{\"model\": \"qwen2.5vl:3b\", \"messages\": [{\"role\": \"system\", \"content\": \"You are Zenko, a friendly zenko (one of Inari's kind messenger foxes) and study buddy looking at the user's screen (a 1280x720 screenshot).  Answer their question about what is on screen clearly and briefly (at most 4 sentences, plain text). If your answer is about one particular spot on the screen (a button, word, image region...), give its centre in pixel coordinates of this screenshot. Reply with ONLY JSON: {\\\"answer\\\": \\\"...\\\", \\\"point\\\": [x, y] or null, \\\"label\\\": \\\"2-4 word name of that spot or empty\\\"}\"}, {\"role\": \"user\", \"content\": \"what is this?\", \"images\": [\"iVBORw0KGgoAAAANSUhEUgAAAAYAAAAFCAIAAADpOgqxAAAAaElEQVR4XmNgYOcTlVHWMrSwd/MNiU7KLChn4BWRVtI0MLdz9QmOSszIL6ttYZBS1NA3s3XxDopMSM8rrWnumsigrmdq4+wVGBGflltS3dQ5Yfo8BhNrJ8+A8LjUnOKqxo7+aXOXrAYApHoeEIag4roAAAAASUVORK5CYII=\"]}], \"stream\": false, \"options\": {\"temperature\": 0.1, \"num_predict\": 700}, \"format\": \"json\"}",
+200,
+"application/json",
+"{\"message\": {\"role\": \"assistant\", \"content\": \"Sure! {\\\"answer\\\": \\\"\\\", \\\"reply\\\": \\\"It is a chemistry worksheet.\\\", \\\"point\\\": [900, 20]}\"}}"
+]
+]
+},
+{
+"kind": "screen",
+"q": "read it",
+"ollama": true,
+"online": false,
+"llm": true,
+"novision": false,
+"now": 1765444084.0,
+"out": [
+[
+"line",
+"Fox",
+"plain words, no json at all"
+]
+],
+"pointer": [],
+"log": [
+[
+"GET",
+"/ollama/api/tags",
+"",
+200,
+"application/json",
+"{\"models\": [{\"name\": \"llama3.2:3b\"}, {\"name\": \"qwen2.5vl:3b\"}, {\"name\": \"nomic-embed-text:latest\"}]}"
+],
+[
+"POST",
+"/ollama/api/chat",
+"{\"model\": \"qwen2.5vl:3b\", \"messages\": [{\"role\": \"system\", \"content\": \"You are Zenko, a friendly zenko (one of Inari's kind messenger foxes) and study buddy looking at the user's screen (a 1280x720 screenshot).  Answer their question about what is on screen clearly and briefly (at most 4 sentences, plain text). If your answer is about one particular spot on the screen (a button, word, image region...), give its centre in pixel coordinates of this screenshot. Reply with ONLY JSON: {\\\"answer\\\": \\\"...\\\", \\\"point\\\": [x, y] or null, \\\"label\\\": \\\"2-4 word name of that spot or empty\\\"}\"}, {\"role\": \"user\", \"content\": \"read it\", \"images\": [\"iVBORw0KGgoAAAANSUhEUgAAAAYAAAAFCAIAAADpOgqxAAAAaElEQVR4XmNgYOcTlVHWMrSwd/MNiU7KLChn4BWRVtI0MLdz9QmOSszIL6ttYZBS1NA3s3XxDopMSM8rrWnumsigrmdq4+wVGBGflltS3dQ5Yfo8BhNrJ8+A8LjUnOKqxo7+aXOXrAYApHoeEIag4roAAAAASUVORK5CYII=\"]}], \"stream\": false, \"options\": {\"temperature\": 0.1, \"num_predict\": 700}, \"format\": \"json\"}",
+200,
+"application/json",
+"{\"message\": {\"role\": \"assistant\", \"content\": \"plain words, no json at all\"}}"
+]
+]
+},
+{
+"kind": "screen",
+"q": "spot?",
+"ollama": true,
+"online": false,
+"llm": true,
+"novision": false,
+"now": 1765444095.0,
+"out": [
+[
+"line",
+"Fox",
+"Over there."
+]
+],
+"pointer": [
+[
+25,
+16,
+""
+]
+],
+"log": [
+[
+"GET",
+"/ollama/api/tags",
+"",
+200,
+"application/json",
+"{\"models\": [{\"name\": \"llama3.2:3b\"}, {\"name\": \"qwen2.5vl:3b\"}, {\"name\": \"nomic-embed-text:latest\"}]}"
+],
+[
+"POST",
+"/ollama/api/chat",
+"{\"model\": \"qwen2.5vl:3b\", \"messages\": [{\"role\": \"system\", \"content\": \"You are Zenko, a friendly zenko (one of Inari's kind messenger foxes) and study buddy looking at the user's screen (a 1280x720 screenshot).  Answer their question about what is on screen clearly and briefly (at most 4 sentences, plain text). If your answer is about one particular spot on the screen (a button, word, image region...), give its centre in pixel coordinates of this screenshot. Reply with ONLY JSON: {\\\"answer\\\": \\\"...\\\", \\\"point\\\": [x, y] or null, \\\"label\\\": \\\"2-4 word name of that spot or empty\\\"}\"}, {\"role\": \"user\", \"content\": \"spot?\", \"images\": [\"iVBORw0KGgoAAAANSUhEUgAAAAYAAAAFCAIAAADpOgqxAAAAaElEQVR4XmNgYOcTlVHWMrSwd/MNiU7KLChn4BWRVtI0MLdz9QmOSszIL6ttYZBS1NA3s3XxDopMSM8rrWnumsigrmdq4+wVGBGflltS3dQ5Yfo8BhNrJ8+A8LjUnOKqxo7+aXOXrAYApHoeEIag4roAAAAASUVORK5CYII=\"]}], \"stream\": false, \"options\": {\"temperature\": 0.1, \"num_predict\": 700}, \"format\": \"json\"}",
+200,
+"application/json",
+"{\"message\": {\"role\": \"assistant\", \"content\": \"{\\\"answer\\\": \\\"Over there.\\\", \\\"point\\\": [\\\"12.5\\\", \\\"8\\\"], \\\"label\\\": null}\"}}"
+]
+]
+},
+{
+"kind": "screen",
+"q": "where is the save button?",
+"ollama": false,
+"online": false,
+"llm": true,
+"novision": false,
+"now": 1765444106.0,
+"out": [
+[
+"line",
+"Fox",
+"To look at your screen I need the free Ollama app running (Settings > Smart brain)."
+]
+],
+"pointer": [],
+"log": []
+},
+{
+"kind": "screen",
+"q": "where is the save button?",
+"ollama": true,
+"online": false,
+"llm": true,
+"novision": true,
+"now": 1765444117.0,
+"out": [
+[
+"line",
+"Fox",
+"I need my 'eyes' first. Open Command Prompt and run:  ollama pull qwen2.5vl:3b   (about 3 GB, one time)."
+]
+],
+"pointer": [],
+"log": [
+[
+"GET",
+"/ollama/api/tags",
+"",
+200,
+"application/json",
+"{\"models\": [{\"name\": \"llama3.2:3b\"}]}"
+]
+]
 }
 ]
 }

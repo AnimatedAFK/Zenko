@@ -230,7 +230,7 @@ fn subject_model(j: &NbJob, names: &[String], wanted: &str) -> Option<String> {
 }
 
 /// ib_recheck(sid, q, draft, mode, model): the PC's own model rewrites an online draft in IB DP terms
-fn ib_recheck(j: &NbJob, draft: &str, model: &str) -> (String, Option<String>) {
+pub(crate) fn ib_recheck(j: &NbJob, draft: &str, model: &str) -> (String, Option<String>) {
     if !j.online_check {
         return (draft.into(), None);
     }

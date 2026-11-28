@@ -128,10 +128,14 @@ impl Companion {
     }
 
     /// ask_screen(question, typed=True)
-    pub(crate) fn ask_screen(&mut self, q: &str) -> String {
+    pub fn ask_screen(&mut self, q: &str) -> String {
         if !cfg!(windows) {
             return "Looking at the screen works on Windows.".into();
         }
+        if self.screen_busy {
+            return "Still looking at the last one...".into();
+        }
+        self.screen_busy = true;
         self.say("Let me look...", 6.0);
         let now = unix_now();
         self.set_mood(now, "focus", 6.0);

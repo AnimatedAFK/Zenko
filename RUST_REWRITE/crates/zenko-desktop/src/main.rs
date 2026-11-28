@@ -40,6 +40,8 @@ mod toolwins;
 #[cfg(windows)]
 mod smallwins;
 #[cfg(windows)]
+mod eyeshost;
+#[cfg(windows)]
 mod voicehost;
 #[cfg(windows)]
 mod ears;
@@ -81,7 +83,7 @@ pub fn bubble_click(x: i32, y: i32) {
 #[cfg(windows)]
 mod win {
     use crate::bubble::Bubble;
-    use crate::menu::{self, Item, check, cmd, info, later, radio, sub};
+    use crate::menu::{self, Item, check, cmd, info, radio, sub};
     use std::cell::RefCell;
     use std::time::Instant;
 
@@ -599,6 +601,7 @@ mod win {
             crate::sqnet::boot(t, &app.fox.cfg);
             crate::toolwins::tick(&mut app.fox, t);
             crate::smallwins::tick(&mut app.fox, t);
+            crate::eyeshost::tick(&mut app.fox, t);
             crate::voicehost::tick(&mut app.fox, t);
             crate::ears::tick(&mut app.fox, t);
             crate::spotifyhost::tick(&mut app.fox, t);
@@ -816,6 +819,9 @@ mod win {
             if crate::smallwins::open(c, &mut app.fox, &th, &fu, app.dpi) {
                 return;
             }
+        }
+        if crate::eyeshost::command(&mut app.fox, t, c, (app.x, app.y), app.dpi) {
+            return;
         }
         if c == "focus" {
             open_dialog(app, t);

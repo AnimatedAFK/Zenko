@@ -28,6 +28,10 @@ pub enum Job {
     Cmd { cmd: String, model: Option<String> },
     /// nb_ask's job (nb_answer)
     Nb(Box<crate::nbbrain::NbJob>),
+    /// chat_image's job
+    Shot(Box<crate::eyes::ShotJob>),
+    /// ask_screen's job
+    Screen(Box<crate::eyes::ScreenJob>),
 }
 
 #[derive(Clone, Debug)]
@@ -38,6 +42,8 @@ pub enum JobOut {
     Reply(Result<String, String>),
     Quiz(Result<(String, Vec<(String, String)>), String>),
     Nb(Box<crate::nbbrain::NbJob>, crate::nbbrain::NbRes),
+    Shot(crate::eyes::ShotRes),
+    Screen(String, crate::eyes::ScreenRes),
 }
 
 fn rand_pick(rng: &mut zenko_sound::mt::PyRandom, v: &[&str]) -> String {
@@ -54,6 +60,8 @@ impl Job {
                 let r = crate::nbbrain::nb_answer(&j);
                 JobOut::Nb(j, r)
             }
+            Job::Shot(j) => JobOut::Shot(crate::eyes::shot_answer(&j)),
+            Job::Screen(j) => JobOut::Screen(j.model.clone(), crate::eyes::screen_answer(&j)),
             Job::Cmd { cmd, model } => {
                 if let Some(w) = cmd.strip_prefix("define:") {
                     return JobOut::Reply(lookup::define_word(w));
@@ -351,6 +359,8 @@ impl Companion {
     pub fn job_done(&mut self, now: f64, out: JobOut) {
         match out {
             JobOut::Nb(j, r) => self.nb_finish(now, &j, r),
+            JobOut::Shot(r) => self.shot_finish(now, r),
+            JobOut::Screen(m, r) => self.screen_finish(now, &m, r),
             JobOut::Web(r) => {
                 self.bstate.web_busy = false;
                 let (msg, err) = match r {

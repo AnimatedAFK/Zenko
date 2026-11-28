@@ -152,6 +152,13 @@ struct HubW {
     /// cm, new) and the badge check after it, the next 50 ms frame, the panel 400 ms after Lock in
     garden: Option<zenko_desktop::gardenpage::GardenPage>,
     gd_menu: bool,
+    /// chat_att: the picture on the chat's attachment bar (bytes, name), and the bar's ✕
+    att: Option<(Vec<u8>, String)>,
+    att_x: Option<usize>,
+    /// the Image button's menu, popped once the click is done with
+    att_menu: Option<usize>,
+    /// chat_image's status line was showing
+    att_status: bool,
     gd_pending: Option<String>,
     gd_catch: Option<(f64, String, i64, f64, bool)>,
     gd_badge_at: f64,
@@ -1045,6 +1052,16 @@ fn chat_cmd(x: &mut HubW, cmd: &str) {
         send(q);
     } else if cmd == "chat_send" {
         let q = x.hub.ui.text_of(entry).trim().to_string();
+        if let Some((data, name)) = x.att.clone() {
+            if let Kind::Entry { e, .. } = &mut x.hub.ui.ws[entry].kind {
+                (e.text, e.pos, e.anchor, e.sel, e.left) = (vec![], 0, 0, None, 0);
+            }
+            chat_clear_attachment(x);
+            let q = if q.is_empty() { "What's in this screenshot? Help me with it.".to_string() } else { q };
+            crate::win::with_fox(move |fox, t| fox.chat_image(t, &q, &name, data));
+            x.att_status = true;
+            return;
+        }
         if !q.is_empty() {
             if let Kind::Entry { e, .. } = &mut x.hub.ui.ws[entry].kind {
                 (e.text, e.pos, e.anchor, e.sel, e.left) = (vec![], 0, 0, None, 0);
@@ -1070,9 +1087,169 @@ fn chat_cmd(x: &mut HubW, cmd: &str) {
         crate::win::with_fox(|fox, t| crate::ears::voice_toggle(fox, t));
     } else if cmd == "chat_talk" {
         crate::win::with_fox(|fox, t| crate::ears::conv_start(fox, t));
-    } else if let Kind::Label { text, .. } = &mut x.hub.ui.ws[status].kind {
-        // Image and Screen need her eyes (the vision brain), which come in stage 5b of the port
-        *text = "That button isn't in the Rust preview yet.".into();
+    } else if cmd == "chat_image" {
+        x.att_menu = cp.buttons.get(3).map(|b| b.0);
+    } else if cmd == "chat_screen" {
+        crate::win::with_fox(|fox, t| {
+            fox.chat_line(t, "You", "look at my screen");
+            let r = fox.ask_screen("What is on my screen? Help me with it.");
+            fox.chat_line(t, "Fox", &r);
+        });
+    } else if cmd == "chat_att_x" {
+        chat_clear_attachment(x);
+    }
+    let _ = status;
+}
+
+/// chat_status(txt)
+fn set_status(x: &mut HubW, txt: &str) {
+    let Some(cp) = x.chat.as_ref() else { return };
+    let st = cp.status;
+    if let Kind::Label { text, .. } = &mut x.hub.ui.ws[st].kind
+        && text != txt {
+        *text = txt.into();
+        relayout(x);
+    }
+}
+
+pub fn chat_status(txt: &str) {
+    with(|x| set_status(x, txt));
+    unsafe { InvalidateRect(std::ptr::null_mut(), std::ptr::null(), 0) };
+}
+
+/// chat_set_attachment(data, name): the thumbnail (PNGs), "<name> (w×h) attached...", and a ✕
+fn set_attachment(x: &mut HubW, data: Vec<u8>, name: &str) {
+    use zenko_desktop::ui::{Fill, Font, Pack, Side};
+    let Some(cp) = x.chat.as_ref() else {
+        x.att = Some((data, name.into()));
+        return;
+    };
+    let (bar, row, entry) = (cp.attbar, cp.row, cp.entry);
+    let th = x.hub.t.clone();
+    let fu = x.hub.font_ui.clone();
+    for k in x.hub.ui.ws[bar].kids.clone() {
+        x.hub.ui.destroy(k);
+    }
+    if let Some((w, h, px)) = zenko_desktop::eyes::chat_thumb(&data, 90) {
+        let im = x.hub.ui.image_label(bar, std::rc::Rc::new(zenko_desktop::tkcanvas::Photo { w, h, px }), &th.paper, 0);
+        x.hub.ui.pack(im, Pack::default().side(Side::Left).padx(0, 8));
+    }
+    let dims = zenko_desktop::eyes::image_dims(&data).map(|(w, h)| format!(" ({w}×{h})")).unwrap_or_default();
+    let lab = x.hub.ui.label(bar, &format!("{}{dims} attached. Ask about it, or just press Send~", zenko_desktop::session::clip(name, 30)),
+                             &th.paper, &th.ink, Font::new(&fu, 9, false));
+    x.hub.ui.pack(lab, Pack::default().side(Side::Left));
+    let xl = x.hub.ui.label(bar, "✕", &th.paper, &th.grey, Font::new(&fu, 10, false));
+    x.hub.ui.ws[xl].hand = true;
+    x.hub.ui.pack(xl, Pack::default().side(Side::Left).padx(8, 8));
+    x.att_x = Some(xl);
+    if x.hub.ui.ws[bar].pack.is_none() {
+        x.hub.ui.pack_before(bar, row, Pack::default().fill(Fill::X).padx(24, 24).pady(4, 0));
+    }
+    x.hub.ui.focus = Some(entry);
+    x.att = Some((data, name.into()));
+    relayout(x);
+}
+
+pub fn chat_set_attachment(data: Vec<u8>, name: &str) {
+    let name = name.to_string();
+    with(move |x| set_attachment(x, data, &name));
+    unsafe { InvalidateRect(std::ptr::null_mut(), std::ptr::null(), 0) };
+}
+
+/// chat_clear_attachment()
+fn chat_clear_attachment(x: &mut HubW) {
+    x.att = None;
+    x.att_x = None;
+    let Some(cp) = x.chat.as_ref() else { return };
+    let bar = cp.attbar;
+    for k in x.hub.ui.ws[bar].kids.clone() {
+        x.hub.ui.destroy(k);
+    }
+    x.hub.ui.ws[bar].pack = None;
+    x.hub.ui.ws[bar].mapped = false;
+    relayout(x);
+}
+
+/// chat_paste(): a picture on the clipboard goes on the bar (false: let a normal text paste happen)
+fn chat_paste(x: &mut HubW, from_menu: bool) -> bool {
+    match crate::eyeshost::clipboard_image() {
+        Ok(Some((d, n))) => {
+            set_attachment(x, d, &n);
+            true
+        }
+        Ok(None) => {
+            if from_menu {
+                set_status(x, "No picture on the clipboard. Take one with Win+Shift+S, then press Ctrl+V here~");
+            }
+            false
+        }
+        Err(e) => {
+            if from_menu {
+                set_status(x, &format!("Couldn't read the clipboard ({e})"));
+            }
+            false
+        }
+    }
+}
+
+/// hide the hub for a screenshot (chat_snap / ask_screen typed): true when it was showing
+pub fn hide_for_snap() -> bool {
+    with(|x| unsafe {
+        if IsWindowVisible(x.hwnd) != 0 && IsIconic(x.hwnd) == 0 {
+            ShowWindow(x.hwnd, SW_HIDE);
+            true
+        } else {
+            false
+        }
+    }).unwrap_or(false)
+}
+
+pub fn unhide() {
+    with(|x| unsafe {
+        if IsWindowVisible(x.hwnd) == 0 {
+            ShowWindow(x.hwnd, SW_SHOW);
+        }
+    });
+}
+
+/// chat_attach_menu(widget): Paste / Choose an image / Snap my whole screen, just above the Image button
+unsafe fn att_popup(hwnd: HWND, b: usize) {
+    let Some((ax, ay)) = with(|x| x.hub.ui.abs(b)) else { return };
+    let mut p = POINT { x: ax, y: ay - 4 - 3 * 24 };
+    let r = unsafe {
+        ClientToScreen(hwnd, &mut p);
+        let pm = CreatePopupMenu();
+        for (i, t) in ["Paste screenshot  (Ctrl+V)", "Choose an image...", "Snap my whole screen"].iter().enumerate() {
+            let w: Vec<u16> = t.encode_utf16().chain(std::iter::once(0)).collect();
+            AppendMenuW(pm, MF_STRING, i + 1, w.as_ptr());
+        }
+        let r = TrackPopupMenu(pm, TPM_RETURNCMD | TPM_LEFTALIGN | TPM_TOPALIGN, p.x, p.y, 0, hwnd, std::ptr::null());
+        DestroyMenu(pm);
+        r
+    };
+    match r {
+        1 => {
+            with(|x| chat_paste(x, true));
+        }
+        2 => {
+            // chat_pick_image: PNG and JPG pictures, up to 25 MB
+            let home = std::env::var_os("USERPROFILE").map(std::path::PathBuf::from).unwrap_or_default();
+            if let Some(p) = crate::voicehost::open_file(hwnd, "Pick a screenshot", &home,
+                                                         &[("Pictures", "*.png;*.jpg;*.jpeg"), ("All files", "*.*")]) {
+                use std::io::Read;
+                let mut data = vec![];
+                match std::fs::File::open(&p).and_then(|f| f.take(25_000_000).read_to_end(&mut data)) {
+                    Err(e) => chat_status(&format!("Couldn't open it ({e})")),
+                    Ok(_) if zenko_desktop::eyes::image_dims(&data).is_none() => chat_status("I can read PNG and JPG pictures~"),
+                    Ok(_) => chat_set_attachment(data, &p.file_name().map(|f| f.to_string_lossy().into_owned()).unwrap_or_default()),
+                }
+            }
+        }
+        3 => {
+            let t = crate::win::with_fox(|_, t| t).unwrap_or(0.0);
+            crate::eyeshost::snap_chat(t);
+        }
+        _ => {}
     }
 }
 
@@ -1302,7 +1479,7 @@ pub fn open(page: Option<&str>, init: HubInit) {
             size: (w, h), min, cursor: IDC_ARROW, faded: false,
             anim: zenko_desktop::hubanim::HubAnim::new(0.0, (x0 as u64) << 20 ^ 0x9e37_79b9),
             theme: init.theme.clone(), living: init.living, glow_next: 0.0, burst: None, particles: init.particles, minimized: false,
-            slide_s: init.slide_s, dpi: init.dpi, pages: vec![], slide: None, chat: None, chat_seen: None, home: None, home_next: 0.0, home_intro: None, music_playing: false, you: None, daily: None, daily_d: DailyData::default(), daily_next: 0.0, tt: None, tt_d: TtData::default(), tt_next: 0.0, up: None, up_d: UpData::default(), up_next: 0.0, up_chk: 0.0, up_menu: None, rem: None, rem_d: Default::default(), rem_anim: 0.0, rem_chk: 0.0, set: None, set_try: String::new(), set_focus: None, set_rule_do: String::new(), cust: None, cust_focus: None, cust_anim: 0.0, nb: None, notes: None, notes_st: Default::default(), screen: None, gym: None, garden: None, gd_menu: false, gd_pending: None, gd_catch: None, gd_badge_at: 0.0, gd_next: 0.0, gd_panel_at: 0.0, map: None, mp_next: 0.0, mp_badge_at: 0.0, square: None, sq_paint_at: 0.0, sq_next: 0.0, sq_preview: None, sq_menu_msg: None, screen_range: 1, screen_next: 0.0, opened_s: init.opened_s, reveal: None, flash: None, prebuild_at: 2.5, ask: None,
+            slide_s: init.slide_s, dpi: init.dpi, pages: vec![], slide: None, chat: None, chat_seen: None, home: None, home_next: 0.0, home_intro: None, music_playing: false, you: None, daily: None, daily_d: DailyData::default(), daily_next: 0.0, tt: None, tt_d: TtData::default(), tt_next: 0.0, up: None, up_d: UpData::default(), up_next: 0.0, up_chk: 0.0, up_menu: None, rem: None, rem_d: Default::default(), rem_anim: 0.0, rem_chk: 0.0, set: None, set_try: String::new(), set_focus: None, set_rule_do: String::new(), cust: None, cust_focus: None, cust_anim: 0.0, nb: None, notes: None, notes_st: Default::default(), screen: None, gym: None, garden: None, gd_menu: false, att: None, att_x: None, att_menu: None, att_status: false, gd_pending: None, gd_catch: None, gd_badge_at: 0.0, gd_next: 0.0, gd_panel_at: 0.0, map: None, mp_next: 0.0, mp_badge_at: 0.0, square: None, sq_paint_at: 0.0, sq_next: 0.0, sq_preview: None, sq_menu_msg: None, screen_range: 1, screen_next: 0.0, opened_s: init.opened_s, reveal: None, flash: None, prebuild_at: 2.5, ask: None,
             chat_q: Default::default(), typing: None, sb_drag: None,
         }));
         with(|x| {
@@ -1473,6 +1650,17 @@ unsafe fn paint(x: &mut HubW, dc: HDC) {
 /// one animation step (hub_anim's frame parts at the "smooth" motion level), the fade-in and a pending zk_fit
 fn step(x: &mut HubW) -> bool {
     let n = now(x);
+    // chat_image's tick(): "Reading it with ..." with its dots, every half second, cleared when she answers
+    if x.att_status && x.chat.is_some() {
+        let tt = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs_f64()).unwrap_or(0.0);
+        match zenko_desktop::eyes::status_text(tt) {
+            Some(m) => set_status(x, &m),
+            None => {
+                x.att_status = false;
+                set_status(x, "");
+            }
+        }
+    }
     if palette_tick(x, n) {
         unsafe { InvalidateRect(x.hwnd, std::ptr::null(), 0) };
     }
@@ -1893,6 +2081,8 @@ unsafe extern "system" fn proc_(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) ->
                         } else {
                             chat_cmd(x, &cmd);
                         }
+                    } else if x.att_x.is_some() && x.hub.ui.hit(mx, my) == x.att_x {
+                        chat_clear_attachment(x);
                     } else if hubrem::click(x, mx, my) {
                     } else if hubset::click(x, mx, my) {
                     } else if hubcust::click(x, mx, my) {
@@ -1926,6 +2116,10 @@ unsafe extern "system" fn proc_(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) ->
                     }
                     x.drag_moved = false;
                 });
+                if let Some(b) = with(|x| x.att_menu.take()).flatten() {
+                    att_popup(hwnd, b);
+                    redraw();
+                }
                 // a question a button asked (messagebox.askyesno), once the click is done with
                 if with(|x| std::mem::take(&mut x.gd_menu)).unwrap_or(false) {
                     hubgarden::subj_popup(hwnd);
@@ -2031,6 +2225,7 @@ unsafe extern "system" fn proc_(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) ->
                                 x.hub.ui.insert(&x.fonts, &[], n);
                             }
                         }
+                    } else if ctrl && vk == b'V' as u16 && entry.is_some() && x.hub.ui.focus == entry && chat_paste(x, false) {
                     } else if ctrl && vk == b'V' as u16 {
                         if let Some(s) = crate::dialog::clipboard_get() {
                             let s: Vec<u16> = s.into_iter().filter(|&c| c != 13 && c != 10).collect();

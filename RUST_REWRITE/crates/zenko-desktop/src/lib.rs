@@ -78,6 +78,7 @@ pub mod lookup;
 pub mod brain;
 pub mod brainflow;
 pub mod nbbrain;
+pub mod eyes;
 pub mod routes17;
 pub mod gym;
 pub mod books;
@@ -517,6 +518,8 @@ pub struct Companion {
     pub bstate: brainflow::BrainState,
     pub jobs: Vec<brainflow::Job>,
     /// nb_ask answers for the study book page: (sid, text, asked from chat)
+    /// screen_busy: ask_screen is still looking at the last one
+    pub screen_busy: bool,
     pub nb_done: Vec<(String, String, bool)>,
     pub lock_eating: bool,
     pub esc_t: f64,
@@ -608,6 +611,7 @@ impl Companion {
             zb: Default::default(),
             bstate: Default::default(),
             jobs: vec![],
+            screen_busy: false,
             nb_done: vec![],
             lock_eating: false,
             esc_t: 0.0,

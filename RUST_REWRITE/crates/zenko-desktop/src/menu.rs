@@ -22,6 +22,7 @@ pub fn cmd(label: impl Into<String>, c: &str) -> Item {
     Item::Cmd { label: label.into(), cmd: c.into(), enabled: true }
 }
 /// A command whose feature is not in the Rust port yet: shown, greyed out.
+#[allow(dead_code)]
 pub fn later(label: impl Into<String>) -> Item {
     Item::Cmd { label: label.into(), cmd: String::new(), enabled: false }
 }

@@ -184,6 +184,8 @@ def route(method, path, body, base):
         n = p[len("/page/"):]
         return 200, "text/html; charset=utf-8", page(n, base)
     if p == "/ollama/api/tags":
+        if STATE.get("novision"):
+            return jsn({"models": [{"name": "llama3.2:3b"}]})
         return jsn({"models": [{"name": "llama3.2:3b"}, {"name": "qwen2.5vl:3b"}, {"name": "nomic-embed-text:latest"}]})
     if p == "/ollama/api/chat":
         d = json.loads(body)
@@ -501,6 +503,70 @@ for sid, q, mode, model, web, hist, oll, onl in NB:
     r = ex(lambda: list(app.nb_answer(sid, q, mode, model, web, hist, prof)))
     g["nb"].append({"sid": sid, "q": q, "mode": mode, "model": model, "web": web, "hist": hist, "ollama": oll, "online": onl,
                     "prof": prof, "name": Z.subject_name(sid, app.life, False) if sid else "your subjects", "out": r, "log": take_log()})
+
+# ---- her eyes: chat_image (a screenshot in chat) and ask_screen (shot given, so it runs off Windows) ------------------
+import base64 as _b64  # noqa: E402
+RAW[Z.SHOT_READ] = "Line 1: 2x + 3 = 7\nSolve for x and show the working.\nThis is an exam question (maths)."
+RAW["where is the save button?"] = '{"answer": "The save button is the floppy disk at the top left.", "point": [40, 30], "label": "Save button here ok"}'
+RAW["what is this?"] = 'Sure! {"answer": "", "reply": "It is a chemistry worksheet.", "point": [900, 20]}'
+RAW["read it"] = "plain words, no json at all"
+RAW["spot?"] = '{"answer": "Over there.", "point": ["12.5", "8"], "label": null}'
+PX = bytes((x * 7 + y * 13) % 256 for y in range(5) for x in range(6 * 3))
+SHOT = Z.rgb_png(6, 5, PX)
+JPG = bytes([0xff, 0xd8, 0xff, 0xe0, 0, 4, 1, 2, 0xff, 0xc0, 0, 11, 8, 0, 120, 0, 200, 3, 1, 1, 1])
+DIB = (__import__("struct").pack("<IiiHHIIiiII", 40, 3, 2, 1, 24, 0, 0, 0, 0, 0, 0) + bytes(range(1, 13)) +
+       bytes(range(101, 113)))
+DIB32 = (__import__("struct").pack("<IiiHHIIiiII", 40, 2, -2, 1, 32, 3, 0, 0, 0, 0, 0) + bytes(12) + bytes(range(50, 66)))
+g["eyes_pure"] = {
+    "shot": _b64.b64encode(SHOT).decode(),
+    "dims": [[_b64.b64encode(b).decode(), Z.image_dims(b)] for b in [SHOT, JPG, b"GIF89a", b"\xff\xd8\xff", b""]],
+    "dib": [[_b64.b64encode(d).decode(), _b64.b64encode(Z.dib_to_png(d)).decode()] for d in [DIB, DIB32]],
+    "screen_prompt": [[pr, Z.SCREEN_PROMPT.replace("%s Answer", pr.replace("%", "%%") + " Answer") % (1280, 720)]
+                      for pr in ["", "They study IB at 100% effort."]],
+}
+EYES = [  # (kind, q, ollama, online, llm_enabled, novision)
+    ("shot", "solve this for me", False, False, True, False),
+    ("shot", "solve this for me", True, False, True, False),
+    ("shot", "What's in this screenshot? Help me with it.", True, False, False, False),
+    ("shot", "help with this osmosis question", True, False, True, True),
+    ("shot", "explain this enzyme diagram", True, True, True, False),
+    ("screen", "where is the save button?", True, False, True, False),
+    ("screen", "what is this?", True, False, True, False),
+    ("screen", "read it", True, False, True, False),
+    ("screen", "spot?", True, False, True, False),
+    ("screen", "where is the save button?", False, False, True, False),
+    ("screen", "where is the save button?", True, False, True, True),
+]
+g["eyes"] = []
+Z.threading.Thread = SyncThread
+pointed = []
+app.show_pointer = lambda x, y, label="": pointed.append([x, y, label])
+for i, (kind, q, oll, onl, llm, nov) in enumerate(EYES):
+    NOW[0] += 11.0
+    Z.OLLAMA = OLLAMA_ON if oll else OLLAMA_OFF
+    STATE["novision"] = nov
+    app.cfg["online_on"] = onl
+    app.cfg["llm_enabled"] = llm
+    Z.online_set(app.cfg)
+    del caught[:]
+    del pointed[:]
+    app.screen_busy = False
+    take_log()
+    if kind == "shot":
+        app.chat_image(q, {"data": SHOT, "name": "shot.png"})
+    else:
+        app.ask_screen(q, shot=(SHOT, (1280, 720), (2560, 1440)), typed=True)
+    _after = app.root.after
+    app.root.after = lambda *a, **k: None
+    try:
+        for _ in range(4):
+            app.poll_ext()
+    finally:
+        app.root.after = _after
+    g["eyes"].append({"kind": kind, "q": q, "ollama": oll, "online": onl, "llm": llm, "novision": nov, "now": NOW[0],
+                      "out": list(caught), "pointer": list(pointed), "log": take_log()})
+STATE["novision"] = False
+app.cfg["llm_enabled"] = True
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "golden", "brain.json"), "w", encoding="utf-8") as f:
     json.dump(g, f, ensure_ascii=False, indent=0)
 for c in g["calls"]:
@@ -509,3 +575,5 @@ for c in g["nb"]:
     print("nb", c["sid"], c["q"], "->", repr(c["out"])[:200])
 for c in g["chat"]:
     print(repr(c["q"]), "->", [x[2][:90] for x in c["out"]])
+for c in g["eyes"]:
+    print("eyes", c["kind"], repr(c["q"]), "->", [x[2][:120] for x in c["out"]], c["pointer"], len(c["log"]))

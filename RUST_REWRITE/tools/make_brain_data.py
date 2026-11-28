@@ -11,7 +11,7 @@ NAMES = ["BRAIN_PROMPT", "FOX_VOICE", "IB_RULE", "SHOT_READ", "VISION_FAMILIES",
          "ONLINE_PROVIDERS", "ONLINE_SIGNUP", "FALLBACK", "NO_BRAIN", "OLLAMA",
          # the study brain (nb_answer, ib_recheck, nb_compose)
          "IB_NOTES", "COMMAND_TERMS", "SUBJECT_STYLE", "NB_MODE_PROMPT", "SUBJECT_QUERY", "SUBJECT_WIKI_HINT", "SYLLABUS_2027",
-         "IB_CHECK", "SUBJECT_MODELS"]
+         "IB_CHECK", "SUBJECT_MODELS", "SCREEN_PROMPT"]
 d = {n: getattr(Z, n) for n in NAMES if hasattr(Z, n)}
 d["SUBJECT_SITES"] = {x[0]: list(x[6]) for x in Z.SUBJECT_DEFS}
 d["NOTE_COMMON"] = sorted(Z._NOTE_COMMON)
