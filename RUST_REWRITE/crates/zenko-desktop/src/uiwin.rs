@@ -17,11 +17,15 @@ use zenko_desktop::ui::{Cursor, Draw, Font, Fonts, Ui};
 pub struct GdiFonts {
     dpi: f64,
     cache: RefCell<HashMap<Font, HFONT>>,
+    /// text widths and font metrics already measured (every measure is a GDI call, and the layout asks again and
+    /// again for the same words on every frame)
+    widths: RefCell<HashMap<Font, HashMap<String, i32>>>,
+    mets: RefCell<HashMap<Font, (i32, i32)>>,
 }
 
 impl GdiFonts {
     pub fn new(dpi: f64) -> GdiFonts {
-        GdiFonts { dpi, cache: RefCell::new(HashMap::new()) }
+        GdiFonts { dpi, cache: RefCell::new(HashMap::new()), widths: RefCell::new(HashMap::new()), mets: RefCell::new(HashMap::new()) }
     }
     pub fn h(&self, f: &Font) -> HFONT {
         *self.cache.borrow_mut().entry(f.clone()).or_insert_with(|| gdi::tk_font_s(&f.family, f.size, f.bold, f.italic, self.dpi))
@@ -38,14 +42,31 @@ impl Drop for GdiFonts {
 
 impl Fonts for GdiFonts {
     fn width(&self, f: &Font, s: &str) -> i32 {
-        let w: Vec<u16> = s.encode_utf16().collect();
-        crate::tkw::text_width(self.h(f), &w)
+        if s.is_empty() {
+            return 0;
+        }
+        if let Some(w) = self.widths.borrow().get(f).and_then(|m| m.get(s)) {
+            return *w;
+        }
+        let u: Vec<u16> = s.encode_utf16().collect();
+        let w = crate::tkw::text_width(self.h(f), &u);
+        let mut all = self.widths.borrow_mut();
+        let m = all.entry(f.clone()).or_default();
+        if m.len() > 60_000 {
+            m.clear();
+        }
+        m.insert(s.to_string(), w);
+        w
     }
     fn pixels(&self, f: &Font) -> f64 {
         f.size as f64 * self.dpi / 72.0
     }
     fn metrics(&self, f: &Font) -> (i32, i32) {
+        if let Some(m) = self.mets.borrow().get(f) {
+            return *m;
+        }
         let m = crate::tkw::metrics(self.h(f));
+        self.mets.borrow_mut().insert(f.clone(), (m.ascent, m.descent));
         (m.ascent, m.descent)
     }
 }

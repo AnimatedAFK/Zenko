@@ -249,16 +249,33 @@ impl Companion {
         }
         let accs: Vec<&str> = acc.iter().map(|s| s.as_str()).collect();
         let ak = acc.join(",");
-        let tails_of = |tf: i64| (format!("t|{n}|{tf}"), build_tails(n, tf as i32, 8, false));
+        // (frames built once and kept: building a sprite is milliseconds, and this runs every 45 ms. The look is part
+        // of the key, so a new coat or robe builds again)
+        let lk = format!("{:?}", self.look);
+        let lk = {
+            use std::hash::{Hash, Hasher};
+            let mut h = std::collections::hash_map::DefaultHasher::new();
+            lk.hash(&mut h);
+            h.finish()
+        };
+        fn tails_of(a: &mut HubAnim, n: i32, lk: u64, tf: i64) -> (String, Grid) {
+            let k = format!("t|{n}|{tf}");
+            let g = a.grids.entry(format!("{k}|{lk:x}")).or_insert_with(|| build_tails(n, tf as i32, 8, false)).clone();
+            (k, g)
+        }
         let bf = if matches!(state.as_str(), "happy" | "sleep" | "alert" | "alert2" | "curl") { frame } else { 0 };
         let body = if curl {
-            (format!("b|curl|{bf}|{ak}|{n}"), zenko_art::curl::build_curl(bf as i32, &accs, n))
+            let k = format!("b|curl|{bf}|{ak}|{n}");
+            let g = a.grids.entry(format!("{k}|{lk:x}")).or_insert_with(|| zenko_art::curl::build_curl(bf as i32, &accs, n)).clone();
+            (k, g)
         } else {
-            (format!("b|{state}|{bf}|{ak}|0|{lhx}"),
-             zenko_art::sit::build_frame(&state, bf as i32, None, &accs, lhx, 0, &self.look))
+            let k = format!("b|{state}|{bf}|{ak}|0|{lhx}");
+            let g = a.grids.entry(format!("{k}|{lk:x}"))
+                .or_insert_with(|| zenko_art::sit::build_frame(&state, bf as i32, None, &accs, lhx, 0, &self.look)).clone();
+            (k, g)
         };
-        let mut out = LogoFrame { key: format!("{}|{}", tails_of(tf).0, body.0),
-                                  tails: if curl { None } else { Some(tails_of(tf)) }, body };
+        let mut out = LogoFrame { key: format!("t|{n}|{tf}|{}", body.0),
+                                  tails: if curl { None } else { Some(tails_of(a, n, lk, tf)) }, body };
         // Zenko19: she acts out the page you're on
         let pp = PAGE_POSE.iter().find(|p| Some(p.0) == page);
         let Some(&(_, kind, what)) = pp else { return out };
@@ -268,7 +285,16 @@ impl Companion {
         if kind == "rig" {
             let fr = (now / if what == "walk" { 0.11 } else { 0.5 }) as i64 % 8;
             let st = format!("rigR:{what}:{fr}");
-            out.body = (format!("z19r|{what}|{fr}|{n}|{ak}"), zenko_art::rig::rig_rows(&st, n, &accs, &self.look));
+            let rk = format!("z19r|{what}|{fr}|{n}|{ak}");
+            let g = match a.grids.get(&format!("{rk}|{lk:x}")) {
+                Some(g) => g.clone(),
+                None => {
+                    let g = zenko_art::rig::rig_rows(&st, n, &accs, &self.look);
+                    a.grids.insert(format!("{rk}|{lk:x}"), g.clone());
+                    g
+                }
+            };
+            out.body = (rk, g);
             out.tails = None;
         } else {
             let tf = (now / 0.17) as i64 % 8;
@@ -299,19 +325,19 @@ impl Companion {
             let a2: Vec<&str> = acc2.iter().map(|s| s.as_str()).collect();
             let sub = if extra.is_some() { fr % 4 } else { fr % 2 };
             let key = format!("z19s|{st}|{extra:?}|{sub}|{}", acc2.join(","));
-            let rows = match a.grids.get(&key) {
+            let rows = match a.grids.get(&format!("{key}|{lk:x}")) {
                 Some(g) => g.clone(),
                 None => {
                     let mut rows = zenko_art::sit::build_frame(&st, (fr % 2) as i32, None, &a2, 0, 0, &self.look);
                     if let Some(e) = extra {
                         rows = zenko_art::sit::sit_extra(&rows, e, fr as i32);
                     }
-                    a.grids.insert(key.clone(), rows.clone());
+                    a.grids.insert(format!("{key}|{lk:x}"), rows.clone());
                     rows
                 }
             };
             out.body = (key, rows);
-            out.tails = Some(tails_of(tf));
+            out.tails = Some(tails_of(a, n, lk, tf));
         }
         out.key = format!("{}|{}", out.tails.as_ref().map(|t| t.0.as_str()).unwrap_or("-"), out.body.0);
         out

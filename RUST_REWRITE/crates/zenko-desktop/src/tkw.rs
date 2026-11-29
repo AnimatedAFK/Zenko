@@ -12,25 +12,28 @@ pub struct Metrics {
     pub linespace: i32,
 }
 
+thread_local! {
+    /// one memory DC for measuring (zenko.py's Tk keeps one too), instead of a new one for every measure
+    static MEASURE_DC: HDC = unsafe { CreateCompatibleDC(std::ptr::null_mut()) };
+}
+
 pub fn metrics(font: HFONT) -> Metrics {
     unsafe {
-        let dc = CreateCompatibleDC(std::ptr::null_mut());
+        let dc = MEASURE_DC.with(|d| *d);
         let old = SelectObject(dc, font as _);
         let mut tm: TEXTMETRICW = std::mem::zeroed();
         GetTextMetricsW(dc, &mut tm);
         SelectObject(dc, old);
-        DeleteDC(dc);
         Metrics { ascent: tm.tmAscent, descent: tm.tmDescent, linespace: tm.tmAscent + tm.tmDescent }
     }
 }
 
 pub fn text_width(font: HFONT, s: &[u16]) -> i32 {
     unsafe {
-        let dc = CreateCompatibleDC(std::ptr::null_mut());
+        let dc = MEASURE_DC.with(|d| *d);
         let old = SelectObject(dc, font as _);
         let w = gdi::extent(dc, s);
         SelectObject(dc, old);
-        DeleteDC(dc);
         w
     }
 }
