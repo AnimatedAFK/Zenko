@@ -988,6 +988,10 @@ fn chat_step(x: &mut HubW) -> bool {
             fox.chat_line(t, "Fox", "Hi! Type 'help' to see what I can do.");
             return (vec![], fox.chat_n - 1, fox.fox_name());
         }
+        // (the whole log is copied only when there is something new in it)
+        if x.chat_seen == Some(fox.chat_n) {
+            return (vec![], fox.chat_n, fox.fox_name());
+        }
         (fox.chat_log.clone(), fox.chat_n, fox.fox_name())
     }) else { return false };
     let th = x.hub.t.clone();
@@ -1752,7 +1756,9 @@ fn step(x: &mut HubW) -> bool {
     }
     let c = x.ctx.clone();
     x.hub.glide(&c);
-    // hub_anim: stars, particles and the little fox (she needs the app's fox for her mood and clothes)
+    // hub_anim: stars, particles and the little fox (she needs the app's fox for her mood and clothes); not drawn
+    // while the window is minimized
+    if !x.minimized {
     let page = x.hub.side.page.clone();
     let shown = if x.minimized { None } else { page.clone() };
     let living = x.living;
@@ -1768,6 +1774,7 @@ fn step(x: &mut HubW) -> bool {
         x.anim.frame(&mut x.hub.side, t, &night, &ink, &style, &col, x.particles, Some(lf), &pal, x.ctx.hd);
     }
     x.hub.side_sync();
+    }
     if n >= x.glow_next {
         // z19_hub_loop's z19_glow, every 120 ms
         x.glow_next = n + 0.12;

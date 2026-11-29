@@ -115,6 +115,8 @@ mod win {
         y: i32,
         drag: Option<(i32, i32, i32, i32, bool)>,
         dib: Option<(HDC, HBITMAP, *mut u8, i32, i32)>,
+        /// the picture and place Windows has now: an identical next frame isn't sent again
+        shown: Option<((i32, i32, String), Vec<[u8; 4]>)>,
         dpi: f64,
         family: String,
         last_tick: f64,
@@ -712,7 +714,14 @@ mod win {
                     app.y = ny;
                 }
             }
-            unsafe { present(hwnd, app, &f) };
+            // (she is still most of the time: the same picture in the same place isn't sent to Windows again; a timer
+            // panel or the battery meter changes by itself, so those always go)
+            let key = (app.x, app.y, format!("{:?}{:?}", app.fox.battery, app.fox.batt_at));
+            let same = app.fox.session.is_none() && app.shown.as_ref().is_some_and(|(k, px)| *k == key && *px == f.px);
+            if !same {
+                unsafe { present(hwnd, app, &f) };
+                app.shown = Some((key, f.px.clone()));
+            }
             handle_events(app, t);
             let root = (app.x, app.y);
             if let Some(b) = app.bubble.as_mut() {
@@ -1412,6 +1421,7 @@ mod win {
                     y,
                     drag: None,
                     dib: None,
+                    shown: None,
                     dpi,
                     family,
                     last_tick: 1000.0,
