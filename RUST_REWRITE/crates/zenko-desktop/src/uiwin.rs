@@ -79,6 +79,8 @@ pub struct UiWin {
     framed: bool,
     /// w.minsize(): the client area's smallest size
     min: (i32, i32),
+    /// the last timer frame's draw list: the timer repaints only when it changed
+    last: Vec<zenko_desktop::ui::Draw>,
 }
 
 /// a button press: which window, its command, and the text of every named entry
@@ -146,7 +148,7 @@ pub fn open_popup(name: &str, mut ui: Ui, t: Theme, dpi: f64, place: impl FnOnce
         let hwnd = CreateWindowExW(WS_EX_LAYERED | WS_EX_TOPMOST | WS_EX_TOOLWINDOW, cls.as_ptr(), cls.as_ptr(), WS_POPUP,
                                    x, y, w, h, std::ptr::null_mut(), std::ptr::null_mut(), hinst, std::ptr::null());
         SetLayeredWindowAttributes(hwnd, gdi::KEY, 0, LWA_COLORKEY);
-        WINS.with(|v| v.borrow_mut().push(UiWin { name: name.into(), hwnd, ui, fonts, t, t0: std::time::Instant::now(), framed: false, min: (0, 0) }));
+        WINS.with(|v| v.borrow_mut().push(UiWin { name: name.into(), hwnd, ui, fonts, t, t0: std::time::Instant::now(), framed: false, min: (0, 0), last: vec![] }));
         ShowWindow(hwnd, SW_SHOWNOACTIVATE);
         SetTimer(hwnd, 1, 100, None);
     }
@@ -183,7 +185,7 @@ pub fn open_window(name: &str, title: &str, ui: Ui, t: Theme, dpi: f64, x: i32, 
                                    std::ptr::null());
         let mut ui = ui;
         ui.layout_at(&fonts, w, h);
-        WINS.with(|v| v.borrow_mut().push(UiWin { name: name.into(), hwnd, ui, fonts, t, t0: std::time::Instant::now(), framed: true, min: (0, 0) }));
+        WINS.with(|v| v.borrow_mut().push(UiWin { name: name.into(), hwnd, ui, fonts, t, t0: std::time::Instant::now(), framed: true, min: (0, 0), last: vec![] }));
         ShowWindow(hwnd, SW_SHOW);
         SetForegroundWindow(hwnd);
         SetTimer(hwnd, 1, 100, None);
@@ -341,7 +343,18 @@ unsafe extern "system" fn proc_(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) ->
                 0
             }
             WM_TIMER => {
-                redraw();
+                // (a blinking cursor or a changed widget: the window is drawn again only when its picture changed)
+                let mut changed = false;
+                with(hwnd, |x| {
+                    let d = x.ui.draw(&x.fonts, &x.t, now(x));
+                    if d != x.last {
+                        x.last = d;
+                        changed = true;
+                    }
+                });
+                if changed {
+                    redraw();
+                }
                 0
             }
             WM_ACTIVATE => {

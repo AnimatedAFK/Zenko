@@ -159,6 +159,9 @@ struct HubW {
     att_menu: Option<usize>,
     /// chat_image's status line was showing
     att_status: bool,
+    /// the last frame's draw list (to repaint only what changed) and the window's back buffer (dc, bitmap, w, h)
+    last_draw: Vec<zenko_desktop::ui::Draw>,
+    back: Option<(HDC, HBITMAP, i32, i32)>,
     gd_pending: Option<String>,
     gd_catch: Option<(f64, String, i64, f64, bool)>,
     gd_badge_at: f64,
@@ -1479,7 +1482,7 @@ pub fn open(page: Option<&str>, init: HubInit) {
             size: (w, h), min, cursor: IDC_ARROW, faded: false,
             anim: zenko_desktop::hubanim::HubAnim::new(0.0, (x0 as u64) << 20 ^ 0x9e37_79b9),
             theme: init.theme.clone(), living: init.living, glow_next: 0.0, burst: None, particles: init.particles, minimized: false,
-            slide_s: init.slide_s, dpi: init.dpi, pages: vec![], slide: None, chat: None, chat_seen: None, home: None, home_next: 0.0, home_intro: None, music_playing: false, you: None, daily: None, daily_d: DailyData::default(), daily_next: 0.0, tt: None, tt_d: TtData::default(), tt_next: 0.0, up: None, up_d: UpData::default(), up_next: 0.0, up_chk: 0.0, up_menu: None, rem: None, rem_d: Default::default(), rem_anim: 0.0, rem_chk: 0.0, set: None, set_try: String::new(), set_focus: None, set_rule_do: String::new(), cust: None, cust_focus: None, cust_anim: 0.0, nb: None, notes: None, notes_st: Default::default(), screen: None, gym: None, garden: None, gd_menu: false, att: None, att_x: None, att_menu: None, att_status: false, gd_pending: None, gd_catch: None, gd_badge_at: 0.0, gd_next: 0.0, gd_panel_at: 0.0, map: None, mp_next: 0.0, mp_badge_at: 0.0, square: None, sq_paint_at: 0.0, sq_next: 0.0, sq_preview: None, sq_menu_msg: None, screen_range: 1, screen_next: 0.0, opened_s: init.opened_s, reveal: None, flash: None, prebuild_at: 2.5, ask: None,
+            slide_s: init.slide_s, dpi: init.dpi, pages: vec![], slide: None, chat: None, chat_seen: None, home: None, home_next: 0.0, home_intro: None, music_playing: false, you: None, daily: None, daily_d: DailyData::default(), daily_next: 0.0, tt: None, tt_d: TtData::default(), tt_next: 0.0, up: None, up_d: UpData::default(), up_next: 0.0, up_chk: 0.0, up_menu: None, rem: None, rem_d: Default::default(), rem_anim: 0.0, rem_chk: 0.0, set: None, set_try: String::new(), set_focus: None, set_rule_do: String::new(), cust: None, cust_focus: None, cust_anim: 0.0, nb: None, notes: None, notes_st: Default::default(), screen: None, gym: None, garden: None, gd_menu: false, att: None, att_x: None, att_menu: None, att_status: false, last_draw: vec![], back: None, gd_pending: None, gd_catch: None, gd_badge_at: 0.0, gd_next: 0.0, gd_panel_at: 0.0, map: None, mp_next: 0.0, mp_badge_at: 0.0, square: None, sq_paint_at: 0.0, sq_next: 0.0, sq_preview: None, sq_menu_msg: None, screen_range: 1, screen_next: 0.0, opened_s: init.opened_s, reveal: None, flash: None, prebuild_at: 2.5, ask: None,
             chat_q: Default::default(), typing: None, sb_drag: None,
         }));
         with(|x| {
@@ -1524,7 +1527,13 @@ pub fn close() {
     with(hubnotes::closing);
     let h = HUB.with(|v| v.borrow_mut().take());
     if let Some(x) = h {
-        unsafe { DestroyWindow(x.hwnd) };
+        unsafe {
+            if let Some((mdc, bmp, _, _)) = x.back {
+                DeleteObject(bmp as _);
+                DeleteDC(mdc);
+            }
+            DestroyWindow(x.hwnd)
+        };
         crate::win::with_fox(|fox, _| fox.hub_page = None);
         out("closed");
     }
@@ -1645,14 +1654,25 @@ fn screen_pt() -> (i32, i32) {
     (p.x, p.y)
 }
 
-unsafe fn paint(x: &mut HubW, dc: HDC) {
+unsafe fn paint(x: &mut HubW, dc: HDC, rc: RECT) {
     unsafe {
         let n = now(x);
-        let d = x.hub.ui.draw(&x.fonts, &x.hub.t, n);
         let (w, h) = (x.hub.ui.ws[0].w, x.hub.ui.ws[0].h);
-        let mdc = CreateCompatibleDC(dc);
-        let bmp = CreateCompatibleBitmap(dc, w, h);
-        let ob = SelectObject(mdc, bmp as _);
+        // the back buffer keeps the last picture, so only the part Windows asks for is drawn again
+        let mut rect = (rc.left, rc.top, rc.right - rc.left, rc.bottom - rc.top);
+        if x.back.map(|b| (b.2, b.3)) != Some((w, h)) {
+            if let Some((mdc, bmp, _, _)) = x.back.take() {
+                DeleteObject(bmp as _);
+                DeleteDC(mdc);
+            }
+            let mdc = CreateCompatibleDC(dc);
+            let bmp = CreateCompatibleBitmap(dc, w.max(1), h.max(1));
+            SelectObject(mdc, bmp as _);
+            x.back = Some((mdc, bmp, w, h));
+            rect = (0, 0, w, h);
+        }
+        let (mdc, _, _, _) = x.back.unwrap();
+        let d = x.hub.ui.draw_in(&x.fonts, &x.hub.t, n, rect);
         let mut run: Vec<Draw> = vec![];
         for item in d {
             if let Draw::Tk { x: ox, y: oy, ops } = item {
@@ -1667,11 +1687,18 @@ unsafe fn paint(x: &mut HubW, dc: HDC) {
             }
         }
         gdi::draw(mdc, &to_ops(&x.fonts, &run));
-        BitBlt(dc, 0, 0, w, h, mdc, 0, 0, SRCCOPY);
-        SelectObject(mdc, ob);
-        DeleteObject(bmp as _);
-        DeleteDC(mdc);
+        SelectClipRgn(mdc, std::ptr::null_mut());
+        BitBlt(dc, rect.0, rect.1, rect.2, rect.3, mdc, rect.0, rect.1, SRCCOPY);
     }
+}
+
+/// after a step: what changed since the last frame, so the timer repaints only that part of the window
+fn damage(x: &mut HubW) -> Option<RECT> {
+    let d = x.hub.ui.draw(&x.fonts, &x.hub.t, now(x));
+    let (w, h) = (x.hub.ui.ws[0].w, x.hub.ui.ws[0].h);
+    let r = zenko_desktop::ui::damage(&x.last_draw, &d, (w, h));
+    x.last_draw = d;
+    r.map(|(l, t, rw, rh)| RECT { left: l, top: t, right: l + rw, bottom: t + rh })
 }
 
 /// one animation step (hub_anim's frame parts at the "smooth" motion level), the fade-in and a pending zk_fit
@@ -1895,14 +1922,16 @@ unsafe extern "system" fn proc_(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) ->
             WM_PAINT => {
                 let mut ps: PAINTSTRUCT = std::mem::zeroed();
                 let dc = BeginPaint(hwnd, &mut ps);
-                with(|x| paint(x, dc));
+                let rc = ps.rcPaint;
+                with(|x| paint(x, dc, rc));
                 EndPaint(hwnd, &ps);
                 0
             }
             WM_ERASEBKGND => 1,
             WM_TIMER => {
-                if with(step) == Some(true) {
-                    redraw();
+                if with(step) == Some(true)
+                    && let Some(Some(r)) = with(damage) {
+                    InvalidateRect(hwnd, &r, 0);
                 }
                 0
             }

@@ -272,10 +272,33 @@ pub fn data_dir() -> PathBuf {
         .unwrap_or_default();
     PathBuf::from(base).join("FoxBuddy")
 }
+/// read_json's parsed files, kept while the file's size and modified time stay the same (the app reads
+/// zenko_life.json many times a second; parsing a big one each time made the window lag)
+static JSON_CACHE: std::sync::Mutex<Option<HashMap<PathBuf, (std::time::SystemTime, u64, Value)>>> = std::sync::Mutex::new(None);
+
+fn read_json_raw(p: &std::path::Path) -> Option<Value> {
+    let meta = std::fs::metadata(p).ok()?;
+    let (mt, len) = (meta.modified().ok(), meta.len());
+    if let Some(mt) = mt
+        && let Ok(g) = JSON_CACHE.lock()
+        && let Some((m, l, v)) = g.as_ref().and_then(|c| c.get(p))
+        && *m == mt && *l == len {
+        return Some(v.clone());
+    }
+    let v: Value = serde_json::from_str(&std::fs::read_to_string(p).ok()?).ok()?;
+    if let Some(mt) = mt
+        && let Ok(mut g) = JSON_CACHE.lock() {
+        let c = g.get_or_insert_with(HashMap::new);
+        if c.len() > 64 {
+            c.clear();
+        }
+        c.insert(p.to_path_buf(), (mt, len, v.clone()));
+    }
+    Some(v)
+}
+
 pub fn read_json(name: &str) -> Value {
-    std::fs::read_to_string(data_dir().join(name))
-        .ok()
-        .and_then(|s| serde_json::from_str(&s).ok())
+    read_json_raw(&data_dir().join(name))
         .map(|mut v: Value| {
             if name == "zenko_life.json" {
                 study::apply_pending(&mut v);

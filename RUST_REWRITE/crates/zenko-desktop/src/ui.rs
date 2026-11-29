@@ -165,6 +165,36 @@ pub enum Draw {
     Tk { x: i32, y: i32, ops: Vec<crate::canvasdraw::TkOp> },
 }
 
+/// what changed between two frames' draw lists, as one rectangle (x, y, w, h) in window coordinates: the clip
+/// rectangles of every item that differs (None: nothing changed). A different item count damages the whole window.
+pub fn damage(old: &[Draw], new: &[Draw], win: (i32, i32)) -> Option<(i32, i32, i32, i32)> {
+    if old.len() != new.len() {
+        return Some((0, 0, win.0, win.1));
+    }
+    let full = (0, 0, win.0, win.1);
+    let (mut co, mut cn) = (full, full);
+    let mut bb: Option<(i32, i32, i32, i32)> = None;
+    let mut add = |r: (i32, i32, i32, i32)| {
+        bb = Some(match bb {
+            None => (r.0, r.1, r.0 + r.2, r.1 + r.3),
+            Some(b) => (b.0.min(r.0), b.1.min(r.1), b.2.max(r.0 + r.2), b.3.max(r.1 + r.3)),
+        });
+    };
+    for (a, b) in old.iter().zip(new) {
+        if let Draw::Clip(c) = a {
+            co = c.unwrap_or(full);
+        }
+        if let Draw::Clip(c) = b {
+            cn = c.unwrap_or(full);
+        }
+        if a != b {
+            add(co);
+            add(cn);
+        }
+    }
+    bb.map(|b| (b.0, b.1, b.2 - b.0, b.3 - b.1))
+}
+
 /// zenko.py round_frame's background canvas: rbox(0, 0, W-1, H-1, r, fill, outline, shape) and the lit rim
 #[derive(Clone, Debug)]
 pub struct Card {
@@ -1227,6 +1257,18 @@ impl Ui {
     pub fn draw(&self, fonts: &dyn Fonts, t: &Theme, now: f64) -> Vec<Draw> {
         let mut out = vec![];
         self.draw_w(fonts, t, now, 0, (0, 0, self.ws[0].w, self.ws[0].h), &mut out);
+        out.push(Draw::Clip(None));
+        out
+    }
+
+    /// draw, but only the widgets inside `rect` (x, y, w, h), each clipped to it: a repaint of part of the window
+    pub fn draw_in(&self, fonts: &dyn Fonts, t: &Theme, now: f64, rect: (i32, i32, i32, i32)) -> Vec<Draw> {
+        let mut out = vec![];
+        let (x1, y1) = (rect.0.max(0), rect.1.max(0));
+        let (x2, y2) = ((rect.0 + rect.2).min(self.ws[0].w), (rect.1 + rect.3).min(self.ws[0].h));
+        if x2 > x1 && y2 > y1 {
+            self.draw_w(fonts, t, now, 0, (x1, y1, x2 - x1, y2 - y1), &mut out);
+        }
         out.push(Draw::Clip(None));
         out
     }
