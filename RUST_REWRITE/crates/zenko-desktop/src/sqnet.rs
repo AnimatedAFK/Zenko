@@ -44,56 +44,122 @@ fn start(c: &Conn) {
     });
 }
 
-/// SquareLink.run
+/// one GET of the square: streams lines into the link; Ok(true) when real JSON came (not a filter's web page)
+fn fetch(link: &Arc<Mutex<SquareLink>>, stop: &Arc<AtomicBool>, url: &str, timeout_ms: i32) -> Result<bool, String> {
+    let mut pending: Vec<u8> = vec![];
+    let (mut json, mut html) = (false, false);
+    let ua = ua();
+    let r = request(&Req { url, ua: &ua, timeout_ms, ..Default::default() }, &mut |b| {
+        if stop.load(Ordering::SeqCst) {
+            return false;
+        }
+        pending.extend_from_slice(b);
+        if !json && pending.iter().find(|c| !c.is_ascii_whitespace()) == Some(&b'<') {
+            html = true;
+            return false;
+        }
+        while let Some(i) = pending.iter().position(|&c| c == b'\n') {
+            let raw: Vec<u8> = pending.drain(..=i).collect();
+            if !json && raw.trim_ascii_start().starts_with(b"{") {
+                json = true;
+                link.lock().unwrap().state = "live".into();
+            }
+            link.lock().unwrap().line(&raw, unix_now());
+        }
+        true
+    });
+    if html {
+        return Err("this network's filter blocks the square's server (try another server in Settings)".into());
+    }
+    match r {
+        Ok(code) if code >= 400 => Err(format!("the server said {code}")),
+        Ok(_) => Ok(json),
+        // (a live stream that timed out between keepalives is a normal end)
+        Err(_) if json => Ok(true),
+        Err(e) => Err(e),
+    }
+}
+
+fn nap(stop: &Arc<AtomicBool>, secs: f64) {
+    let until = std::time::Instant::now() + std::time::Duration::from_secs_f64(secs);
+    while std::time::Instant::now() < until && !stop.load(Ordering::SeqCst) {
+        std::thread::sleep(std::time::Duration::from_millis(100));
+    }
+}
+
+/// SquareLink.run, plus (Rust) a school/office-network fallback: many filtering proxies hold a streamed answer back
+/// until it ends, so a live stream never shows anything. When the stream can't get going, the square polls
+/// (`?poll=1`, a short ordinary request every few seconds, which those proxies pass) and tries streaming again later.
 fn run(link: &Arc<Mutex<SquareLink>>, stop: &Arc<AtomicBool>) {
     let mut backoff = 3.0f64;
+    let mut polling_until: Option<std::time::Instant> = None;
+    let mut first = true;
     while !stop.load(Ordering::SeqCst) {
         let url = {
             let mut l = link.lock().unwrap();
-            l.state = "connecting".into();
+            if l.state != "live" {
+                l.state = "connecting".into();
+            }
             l.stream_url()
         };
-        let mut pending: Vec<u8> = vec![];
-        let mut live = false;
-        let ua = ua();
-        let r = request(&Req { url: &url, ua: &ua, timeout_ms: 75000, ..Default::default() }, &mut |b| {
-            if stop.load(Ordering::SeqCst) {
-                return false;
+        // a quick poll first (and all the time in polling mode): history shows at once on every network
+        let poll_url = format!("{url}&poll=1");
+        if first || polling_until.is_some() {
+            first = false;
+            match fetch(link, stop, &poll_url, 20000) {
+                Ok(_) => {
+                    let mut l = link.lock().unwrap();
+                    l.state = "live".into();
+                    l.err.clear();
+                    backoff = 3.0;
+                }
+                Err(e) => {
+                    let mut l = link.lock().unwrap();
+                    l.state = "error".into();
+                    l.err = e.chars().take(120).collect();
+                    drop(l);
+                    nap(stop, backoff);
+                    backoff = (backoff * 2.0).min(60.0);
+                    continue;
+                }
             }
-            if !live {
-                live = true;
-                link.lock().unwrap().state = "live".into();
+            if let Some(u) = polling_until {
+                if std::time::Instant::now() < u {
+                    nap(stop, 4.0);
+                    continue;
+                }
+                polling_until = None;
             }
-            pending.extend_from_slice(b);
-            while let Some(i) = pending.iter().position(|&c| c == b'\n') {
-                let raw: Vec<u8> = pending.drain(..=i).collect();
-                link.lock().unwrap().line(&raw, unix_now());
-            }
-            true
-        });
+        }
         if stop.load(Ordering::SeqCst) {
             return;
         }
+        // stream; ntfy answers with an "open" line at once, so 12 s of silence means a buffering proxy
+        let t0 = std::time::Instant::now();
+        let r = fetch(link, stop, &url, 75000);
+        if stop.load(Ordering::SeqCst) {
+            return;
+        }
+        let silent = t0.elapsed().as_secs_f64() > 12.0;
         match r {
-            // (the stream ended cleanly: open it again at once, as `for raw in r` ending does)
-            Ok(_) if live => {
+            Ok(true) => {
                 backoff = 3.0;
                 continue;
             }
-            Ok(_) => {}
+            // the stream sat silent (or refused): poll for 10 minutes, then try streaming again
+            Ok(false) => {}
+            Err(_) if silent => {}
             Err(e) => {
                 let mut l = link.lock().unwrap();
                 l.state = "error".into();
                 l.err = e.chars().take(120).collect();
             }
         }
-        if live {
-            backoff = 3.0;
+        polling_until = Some(std::time::Instant::now() + std::time::Duration::from_secs(600));
+        if silent {
+            continue;
         }
-        let until = std::time::Instant::now() + std::time::Duration::from_secs_f64(backoff);
-        while std::time::Instant::now() < until && !stop.load(Ordering::SeqCst) {
-            std::thread::sleep(std::time::Duration::from_millis(100));
-        }
+        nap(stop, backoff);
         backoff = (backoff * 2.0).min(60.0);
     }
 }

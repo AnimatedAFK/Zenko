@@ -3,6 +3,9 @@
 //! its crowd, named people for whoever chatted lately, speech bubbles, lantern flicker, fireworks and the season's
 //! air, the message board (a Text), the message entry with its counter, and the safety note.
 
+/// zenko.py packs the message box after the board, so a short window hid it; the golden test sets this to
+/// compare against that layout, the app keeps the box (and the note) pinned to the bottom
+pub static PY_LAYOUT: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 use crate::canvasdraw::text_bbox;
 use crate::chatpage::scrollbar_draw;
 use crate::gardenpage::zoom_px;
@@ -927,7 +930,12 @@ impl SquarePage {
                                        justify: Some(Justify::Center), ..Default::default() };
         }
         let bottom = ui.frame(wrap_f, &th.paper);
-        ui.pack(bottom, Pack::default().fill(Fill::X).pady(10, 0));
+        // (Rust) the entry and the note take the bottom first, so a short window squeezes the board, never the box you type in
+        if PY_LAYOUT.load(std::sync::atomic::Ordering::Relaxed) {
+            ui.pack(bottom, Pack::default().fill(Fill::X).pady(10, 0));
+        } else {
+            ui.pack_before(bottom, board, Pack::default().side(Side::Bottom).fill(Fill::X).pady(10, 0));
+        }
         let me = ui.entry(bottom, 20, Font::new(&fu, 11, false), "", &th.field);
         ui.ws[me].hlc = th.line.clone();
         ui.pack(me, Pack::default().side(Side::Left).fill(Fill::X).expand().ipady(6));
@@ -941,7 +949,11 @@ impl SquarePage {
         if let Kind::Label { left, .. } = &mut ui.ws[l].kind {
             *left = true;
         }
-        ui.pack(l, Pack::default().fill(Fill::X).pady(6, 0));
+        if PY_LAYOUT.load(std::sync::atomic::Ordering::Relaxed) {
+            ui.pack(l, Pack::default().fill(Fill::X).pady(6, 0));
+        } else {
+            ui.pack_before(l, bottom, Pack::default().side(Side::Bottom).fill(Fill::X).pady(6, 0));
+        }
         // Zenko23: the festival street, packed before the board
         let h = (220.0f64.max(340.0f64.min((if win_h > 0 { win_h } else { 760 }) as f64 * 0.40))) as i32;
         let street = Street::new(ui, wrap_f, h, d, &fu, seed);

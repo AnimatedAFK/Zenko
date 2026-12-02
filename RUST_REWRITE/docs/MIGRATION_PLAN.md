@@ -139,6 +139,10 @@ order is kept where it changes the result (tail outlines, eye cells).
    Stage 5b done (2026-11-28): web lookups and summaries, Ollama and the online brain, the study-book tutor, her eyes
    (chat images, screen reading with the pointer), files to deadlines, the online food lookup, the reMarkable link and
    window, the timetable PDF, open_app's Start-menu search, model downloads, and the books' My sources.
+   Speed pass (2026-11-29): damage-only repaints, cached text measures, sprite grids and JSON, no redundant presents.
+   Beyond zenko.py (2026-12-02, opt-in settings so the golden tests stay exact): the it's-time card, the priority
+   planner, the square's polling fallback, carried-by-the-scruff, peeking/ledge, and the browser's themed menu and tab
+   auto-organizer. See PROGRESS.md.
    **Next:** the user's Windows try and side-by-side look check (docs/LEFTOVERS.md lists the known gaps).
 5. Brain, web, voice, music, tool windows, games, Town square, updater/installer.
 6. Speed (Phase 5): image cache and native code are already in; measure and tune at the end.

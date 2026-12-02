@@ -44,6 +44,8 @@ mod eyeshost;
 #[cfg(windows)]
 mod rmwin;
 #[cfg(windows)]
+mod ttnow;
+#[cfg(windows)]
 mod voicehost;
 #[cfg(windows)]
 mod ears;
@@ -114,6 +116,10 @@ mod win {
         x: i32,
         y: i32,
         drag: Option<(i32, i32, i32, i32, bool)>,
+        /// (Rust) the window in front: frame, fullscreen monitor, handle (fg_info, every 0.5 s)
+        fgw: (Option<(i32, i32, i32, i32)>, Option<(i32, i32, i32, i32)>, HWND),
+        next_fgw: f64,
+        behind: bool,
         dib: Option<(HDC, HBITMAP, *mut u8, i32, i32)>,
         /// the picture and place Windows has now: an identical next frame isn't sent again
         shown: Option<((i32, i32, String), Vec<[u8; 4]>)>,
@@ -332,6 +338,47 @@ mod win {
             let mut r = RECT { left: 0, top: 0, right: GetSystemMetrics(SM_CXSCREEN), bottom: GetSystemMetrics(SM_CYSCREEN) };
             SystemParametersInfoW(SPI_GETWORKAREA, 0, &mut r as *mut RECT as *mut _, 0);
             (r.left, r.top, r.right, r.bottom)
+        }
+    }
+
+    /// (Rust) the window you're using, for peeking: its frame (without the invisible resize borders) when it's an
+    /// ordinary app window of another program, and its monitor when it fills that monitor (fullscreen)
+    fn fg_info() -> (Option<(i32, i32, i32, i32)>, Option<(i32, i32, i32, i32)>, HWND) {
+        use windows_sys::Win32::Graphics::Dwm::{DWMWA_EXTENDED_FRAME_BOUNDS, DwmGetWindowAttribute};
+        use windows_sys::Win32::System::Threading::GetCurrentProcessId;
+        unsafe {
+            let h = GetForegroundWindow();
+            if h.is_null() || IsIconic(h) != 0 || IsWindowVisible(h) == 0 {
+                return (None, None, std::ptr::null_mut());
+            }
+            let mut pid = 0u32;
+            GetWindowThreadProcessId(h, &mut pid);
+            if pid == GetCurrentProcessId() {
+                return (None, None, std::ptr::null_mut());
+            }
+            let mut cls = [0u16; 64];
+            let n = GetClassNameW(h, cls.as_mut_ptr(), 64).max(0) as usize;
+            let cls = String::from_utf16_lossy(&cls[..n]);
+            if ["Progman", "WorkerW", "Shell_TrayWnd", "Shell_SecondaryTrayWnd", "Windows.UI.Core.CoreWindow"].contains(&cls.as_str()) {
+                return (None, None, std::ptr::null_mut());
+            }
+            let mut r = RECT { left: 0, top: 0, right: 0, bottom: 0 };
+            if DwmGetWindowAttribute(h, DWMWA_EXTENDED_FRAME_BOUNDS as u32, &mut r as *mut RECT as *mut _, std::mem::size_of::<RECT>() as u32) != 0
+                && GetWindowRect(h, &mut r) == 0
+            {
+                return (None, None, std::ptr::null_mut());
+            }
+            let mon = MonitorFromWindow(h, MONITOR_DEFAULTTONEAREST);
+            let mut mi: MONITORINFO = std::mem::zeroed();
+            mi.cbSize = std::mem::size_of::<MONITORINFO>() as u32;
+            let full = GetMonitorInfoW(mon, &mut mi) != 0 && r.left <= mi.rcMonitor.left && r.top <= mi.rcMonitor.top
+                && r.right >= mi.rcMonitor.right && r.bottom >= mi.rcMonitor.bottom;
+            let m = mi.rcMonitor;
+            if full {
+                (None, Some((m.left, m.top, m.right, m.bottom)), h)
+            } else {
+                (Some((r.left, r.top, r.right, r.bottom)), None, h)
+            }
         }
     }
 
@@ -572,6 +619,9 @@ mod win {
                 if crate::rmwin::out(&o, &mut app.fox, t) {
                     continue;
                 }
+                if crate::ttnow::out(&o, &mut app.fox, t) {
+                    continue;
+                }
                 app.fox.events.push(Ev::Ui("tap".into())); // PixelButton._release: ui_sound("tap")
                 if o.win == "askstring" {
                     // New folder's name
@@ -610,6 +660,7 @@ mod win {
             crate::smallwins::tick(&mut app.fox, t);
             crate::eyeshost::tick(&mut app.fox, t);
             crate::rmwin::tick();
+            crate::ttnow::tick(&mut app.fox, t);
             crate::voicehost::tick(&mut app.fox, t);
             crate::ears::tick(&mut app.fox, t);
             crate::spotifyhost::tick(&mut app.fox, t);
@@ -628,8 +679,23 @@ mod win {
                 app.next_hub = t + 1.0;
                 crate::hubw::update(side_ctx(app), &hub_status(app));
             }
-            if t >= app.next_top {
+            if t >= app.next_fgw {
+                app.next_fgw = t + 0.5;
+                app.fgw = fg_info();
+            }
+            if app.fox.peek_behind() && !app.fgw.2.is_null() {
+                // (Rust) peeking: tucked just behind the window you're using
+                if t >= app.next_top || !app.behind {
+                    app.next_top = t + 1.0;
+                    app.behind = true;
+                    unsafe {
+                        SetWindowPos(hwnd, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+                        SetWindowPos(hwnd, app.fgw.2, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+                    }
+                }
+            } else if t >= app.next_top || app.behind {
                 app.next_top = t + 2.5; // keep_on_top
+                app.behind = false;
                 unsafe {
                     SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
                 }
@@ -641,6 +707,9 @@ mod win {
                 screen_w: unsafe { GetSystemMetrics(SM_CXSCREEN) },
                 idle: idle_seconds(),
                 dragging: app.drag.is_some(),
+                held: app.drag.is_some_and(|d| d.4),
+                fg: app.fgw.0,
+                full: app.fgw.1,
                 bubble: app.bubble.as_ref().is_some_and(|b| b.shown),
             };
             if t >= app.next_lock && app.fox.lockin.is_some() {
@@ -832,6 +901,13 @@ mod win {
                 return;
             }
             if crate::smallwins::open(c, &mut app.fox, &th, &fu, app.dpi) {
+                return;
+            }
+            if let Some(i) = c.strip_prefix("tt_now:").and_then(|i| i.parse::<usize>().ok()) {
+                // the hub opens on the Timetable, then the card comes up on top of it
+                run_command(app, "open_hub:timetable");
+                let th = theme(&app.fox.cfg);
+                crate::ttnow::open(&mut app.fox, i, &th, &fu, app.dpi, t);
                 return;
             }
             if c == "rm_window" {
@@ -1261,6 +1337,14 @@ mod win {
                     GetCursorPos(&mut p);
                     APP.with(|a| {
                         if let Some(app) = a.try_borrow_mut().ok().as_mut().and_then(|g| g.as_mut()) {
+                            if app.fox.peek.is_some() {
+                                // clicked while peeking: she pops back out to her spot
+                                app.fox.peek_end();
+                                if let Some((nx, ny)) = app.fox.win_move.take() {
+                                    (app.x, app.y) = (nx, ny);
+                                    SetWindowPos(hwnd, HWND_TOPMOST, nx, ny, 0, 0, SWP_NOSIZE | SWP_NOACTIVATE);
+                                }
+                            }
                             app.drag = Some((p.x - app.x, p.y - app.y, p.x, p.y, false));
                         }
                     });
@@ -1420,6 +1504,9 @@ mod win {
                     x,
                     y,
                     drag: None,
+                    fgw: (None, None, std::ptr::null_mut()),
+                    next_fgw: 0.0,
+                    behind: false,
                     dib: None,
                     shown: None,
                     dpi,

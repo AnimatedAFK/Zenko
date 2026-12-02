@@ -194,9 +194,27 @@ impl Companion {
                                 clip(&task, 30));
                 self.say(&l, 12.0);
                 self.remind_aloud(&l);
+                // (Rust) the "it's time" card: Zenko's window opens on the timetable with a card you can't miss
+                if self.cfg.b("tt_popup", false) {
+                    self.events.push(Ev::Command(format!("tt_now:{i}")));
+                }
                 return;
             }
         }
+    }
+
+    /// the "it's time" card's "5 more minutes": it comes back in 5 minutes
+    pub fn tt_snooze(&mut self, now: f64, i: usize) {
+        self.later(now + 300.0, crate::rewards::Later::Command(format!("tt_now:{i}")));
+        self.say("Okay~ 5 more minutes, then we start!", 5.0);
+    }
+
+    /// her happy picture for the "it's time" card (zoom 3, HD when that's on)
+    pub fn ttnow_photo(&mut self, now: f64, frame: i32) -> zenko_art::raster::Image {
+        let n = self.tail_count(now);
+        let t = zenko_art::core::build_tails(n, frame % 8, 8, false);
+        let b = zenko_art::sit::build_frame(if frame % 4 < 2 { "happy" } else { "idle" }, frame % 2, None, &["scarf"], 0, 0, &self.look);
+        zenko_art::raster::sprite_photo(&[&t, &b], &self.pal, 3, self.hd)
     }
 
     /// remind_aloud (zenko19): in her own voice by default. Her VOICEVOX line (translated to Japanese) isn't ported

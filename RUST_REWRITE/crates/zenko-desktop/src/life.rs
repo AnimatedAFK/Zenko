@@ -16,6 +16,12 @@ pub struct Env {
     pub screen_w: i32,
     pub idle: f64,
     pub dragging: bool,
+    /// (Rust) she is being carried (the mouse moved while held down): she dangles by the scruff
+    pub held: bool,
+    /// (Rust) the window you're using (left, top, right, bottom), when it's an ordinary app window
+    pub fg: Option<(i32, i32, i32, i32)>,
+    /// (Rust) the monitor of a fullscreen window (video, game, slides), when one has the screen
+    pub full: Option<(i32, i32, i32, i32)>,
     /// her speech bubble is showing (zenko.py's bubble_job)
     pub bubble: bool,
 }
@@ -101,6 +107,7 @@ impl Companion {
 
     fn roam_ok(&self, now: f64) -> bool {
         self.cfg.b("roam", true)
+            && self.peek.is_none()
             && !(self.session.is_some() || self.brk.is_some() || self.lockin_active(now) || self.env.dragging
                 || self.play.is_some() || self.sulk_until > 0.0 || self.lock_eating)
             && ["idle", "happy"].contains(&self.current_mood(now).as_str())

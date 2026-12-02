@@ -19,6 +19,10 @@
   const SUBJ = {
     Biology: ["#46b37a", "Bio"], Chemistry: ["#4f8fe0", "Chem"], Maths: ["#e0a33a", "Maths"], French: ["#d65f8f", "French"],
     Psychology: ["#a46ad8", "Psych"], English: ["#e05a4a", "English"], Core: ["#cdb98a", "Core"],
+    // topic groups that "Auto-organize tabs" makes for pages that aren't schoolwork of one subject
+    Schoolwork: ["#e8c35a", "School"], Research: ["#9fcf6a", "Research"], AI: ["#7ad3e8", "AI"], Videos: ["#ff6b5e", "Videos"],
+    Music: ["#ff9fc6", "Music"], Social: ["#3fb6c9", "Social"], Email: ["#8fa8ff", "Mail"], Coding: ["#2fbf9f", "Code"],
+    Shopping: ["#d9874a", "Shop"], News: ["#a7adbd", "News"], Games: ["#e46fd2", "Games"],
   };
   // The palette in use right now ("Night shrine after 10 pm" swaps it in for the night)
   function palOf(p) {

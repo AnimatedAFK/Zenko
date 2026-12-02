@@ -559,6 +559,13 @@ pub fn mouth(g: &mut Grid, kind: &str, sx: i32, sy: i32, hx: i32) {
             p2(g, &[(32, 39), (33, 40), (34, 40), (35, 40)], b'K');
             p2(g, &[(35, 39)], b'P');
         }
+        "tongue" => {
+            p2(g, &smile, b'K');
+            p2(g, &[(34, 39), (35, 39)], b'R');
+            p2(g, &[(34, 40), (35, 40), (35, 41)], b'1');
+            p2(g, &[(35, 40)], b'2');
+            p2(g, &[(33, 39), (33, 40), (34, 41), (35, 42)], b'K');
+        }
         "frown" => p2(g, &[(35, 38), (34, 38), (33, 39)], b'K'),
         "pout" => {
             p2(g, &[(35, 38), (34, 38)], b'K');
@@ -722,6 +729,8 @@ pub fn state(name: &str) -> Option<(&'static str, &'static str, Option<&'static 
         "walk1" => ("open", "grin", None),
         "walk2" => ("open", "grin", Some("dustR")),
         "walk3" => ("open", "grin", None),
+        // (Rust) held up by the scruff: happy eyes, tongue out like a puppy
+        "held" => ("happy", "tongue", None),
         _ => return None,
     })
 }
@@ -1339,4 +1348,135 @@ pub fn sit_extra(g: &Grid, kind: &str, frame: i32) -> Grid {
 #[allow(dead_code)]
 fn _unused() -> f64 {
     PI
+}
+
+
+// ---- (Rust) held by the scruff ---------------------------------------------------------------------
+const PINCH: [&str; 13] = [
+    "K888888888K", "K888888888K", "K899999998K", ".KwwwwwwwK.", "KwwwwwwwwwK", "KwwwowwwwwK", "KwwwwwwwwoK",
+    ".KwwwowwwK.", "..KwwKwwK..", "..KwoKwoK..", "..KwwKwwK..", "..KwK.KwK..", "...K...K...",
+];
+/// rows the dangling body is longer than the sitting one
+pub const HELD_STRETCH: i32 = 3;
+
+/// Zenko dangling from a hand that pinches her scruff: the sitting fox with happy eyes and her tongue out, her body
+/// a little longer (legs hanging), swung like a pendulum about the pinch (`sway` = pixels at her feet, + is right),
+/// her feet paddling through four frames. Tails come along on the same swing. Taller than a sitting frame by
+/// HELD_STRETCH rows.
+pub fn build_held(frame: i32, sway: i32, acc: &[&str], look: &Look, tails: i32, tframe: i32) -> Grid {
+    let mut src = crate::core::build_tails(tails, tframe, 8, false);
+    let ear = if sway.abs() >= 3 { 1 } else { 0 };
+    over(&mut src, &build_frame("held", frame, None, acc, 0, ear, look));
+    let (w, h) = (src.w, src.h + HELD_STRETCH);
+    let cut = 71; // the bottom of the plaque: the rows below it (her feet) hang lower
+    let pivot = 12.0;
+    let span = (h - 1) as f64 - pivot;
+    let f = frame.rem_euclid(4);
+    // paddling: each foot moves a pixel in turn (left out, together, right out, together)
+    let kick = |x: i32| -> i32 {
+        let left = x < CX as i32;
+        match (f, left) {
+            (0, true) => -1,
+            (2, false) => 1,
+            _ => 0,
+        }
+    };
+    let mut g = Grid::new(w, h);
+    for y in 0..h {
+        let sy = if y < cut { y } else if y < cut + HELD_STRETCH { cut - 1 } else { y - HELD_STRETCH };
+        let dx = if (y as f64) <= pivot { 0 } else { ((sway as f64) * (y as f64 - pivot) / span).round() as i32 };
+        for x in 0..w {
+            let k = if y >= cut + HELD_STRETCH { kick(x) } else { 0 };
+            let c = if (0..w).contains(&(x - k)) { src.at(x - k, sy) } else { b'.' };
+            if c != b'.' && (0..w).contains(&(x + dx)) {
+                g.set(x + dx, y, c);
+            }
+        }
+    }
+    // the hand, behind her head (only where nothing is drawn)
+    let x0 = CX as i32 - 5;
+    for (r, row) in PINCH.iter().enumerate() {
+        for (c, ch) in row.bytes().enumerate() {
+            let (x, y) = (x0 + c as i32, r as i32);
+            if ch != b'.' && g.at(x, y) == b'.' {
+                g.set(x, y, ch);
+            }
+        }
+    }
+    g
+}
+
+// ---- (Rust) the fullscreen ledge -------------------------------------------------------------------
+/// rows of a ledge frame
+pub const LEDGE_H: i32 = 76;
+
+/// Zenko squished into the top strip of a fullscreen screen: ears and body squashed (the face stays whole), sitting on
+/// a little wooden shelf with her right hind foot hanging over its edge and swinging (frame 0-3), tails over the side.
+pub fn build_ledge(frame: i32, state: &str, look_v: Option<(i32, i32, i32, i32)>, acc: &[&str], look: &Look, tails: i32, tframe: i32) -> Grid {
+    let mut src = crate::core::build_tails(tails, tframe, 8, false);
+    over(&mut src, &build_frame(state, frame, look_v, acc, 0, 0, look));
+    // which source row each output row shows: ears 0-13 at 2/3, face 14-45 whole, body 46-71 at 1/2, feet whole
+    let mut rows: Vec<i32> = vec![];
+    for y in 0..14 {
+        if y % 3 != 2 {
+            rows.push(y);
+        }
+    }
+    rows.extend(14..46);
+    rows.extend((46..72).step_by(2));
+    rows.extend(72..78);
+    let plank = rows.len() as i32;
+    let mut g = Grid::new(W, LEDGE_H);
+    for (oy, &sy) in rows.iter().enumerate() {
+        for x in 0..W {
+            let c = src.at(x, sy);
+            // the right hind foot leaves the seat (it hangs below the shelf instead)
+            if c != b'.' && !(sy >= 72 && (46..58).contains(&x) && b"nNK".contains(&c)) {
+                g.set(x, oy as i32, c);
+            }
+        }
+    }
+    // the shelf: a dark top edge, two wood rows and a shadow line, with a bracket at each end
+    for x in 4..86 {
+        g.set(x, plank, b'K');
+        g.set(x, plank + 1, if x % 9 == 0 { b'j' } else { b'o' });
+        g.set(x, plank + 2, b'j');
+        g.set(x, plank + 3, b'K');
+    }
+    for (bx, dir) in [(8, 1), (80, -1)] {
+        for k in 0..4 {
+            g.set(bx + dir * k, plank + 4 + k, b'K');
+            g.set(bx, plank + 4 + k, b'K');
+        }
+    }
+    // the hanging leg and foot, swinging a pixel each way
+    let sw = [0, 1, 0, -1][frame.rem_euclid(4) as usize];
+    let lx = 48;
+    // her thigh where the foot sat, then the leg in front of the shelf
+    for y in plank - 6..plank {
+        for x in 46..58 {
+            if g.at(x, y) == b'.' {
+                g.set(x, y, if x == 46 || x == 57 { b'K' } else if x < 51 { b'L' } else { b'O' });
+            }
+        }
+    }
+    for k in 0..11 {
+        let y = plank + k;
+        let x = lx + if k >= 7 { sw } else { 0 };
+        g.set(x, y, b'K');
+        for d in 1..6 {
+            g.set(x + d, y, if d <= 2 { b'L' } else { b'O' });
+        }
+        g.set(x + 6, y, b'K');
+    }
+    let fy = plank + 11;
+    let foot = ["KnNnNnNK", "KnnKnKnK", ".KKKKKK."];
+    for (r, row) in foot.iter().enumerate() {
+        for (c, ch) in row.bytes().enumerate() {
+            if ch != b'.' && fy + (r as i32) < LEDGE_H {
+                g.set(lx - 1 + c as i32 + sw, fy + r as i32, ch);
+            }
+        }
+    }
+    g
 }

@@ -43,6 +43,8 @@ pub struct UpTarget {
     /// naive local seconds
     pub due: f64,
     pub hours: f64,
+    /// (Rust) 0 off, 1-3 low/medium/high
+    pub prio: i64,
 }
 
 /// What the page shows, from the app (Companion::up_data)
@@ -412,6 +414,17 @@ impl UpPage {
             let c2 = self.cmd(format!("bump:{}:{}:1", t.id, t.hours));
             let b = tt_btn(ui, hr, "+", &c2, Some(&th.field), None, 8, 6, 0, th, f);
             ui.pack(b, Pack::default().side(Side::Left));
+            if t.prio > 0 {
+                // (Rust) priority chip: click to cycle low -> medium -> high; longer, earlier blocks for high
+                let (name, cbg, cfg_) = match t.prio {
+                    3 => ("\u{25b2} High", mixhex(SHU, &bg, 0.1), "#fff6e0".to_string()),
+                    1 => ("\u{25bd} Low", th.field.clone(), th.grey.clone()),
+                    _ => ("\u{25c6} Medium", mixhex("#c98a35", &bg, 0.2), "#fff6e0".to_string()),
+                };
+                let c3 = self.cmd(format!("prio:{}:{}", t.id, t.prio % 3 + 1));
+                let b = tt_btn(ui, hr, name, &c3, Some(&cbg), Some(&cfg_), 8, 8, 0, th, f);
+                ui.pack(b, Pack::default().side(Side::Left).padx(10, 0));
+            }
         }
         let sp = ui.frame(c, &bg);
         ui.ws[sp].opt_h = 8;
@@ -1118,7 +1131,7 @@ impl crate::Companion {
         let today = now_l.floor().div_euclid(86400.0) as i64;
         let life = self.life_now();
         let deadlines = crate::plan::load_deadlines();
-        let targets = self.plan_targets(&life, self.now_naive()).into_iter().map(|t| UpTarget { id: t.id, title: t.title, due: t.due, hours: t.hours })
+        let targets = self.plan_targets(&life, self.now_naive()).into_iter().map(|t| UpTarget { id: t.id, title: t.title, due: t.due, hours: t.hours, prio: t.prio })
             .collect();
         let emas = self.ema_list().into_iter().map(|e| (e["id"].as_str().unwrap_or("").to_string(), e["text"].as_str().unwrap_or("").to_string()))
             .collect();

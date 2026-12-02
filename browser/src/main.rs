@@ -61,6 +61,8 @@ pub enum Ev {
     Blocked(u32, String),
     Crashed(u32),
     Menu(u32, String, String),
+    /// a page's right-click: tab, where (page pixels), Edge's menu as JSON
+    CtxMenu(u32, f64, f64, String),
     Redirect(u32, String),
     Snapshot(u32, String),
     DlStart(String, String),
@@ -1409,6 +1411,10 @@ impl App {
                 let d = s("d");
                 self.new_day(&d);
             }
+            "ctxPick" => {
+                #[cfg(windows)]
+                win::ctx_pick(n("id"), v["cmd"].as_i64().map(|c| c as i32));
+            }
             "tabCmd" => {
                 let id = n("id");
                 let url = self.index(id).map(|i| self.tabs[i].url.clone()).unwrap_or_default();
@@ -2022,6 +2028,11 @@ fn main() {
                     }
                 }
                 Ev::Menu(id, cmd, data) => app.menu(id, &cmd, &data),
+                Ev::CtxMenu(id, x, y, list) => {
+                    let r = app.rect_for(id);
+                    let k = app.window.scale_factor().max(0.5);
+                    app.ui(&format!("zb.ctx({id},{},{},{list})", r.x + x / k, r.y + y / k));
+                }
                 Ev::Redirect(id, u) => {
                     if id == PEEK_ID {
                         if let Some(p) = &app.peek {

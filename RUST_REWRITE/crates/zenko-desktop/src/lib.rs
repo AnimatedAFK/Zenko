@@ -74,6 +74,7 @@ pub mod tktext;
 pub mod chatpage;
 pub mod chat;
 pub mod ema;
+pub mod peek;
 pub mod plan;
 pub mod z22;
 pub mod zblink;
@@ -322,9 +323,17 @@ pub struct Cfg {
 }
 impl Cfg {
     pub fn load() -> Cfg {
-        Cfg {
-            raw: read_json("config.json"),
+        let mut raw = read_json("config.json");
+        if !raw.is_object() {
+            raw = serde_json::json!({});
         }
+        // Rust-only defaults the golden tests (built with Cfg::from) keep off for zenko.py parity
+        for k in ["plan_smart", "smooth_anim", "peek_windows", "tt_popup"] {
+            if raw.get(k).is_none() {
+                raw[k] = serde_json::json!(true);
+            }
+        }
+        Cfg { raw }
     }
     pub fn from(v: Value) -> Cfg {
         Cfg { raw: v }
@@ -497,6 +506,11 @@ pub struct Companion {
     pub w: i32,
     pub h: i32,
     pub fox_y: i32,
+    /// (Rust) the dangle's swing while she is carried: last window x, angle, angular speed, last time
+    pub held: Option<[f64; 4]>,
+    /// (Rust) peeking from behind a window, or sitting on the fullscreen ledge
+    pub peek: Option<crate::peek::Peek>,
+    pub next_peek: f64,
     pub pal: Palette,
     look: Look,
     robe_cur: Option<String>,
@@ -603,6 +617,9 @@ impl Companion {
             w: 0,
             h: 0,
             fox_y: 0,
+            held: None,
+            peek: None,
+            next_peek: 0.0,
             pal: Palette::empty(),
             look: Look::default(),
             robe_cur: None,
@@ -1065,6 +1082,19 @@ impl Companion {
         &self.images[&key]
     }
 
+/// (Rust) the dangle as a damped pendulum pushed by how fast the window moves: pixels at her feet, in steps of 2
+    fn held_sway(&mut self, now: f64, x: i32) -> i32 {
+        let s = self.held.get_or_insert([x as f64, 0.0, 0.0, now]);
+        let dt = (now - s[3]).clamp(0.001, 0.1);
+        let target = (-(x as f64 - s[0]) / dt * 0.02).clamp(-8.0, 8.0);
+        let acc = 70.0 * (target - s[1]) - 5.0 * s[2];
+        s[2] += acc * dt;
+        s[1] = (s[1] + s[2] * dt).clamp(-9.0, 9.0);
+        s[0] = x as f64;
+        s[3] = now;
+        (s[1] / 2.0).round() as i32 * 2
+    }
+
     fn orb_pal(&self, style: &str) -> Palette {
         let mut pal = self.pal.clone();
         let hx = |k: u8| pal.hex(k).unwrap_or_else(|| "#000000".into());
@@ -1101,7 +1131,7 @@ impl Companion {
             if now >= self.next_blink {
                 self.blink_until = now
                     + if self.cfg.b("idle_blink", true) {
-                        0.15
+                        if self.cfg.b("smooth_anim", false) { 0.2 } else { 0.15 }
                     } else {
                         0.0
                     };
@@ -1114,7 +1144,9 @@ impl Companion {
                     "lick2".into()
                 };
             } else if now < self.blink_until {
-                state = "blink".into();
+                // (Rust, smooth_anim) a half-shut lid on the way down and up, so the blink isn't a single snap
+                let left = self.blink_until - now;
+                state = if self.cfg.b("smooth_anim", false) && (left < 0.05 || left > 0.15) { "focus" } else { "blink" }.into();
             }
         } else if mood == "alert" {
             state = if (now / 0.3) as i64 % 2 == 0 {
@@ -1148,6 +1180,7 @@ impl Companion {
             prop = self.play_pose(now, &mut st);
         }
         self.life_pose(now, &mut st, win, pointer);
+        self.peek_step(now, win, &mood);
         self.wx_step(now);
         self.pose = Some(st.clone());
         let Pose { state, hx, ear, look, frame, acc, tframe, .. } = st.clone();
@@ -1161,16 +1194,67 @@ impl Companion {
         };
         self.wx_draw(&mut out);
         let (fx0, fy0) = (self.colw + dx, self.fox_y + dy);
+        if self.env.held {
+            // (Rust) carried by the scruff: she dangles from the hand, tongue out, swinging as you move her
+            let sway = self.held_sway(now, win.0);
+            let (f4, tf, n2) = (((now / 0.16) as i64 % 4) as i32, tframe & !1, n);
+            let accv: Vec<String> = acc.clone();
+            let key = format!("held|{f4}|{sway}|{}|{n}|{tf}", accv.join(","));
+            let im = self.img(key, move |lk| {
+                let a: Vec<&str> = accv.iter().map(|s| s.as_str()).collect();
+                vec![sit::build_held(f4, sway, &a, lk, n2, tf)]
+            }, None).clone();
+            let lift = 5.min(self.fox_y / self.z.max(1));
+            self.batt_at = (dx, dy, true);
+            blit(&mut out, &im, fx0, fy0 - lift * self.z);
+            self.visitor_draw(&mut out, now);
+            return out;
+        }
+        self.held = None;
+        let side_peek = matches!(self.peek.as_ref().map(|p| &p.mode), Some(crate::peek::PeekMode::Peek('L' | 'R')));
+        let ledge = matches!(self.peek.as_ref().map(|p| &p.mode), Some(crate::peek::PeekMode::Ledge));
+        if side_peek || ledge {
+            // (Rust) behind a window with only her head out past its side, or squished onto the fullscreen ledge
+            let s2 = if sit::state(&state).is_some() { state.clone() } else { "idle".to_string() };
+            let accv: Vec<String> = acc.clone();
+            let (f4, tf, n2) = (((now / 0.3) as i64 % 4) as i32, tframe & !1, n);
+            let key = format!("{}|{f4}|{s2}|{look:?}|{}|{n}|{tf}|{hx}|{ear}", if ledge { "ledge" } else { "peekh" }, accv.join(","));
+            let im = self.img(key, move |lk| {
+                let a: Vec<&str> = accv.iter().map(|s| s.as_str()).collect();
+                if ledge {
+                    vec![sit::build_ledge(f4, &s2, Some(look), &a, lk, n2, tf)]
+                } else {
+                    let mut g = sit::build_frame(&s2, frame, Some(look), &a, hx, ear, lk);
+                    for y in 46..g.h {
+                        for x in 0..g.w {
+                            g.set(x, y, b'.');
+                        }
+                    }
+                    vec![g]
+                }
+            }, None).clone();
+            self.batt_at = (dx, dy, true);
+            blit(&mut out, &im, fx0, fy0);
+            self.visitor_draw(&mut out, now);
+            return out;
+        }
         let accs: Vec<&str> = acc.iter().map(|s| s.as_str()).collect();
         let acck = accs.join(",");
         let walking = state.starts_with("qwalk") || state.starts_with("rig");
         let curl_pic = state == "curl";
         self.batt_at = (dx, dy, walking || curl_pic);
         if !curl_pic && !walking {
+            // (Rust, smooth_anim) the tails sway through 16 steps instead of 8 (same speed, twice the frames)
+            let (tf, tfs) = if self.cfg.b("smooth_anim", false) {
+                let sp = if mood == "alert" { 0.07 } else if mood == "sleep" { 0.32 } else { 0.15 };
+                (((now / (sp / 2.0)) as i64 % 16) as i32, 16)
+            } else {
+                (tframe, 8)
+            };
             let im = self
                 .img(
-                    format!("tails|{n}|{tframe}"),
-                    |_| vec![core::build_tails(n, tframe, 8, true)],
+                    format!("tails|{n}|{tf}|{tfs}"),
+                    |_| vec![core::build_tails(n, tf, tfs, true)],
                     None,
                 )
                 .clone();

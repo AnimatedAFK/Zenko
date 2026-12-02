@@ -166,11 +166,21 @@ pub(super) fn cmd(x: &mut HubW, cmd: &str) {
             let p: Vec<&str> = r.rsplitn(3, ':').collect();
             if p.len() == 3 {
                 let (k, cur, id) = (p[0].parse::<f64>().unwrap_or(0.0), p[1].parse::<f64>().unwrap_or(3.0), p[2].to_string());
+                // (Rust) half-hour steps for small jobs, whole hours for big ones
+                let k = if (k < 0.0 && cur <= 3.0) || (k > 0.0 && cur < 3.0) { k * 0.5 } else { k };
                 crate::win::with_fox(move |fox, _| {
                     fox.life_do(|l| l["plan_hours"][&id] = serde_json::json!((cur + k).clamp(0.5, 60.0)));
                     fox.replan();
                 });
             }
+        } else if let Some((id, p)) = what.strip_prefix("prio:").and_then(|r| r.rsplit_once(':')) {
+            let (id, p) = (id.to_string(), p.parse::<i64>().unwrap_or(2).clamp(1, 3));
+            crate::win::with_fox(move |fox, _| {
+                fox.life_do(|l| l["plan_prio"][&id] = serde_json::json!(p));
+                fox.replan();
+                fox.say(["", "Low priority~ I'll keep its blocks short.", "Medium priority, normal blocks.",
+                         "High priority! Longer blocks, and it goes first."][p as usize], 5.0);
+            });
         } else if let Some(i) = what.strip_prefix("start:").and_then(|k| k.parse::<usize>().ok()) {
             crate::win::with_fox(move |fox, t| {
                 if fox.session.is_some() {

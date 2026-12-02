@@ -12,6 +12,7 @@ use zenko_desktop::ui::Ui;
 
 #[test]
 fn square_page_matches_zenko_py() {
+    zenko_desktop::squarepage::PY_LAYOUT.store(true, std::sync::atomic::Ordering::Relaxed);
     let g: Vec<Value> = serde_json::from_str(&std::fs::read_to_string("../../golden/hub_square.json").unwrap()).unwrap();
     let mut fails = vec![];
     for c in &g {
@@ -68,6 +69,19 @@ fn square_page_matches_zenko_py() {
                     && a.dir == b["dir"].as_i64().unwrap() && (a.y - b["y"].as_f64().unwrap()).abs() < 1e-9
                     && a.stop == b["stop"].as_i64().unwrap() && a.name.as_deref() == b["name"].as_str(),
                     "{name} person {a:?} vs {b}");
+        }
+        if name == "square_live" {
+            // (Rust) the same small window with the app's layout: the message box stays whole and on screen
+            zenko_desktop::squarepage::PY_LAYOUT.store(false, std::sync::atomic::Ordering::Relaxed);
+            let mut ui2 = Ui::new(&th.paper);
+            ui2.x11 = true;
+            let mut p2 = SquarePage::build(&mut ui2, 0, &th, &faces, cm10, &d, (st_h / 0.4).ceil() as i32, 7);
+            p2.paint(&mut ui2, &Lenient(&fonts));
+            p2.fit(&mut ui2, &Lenient(&fonts), &th, &faces, zk, pw, ph);
+            let (_, ay) = ui2.abs(p2.me);
+            let w = &ui2.ws[p2.me];
+            assert!(w.mapped && w.h >= 24 && ay + w.h <= ph, "message box {ay}+{} of {ph}", w.h);
+            zenko_desktop::squarepage::PY_LAYOUT.store(true, std::sync::atomic::Ordering::Relaxed);
         }
         let mut bad = vec![];
         cmp_tree(&ui, 0, tree, ox, oy, name, &mut bad);

@@ -224,6 +224,21 @@ Branch `claude/project-thread-cxqzjv` (PR #18). Full plan: docs/MIGRATION_PLAN.m
     golden bait, fish_question from your cards or the bank, fish_roll, fish_answer with srs_update, saved misses,
     pond/book/log, all fishing badges, z22_badge_check), the subject menu, keys 1-4 / Esc / Return.
     main.rs: chat and menu commands breath:k, grounding, fish_cast, koi_book open the garden and run there.
+- **Batch 2026-12-02 (Rust-only features, not in zenko.py):**
+  - Timetable "it's time" card (src/ttnow.rs, tt.rs `tt_now:i`, `tt_snooze`): opens the hub on Timetable, themed
+    topmost card with her happy bounce, Start now / 5 more minutes / Not now. cfg tt_popup.
+  - Priority-aware planner (plan.rs `plan_smart`, `plan_prio`, `prio_block`): per-deadline priority (life plan_prio,
+    else from kind + days left), whole free runs carved into blocks by priority (low ~0.6x, high ~1.6x session) with a
+    10 min breather; Upcoming targets card has a Low/Medium/High chip and half-hour steps for small jobs. cfg plan_smart.
+  - Town square: sqnet.rs polls (`?poll=1`) when the stream stays silent (school proxies buffer streams), says when a
+    filter page answers; squarepage.rs pins the message box and note to the bottom (`PY_LAYOUT` for the golden test).
+  - Carried by the scruff (sit.rs `build_held`, lib.rs `held_sway`, Env.held): hand, happy eyes + tongue, longer body,
+    pendulum swing from window speed, 4-frame paddling. cfg smooth_anim: 16-frame tails, half-lid blinks.
+  - Peeking and the fullscreen ledge (peek.rs, sit.rs `build_ledge`, main.rs `fg_info`): behind the window you use,
+    head out of its top/left/right for 18-35 s every few minutes; fullscreen -> squished on a shelf at the top-right
+    with a foot hanging. Click pops her out. cfg peek_windows.
+  - Browser: themed page right-click menu (win.rs ctx_items/ctx_pick with a deferral, chrome.html zb.ctx), tab-bar
+    right-click "Auto-organize tabs" (topic groups added to prefs.js SUBJ).
 
 ## Architecture decisions (settled)
 - **Logic lives in the library.** zenko-desktop lib = platform-free logic, tested on Linux. src/main.rs and the Windows-only modules (gdi, bubble, menu, panel, dialog, tkw, eat) handle the Win32 side.
@@ -231,8 +246,11 @@ Branch `claude/project-thread-cxqzjv` (PR #18). Full plan: docs/MIGRATION_PLAN.m
 - **Drawing copies Tk's own GDI calls.** Shapes and widget geometry are ported from Tk's C source (tcltk/tk core-8-6-branch).
 - **Data files are written exactly like Python's.** Same files in %APPDATA%\FoxBuddy and the same JSON format, using read-modify-write of only our own keys.
 - **Quirks are copied too.** One example: zenko.py's window-edge nap never fires, so the port leaves it out.
+- **New behaviour is opt-in by setting.** Rust-only features read cfg keys that default to off in the lib (golden tests
+  build settings with Cfg::from and stay zenko.py-exact); Cfg::load turns them on for the app (plan_smart,
+  smooth_anim, peek_windows, tt_popup).
 
-## Tests (all passing on 2026-11-28: 102 tests)
+## Tests (all passing on 2026-12-02: 80 test binaries, incl. plan_smart and carry_peek)
 Run with `cargo test --release`. The golden files are made by the tools/ scripts.
 
 | Area | Checked against |
@@ -275,7 +293,9 @@ Run with `cargo test --release`. The golden files are made by the tools/ scripts
 | Version routes, Exercise, study books: 127 lines (replies, bubbles, what opens, IB tasks, rules, gym, timetable, grades, session, bedtime) | zenko.py with screen time/garden/stats/browser link set up, `tools/make_golden_routes.py` |
 
 ## Open problems
-- Nothing has run on real Windows yet (Wine is broken here). The bubble, menu, panel, dialog and pounce still need screenshots from the user.
+- Nothing has run on real Windows yet (Wine is broken here). New in 12-02 and untested there: the it's-time card's
+  focus steal, peeking z-order behind another app, the fullscreen check, the browser's themed menu (WebView2 deferral
+  while the page is hidden behind the overlay) and the square's polling fallback on the school network. The bubble, menu, panel, dialog and pounce still need screenshots from the user.
 - Town square: the street rebuilds at once on a resize (zenko.py waits 250 ms); the street's random stream and the
   stalls' picks are Rust's own (zenko.py's are unseeded). The live ntfy link is untested here (no network to ntfy.sh
   in this sandbox): its parsing is golden-tested, the WinHTTP stream needs a try on Windows.

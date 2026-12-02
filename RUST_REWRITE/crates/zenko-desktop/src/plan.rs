@@ -99,6 +99,8 @@ pub struct Target {
     pub need: i64,
     /// the hours planned in all (plan_hours or the kind's default)
     pub hours: f64,
+    /// (Rust) 1 low, 2 medium, 3 high; 0 = zenko.py's even 50-minute blocks
+    pub prio: i64,
 }
 
 #[derive(Clone, Debug)]
@@ -119,6 +121,9 @@ pub fn plan_study_slots(targets: &[Target], free_slots: &dyn Fn(i64) -> Vec<f64>
         return (vec![], vec![]);
     }
     let session_min = 15.max(if session_min == 0 { 50 } else { session_min });
+    if targets.iter().any(|t| t.prio > 0) {
+        return plan_smart(&targets, free_slots, busy, now, session_min, day_cap, horizon);
+    }
     let per = 1.max((session_min as f64 / 30.0).ceil() as usize);
     let short_min = session_min.min(25);
     let maxdue = targets.iter().map(|t| day_n(t.due)).max().unwrap();
@@ -197,6 +202,109 @@ pub fn plan_study_slots(targets: &[Target], free_slots: &dyn Fn(i64) -> Vec<f64>
         *per_day.entry((day_n(st), b.id.clone())).or_default() += use_;
         out.push(Sess { date: iso(day_n(st)), start: hhmm(st), mins: use_, id: b.id.clone(), title: b.title.clone(),
                         review: need[&b.id] <= 0 });
+    }
+    let short = targets.iter().filter(|t| need[&t.id] > 0).map(|t| (t.id.clone(), need[&t.id])).collect();
+    (out, short)
+}
+
+/// (Rust) how much a deadline matters: what you set on the Upcoming page, else from its kind and how close it is
+pub fn plan_prio(life: &Value, id: &str, kind: &str, due: f64, now: f64) -> i64 {
+    if let Some(p) = life["plan_prio"].get(id).and_then(|v| v.as_i64()) {
+        return p.clamp(1, 3);
+    }
+    let days = (due - now) / 86400.0;
+    match kind {
+        _ if days <= 2.0 => 3,
+        "Exam" | "Project" if days <= 10.0 => 3,
+        "Exam" | "Project" | "Assignment" | "Presentation" => 2,
+        _ => 1,
+    }
+}
+
+/// block length for a priority: low ~0.6x, medium 1x, high ~1.6x your session length (20-120 min, 5-min steps)
+pub fn prio_block(prio: i64, session_min: i64) -> i64 {
+    let f = match prio { 1 => 0.6, 3 => 1.6, _ => 1.0 };
+    (((session_min as f64 * f) / 5.0).round() as i64 * 5).clamp(20, 120)
+}
+
+/// (Rust) the priority-aware planner: free time is one long stretch per run, each piece goes to whatever is most
+/// at risk (room left / minutes needed, shrunk by priority), the block length follows its priority and what is
+/// left of it, and a 10-minute breather comes between blocks.
+fn plan_smart(targets: &[Target], free_slots: &dyn Fn(i64) -> Vec<f64>, busy: &dyn Fn(i64) -> Vec<(i64, i64)>,
+              now: f64, session_min: i64, day_cap: i64, horizon: i64) -> (Vec<Sess>, Vec<(String, i64)>) {
+    const GAP: i64 = 10;
+    let maxdue = targets.iter().map(|t| day_n(t.due)).max().unwrap();
+    let last = maxdue.min(day_n(now) + horizon);
+    let mut runs: Vec<(f64, i64)> = vec![];
+    for day in day_n(now)..=last {
+        let taken = busy(day);
+        let mut vals: Vec<f64> = free_slots(day).iter().map(|v| (v * 2.0).round_ties_even() / 2.0).collect();
+        vals.sort_by(|a, b| a.partial_cmp(b).unwrap());
+        vals.dedup();
+        let ok: Vec<f64> = vals.into_iter().filter(|&s| {
+            let a = (s * 60.0) as i64;
+            (day * 86400) as f64 + (a * 60) as f64 >= now + 300.0 && !taken.iter().any(|&(s_, e)| a < e && s_ < a + 30)
+        }).collect();
+        let mut i = 0;
+        while i < ok.len() {
+            let mut j = i;
+            while j + 1 < ok.len() && (ok[j + 1] - ok[j] - 0.5).abs() < 1e-6 {
+                j += 1;
+            }
+            runs.push(((day * 86400) as f64 + ((ok[i] * 60.0) as i64 * 60) as f64, (j - i + 1) as i64 * 30));
+            i = j + 1;
+        }
+    }
+    let weight = |p: i64| match p { 3 => 1.6, 1 => 0.7, _ => 1.0 };
+    let mut need: HashMap<String, i64> = targets.iter().map(|t| (t.id.clone(), t.need)).collect();
+    let mut per_day: HashMap<(i64, String), i64> = HashMap::new();
+    let mut out = vec![];
+    let pad = 1800.0;
+    let mut k = 0;
+    while k < runs.len() {
+        let (st, len) = runs[k];
+        k += 1;
+        if len < 15 {
+            continue;
+        }
+        let mut best: Option<&Target> = None;
+        let mut best_r = 0.0;
+        for t in targets {
+            let n = need[&t.id];
+            let want = prio_block(t.prio, session_min).min(15.max((n as f64 / 5.0).ceil() as i64 * 5)).min(len);
+            if n <= 0 || want < 15.min(n) || st + (want * 60) as f64 > t.due - pad {
+                continue;
+            }
+            let room: i64 = runs[k - 1..].iter().filter(|(s2, m)| s2 + (m * 60) as f64 <= t.due - pad).map(|x| x.1).sum();
+            let ratio = room as f64 / n as f64 / weight(t.prio);
+            if *per_day.get(&(day_n(st), t.id.clone())).unwrap_or(&0) >= day_cap * session_min && ratio > 1.0 {
+                continue;
+            }
+            if best.is_none() || ratio < best_r || (ratio == best_r && (t.prio > best.unwrap().prio
+                || (t.prio == best.unwrap().prio && t.due < best.unwrap().due))) {
+                best = Some(t);
+                best_r = ratio;
+            }
+        }
+        let Some(b) = best else { continue };
+        let n = need[&b.id];
+        let mut use_ = prio_block(b.prio, session_min).min(len);
+        if n < use_ {
+            use_ = 15.max((n as f64 / 5.0).ceil() as i64 * 5).min(len);
+        }
+        // don't leave a useless sliver: fold a last bit under 20 min into this block
+        let rest = len - use_ - GAP;
+        if rest > 0 && rest < 20 && use_ + rest + GAP <= 120 && n > use_ {
+            use_ = len.min(n.max(use_));
+        }
+        *need.get_mut(&b.id).unwrap() -= use_;
+        *per_day.entry((day_n(st), b.id.clone())).or_default() += use_;
+        out.push(Sess { date: iso(day_n(st)), start: hhmm(st), mins: use_, id: b.id.clone(), title: b.title.clone(),
+                        review: need[&b.id] <= 0 });
+        let rest = len - use_ - GAP;
+        if rest >= 15 {
+            runs.insert(k, (st + ((use_ + GAP) * 60) as f64, rest));
+        }
     }
     let short = targets.iter().filter(|t| need[&t.id] > 0).map(|t| (t.id.clone(), need[&t.id])).collect();
     (out, short)
@@ -452,8 +560,10 @@ impl Companion {
             let id = d["id"].as_str().unwrap_or("").to_string();
             let hrs = life["plan_hours"].get(&id).map(|v| num(v, 3.0)).unwrap_or(plan_hours_default(&kind));
             let studied = num(life["studied"].get(&id).unwrap_or(&Value::Null), 0.0);
+            let prio = if self.cfg.b("plan_smart", false) { plan_prio(life, &id, &kind, due, now) } else { 0 };
             out.push(Target { id, title: d["title"].as_str().unwrap_or("").into(), due,
-                              need: 0.max((hrs * 60.0 - studied) as i64), hours: hrs });
+                              need: 0.max((hrs * 60.0 - studied) as i64), hours: hrs,
+                              prio });
         }
         if changed {
             save_deadlines(&mut items);
@@ -473,6 +583,7 @@ impl Companion {
                 sorted_json(&life["free_dates"]), sorted_json(&life["plan_hours"]),
                 self.cfg.raw.get("plan_session").cloned().unwrap_or(json!(50)), self.cfg.b("planner", true),
                 Value::Array(em), self.cfg.b("ema_plan", true))
+            + &if self.cfg.b("plan_smart", false) { format!("|{}", sorted_json(&life["plan_prio"])) } else { String::new() }
     }
 
     pub fn plan_maybe(&mut self) {
@@ -554,7 +665,7 @@ impl Companion {
                             Value::String(s) if !s.is_empty() => s.clone(),
                             _ => "Ema".into(),
                         };
-                        targets.push(Target { id: pid, title, due: when, need, hours: need as f64 / 60.0 });
+                        targets.push(Target { id: pid, title, due: when, need, hours: need as f64 / 60.0, prio: 0 });
                     }
                 }
             }
