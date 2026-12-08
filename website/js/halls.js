@@ -9,7 +9,7 @@
   S.intent = S.intent || {}; S.goals = S.goals || []; S.timer = S.timer || null; S.focusRun = S.focusRun || null;
 
   /* ——— shared bits ——— */
-  const head = (k, kicker, title, desc, actions = '') => `<header class="hall-head"><div class="t"><span class="kanji-big">${k}</span><span class="kicker"><i class="lz"></i>${kicker}</span><h2>${title}</h2>${desc ? `<p>${desc}</p>` : ''}</div><div class="row">${actions}</div></header>`;
+  const head = (k, kicker, title, desc, actions = '') => `<header class="hall-head"><div class="t"><span class="kanji-big">${k}</span><span class="kicker"><i class="lz"></i>${kicker}</span><h2>${title}</h2>${desc ? `<p>${desc}</p>` : ''}</div><div class="row">${actions}<button class="btn small ghost" data-app="${current}" data-tip="Opens Zenko on this PC"><span class="shine"></span><span>${ico('windows')}${['path', 'library', 'mountain', 'pond'].includes(current) ? 'Open in the app' : 'Open Zenko'}</span></button></div></header>`;
   const panel = (cls, h, body, kick = '') => `<section class="panel ${cls}">${h ? `<div class="panel-h"><h3>${h}</h3>${kick ? `<span class="kicker">${kick}</span>` : ''}</div>` : ''}${body}</section>`;
   const empty = (icon, title, body) => `<div class="empty"><svg viewBox="0 0 24 24" class="ico" style="width:44px;height:44px;stroke-width:1"><use href="#i-${icon}"/></svg><b>${title}</b><span>${body}</span></div>`;
   const btn = (label, attrs = '', cls = 'small', icon = '') => `<button class="btn ${cls}" ${attrs}><span class="shine"></span><span>${icon ? ico(icon) : ''}${label}</span></button>`;

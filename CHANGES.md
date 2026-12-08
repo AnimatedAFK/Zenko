@@ -1,5 +1,12 @@
 # Zenko changes
 
+## v2026.12.08-zenko23.1
+
+A small update that connects Zenko with the Zenko Shrine website. Your saved data and settings carry over.
+
+- **Open Zenko from the website.** Zenko now registers a `zenko://` link for your Windows account (no admin needed). The "Open Zenko" button on the website, and the "Open in the app" button in each hall, wake her up and open the matching page: Path opens your timetable, Library your notebook, Mountain the exercise page, Pond your daily page. If she's already running she pops up instead of starting twice.
+- The link is registered the first time this version runs, and removed if you uninstall Zenko.
+
 ## v2026.11.25-zenko23
 
 Zenko 23 lets your ema reminders plan their own study time, turns the Town square into a festival street, and links study sessions with Zenko Browser's focus mode. Your saved data and settings carry over.

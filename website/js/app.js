@@ -112,6 +112,14 @@
     const s = e.target.closest('[data-sfx]'); if (s) Z.sfx(s.dataset.sfx);
     if (e.target.closest('[data-dl]')) Z.toast('Your download has begun', 'Zenko.exe comes from the official GitHub release. Run it once and she installs herself.', 'download');
   });
+  /* zenko:// opens the desktop app (registered by Zenko 23.1+ when it runs) */
+  Z.openApp = (where = 'open') => {
+    let left = false; const blur = () => (left = true);
+    addEventListener('blur', blur); document.addEventListener('visibilitychange', blur);
+    Z.sfx('gate'); location.href = 'zenko://open/' + where;
+    setTimeout(() => { removeEventListener('blur', blur); document.removeEventListener('visibilitychange', blur); if (!left) Z.modal(`<span class="kicker"><i class="lz"></i>The desktop app</span><h3 class="h2" style="margin:14px 0 10px">Zenko did not answer.</h3><p class="small" style="margin:0;line-height:1.7">This button opens Zenko on your PC. It works once Zenko is installed and has been opened at least once (version zenko23.1 or newer). If your browser asked whether to open Zenko, choose Open.</p><div class="modal-actions">${'<button class="btn small ghost" data-close><span class="shine"></span><span>Close</span></button>'}<a class="btn small solid" href="https://github.com/AnimatedAFK/Zenko/releases/latest/download/Zenko.exe" data-dl data-close><span class="shine"></span><span>${Z.ico('download')}Download Zenko</span></a></div>`); }, 1800);
+  };
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-app]'); if (b) { e.preventDefault(); Z.openApp(b.dataset.app || 'open'); } });
   document.addEventListener('pointerover', (e) => { if (e.target.closest && e.target.closest('.btn,.navlinks a,.iconbtn,.node')) Z.sfx('hover'); });
   // first gesture wakes audio for visitors who skipped the entrance
   addEventListener('pointerdown', () => { if (S.settings.sound && !A.ready()) { A.start(); A.scene(curView === 'sanct' ? (HALLS.find((h) => h[0] === curHall) || HALLS[0])[4] : 'sanctuary'); } }, { once: true });

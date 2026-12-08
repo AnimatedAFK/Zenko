@@ -53,7 +53,7 @@ except ImportError:  # pragma: no cover
 
 IS_WIN = sys.platform.startswith("win")
 APP_NAME = "Zenko"
-APP_VERSION = "v2026.11.25-zenko23"
+APP_VERSION = "v2026.12.08-zenko23.1"
 
 # ----------------------------------------------------------------------------------
 #  Pixel-art sprites: Zenko, a little zenko (a good fox who serves Inari), drawn in code.
@@ -26942,6 +26942,63 @@ def _reg_set(key, values):
         winreg.CloseKey(k)
 
 
+# ---------------------------------------------------------------------------------------------------------------------
+#  zenko:// links: buttons on the Zenko Shrine website open the app (and a page in it)
+# ---------------------------------------------------------------------------------------------------------------------
+URL_WAKE_FILE = os.path.join(DATA_DIR, "url_wake.txt")
+URL_PAGES = {"path": "timetable", "timetable": "timetable", "library": "notebook", "study": "notebook",
+             "mountain": "exercise", "gym": "exercise", "pond": "daily", "daily": "daily", "archive": "daily",
+             "ward": None, "sanctuary": None, "open": None}
+
+
+def register_url_protocol():
+    """Per-user zenko:// link (HKCU, no admin). Points at the installed Zenko.exe, or this exe when portable."""
+    if not (IS_WIN and FROZEN):
+        return
+    exe = sys.executable                         # the installed Zenko.exe once installed (it re-registers on start)
+    try:
+        cmd = '"%s" --url "%%1"' % exe
+        if _reg_get(r"Software\Classes\zenko\shell\open\command", "") == cmd:
+            return
+        _reg_set(r"Software\Classes\zenko", {"": "URL:Zenko", "URL Protocol": ""})
+        _reg_set(r"Software\Classes\zenko\DefaultIcon", {"": '"%s",0' % exe})
+        _reg_set(r"Software\Classes\zenko\shell\open\command", {"": cmd})
+    except Exception:
+        pass
+
+
+def unregister_url_protocol():
+    try:
+        import winreg
+        for sub in (r"Software\Classes\zenko\shell\open\command", r"Software\Classes\zenko\shell\open",
+                    r"Software\Classes\zenko\shell", r"Software\Classes\zenko\DefaultIcon", r"Software\Classes\zenko"):
+            try:
+                winreg.DeleteKey(winreg.HKEY_CURRENT_USER, sub)
+            except OSError:
+                pass
+    except Exception:
+        pass
+
+
+def url_arg():
+    """The zenko:// link Zenko was started with, if any."""
+    if "--url" in sys.argv:
+        i = sys.argv.index("--url")
+        if i + 1 < len(sys.argv):
+            return sys.argv[i + 1]
+    return None
+
+
+def url_page(url):
+    """zenko://open/library -> 'notebook'. Unknown or empty -> None (just wake her)."""
+    try:
+        rest = url.split(":", 1)[1].strip("/").lower()
+        part = [p for p in re.split(r"[/?#]", rest) if p and p != "open"]
+        return URL_PAGES.get(part[0]) if part else None
+    except Exception:
+        return None
+
+
 def _reg_get(key, name):
     try:
         import winreg
@@ -27535,6 +27592,7 @@ def run_uninstaller():
         r.destroy()
         return
     uninstall_zenko(delete_data=(a is False))
+    unregister_url_protocol()
     messagebox.showinfo("Uninstall Zenko", "Zenko has been removed. Bye bye~ kon!")
     r.destroy()
 
@@ -46392,6 +46450,38 @@ class Zenko23(Zenko22):
         self._z23_announce = set()
         super().__init__()
         self.root.after(4000, self.z23_session_watch)
+        self.root.after(1500, self.z23_url_poll)
+
+    # =================================================================================================================
+    #  zenko:// links from the website
+    # =================================================================================================================
+    def z23_url_poll(self):
+        try:
+            if os.path.exists(URL_WAKE_FILE):
+                with open(URL_WAKE_FILE, encoding="utf-8") as f:
+                    url = f.read().strip()
+                os.remove(URL_WAKE_FILE)
+                self.z23_open_url(url)
+        except Exception:
+            pass
+        self.root.after(1500, self.z23_url_poll)
+
+    def z23_open_url(self, url):
+        page = url_page(url)
+        try:
+            if page:
+                self.open_hub(page)
+                h = getattr(self, "hub", None)
+                if h and h["win"].winfo_exists():
+                    w = h["win"]
+                    w.deiconify()
+                    w.lift()
+                    w.attributes("-topmost", True)
+                    w.after(400, lambda: w.attributes("-topmost", False))
+                    w.focus_force()
+            self.say("Kon! You called me from the shrine~", 6)
+        except Exception:
+            pass
 
     # =================================================================================================================
     #  Zenko Browser: share the running study session, at once when it starts or stops
@@ -47376,6 +47466,14 @@ def main():
     if globals().get("_LIVE_HELD_MUTEX"):
         pass                                     # the failed code update already holds the one-Zenko lock
     elif not (single_instance_wait() if "--updated" in sys.argv else single_instance()):
+        if url_arg():                            # a website button while Zenko is already open: wake her up
+            try:
+                os.makedirs(DATA_DIR, exist_ok=True)
+                with open(URL_WAKE_FILE, "w", encoding="utf-8") as f:
+                    f.write(url_arg())
+            except Exception:
+                pass
+            return
         try:
             r = tk.Tk()
             r.withdraw()
@@ -47387,7 +47485,13 @@ def main():
         return
     started = {"ok": False}
     try:
+        register_url_protocol()
+    except Exception:
+        pass
+    try:
         app = Zenko23()
+        if url_arg():
+            app.root.after(2500, lambda: app.z23_open_url(url_arg()))
 
         def mark_ok():
             started["ok"] = True
