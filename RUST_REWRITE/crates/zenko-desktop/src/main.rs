@@ -593,7 +593,9 @@ mod win {
                 app.fox.screen_tick(t, hwnd, own);
                 app.fox.study_timer(t);
                 app.fox.guard_timers(t);
+                app.fox.url_wake_poll();
             }
+            app.fox.shrine_pump();
             for o in crate::dialog::OUT.with(|q| std::mem::take(&mut *q.borrow_mut())) {
                 match o {
                     crate::dialog::Out::Go(name, raw, minutes) => {
@@ -926,6 +928,9 @@ mod win {
             return;
         }
         if crate::install::command(&mut app.fox, c) {
+            return;
+        }
+        if app.fox.shrine_command(c) {
             return;
         }
         match c {
@@ -1461,6 +1466,10 @@ mod win {
             let mut fox = Companion::new(cfg, u, 1000.0);
             fox.open_app_hook = Some(crate::eyeshost::open_app_hook);
             fox.life_startup();
+            fox.shrine_start();
+            if let Some(u) = crate::install::url_arg() {
+                fox.open_url(&u);
+            }
             let (x, y) = start_pos(&fox);
             let (w, h) = (fox.w, fox.h);
             let hinst = GetModuleHandleW(std::ptr::null());

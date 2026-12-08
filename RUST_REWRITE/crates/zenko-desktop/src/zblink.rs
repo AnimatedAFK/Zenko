@@ -591,6 +591,10 @@ impl Companion {
             .map(|i| json!({"task": clip(i["task"].as_str().unwrap_or(""), 60), "date": i.get("date").cloned().unwrap_or(Value::Null),
                             "start": i.get("start").cloned().unwrap_or(Value::Null), "mins": i.get("mins").cloned().unwrap_or(Value::Null)}))
             .collect::<Vec<_>>().into();
+        // zenko24: the Zenko Shrine website (Zenko Browser's home page) and the sync server's port
+        let su = self.cfg.s("shrine_url", "");
+        d["shrine"] = json!(if su.is_empty() { crate::shrine::shrine_home() } else { su });
+        d["shrine_port"] = match crate::shrine::port() { 0 => Value::Null, p => json!(p) };
         d
     }
 

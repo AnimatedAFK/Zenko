@@ -20,6 +20,18 @@ Branch `claude/project-thread-cxqzjv` (PR #18). Full plan: docs/MIGRATION_PLAN.m
 14. 6: final checks. Done here: full test run (86 pass), clean Windows build, docs/LEFTOVERS.md (tools/leftovers.py). Still needs the user: running ZenkoRust.exe on real Windows and the side-by-side look check
 
 ## Done
+- **zenko24 Shrine sync (2026-12-08):** the user made ZenkoRust the only app ("from here onwards, only use zenkorust").
+  - shrine.rs (lib) ports ZenkoShrine and _ShrineHandler: shrine_doc and shrine_store, shrine_apply (path patches with "#id" steps), tt_repeats_on, url_page, origin_ok and shrine_route.
+  - shrine.rs also has a std-only 127.0.0.1 server: ports 47213-47215, CORS with Private Network Access, and requests answered by `shrine_pump` on the app's 60 ms timer.
+  - Pairing happens in a bubble with "Link them" / "Not now" (zenko.py uses a small Tk window). It adds the origin to the shrine_origins setting.
+  - open_url turns zenko:// into open_hub:<page>.
+  - tt_today understands weekday and weekly repeats.
+  - zenko_link.json carries shrine and shrine_port.
+  - install.rs registers zenko:// in HKCU at every start, removes it on uninstall, and handles --url (a second copy writes url_wake.txt, which the 1 s tick polls).
+  - Data: data/shrine.json (gym exercise names, subject colours, URL_PAGES, SHRINE_HOME) from tools/make_golden_shrine.py.
+  - Golden: golden/shrine.json, with two rounds of website patches compared file by file.
+  - Tests: tests/shrine.rs, tests/shrine_net.rs (real sockets) and zblink keys. All 73 test binaries pass.
+  - zenko.py fix carried in this branch: credited website sessions that are edited are re-credited, and weights are no longer duplicated into shrine.json.
 - **Stage 5b + leftovers (2026-11-28):** web.rs/lookup.rs/brain.rs/brainflow.rs (web lookups, Ollama, online brain,
   IB-terms recheck, chat hand-off), nbbrain.rs (study-book tutor), eyes.rs + eyeshost.rs (chat image attach/paste/snap,
   screen reading with the pointer arrow), files.rs (dropped/picked files to deadlines, review card), food.rs (USDA +

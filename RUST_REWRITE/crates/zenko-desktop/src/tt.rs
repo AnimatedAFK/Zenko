@@ -120,7 +120,9 @@ pub fn tt_today(items: &[Value], day: &str) -> Vec<usize> {
         .filter(|&i| {
             let it = &items[i];
             let skip = it.get("skip").and_then(|s| s.as_array()).is_some_and(|a| a.iter().any(|x| x == day));
-            (truthy(it.get("daily")) && !skip) || it.get("date").and_then(|d| d.as_str()) == Some(day)
+            (truthy(it.get("daily")) && !skip)
+                || (it.get("date").and_then(|d| d.as_str()) == Some(day) && !truthy(it.get("repeat")))
+                || (crate::shrine::tt_repeats_on(it, day) && !skip)
         })
         .collect();
     v.sort_by(|&a, &b| items[a]["start"].as_str().cmp(&items[b]["start"].as_str()));

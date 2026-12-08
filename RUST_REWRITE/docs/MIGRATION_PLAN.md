@@ -92,6 +92,7 @@ order is kept where it changes the result (tail outlines, eye cells).
 | Sounds and music | synthesised UI sounds, 3 background tracks | **done**: 279 sounds and the 3 loops byte-identical |
 | Installer and updater | self-install, Releases updater, crash logs | **written** (5d; preview installs as ZenkoRust), untested on Windows |
 | Browser link | Linked light, browser_inbox.json, focus with Zenko | **done** (5d) |
+| Shrine sync (zenko24) | live sync with the Zenko Shrine website on 127.0.0.1, "Link them" pairing, zenko:// links | **done** (golden + socket test), untested on Windows |
 
 ## 4. How the port is checked (Phase 6)
 

@@ -180,6 +180,7 @@ fn uninstall(delete_data: bool) {
         RegDeleteKeyW(HKEY_CURRENT_USER, k.as_ptr());
     }
     reg_del_value(RUN_KEY, NAME);
+    unregister_url_protocol();
     let mut targets = vec![install_dir()];
     if delete_data {
         targets.push(zenko_desktop::data_dir());
@@ -294,6 +295,32 @@ fn run_installer() -> &'static str {
     }
 }
 
+/// url_arg(): the zenko:// link Zenko was started with (--url "zenko://open/library")
+pub fn url_arg() -> Option<String> {
+    let a: Vec<String> = std::env::args().collect();
+    a.iter().position(|x| x == "--url").and_then(|i| a.get(i + 1).cloned())
+}
+
+/// register_url_protocol(): per-user zenko:// links (HKCU, no admin) open this exe; re-registered at every start
+fn register_url_protocol() {
+    let exe = std::env::current_exe().unwrap_or_else(|_| app_file()).to_string_lossy().to_string();
+    let cmd = format!("\"{exe}\" --url \"%1\"");
+    let icon = format!("\"{exe}\",0");
+    let _ = reg_set(r"Software\Classes\zenko", &[("", RegV::S("URL:Zenko")), ("URL Protocol", RegV::S(""))]);
+    let _ = reg_set(r"Software\Classes\zenko\DefaultIcon", &[("", RegV::S(&icon))]);
+    let _ = reg_set(r"Software\Classes\zenko\shell\open\command", &[("", RegV::S(&cmd))]);
+}
+
+fn unregister_url_protocol() {
+    for sub in [r"Software\Classes\zenko\shell\open\command", r"Software\Classes\zenko\shell\open", r"Software\Classes\zenko\shell",
+                r"Software\Classes\zenko\DefaultIcon", r"Software\Classes\zenko"] {
+        unsafe {
+            let k = wide(sub);
+            RegDeleteKeyW(HKEY_CURRENT_USER, k.as_ptr());
+        }
+    }
+}
+
 /// main()'s start: --uninstall, cleanup, the first-run installer, the one-Zenko lock, the crash log.
 /// false = don't start the app.
 pub fn startup() -> bool {
@@ -329,6 +356,15 @@ pub fn startup() -> bool {
     } else {
         single_instance()
     };
+    if !ok && let Some(u) = url_arg() {
+        // a website button while Zenko is already open: wake her up
+        let _ = std::fs::create_dir_all(zenko_desktop::data_dir());
+        let _ = std::fs::write(zenko_desktop::data_dir().join("url_wake.txt"), u);
+        return false;
+    }
+    if ok {
+        register_url_protocol();
+    }
     if !ok {
         msg("Zenko is already running (look for the fox near your clock).\n\nTo switch versions, right-click the fox > Quit, then \
              start this one again.", "Zenko", MB_ICONINFORMATION);

@@ -106,5 +106,7 @@ fn inbox_and_link_file() {
     assert_eq!(link["app"], "zenko");
     assert_eq!(link["session"], json!({"on": false}));
     let keys: Vec<&str> = link.as_object().unwrap().keys().map(|k| k.as_str()).collect();
-    assert_eq!(keys, ["app", "version", "time", "pid", "name", "deadlines", "today", "ema", "session", "ema_plan"]);
+    assert_eq!(keys, ["app", "version", "time", "pid", "name", "deadlines", "today", "ema", "session", "ema_plan", "shrine", "shrine_port"]);
+    // zenko24: the shrine's address for Zenko Browser's home page (the default until a page links)
+    assert_eq!(link["shrine"], json!(zenko_desktop::shrine::shrine_home()));
 }

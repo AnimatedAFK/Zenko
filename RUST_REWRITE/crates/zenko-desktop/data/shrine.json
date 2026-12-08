@@ -1,0 +1,76 @@
+{
+ "GYM_DAYS": [
+  {
+   "name": "Chest, shoulders, biceps, forearms",
+   "ex": [
+    "Push-ups or bench press",
+    "Incline dumbbell press",
+    "Seated dumbbell shoulder press",
+    "Lateral raises",
+    "Dumbbell curls",
+    "Hammer curls",
+    "Farmer's carry"
+   ]
+  },
+  {
+   "name": "Full back, abs, obliques, triceps",
+   "ex": [
+    "Pull-ups or lat pulldown",
+    "One-arm dumbbell row",
+    "Back extensions",
+    "Plank",
+    "Hanging knee raises",
+    "Side plank",
+    "Triceps pushdowns or bench dips",
+    "Overhead triceps extension"
+   ]
+  },
+  {
+   "name": "Full legs",
+   "ex": [
+    "Goblet or back squat",
+    "Romanian deadlift",
+    "Walking lunges",
+    "Leg press",
+    "Hamstring curls",
+    "Glute bridges",
+    "Standing calf raises"
+   ]
+  }
+ ],
+ "SUBJECT_COLS": {
+  "bio": "#46b37a",
+  "chem": "#4f8fe0",
+  "math": "#e0a33a",
+  "french": "#d65f8f",
+  "psych": "#a46ad8",
+  "english": "#e05a4a"
+ },
+ "SHRINE_MOODS": [
+  "rough",
+  "meh",
+  "okay",
+  "good",
+  "great"
+ ],
+ "URL_PAGES": {
+  "path": "timetable",
+  "timetable": "timetable",
+  "library": "notebook",
+  "study": "notebook",
+  "mountain": "exercise",
+  "gym": "exercise",
+  "pond": "daily",
+  "daily": "daily",
+  "archive": "daily",
+  "ward": null,
+  "sanctuary": null,
+  "open": null
+ },
+ "SHRINE_HOME": "https://zenkoshrine.vercel.app",
+ "SHRINE_PORTS": [
+  47213,
+  47214,
+  47215
+ ]
+}
