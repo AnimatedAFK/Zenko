@@ -62,6 +62,16 @@ pub fn zenko_link() -> Option<(serde_json::Value, bool)> {
     Some((v, age < 50.0))
 }
 
+/// The Zenko Shrine website: the browser's home page. Zenko tells us its address once a page has linked with her.
+pub const SHRINE_DEFAULT: &str = "https://zenko-website.vercel.app";
+pub fn shrine_url() -> String {
+    let base = zenko_link()
+        .and_then(|(v, _)| v["shrine"].as_str().map(|s| s.trim_end_matches('/').to_string()))
+        .filter(|s| s.starts_with("https://") && !s.contains(char::is_whitespace))
+        .unwrap_or_else(|| SHRINE_DEFAULT.to_string());
+    format!("{base}/?from=zenko-browser#/sanctuary")
+}
+
 /// Is Zenko open right now (she rewrites zenko_link.json every 15 seconds)?
 pub fn zenko_live() -> bool {
     zenko_link().map(|x| x.1).unwrap_or(false)
@@ -75,5 +85,6 @@ mod t {
         assert_eq!(super::host_of("https://claude.ai/chat/abc"), "claude.ai");
         assert_eq!(super::host_of("http://localhost:8080/x"), "localhost");
         assert_eq!(super::host_of("about:blank"), "");
+        assert!(super::shrine_url().starts_with("https://") && super::shrine_url().ends_with("#/sanctuary"));
     }
 }

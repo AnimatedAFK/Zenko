@@ -112,6 +112,15 @@
     const s = e.target.closest('[data-sfx]'); if (s) Z.sfx(s.dataset.sfx);
     if (e.target.closest('[data-dl]')) Z.toast('Your download has begun', 'Zenko.exe comes from the official GitHub release. Run it once and she installs herself.', 'download');
   });
+  /* zenko:// opens the desktop app (registered by Zenko 23.1+ when it runs) */
+  Z.openApp = async (where = 'open') => {
+    if (Z.sync && Z.sync.linked() && await Z.sync.open(where)) { Z.sfx('gate'); return Z.toast('Zenko is coming', 'She is opening on your desktop.', 'windows'); }
+    let left = false; const blur = () => (left = true);
+    addEventListener('blur', blur); document.addEventListener('visibilitychange', blur);
+    Z.sfx('gate'); location.href = 'zenko://open/' + where;
+    setTimeout(() => { removeEventListener('blur', blur); document.removeEventListener('visibilitychange', blur); if (!left) Z.modal(`<span class="kicker"><i class="lz"></i>The desktop app</span><h3 class="h2" style="margin:14px 0 10px">Zenko did not answer.</h3><p class="small" style="margin:0;line-height:1.7">This button opens Zenko on your PC. It works once Zenko is installed and has been opened at least once (version zenko23.1 or newer). If your browser asked whether to open Zenko, choose Open.</p><div class="modal-actions">${'<button class="btn small ghost" data-close><span class="shine"></span><span>Close</span></button>'}<a class="btn small solid" href="https://github.com/AnimatedAFK/Zenko/releases/latest/download/Zenko.exe" data-dl data-close><span class="shine"></span><span>${Z.ico('download')}Download Zenko</span></a></div>`); }, 1800);
+  };
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-app]'); if (b) { e.preventDefault(); Z.openApp(b.dataset.app || 'open'); } });
   document.addEventListener('pointerover', (e) => { if (e.target.closest && e.target.closest('.btn,.navlinks a,.iconbtn,.node')) Z.sfx('hover'); });
   // first gesture wakes audio for visitors who skipped the entrance
   addEventListener('pointerdown', () => { if (S.settings.sound && !A.ready()) { A.start(); A.scene(curView === 'sanct' ? (HALLS.find((h) => h[0] === curHall) || HALLS[0])[4] : 'sanctuary'); } }, { once: true });
@@ -141,8 +150,11 @@
       <h4>You</h4>
       <label class="field"><input id="stName" placeholder=" " value="${Z.esc(S.name)}" maxlength="40"><span>Your name, for greetings</span></label>
       <label class="toggle"><span>Reminders for timetable blocks</span><input type="checkbox" id="stNotify" ${st.notify ? 'checked' : ''}><span class="sw"><i></i></span></label>
+      <h4>Zenko on this PC</h4>
+      <div class="sync-box"><span data-sync>${Z.sync.chip()}</span>
+      <p class="small" style="margin:12px 0 0;line-height:1.7">${Z.sync.linked() ? 'Timetable, upcoming deadlines and emas, study time, check-ins and body weight are shared with Zenko live. Everything else here is kept in Zenko too, so every browser on this PC shows the same sanctuary.' : 'With Zenko open on this PC (zenko24 or newer), link them once and everything moves both ways, live. The page talks to Zenko directly on your computer; nothing is uploaded.'}</p></div>
       <h4>Your data</h4>
-      <p class="small" style="margin:0 0 12px">Everything stays in this browser. Export a copy to move it or keep it safe.</p>
+      <p class="small" style="margin:0 0 12px">${Z.sync.linked() ? 'Kept in this browser and in Zenko.' : 'Everything stays in this browser.'} Export a copy to move it or keep it safe.</p>
       <div class="row"><button class="btn small ghost" id="stExport"><span class="shine"></span><span>${Z.ico('export')}Export</span></button><label class="btn small ghost"><span class="shine"></span><span>Import</span><input type="file" accept="application/json" id="stImport" hidden></label><button class="btn small danger" id="stReset"><span class="shine"></span><span>Erase</span></button></div>
     </div>`;
     const d = $('#settings');

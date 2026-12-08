@@ -9,7 +9,7 @@
   S.intent = S.intent || {}; S.goals = S.goals || []; S.timer = S.timer || null; S.focusRun = S.focusRun || null;
 
   /* ——— shared bits ——— */
-  const head = (k, kicker, title, desc, actions = '') => `<header class="hall-head"><div class="t"><span class="kanji-big">${k}</span><span class="kicker"><i class="lz"></i>${kicker}</span><h2>${title}</h2>${desc ? `<p>${desc}</p>` : ''}</div><div class="row">${actions}</div></header>`;
+  const head = (k, kicker, title, desc, actions = '') => `<header class="hall-head"><div class="t"><span class="kanji-big">${k}</span><span class="kicker"><i class="lz"></i>${kicker}</span><h2>${title}</h2>${desc ? `<p>${desc}</p>` : ''}</div><div class="row"><span data-sync>${Z.sync ? Z.sync.chip() : ''}</span>${actions}<button class="btn small ghost" data-app="${current}" data-tip="Opens Zenko on this PC"><span class="shine"></span><span>${ico('windows')}${['path', 'library', 'mountain', 'pond'].includes(current) ? 'Open in the app' : 'Open Zenko'}</span></button></div></header>`;
   const panel = (cls, h, body, kick = '') => `<section class="panel ${cls}">${h ? `<div class="panel-h"><h3>${h}</h3>${kick ? `<span class="kicker">${kick}</span>` : ''}</div>` : ''}${body}</section>`;
   const empty = (icon, title, body) => `<div class="empty"><svg viewBox="0 0 24 24" class="ico" style="width:44px;height:44px;stroke-width:1"><use href="#i-${icon}"/></svg><b>${title}</b><span>${body}</span></div>`;
   const btn = (label, attrs = '', cls = 'small', icon = '') => `<button class="btn ${cls}" ${attrs}><span class="shine"></span><span>${icon ? ico(icon) : ''}${label}</span></button>`;
@@ -36,7 +36,7 @@
   const objs = (k = today()) => (S.objectives[k] = S.objectives[k] || []);
   Z.blocksOn = (d) => { const k = Z.dkey(d), wd = (d.getDay() + 6) % 7; return S.blocks.filter((b) => { if (b.repeat === 'none') return b.date === k; if (k < b.date) return false; if (b.repeat === 'daily') return true; if (b.repeat === 'weekdays') return wd < 5; if (b.repeat === 'weekly') return (Z.parse(b.date).getDay() + 6) % 7 === wd; return false; }).sort((a, b) => a.start - b.start); };
   const blockDone = (b, k) => !!(b.done && b.done[k]);
-  const workouts = () => S.gym.logs.filter((l) => l.sets.length);
+  const workouts = () => S.gym.logs.filter((l) => l.sets.length || l.app);
   const e1rm = (w, r) => w * (1 + r / 30);
 
   /* ——— charts (SVG, real data only) ——— */
@@ -224,7 +224,7 @@
     const sub = S.subjects.find((s) => s.id === selSubj), t = S.timer, wkMins = Z.weekStudyMins();
     const last14 = Array.from({ length: 14 }, (_, i) => { const d = Z.addDays(new Date(), i - 13); return { l: Z.DAYS[(d.getDay() + 6) % 7].slice(0, 2), v: Math.round(minsOn(Z.dkey(d), 'study')) }; });
     const notes = S.notes.filter((n) => !selSubj || n.subj === selSubj || !n.subj).sort((a, b) => b.updated - a.updated); const note = notes.find((n) => n.id === library._note) || notes[0];
-    const goals = S.goals.slice().sort((a, b) => a.date.localeCompare(b.date));
+    const goals = S.goals.slice().sort((a, b) => (a.date || '9').localeCompare(b.date || '9') || (a.time || '').localeCompare(b.time || ''));
     mount(`${head('書', 'The library', 'Where the mind is refined.', 'Your subjects, books and notes. Every minute you study here lights the palace windows.', btn('Add subject', 'data-addsub', 'small solid', 'plus'))}
       <div class="grid g-12">
         <section class="panel c-4"><div class="panel-h"><h3>Subjects</h3><span class="kicker">This week</span></div>
@@ -245,7 +245,7 @@
           ${S.books.length ? `<div class="books">${S.books.map((b) => { const s = S.subjects.find((x) => x.id === b.subj); const p = b.pages ? Math.min(1, b.read / b.pages) : 0; return `<div class="book tilt-b" data-b="${b.id}" style="--c:${s ? s.color : '#5d6476'}" tabindex="0"><small>${s ? esc(s.name) : 'General'}</small><b>${esc(b.title)}</b><div><div class="bp"><i style="width:${p * 100}%"></i></div><small class="num">${b.read} / ${b.pages || '?'}</small></div></div>`; }).join('')}</div>` : empty('book', 'No books on the shelf', 'Add the books you are working through and track every page.')}
         </section>
         <section class="panel c-5"><div class="panel-h"><h3>Academic goals</h3><span class="kicker">Countdowns</span></div>
-          <div class="list">${goals.length ? goals.map((g) => { const days = Math.ceil((Z.parse(g.date) - Z.parse(today())) / 864e5); return `<div class="item ${g.done ? 'done' : ''}" data-g="${g.id}"><button data-gtog>${check(g.done)}</button><span><span class="txt">${esc(g.text)}</span><br><span class="meta num">${shortD(g.date)}</span></span><span style="display:flex;align-items:center;gap:8px"><span class="num" style="color:${days < 0 ? 'var(--silver)' : days < 7 ? 'var(--crimson-hi)' : 'var(--gold-hi)'}">${days < 0 ? 'past' : days === 0 ? 'today' : days + 'd'}</span><span class="acts"><button data-gdel>${ico('x')}</button></span></span></div>`; }).join('') : empty('spark', 'No goals set', 'Add an exam, a deadline or a target.')}</div>
+          <div class="list">${goals.length ? goals.map((g) => { const days = g.date ? Math.ceil((Z.parse(g.date) - Z.parse(today())) / 864e5) : null; return `<div class="item ${g.done ? 'done' : ''}" data-g="${g.id}"><button data-gtog>${check(g.done)}</button><span><span class="txt">${esc(g.text)}</span><br><span class="meta num">${[g.date ? shortD(g.date) : 'Any time', g.time, g.src === 'ema' ? 'Ema' : g.kind].filter(Boolean).map(esc).join(' · ')}</span></span><span style="display:flex;align-items:center;gap:8px"><span class="num" style="color:${days === null ? 'var(--silver)' : days < 0 ? 'var(--silver)' : days < 7 ? 'var(--crimson-hi)' : 'var(--gold-hi)'}">${days === null ? '' : days < 0 ? 'past' : days === 0 ? 'today' : days + 'd'}</span><span class="acts"><button data-gdel>${ico('x')}</button></span></span></div>`; }).join('') : empty('spark', 'No goals set', 'Add an exam, a deadline or a target.')}</div>
           <form class="addline" id="goalAdd"><label class="field"><input placeholder=" " id="gText" maxlength="70" required><span>Goal or exam</span></label><label class="field fixed" style="flex:0 0 150px"><input type="date" id="gDate" required value="${Z.dkey(Z.addDays(new Date(), 14))}"><span>Date</span></label>${btn('Add', 'type="submit"', 'small', 'plus')}</form>
         </section>
         <section class="panel c-12"><div class="panel-h"><h3>Notes</h3>${btn('New note', 'data-newnote', 'small ghost', 'plus')}</div>
@@ -256,7 +256,7 @@
       $$('.subj-row', r).forEach((el) => (el.onclick = () => { selSubj = el.dataset.s; Z.sfx('tick'); rerender(); }));
       const addSub = (s) => {
         const isNew = !s; s = s || { id: Z.uid(), name: '', goal: 4, color: SUBJ_COLORS[S.subjects.length % SUBJ_COLORS.length] };
-        Z.modal(`<span class="kicker"><i class="lz"></i>${isNew ? 'A new subject' : 'Subject'}</span><h3 class="h2" style="margin:14px 0 8px">${isNew ? 'Add a shelf' : esc(s.name)}</h3><form id="sf"><label class="field"><input name="name" placeholder=" " required maxlength="40" value="${esc(s.name)}"><span>Name</span></label><label class="field"><input name="goal" type="number" min="0" max="60" step=".5" placeholder=" " value="${s.goal}"><span>Weekly goal in hours</span></label><div style="margin-top:20px" class="row" id="sCol">${SUBJ_COLORS.map((c) => `<button type="button" class="chip ${c === s.color ? 'on' : ''}" data-c="${c}"><i class="dot" style="--c:${c}"></i></button>`).join('')}</div><div class="modal-actions">${isNew ? '' : btn('Remove', 'type="button" data-del', 'small danger', 'trash')}${btn('Cancel', 'type="button" data-close', 'small ghost')}${btn(isNew ? 'Add' : 'Save', 'type="submit"', 'small solid')}</div></form>`, (box) => {
+        Z.modal(`<span class="kicker"><i class="lz"></i>${isNew ? 'A new subject' : 'Subject'}</span><h3 class="h2" style="margin:14px 0 8px">${isNew ? 'Add a shelf' : esc(s.name)}</h3><form id="sf"><label class="field"><input name="name" placeholder=" " required maxlength="40" value="${esc(s.name)}"><span>Name</span></label><label class="field"><input name="goal" type="number" min="0" max="60" step=".5" placeholder=" " value="${s.goal}"><span>Weekly goal in hours</span></label><div style="margin-top:20px" class="row" id="sCol">${SUBJ_COLORS.map((c) => `<button type="button" class="chip ${c === s.color ? 'on' : ''}" data-c="${c}"><i class="dot" style="--c:${c}"></i></button>`).join('')}</div><div class="modal-actions">${isNew || s.app ? '' : btn('Remove', 'type="button" data-del', 'small danger', 'trash')}${btn('Cancel', 'type="button" data-close', 'small ghost')}${btn(isNew ? 'Add' : 'Save', 'type="submit"', 'small solid')}</div></form>`, (box) => {
           let col = s.color; $$('#sCol .chip', box).forEach((c) => (c.onclick = () => { col = c.dataset.c; $$('#sCol .chip', box).forEach((x) => x.classList.toggle('on', x === c)); Z.sfx('tick'); }));
           $('#sf', box).onsubmit = (e) => { e.preventDefault(); const fd = new FormData(e.target); Object.assign(s, { name: fd.get('name').trim(), goal: +fd.get('goal') || 0, color: col }); if (isNew) { S.subjects.push(s); selSubj = s.id; } Z.save(); Z.closeModal(); Z.sfx('done'); rerender(); };
           const d = $('[data-del]', box); d && (d.onclick = async () => { Z.closeModal(); if (await Z.confirm('Remove ' + s.name + '?', 'Its sessions stay in your history, but the subject, its books and notes are removed.', 'Remove')) { S.subjects = S.subjects.filter((x) => x.id !== s.id); S.books = S.books.filter((b) => b.subj !== s.id); S.notes = S.notes.filter((n) => n.subj !== s.id); Z.save(); rerender(); } });
@@ -516,5 +516,6 @@
 
   /* ——— entry point ——— */
   const R = { sanctuary, path, library, mountain, pond, ward, archive };
+  Z.hallNow = () => current;
   Z.renderHall = (name, keepScroll) => { current = name; const y = scrollY; (R[name] || sanctuary)(); if (keepScroll) scrollTo(0, y); Z.syncWorld && Z.syncWorld(); };
 })();
