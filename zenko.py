@@ -47444,7 +47444,7 @@ class Z23Street:
 # ==================================================================================================================
 SHRINE_PATH = os.path.join(DATA_DIR, "shrine.json")
 SHRINE_PORTS = (47213, 47214, 47215)
-SHRINE_HOME = "https://zenko-website.vercel.app"
+SHRINE_HOME = "https://zenkoshrine.vercel.app"
 SHRINE_LOCAL = ("settings", "timer", "focusRun", "sample", "v", "created")   # stay in each browser
 SHRINE_MOODS = ["rough", "meh", "okay", "good", "great"]                       # website mood 1..5
 
