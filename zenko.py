@@ -53,7 +53,7 @@ except ImportError:  # pragma: no cover
 
 IS_WIN = sys.platform.startswith("win")
 APP_NAME = "Zenko"
-APP_VERSION = "v2026.12.08-zenko23.1"
+APP_VERSION = "v2026.12.08-zenko24"
 
 # ----------------------------------------------------------------------------------
 #  Pixel-art sprites: Zenko, a little zenko (a good fox who serves Inari), drawn in code.
@@ -2031,8 +2031,9 @@ def save_tt(items):
 
 def tt_today(items, day=None):
     d = (day or datetime.date.today()).isoformat()
-    return sorted([i for i in items if (i.get("daily") and d not in i.get("skip", ())) or i.get("date") == d],
-                  key=lambda i: i["start"])
+    day = day or datetime.date.today()
+    return sorted([i for i in items if (i.get("daily") and d not in i.get("skip", ())) or (i.get("date") == d and not i.get("repeat"))
+                   or (tt_repeats_on(i, day) and d not in i.get("skip", ()))], key=lambda i: i["start"])
 
 
 def tt_done(it, day=None):
@@ -47437,6 +47438,590 @@ class Z23Street:
 
 
 
+# ==================================================================================================================
+#  zenko24 · Shrine sync: the Zenko Shrine website and Zenko share one live copy of everything. Zenko runs a tiny
+#  server on 127.0.0.1 only (nothing leaves this PC); a website must be allowed once in Zenko before it can read.
+# ==================================================================================================================
+SHRINE_PATH = os.path.join(DATA_DIR, "shrine.json")
+SHRINE_PORTS = (47213, 47214, 47215)
+SHRINE_HOME = "https://zenko-website.vercel.app"
+SHRINE_LOCAL = ("settings", "timer", "focusRun", "sample", "v", "created")   # stay in each browser
+SHRINE_MOODS = ["rough", "meh", "okay", "good", "great"]                       # website mood 1..5
+
+
+def shrine_id():
+    return "%x%03x" % (int(time.time() * 1000), random.randint(0, 0xfff))
+
+
+def shrine_load():
+    try:
+        with open(SHRINE_PATH, encoding="utf-8") as f:
+            d = json.load(f)
+        return d if isinstance(d, dict) else {}
+    except Exception:
+        return {}
+
+
+def shrine_save(d):
+    try:
+        os.makedirs(DATA_DIR, exist_ok=True)
+        with open(SHRINE_PATH + ".tmp", "w", encoding="utf-8") as f:
+            json.dump(d, f, ensure_ascii=False)
+        os.replace(SHRINE_PATH + ".tmp", SHRINE_PATH)
+    except Exception as ex:
+        zk_log_error("shrine save: %r" % (ex,))
+
+
+def shrine_rev(doc):
+    import hashlib
+    return hashlib.md5(json.dumps(doc, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()[:16]
+
+
+def shrine_apply(doc, ops):
+    """Apply the website's changes. A path step "#id" means the item with that id in a list."""
+    for op in ops if isinstance(ops, list) else []:
+        try:
+            path, kind = list(op.get("p") or []), op.get("o")
+            if not path or kind not in ("set", "del"):
+                continue
+            cur = doc
+            for n, k in enumerate(path[:-1]):
+                if isinstance(k, str) and k.startswith("#") and isinstance(cur, list):
+                    nxt = next((x for x in cur if isinstance(x, dict) and str(x.get("id")) == k[1:]), None)
+                    if nxt is None:
+                        nxt = {"id": k[1:]}
+                        cur.append(nxt)
+                elif isinstance(cur, dict):
+                    nxt = cur.get(k)
+                    if not isinstance(nxt, (dict, list)):
+                        nxt = [] if str(path[n + 1]).startswith("#") else {}
+                        cur[k] = nxt
+                else:
+                    raise ValueError("bad path")
+                cur = nxt
+            k = path[-1]
+            if isinstance(k, str) and k.startswith("#") and isinstance(cur, list):
+                i = next((n for n, x in enumerate(cur) if isinstance(x, dict) and str(x.get("id")) == k[1:]), None)
+                if kind == "del":
+                    if i is not None:
+                        cur.pop(i)
+                elif i is None:
+                    cur.append(op.get("v"))
+                else:
+                    cur[i] = op.get("v")
+            elif isinstance(cur, dict):
+                if kind == "del":
+                    cur.pop(k, None)
+                else:
+                    cur[k] = op.get("v")
+        except Exception as ex:
+            zk_log_error("shrine op %r: %r" % (op, ex))
+    return doc
+
+
+def _hm_min(s):
+    try:
+        h, m = str(s).split(":")
+        return int(h) * 60 + int(m)
+    except Exception:
+        return 9 * 60
+
+
+def _day_ms(day, hour=12):
+    try:
+        d = datetime.date.fromisoformat(day)
+        return int(time.mktime(datetime.datetime(d.year, d.month, d.day, hour).timetuple()) * 1000)
+    except Exception:
+        return int(time.time() * 1000)
+
+
+def shrine_tt_block(it):
+    rep = it.get("repeat") or ("daily" if it.get("daily") else "none")
+    cat = it.get("cat") or ("study" if (it.get("plan") or re.match(r"^(study|review)\b", it.get("task", ""), re.I)) else "life")
+    return {"id": it["zid"], "title": it.get("task", ""), "cat": cat, "start": _hm_min(it.get("start")),
+            "dur": int(it.get("mins") or 30), "repeat": rep, "date": it.get("date") or datetime.date.today().isoformat(),
+            "done": {d: True for d in it.get("done", []) if isinstance(d, str)}}
+
+
+def shrine_block_tt(b, it=None):
+    it = it if it is not None else {}
+    try:
+        st = int(b.get("start") or 0)
+    except (TypeError, ValueError):
+        st = 540
+    rep = b.get("repeat") or "none"
+    it.update({"task": str(b.get("title") or "Untitled")[:120], "start": "%02d:%02d" % divmod(max(0, min(st, 1439)), 60),
+               "mins": max(5, min(int(b.get("dur") or 60), 900)), "date": b.get("date") or datetime.date.today().isoformat(),
+               "daily": rep == "daily", "cat": b.get("cat") or "life", "zid": b.get("id") or shrine_id()})
+    if rep in ("weekdays", "weekly"):
+        it["repeat"] = rep
+    else:
+        it.pop("repeat", None)
+    it["done"] = sorted(k for k, v in (b.get("done") or {}).items() if v)
+    return it
+
+
+def tt_repeats_on(it, day):
+    """Weekday and weekly blocks made on the website."""
+    rep = it.get("repeat")
+    if rep not in ("weekdays", "weekly"):
+        return False
+    d0 = it.get("date") or ""
+    if day.isoformat() < d0:
+        return False
+    if rep == "weekdays":
+        return day.weekday() < 5
+    try:
+        return datetime.date.fromisoformat(d0).weekday() == day.weekday()
+    except Exception:
+        return False
+
+
+class ZenkoShrine:
+    """Builds the website's document from Zenko's own files and writes the website's changes back into them."""
+
+    def shrine_doc(self):
+        base = shrine_load()
+        doc = json.loads(json.dumps({k: v for k, v in base.items() if not k.startswith("_")}))
+        today = datetime.date.today()
+        # ---- timetable <-> blocks
+        grew = False
+        for it in self.tt:
+            if not it.get("zid"):
+                it["zid"] = shrine_id()
+                grew = True
+        if grew:
+            save_tt(self.tt)
+        doc["blocks"] = [shrine_tt_block(it) for it in self.tt]
+        # ---- upcoming: deadlines + emas <-> goals
+        dls = load_deadlines()
+        grew = False
+        for d in dls:
+            if not d.get("zid"):
+                d["zid"] = shrine_id()
+                grew = True
+        if grew:
+            save_deadlines(dls)
+        goals = [{"id": d["zid"], "text": d.get("title", ""), "date": d.get("date", ""), "time": d.get("time") or "",
+                  "kind": d.get("kind") or "", "done": bool(d.get("done")), "src": "deadline"} for d in dls]
+        for e in self.ema_list():
+            at = e.get("at")
+            when = datetime.datetime.fromtimestamp(at) if at else None
+            goals.append({"id": "ema-" + str(e.get("id")), "text": e.get("text", ""), "date": when.date().isoformat() if when else "",
+                          "time": when.strftime("%H:%M") if when else "", "kind": "Reminder", "done": bool(e.get("done")),
+                          "src": "ema", "repeat": e.get("repeat")})
+        doc["goals"] = goals
+        # ---- subjects
+        extra = [s for s in base.get("subjects", []) if isinstance(s, dict) and not s.get("app")]
+        subs = []
+        for sid, name, short, col, *_ in self.subjects():
+            subs.append({"id": sid, "name": name, "short": short, "color": col,
+                         "goal": float(self.life.get("goals", {}).get(sid, 0) or 0), "app": 1})
+        doc["subjects"] = subs + extra
+        # ---- sessions: the website's own + Zenko's tracked study (per day and subject) + focus minutes
+        cred = base.get("_credited", {})
+        less = {}
+        for c in cred.values():
+            less[(c[0], c[1])] = less.get((c[0], c[1]), 0) + c[2]
+        first = (today - datetime.timedelta(days=180)).isoformat()
+        ses = [s for s in base.get("sessions", []) if isinstance(s, dict) and not s.get("app")]
+        for day, v in sorted(self.life.get("slog", {}).items()):
+            if day < first or not isinstance(v, dict):
+                continue
+            for sid, secs in v.items():
+                mins = int(round((secs - less.get((day, sid), 0)) / 60))
+                if mins >= 1:
+                    ses.append({"id": "app-%s-%s" % (day, sid), "kind": "study", "subj": sid, "start": _day_ms(day, 16),
+                                "mins": mins, "app": 1})
+        for day, secs in sorted(load_stats().items()):
+            try:
+                mins = int(secs // 60)
+            except Exception:
+                continue
+            if day >= first and mins >= 1:
+                ses.append({"id": "appf-" + day, "kind": "focus", "start": _day_ms(day, 10), "mins": mins, "leaves": 0, "app": 1})
+        doc["sessions"] = ses
+        # ---- check-ins
+        R = doc.setdefault("reflect", {})
+        ents = {k: v for k, v in (R.get("entries") or {}).items() if isinstance(v, dict)}
+        out = {}
+        for j in self.life.get("journal", []):
+            k = j.get("date")
+            if not k:
+                continue
+            e = dict(ents.get(k) or {})
+            e.update({"mood": SHRINE_MOODS.index(j["mood"]) + 1 if j.get("mood") in SHRINE_MOODS else 0,
+                      "text": j.get("note", ""), "at": int(j.get("t", 0)) * 1000})
+            e.setdefault("wins", "")
+            e.setdefault("challenges", "")
+            out[k] = e
+        R["entries"] = out
+        R.setdefault("habits", [])
+        # ---- training
+        G = self.gym()
+        gm = doc.setdefault("gym", {})
+        gm["weights"] = [dict(w) for w in G.get("weights", []) if isinstance(w, dict)]
+        rts = [r for r in gm.get("routines", []) if isinstance(r, dict) and not r.get("app")]
+        for i, dd in enumerate(GYM_DAYS):
+            rts.append({"id": "zenko-%d" % i, "name": dd["name"], "ex": [e[0] for e in dd.get("ex", [])], "app": 1})
+        gm["routines"] = rts
+        logs = [l for l in gm.get("logs", []) if isinstance(l, dict) and not l.get("app")]
+        for x in G.get("log", []):
+            if isinstance(x, dict) and x.get("date") and x.get("day", 3) < len(GYM_DAYS):
+                logs.append({"id": "appg-%s-%d" % (x["date"], x["day"]), "date": x["date"], "routine": "zenko-%d" % x["day"],
+                             "sets": [], "app": 1})
+        gm["logs"] = logs
+        gm.setdefault("goal", {"weight": None, "sessions": 3})
+        if not doc.get("name"):
+            doc["name"] = self.cfg.get("user_name") or ""
+        for k in ("objectives", "intent", "badges"):
+            doc.setdefault(k, {})
+        for k in ("books", "notes"):
+            doc.setdefault(k, [])
+        doc.setdefault("ward", {"leaves": [], "env": "moon", "mins": 25, "sessions": 0})
+        return doc
+
+    def shrine_store(self, doc, before):
+        """Write a changed document back: Zenko's parts into her files, the rest into shrine.json."""
+        base = shrine_load()
+        # ---- blocks -> timetable
+        if doc.get("blocks") != before.get("blocks"):
+            by = {it.get("zid"): it for it in self.tt}
+            new = []
+            for b in doc.get("blocks", []):
+                if isinstance(b, dict) and b.get("id"):
+                    new.append(shrine_block_tt(b, by.get(b["id"])))
+            self.tt[:] = new
+            save_tt(self.tt)
+            self.tt_changed()
+        # ---- goals -> deadlines and emas
+        if doc.get("goals") != before.get("goals"):
+            dls = {d.get("zid"): d for d in load_deadlines()}
+            keep, emas = [], {}
+            for g in doc.get("goals", []):
+                if not isinstance(g, dict) or not g.get("id"):
+                    continue
+                if str(g["id"]).startswith("ema-"):
+                    emas[str(g["id"])[4:]] = g
+                    continue
+                d = dls.get(g["id"]) or {"zid": g["id"]}
+                d.update({"title": str(g.get("text") or "")[:90], "date": g.get("date") or today_iso(),
+                          "time": g.get("time") or "", "done": bool(g.get("done"))})
+                d["kind"] = g.get("kind") or d.get("kind") or guess_kind(d["title"])
+                keep.append(d)
+            save_deadlines(keep)
+            E = self.ema_list()
+            E[:] = [e for e in E if str(e.get("id")) in emas]
+            for e in E:
+                g = emas[str(e["id"])]
+                e["text"] = str(g.get("text") or e.get("text"))[:160]
+                e["done"] = bool(g.get("done"))
+                if g.get("date"):
+                    try:
+                        t = datetime.datetime.fromisoformat("%s %s" % (g["date"], g.get("time") or "09:00"))
+                        e["at"] = time.mktime(t.timetuple())
+                    except Exception:
+                        pass
+            try:
+                self.ema_save()
+            except Exception:
+                pass
+        # ---- subjects: names and weekly goals
+        if doc.get("subjects") != before.get("subjects"):
+            mine = {s[0]: s for s in SUBJECT_DEFS}
+            names = self.life.setdefault("subject_names", {})
+            for s in doc.get("subjects", []):
+                if isinstance(s, dict) and s.get("id") in mine:
+                    if s.get("name") and s["name"] != mine[s["id"]][1]:
+                        names[s["id"]] = str(s["name"])[:40]
+                    elif s.get("name") == mine[s["id"]][1]:
+                        names.pop(s["id"], None)
+                    try:
+                        self.life.setdefault("goals", {})[s["id"]] = float(s.get("goal") or 0)
+                    except (TypeError, ValueError):
+                        pass
+            base["subjects"] = [s for s in doc.get("subjects", []) if isinstance(s, dict) and s.get("id") not in mine]
+        # ---- sessions: study logged on the website counts in Zenko too (once)
+        cred = base.setdefault("_credited", {})
+        web = [s for s in doc.get("sessions", []) if isinstance(s, dict) and not str(s.get("id", "")).startswith(("app-", "appf-"))]
+        ids = {str(s.get("id")) for s in web}
+        L = self.life
+        for sid_, c in list(cred.items()):
+            if sid_ not in ids:                                   # deleted on the website: take its time back out
+                dd = L["slog"].get(c[0], {})
+                dd[c[1]] = max(0, dd.get(c[1], 0) - c[2])
+                del cred[sid_]
+        for s in web:
+            s.pop("app", None)
+            if s.get("kind") == "study" and s.get("subj") in {x[0] for x in SUBJECT_DEFS} and str(s.get("id")) not in cred:
+                try:
+                    day = datetime.date.fromtimestamp(float(s.get("start")) / 1000).isoformat()
+                    secs = int(float(s.get("mins") or 0) * 60)
+                except (TypeError, ValueError):
+                    continue
+                if secs <= 0:
+                    continue
+                dd = L["slog"].setdefault(day, {})
+                dd[s["subj"]] = dd.get(s["subj"], 0) + secs
+                cred[str(s["id"])] = [day, s["subj"], secs]
+                try:
+                    self.credit_minutes(s["subj"], secs // 60)
+                except Exception:
+                    pass
+        base["sessions"] = web
+        # ---- check-ins
+        R = doc.get("reflect") or {}
+        if R.get("entries") != (before.get("reflect") or {}).get("entries"):
+            J = {j.get("date"): j for j in L.get("journal", []) if j.get("date")}
+            new = []
+            for k, e in sorted((R.get("entries") or {}).items()):
+                if not isinstance(e, dict):
+                    continue
+                m = int(e.get("mood") or 0)
+                j = J.get(k) or {"date": k, "t": int((e.get("at") or time.time() * 1000) / 1000)}
+                j["mood"] = SHRINE_MOODS[m - 1] if 1 <= m <= 5 else j.get("mood", "okay")
+                j["note"] = str(e.get("text") or "")[:300]
+                new.append(j)
+            L["journal"] = new[-400:]
+        # ---- training: body weight is shared, website workouts stay on the website
+        gm = doc.get("gym") or {}
+        if gm.get("weights") != (before.get("gym") or {}).get("weights"):
+            G = self.gym()
+            G["weights"] = sorted([{"date": w["date"], "kg": round(float(w["kg"]), 1)} for w in gm.get("weights", [])
+                                   if isinstance(w, dict) and w.get("date") and w.get("kg") not in (None, "")],
+                                  key=lambda w: w["date"])[-400:]
+        self.life_save()
+        for page in ("deadlines", "notebook", "daily", "exercise", "upcoming"):
+            try:
+                self.hub_refresh_page(page)
+            except Exception:
+                pass
+        # ---- everything else lives in shrine.json
+        for k, v in doc.items():
+            if k in SHRINE_LOCAL or k in ("blocks", "goals", "subjects", "sessions"):
+                continue
+            base[k] = v
+        base["gym"] = dict(gm, routines=[r for r in gm.get("routines", []) if isinstance(r, dict) and not r.get("app")],
+                           logs=[l for l in gm.get("logs", []) if isinstance(l, dict) and not l.get("app")])
+        base.pop("weights", None)
+        R2 = dict(R)
+        R2["entries"] = {k: {"wins": e.get("wins", ""), "challenges": e.get("challenges", "")}
+                         for k, e in (R.get("entries") or {}).items() if isinstance(e, dict) and (e.get("wins") or e.get("challenges"))}
+        base["reflect"] = R2
+        if doc.get("name") and doc["name"] != self.cfg.get("user_name"):
+            base["name"] = doc["name"]
+        shrine_save(base)
+
+
+def today_iso():
+    return datetime.date.today().isoformat()
+
+
+class _ShrineHandler(__import__("http.server").server.BaseHTTPRequestHandler):
+    app = None
+    server_version = "Zenko"
+
+    def log_message(self, *a):
+        pass
+
+    def _origin(self):
+        return (self.headers.get("Origin") or "").strip().rstrip("/")
+
+    def _send(self, code, obj=None, origin=None):
+        body = json.dumps(obj if obj is not None else {}, ensure_ascii=False).encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        if origin:
+            self.send_header("Access-Control-Allow-Origin", origin)
+            self.send_header("Vary", "Origin")
+            self.send_header("Access-Control-Allow-Private-Network", "true")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_OPTIONS(self):
+        o = self._origin()
+        self.send_response(204)
+        if o:
+            self.send_header("Access-Control-Allow-Origin", o)
+            self.send_header("Vary", "Origin")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header("Access-Control-Allow-Private-Network", "true")
+        self.send_header("Access-Control-Max-Age", "600")
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+    def _body(self):
+        try:
+            n = min(int(self.headers.get("Content-Length") or 0), 8 << 20)
+            return json.loads(self.rfile.read(n).decode("utf-8") or "{}")
+        except Exception:
+            return {}
+
+    def _route(self, method):
+        o = self._origin()
+        path = self.path.split("?")[0].rstrip("/")
+        if not o or not re.match(r"^(https://[a-z0-9.-]+|http://(localhost|127\.0\.0\.1)(:\d+)?)$", o, re.I):
+            return self._send(403, {"error": "origin"})
+        ok = o in (self.app.cfg.get("shrine_origins") or [])
+        if path == "/zenko/hello":
+            return self._send(200, {"app": "zenko", "version": APP_VERSION, "paired": ok}, o)
+        if path == "/zenko/pair" and method == "POST":
+            if not ok:
+                self.app.shrine_call(lambda: self.app.shrine_ask(o), wait=False)
+            return self._send(200, {"paired": ok, "pending": not ok}, o)
+        if not ok:
+            return self._send(401, {"error": "not allowed yet"}, o)
+        if path == "/zenko/state":
+            q = self.path.split("?", 1)[1] if "?" in self.path else ""
+            body = self._body() if method == "POST" else {}
+            res = self.app.shrine_call(lambda: self.app.shrine_sync(body.get("ops"), o, q))
+            if res is None:
+                return self._send(503, {"error": "busy"}, o)
+            return self._send(200, res, o)
+        if path == "/zenko/open" and method == "POST":
+            where = str(self._body().get("where") or "open")
+            self.app.shrine_call(lambda: self.app.z23_open_url("zenko://open/" + where), wait=False)
+            return self._send(200, {"ok": True}, o)
+        return self._send(404, {"error": "no such thing"}, o)
+
+    def do_GET(self):
+        self._route("GET")
+
+    def do_POST(self):
+        self._route("POST")
+
+
+class Zenko24(ZenkoShrine, Zenko23):
+    """zenko24: the Zenko Shrine website syncs live with Zenko (and is Zenko Browser's home page)."""
+
+    def __init__(self):
+        import queue
+        self._shq = queue.Queue()
+        self._sh_srv = None
+        self._sh_asking = set()
+        self._sh_no = set()
+        super().__init__()
+        self.cfg.setdefault("shrine_sync", True)
+        self.cfg.setdefault("shrine_origins", [])
+        self.root.after(1200, self.shrine_start)
+        self.root.after(200, self.shrine_pump)
+
+    # ---- the little local server ---------------------------------------------------------------------------------
+    def shrine_start(self):
+        if not self.cfg.get("shrine_sync", True) or self._sh_srv:
+            return
+        import http.server
+        import threading
+        _ShrineHandler.app = self
+        for port in SHRINE_PORTS:
+            try:
+                srv = http.server.ThreadingHTTPServer(("127.0.0.1", port), _ShrineHandler)
+            except OSError:
+                continue
+            srv.daemon_threads = True
+            self._sh_srv = srv
+            threading.Thread(target=srv.serve_forever, daemon=True, name="shrine-sync").start()
+            return
+        zk_log_error("shrine sync: no free port")
+
+    def shrine_stop(self):
+        s, self._sh_srv = self._sh_srv, None
+        if s:
+            import threading
+            threading.Thread(target=s.shutdown, daemon=True).start()
+
+    def shrine_call(self, fn, wait=True):
+        """Run fn on the Tk thread (Zenko's data is only touched there) and hand back what it returns."""
+        import threading
+        box = {"ev": threading.Event()}
+        self._shq.put((fn, box))
+        if not wait:
+            return None
+        return box.get("r") if box["ev"].wait(8) else None
+
+    def shrine_pump(self):
+        try:
+            while True:
+                fn, box = self._shq.get_nowait()
+                try:
+                    box["r"] = fn()
+                except Exception as ex:
+                    zk_log_error("shrine: %r" % (ex,))
+                    box["r"] = None
+                box["ev"].set()
+        except Exception:
+            pass
+        self.root.after(60 if self._shq.qsize() else 150, self.shrine_pump)
+
+    def shrine_sync(self, ops, origin, query=""):
+        doc = self.shrine_doc()
+        if ops:
+            before = json.loads(json.dumps(doc))
+            shrine_apply(doc, ops)
+            self.shrine_store(doc, before)
+            doc = self.shrine_doc()
+        if origin.startswith("https://") and self.cfg.get("shrine_url") != origin:
+            self.cfg["shrine_url"] = origin
+            save_config(self.cfg)
+        rev = shrine_rev(doc)
+        if not ops and ("rev=" + rev) in query:
+            return {"rev": rev, "same": True}
+        return {"rev": rev, "doc": doc, "app": APP_VERSION}
+
+    # ---- allow a website, once -------------------------------------------------------------------------------------
+    def shrine_ask(self, origin):
+        if origin in self._sh_asking or origin in self._sh_no or origin in (self.cfg.get("shrine_origins") or []):
+            return
+        self._sh_asking.add(origin)
+        w = tk.Toplevel(self.root)
+        w.title("Zenko Shrine")
+        w.configure(bg=NIGHT)
+        w.attributes("-topmost", True)
+        w.resizable(False, False)
+        host = re.sub(r"^https?://", "", origin)
+
+        def done(yes):
+            self._sh_asking.discard(origin)
+            if not yes:
+                self._sh_no.add(origin)
+            if yes:
+                L = self.cfg.setdefault("shrine_origins", [])
+                if origin not in L:
+                    L.append(origin)
+                save_config(self.cfg)
+                self.say("Kon! The shrine and I are linked now~ Your plans travel both ways.", 8)
+                beep("happy")
+            try:
+                w.destroy()
+            except Exception:
+                pass
+
+        tk.Label(w, text="Link Zenko Shrine?", bg=NIGHT, fg=INK, font=(FONT_UI, 14, "bold")).pack(anchor="w", padx=22, pady=(18, 4))
+        tk.Label(w, text="%s wants to sync with Zenko: your timetable, upcoming deadlines and emas, study time,\n"
+                         "check-ins, body weight and everything you keep in the sanctuary. It stays on this PC:\n"
+                         "the page talks to Zenko directly, nothing is uploaded." % host,
+                 bg=NIGHT, fg=GREY, font=(FONT_UI, 9), justify="left").pack(anchor="w", padx=22)
+        r = tk.Frame(w, bg=NIGHT)
+        r.pack(anchor="e", padx=18, pady=16)
+        self.tt_btn(r, "Not now", lambda: done(False), size=10).pack(side="left", padx=4)
+        self.tt_btn(r, "Link them", lambda: done(True), bg=GOLD, fg=ON_ACC, size=10).pack(side="left", padx=4)
+        w.protocol("WM_DELETE_WINDOW", lambda: done(False))
+        w.update_idletasks()
+        w.geometry("+%d+%d" % ((w.winfo_screenwidth() - w.winfo_width()) // 2, (w.winfo_screenheight() - w.winfo_height()) // 3))
+        w.lift()
+        w.focus_force()
+
+    def z22_link_payload(self):
+        d = super().z22_link_payload()
+        d["shrine"] = self.cfg.get("shrine_url") or SHRINE_HOME
+        d["shrine_port"] = self._sh_srv.server_address[1] if self._sh_srv else None
+        return d
+
+
+
 def main():
     if "--make-icon" in sys.argv:
         out = sys.argv[sys.argv.index("--make-icon") + 1] if len(sys.argv) > sys.argv.index("--make-icon") + 1 \
@@ -47489,7 +48074,7 @@ def main():
     except Exception:
         pass
     try:
-        app = Zenko23()
+        app = Zenko24()
         if url_arg():
             app.root.after(2500, lambda: app.z23_open_url(url_arg()))
 

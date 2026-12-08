@@ -1,5 +1,17 @@
 # Zenko changes
 
+## v2026.12.08-zenko24
+**Zenko and the Zenko Shrine website are now one.**
+- **Live sync.** Open the shrine website while Zenko is running and press "Link with Zenko" in any hall. Zenko asks once whether that page may sync; choose "Link them". From then on, everything moves both ways within a few seconds:
+  - your timetable (blocks made on the website, including weekday and weekly ones, show up in Zenko's planner, and hers on the website),
+  - what's coming up: Upcoming deadlines and ema reminders (tick, add, rename or remove them on either side),
+  - study time per subject (Zenko's tracked hours appear on the website; minutes logged on the website count in Zenko, once),
+  - check-ins (mood and note), body weight, subject names and weekly goals,
+  - and everything else in the sanctuary (objectives, books, notes, habits, reflections, workouts, ward) is kept by Zenko, so every browser on this PC shows the same sanctuary.
+- **Private by design.** The website talks to Zenko directly on this PC (127.0.0.1); nothing is uploaded anywhere, and only pages you allowed can read or write.
+- **"Open in the app" opens instantly** once linked, without the browser's "open Zenko?" question.
+- Zenko Browser 0.5.0 uses the shrine as its home page.
+
 ## v2026.12.08-zenko23.1
 
 A small update that connects Zenko with the Zenko Shrine website. Your saved data and settings carry over.
