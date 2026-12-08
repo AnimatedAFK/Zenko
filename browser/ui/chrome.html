@@ -377,6 +377,7 @@
       <button class="btn" id="b-back" title="Back (Alt+Left)"></button>
       <button class="btn" id="b-fwd" title="Forward (Alt+Right)"></button>
       <button class="btn" id="b-reload" title="Reload (F5)"></button>
+      <button class="btn" id="b-home" title="Zenko Shrine, your home page (Alt+Home)"></button>
       <div id="addr" class="pxb" title="Search or type an address (Ctrl+L)"></div>
       <button class="btn" id="b-shield" title="This site: blocker, dark mode, tools"><b id="bcount"></b></button>
       <button class="btn" id="b-focus" title="Focus mode"></button>
@@ -506,7 +507,7 @@
   }
   function icons() {
     const set = (id, n, s) => { const e = $(id); if (e) e.insertAdjacentHTML("afterbegin", ZB.icon(n, s)); };
-    set("#newtab", "plus", 2); set("#mask1", "mask", 2); set("#mask2", "mask", 2); set("#b-back", "back", 2); set("#b-fwd", "fwd", 2); set("#b-reload", "reload", 2);
+    set("#newtab", "plus", 2); set("#mask1", "mask", 2); set("#mask2", "mask", 2); set("#b-back", "back", 2); set("#b-fwd", "fwd", 2); set("#b-reload", "reload", 2); set("#b-home", "home", 2);
     set("#b-zenko", "fox", 2); set("#b-claude", "claude", 2); set("#b-shield", "shield", 2); set("#b-focus", "torii", 2); set("#b-side", "side", 2); set("#b-menu", "menu", 2.4);
     set("#p-home", "plus", 2); set("#p-pop", "pop", 2); set("#p-close", "close", 2);
     set("#qi", "search", 2.4);
@@ -855,6 +856,8 @@
   });
   $("#newtab").onclick = () => send({ c: "new" });
   $("#b-back").onclick = () => send({ c: "back" });
+  $("#b-home").onclick = () => send({ c: "home" });
+  addEventListener("keydown", (e) => { if (e.altKey && e.key === "Home") { e.preventDefault(); send({ c: "home" }); } });
   $("#b-fwd").onclick = () => send({ c: "fwd" });
   $("#b-reload").onclick = () => send({ c: (activeTab() || {}).loading ? "stop" : "reload" });
   $("#b-claude").onclick = () => { if (S.panel && S.panelMode !== "claude") panelMode("claude"); else send({ c: "panel" }); };
@@ -954,6 +957,7 @@
       [t.muted ? "Unmute this tab" : "Mute this tab", "sound", () => send({ c: "mute", id: S.active }), "mute"],
       ["Settings and look", "gear", () => send({ c: "new", url: "zenko://settings" }), "settings"],
       ["Zoom in", "plus", () => zoom(0.1)], ["Zoom out", "min", () => zoom(-0.1)], ["Reset zoom", "search", () => zoom(0)],
+      ["Zenko Shrine (home page)", "home", () => send({ c: "home" })],
       ["Print or save as PDF", "home", () => send({ c: "print" })],
       ["Developer tools (DevTools)", "gear", () => send({ c: "devtools" })],
       ["Check for updates", "star", () => { note("Checking for updates..."); send({ c: "update" }); }],

@@ -7,7 +7,12 @@ A fast everyday browser in Zenko's night-shrine style that talks to Zenko.
   Chromium's GPU compositor, so animations run at your screen's full refresh rate.
 - **Built by GitHub Actions** (`.github/workflows/browser.yml`): nothing to install on your PC.
 
-## 0.4.0 (this version)
+## 0.5.0 (this version)
+
+- **Zenko Shrine is the home page.** The new house button next to Reload (or Alt+Home, or "Zenko Shrine" in the menu) opens the Zenko Shrine website, and a fresh window with no saved tabs starts there. Once the shrine has linked with Zenko, the browser follows whatever address it lives at.
+- **Live with Zenko.** With Zenko open (zenko24 or newer), the shrine syncs with her live: your timetable, upcoming deadlines and emas, study time, check-ins and body weight move both ways, and everything else in the sanctuary is kept by Zenko, so this browser and any other on the PC show the same thing. The page talks to Zenko on this PC only. If a prompt asks whether the page may reach devices on your network, choose Allow.
+
+## 0.4.0
 
 - **Subject tab groups.** Tabs about the same subject gather after a coloured label in Zenko's subject colours (Bio green, Chem blue, Maths amber, French rose, Psych violet, English red, Core gold). Two tabs of one subject make a group by themselves; right-click a tab > Subject group to choose one or "No group". Click a label to fold the group, right-click it to fold, open a tab in it, send its pages to Zenko notes, ungroup or close it. Drag a tab onto a label or into a group to move it. Ctrl+Tab follows the order you see. Settings > Shape and layout > Group tabs by subject.
 - **A little fox lives in the tab bar.** Very discreet: every few minutes a tiny half see-through fox peeks up from the bottom of the empty part of the tab bar, strolls across it, sits and swishes her tail, or curls up for a nap. She only uses empty space and slips away when the mouse comes near. Settings > Motion and sparkle (Off / Discreet).

@@ -1455,6 +1455,16 @@ impl App {
                     self.new_tab(&u, true);
                 }
             }
+            "home" => {
+                let u = bridge::shrine_url();
+                match self.active_tab() {
+                    Some(t) if t.url != NEWTAB || !v["newtab"].as_bool().unwrap_or(false) => {
+                        let _ = t.wv.load_url(&u);
+                        let _ = t.wv.focus();
+                    }
+                    _ => self.new_tab(&u, true),
+                }
+            }
             "back" => {
                 if let Some(t) = self.active_tab() {
                     let _ = t.wv.go_back();
@@ -1899,7 +1909,7 @@ fn main() {
         ids.push(app.tabs.last().map(|t| t.id).unwrap_or(0));
     }
     if app.tabs.is_empty() {
-        app.new_tab(NEWTAB, true);
+        app.new_tab(&bridge::shrine_url(), true); // home page: Zenko Shrine
     } else {
         let pick = if !args.is_empty() { *ids.last().unwrap() } else { ids.get(saved.active).copied().unwrap_or(ids[0]) };
         app.activate(pick);
