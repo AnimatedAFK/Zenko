@@ -9,6 +9,8 @@ mod edge;
 mod guard;
 mod history;
 mod updater;
+#[cfg(all(windows, target_env = "gnu"))]
+mod wv2loader;
 #[cfg(windows)]
 mod win;
 
