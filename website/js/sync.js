@@ -8,6 +8,9 @@
   const MEMO = 'zenko.sync.v1';
   let base = null, port = null, rev = '', state = 'idle', timer = 0, pushing = false, pairT = 0;
   try { const m = JSON.parse(localStorage.getItem(MEMO) || 'null'); if (m && m.base) { base = m.base; rev = m.rev || ''; port = m.port || null; } } catch (e) {}
+  // Browsers may ask before a page reaches this PC, so only look for Zenko once you have asked to link
+  // (or in Zenko Browser, whose home button adds ?from=zenko-browser).
+  let auto = !!base || /[?&]from=zenko/.test(location.search);
   const memo = () => { try { localStorage.setItem(MEMO, JSON.stringify({ base, rev, port })); } catch (e) {} };
 
   const shared = () => { const o = {}; for (const k in S) if (!LOCAL.includes(k)) o[k] = S[k]; return JSON.parse(JSON.stringify(o)); };
@@ -61,7 +64,7 @@
 
   async function tick() {
     clearTimeout(timer);
-    if (state === 'off') return;
+    if (state === 'off' || !auto) return;
     try {
       if (state !== 'linked') {
         const h = await look();
@@ -107,9 +110,10 @@
     port: () => port,
     chip: () => state === 'linked' ? `<span class="sync-chip on" data-tip="Every change here appears in Zenko on this PC, and the other way round"><i></i>Live with Zenko</span>`
       : state === 'pending' ? `<span class="sync-chip wait"><i></i>Allow it in Zenko</span>`
-      : state === 'unpaired' ? `<button class="sync-chip link" data-pair><i></i>Link with Zenko</button>`
+      : ['unpaired', 'idle', 'none'].includes(state) ? `<button class="sync-chip link" data-pair><i></i>Link with Zenko</button>`
       : state === 'lost' ? `<span class="sync-chip off"><i></i>Zenko is closed</span>` : '',
     async pair() {
+      auto = true;
       if (!port) await look();
       if (!port) return Z.toast('Zenko is not open', 'Open Zenko on this PC (version zenko24 or newer), then try again.', 'info');
       try { await call('pair', {}); setState('pending'); Z.toast('Look at Zenko', 'She is asking whether this page may sync. Choose “Link them”.', 'windows'); clearTimeout(pairT); pairT = setTimeout(() => state === 'pending' && setState('unpaired'), 120000); tick(); } catch (e) { Z.toast('Zenko did not answer', 'Your browser may have blocked the connection. Allow access to devices on your network if it asks.', 'info'); }

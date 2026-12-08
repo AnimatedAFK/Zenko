@@ -69,7 +69,7 @@ pub fn shrine_url() -> String {
         .and_then(|(v, _)| v["shrine"].as_str().map(|s| s.trim_end_matches('/').to_string()))
         .filter(|s| s.starts_with("https://") && !s.contains(char::is_whitespace))
         .unwrap_or_else(|| SHRINE_DEFAULT.to_string());
-    format!("{base}/#/sanctuary")
+    format!("{base}/?from=zenko-browser#/sanctuary")
 }
 
 /// Is Zenko open right now (she rewrites zenko_link.json every 15 seconds)?
@@ -85,6 +85,6 @@ mod t {
         assert_eq!(super::host_of("https://claude.ai/chat/abc"), "claude.ai");
         assert_eq!(super::host_of("http://localhost:8080/x"), "localhost");
         assert_eq!(super::host_of("about:blank"), "");
-        assert!(super::shrine_url().starts_with("https://") && super::shrine_url().ends_with("/#/sanctuary"));
+        assert!(super::shrine_url().starts_with("https://") && super::shrine_url().ends_with("#/sanctuary"));
     }
 }
