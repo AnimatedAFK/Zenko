@@ -732,6 +732,11 @@ it here whenever the order slips.", &bg, &th.grey, italic(&serif, 10));
         }
         let l = ui.label(fr, &txt, &bg, &th.grey, italic(&serif, 10));
         ui.pack(l, Pack::default().anchor(Anchor::W));
+        // the phone companion's Fitbit data (Health Connect), only when the phone has sent some for today
+        if let Some(fb) = self.d.gym["_fitbit"].as_str().filter(|s| !s.is_empty()) {
+            let l = ui.label(c, &format!("\u{2726} Fitbit \u{b7} {fb}"), &bg, &mixhex(&th.gold, &bg, 0.2), italic(&serif, 10));
+            ui.pack(l, Pack::default().anchor(Anchor::W).padx(16, 16).pady(0, 12));
+        }
     }
 
     // ---- weight ----

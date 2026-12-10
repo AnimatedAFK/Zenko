@@ -13,9 +13,13 @@ fn cm10(x: &HubW) -> i32 {
 fn data(x: &HubW) -> GymData {
     let (mincho, serif, _) = hubbook::fonts_pub(&x.hub.font_ui);
     crate::win::with_fox(|fox, _| {
-        let gym = fox.gym_do(|g| g.clone());
+        let mut gym = fox.gym_do(|g| g.clone());
         let secs = zenko_desktop::unix_now().floor() as i64 + zenko_desktop::local_offset_pub();
         let today = secs.div_euclid(86400);
+        let fb = zenko_desktop::phone::health_line(&zenko_desktop::phone::health_store(), &zenko_desktop::plan::iso(today));
+        if !fb.is_empty() && gym.is_object() {
+            gym["_fitbit"] = serde_json::json!(fb);
+        }
         GymData { gym, today_iso: zenko_desktop::plan::iso(today), today, jp: mincho.clone(), serif: serif.clone() }
     }).unwrap_or_default()
 }

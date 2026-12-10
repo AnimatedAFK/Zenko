@@ -621,6 +621,9 @@ impl Companion {
         if ["help", "?", "commands"].contains(&low.as_str()) {
             return Some(HELP.into());
         }
+        if crate::phone::is_pair_cmd(&low) {
+            return Some(self.phone_pair_reply(&low));
+        }
         let m = rx!(r"(?i)^(?:learn|teach(?: you| me)?|remember)\s*[:,]?\s*(.+?)\s*(?:=>|->|=)\s*(.+)$").captures(ts)
             .or_else(|| rx!(r#"(?i)^when i say\s+["']?(.+?)["']?\s*,?\s*(?:you )?(?:say|reply|answer|respond)(?: with)?\s+(.+)$"#).captures(ts));
         if let Some(m) = m {
