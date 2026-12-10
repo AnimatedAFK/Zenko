@@ -218,7 +218,7 @@ fun Bedside(onNight: (Boolean) -> Unit = {}, onExit: (() -> Unit)? = null, start
             val b = banner ?: ("" to "")
             Card(Modifier.padding(top = 18.dp).widthIn(max = 560.dp).clickable { banner = null }, accent = true) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Fox("fox_happy", Modifier.size(84.dp, 62.dp), plaque = Fmt.time(now, zone, true), tint = if (night) Z.nightRed else null)
+                    if (night) Icon("bell", Modifier.size(40.dp), Z.nightRed) else Seal(Modifier.size(44.dp))
                     Spacer(Modifier.width(14.dp))
                     Column {
                         Text(b.first, style = Z.title(if (night) Z.nightRed else Z.moon, 22), maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -235,6 +235,12 @@ fun Bedside(onNight: (Boolean) -> Unit = {}, onExit: (() -> Unit)? = null, start
 fun Sky(modifier: Modifier, ms: Long) {
     Canvas(modifier) {
         drawRect(Brush.radialGradient(listOf(Color(0xFF1A2046), Z.ink, Z.obsidian), center = Offset(size.width * .3f, size.height * .1f), radius = size.maxDimension))
+        // the moon, low and soft, with its halo (the website's sky)
+        val mc = Offset(size.width * .86f, size.height * .2f)
+        val mr = size.minDimension * .07f
+        drawCircle(Brush.radialGradient(listOf(Z.goldHi.copy(alpha = .16f), Color.Transparent), center = mc, radius = mr * 5), radius = mr * 5, center = mc)
+        drawCircle(Brush.radialGradient(listOf(Color(0xFFF6F0E0), Color(0xFFD9CFB4)), center = mc - Offset(mr * .3f, mr * .3f), radius = mr * 1.3f), radius = mr, center = mc)
+        drawCircle(Z.ink.copy(alpha = .9f), radius = mr * .96f, center = mc + Offset(mr * .42f, -mr * .18f))
         val t = ms / 1000.0
         for (k in 0 until 26) {
             val x = ((k * 7919) % 1000) / 1000f * size.width
@@ -268,9 +274,15 @@ private fun ClockFace(zt: ZonedDateTime, a: Agenda, health: List<HealthDay>, now
     BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 28.dp, vertical = 22.dp)) {
         val wide = maxWidth > maxHeight
         val mh = maxHeight
-        val clockSize = if (wide) (maxHeight.value * .42f).toInt().coerceIn(80, 190) else (maxWidth.value * .3f).toInt().coerceIn(72, 140)
+        val clockSize = if (wide) (maxHeight.value * .46f).toInt().coerceIn(80, 200) else (maxWidth.value * .32f).toInt().coerceIn(72, 150)
         val left: @Composable () -> Unit = {
             Column {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Seal(Modifier.size(22.dp))
+                    Spacer(Modifier.width(10.dp))
+                    Wordmark(Modifier.size(84.dp, 14.dp))
+                }
+                Spacer(Modifier.height(if (wide) 18.dp else 28.dp))
                 Text(
                     "${zt.dayOfWeek.getDisplayName(JTextStyle.FULL, Locale.ENGLISH).uppercase()}  ·  ${zt.dayOfMonth} ${zt.month.getDisplayName(JTextStyle.FULL, Locale.ENGLISH).uppercase()}",
                     style = Z.label(Z.gold),
@@ -293,10 +305,7 @@ private fun ClockFace(zt: ZonedDateTime, a: Agenda, health: List<HealthDay>, now
         val right: @Composable (Modifier) -> Unit = { m -> NowNext(a, now, zone, h24, health, zt, onDone, m) }
         if (wide) {
             Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1.1f)) {
-                    left()
-                    Fox("fox_idle", Modifier.fillMaxWidth().height((mh.value * .34f).dp), plaque = Fmt.time(now, zone, true))
-                }
+                Column(Modifier.weight(1.1f)) { left() }
                 Spacer(Modifier.width(24.dp))
                 right(Modifier.weight(1f))
             }
@@ -304,8 +313,7 @@ private fun ClockFace(zt: ZonedDateTime, a: Agenda, health: List<HealthDay>, now
             Column(Modifier.fillMaxSize()) {
                 Spacer(Modifier.height(24.dp))
                 left()
-                Fox("fox_idle", Modifier.fillMaxWidth().height(150.dp), plaque = Fmt.time(now, zone, true))
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(28.dp))
                 right(Modifier.fillMaxWidth())
             }
         }
@@ -344,7 +352,11 @@ private fun NowNext(a: Agenda, now: Long, zone: ZoneId, h24: Boolean, health: Li
                         }
                     }
                     AnimatedVisibility(ask) {
-                        Text("✓  Mark done", style = Z.label(Z.jadeHi), modifier = Modifier.padding(top = 12.dp).clickable { onDone(focus.id) })
+                        Row(Modifier.padding(top = 12.dp).clickable { onDone(focus.id) }, verticalAlignment = Alignment.CenterVertically) {
+                            Icon("check", Modifier.size(16.dp), Z.jadeHi)
+                            Spacer(Modifier.width(8.dp))
+                            Text("MARK DONE", style = Z.label(Z.jadeHi))
+                        }
                     }
                 }
             }
@@ -385,7 +397,7 @@ private fun NightFace(zt: ZonedDateTime, a: Agenda, now: Long, h24: Boolean, mod
                 Text("${Fmt.time(nx.at, zt.zone, h24)}  ·  ${nx.title}", style = Z.body(red.copy(alpha = .55f)), maxLines = 1)
             }
             Spacer(Modifier.height(18.dp))
-            Fox("fox_sleep", Modifier.size(160.dp, 116.dp), tint = red, alpha = .32f)
+            Icon("moon", Modifier.size(30.dp), red.copy(alpha = .45f))
         }
     }
 }

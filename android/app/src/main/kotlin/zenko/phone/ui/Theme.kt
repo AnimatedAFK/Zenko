@@ -1,13 +1,12 @@
 package zenko.phone.ui
 
-import android.content.Context
-import android.graphics.BitmapFactory
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -35,7 +34,6 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import org.json.JSONObject
 import zenko.phone.R
 
 /** the website's night-shrine palette (website/css/zenko.css) */
@@ -96,86 +94,57 @@ fun Card(modifier: Modifier = Modifier, accent: Boolean = false, content: @Compo
     )
 }
 
-// ------------------------------------------------------------------------------------------------ Zenko's sprite
+// ------------------------------------------------------------------------------------------------ the website's marks
 
-/** her real frames, exported from the desktop sprite engine (examples/phone_art.rs) */
-class FoxStrip(val bmp: ImageBitmap, val w: Int, val h: Int, val frames: Int, val ms: Int, val dot: Int, val ink: Color, val plaque: List<IntArray?>)
+private val pathCache = HashMap<String, androidx.compose.ui.graphics.Path>()
+private fun path(d: String) = pathCache.getOrPut(d) { androidx.compose.ui.graphics.vector.PathParser().parsePathString(d).toPath() }
 
-object FoxArt {
-    private val cache = HashMap<String, FoxStrip>()
-    // FONT35 from the desktop app (lib.rs): the plaque clock's 3x5 glyphs
-    private val GLYPHS = mapOf(
-        '0' to listOf("###", "#.#", "#.#", "#.#", "###"), '1' to listOf(".#.", "##.", ".#.", ".#.", "###"),
-        '2' to listOf("###", "..#", "###", "#..", "###"), '3' to listOf("###", "..#", "###", "..#", "###"),
-        '4' to listOf("#.#", "#.#", "###", "..#", "..#"), '5' to listOf("###", "#..", "###", "..#", "###"),
-        '6' to listOf("###", "#..", "###", "#.#", "###"), '7' to listOf("###", "..#", "..#", "..#", "..#"),
-        '8' to listOf("###", "#.#", "###", "#.#", "###"), '9' to listOf("###", "#.#", "###", "..#", "###"),
-        ':' to listOf(".", "#", ".", "#", "."),
-    )
-
-    fun load(ctx: Context, name: String): FoxStrip = cache.getOrPut(name) {
-        val meta = JSONObject(ctx.resources.openRawResource(R.raw.fox_frames).bufferedReader().readText()).getJSONObject(name)
-        val id = when (name) {
-            "fox_sleep" -> R.drawable.fox_sleep
-            "fox_happy" -> R.drawable.fox_happy
-            else -> R.drawable.fox_idle
+/** a line icon from the website (24x24, 1.5 stroke, round caps) */
+@Composable
+fun Icon(name: String, modifier: Modifier = Modifier.size(22.dp), color: Color = Z.gold) {
+    val ds = Marks.ICONS[name] ?: return
+    Canvas(modifier) {
+        val k = size.minDimension / 24f
+        androidx.compose.ui.graphics.drawscope.scale(k, k, pivot = Offset.Zero) {
+            for (d in ds) drawPath(path(d), color, style = androidx.compose.ui.graphics.drawscope.Stroke(
+                1.5f, cap = androidx.compose.ui.graphics.StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
         }
-        val opts = BitmapFactory.Options().apply { inScaled = false }
-        val bmp = BitmapFactory.decodeResource(ctx.resources, id, opts).asImageBitmap()
-        val pl = meta.getJSONArray("plaque")
-        FoxStrip(bmp, meta.getInt("w"), meta.getInt("h"), meta.getInt("frames"), meta.getInt("ms"), meta.getInt("dot"),
-            Color(android.graphics.Color.parseColor(meta.getString("ink"))),
-            (0 until pl.length()).map { i -> pl.optJSONArray(i)?.let { intArrayOf(it.getInt(0), it.getInt(1)) } })
-    }
-
-    /** the plaque's 17-column window, as zenko.py's draw_belly centres it */
-    fun columns(text: String): List<BooleanArray?> {
-        val cols = mutableListOf<BooleanArray>()
-        for (ch in text) {
-            val g = GLYPHS[ch] ?: continue
-            for (cx in g[0].indices) cols += BooleanArray(5) { r -> g[r][cx] == '#' }
-            cols += BooleanArray(5)
-        }
-        if (cols.isNotEmpty()) cols.removeAt(cols.size - 1)
-        val pad = ((17 - cols.size) / 2).coerceAtLeast(0)
-        return List(pad) { null } + cols
     }
 }
 
-/**
- * Zenko, animated, pixel-crisp. `plaque` is the text on her ema (the live time); `tint` turns her into a
- * single-colour silhouette (the bedside's night red).
- */
+/** ZENKO in the website's Didone wordmark, the O a moon ring holding Inari's jewel */
 @Composable
-fun Fox(name: String, modifier: Modifier, plaque: String? = null, tint: Color? = null, alpha: Float = 1f) {
-    val ctx = LocalContext.current
-    val strip = remember(name) { FoxArt.load(ctx, name) }
-    var t by remember { mutableLongStateOf(0L) }
-    val still = LocalStill.current
-    LaunchedEffect(name) { if (!still) while (true) withFrameMillis { t = it } }
-    val frame = ((t / strip.ms) % strip.frames).toInt()
-    val cols = remember(plaque) { plaque?.let { FoxArt.columns(it) } }
+fun Wordmark(modifier: Modifier, brush: Brush = Z.metal, jewel: Color = Z.goldHi) {
     Canvas(modifier) {
-        val scale = minOf(size.width / strip.w, size.height / strip.h)
-        val dw = strip.w * scale
-        val dh = strip.h * scale
-        val ox = (size.width - dw) / 2
-        val oy = size.height - dh
-        drawImage(
-            strip.bmp, srcOffset = IntOffset(frame * strip.w, 0), srcSize = IntSize(strip.w, strip.h),
-            dstOffset = IntOffset(ox.toInt(), oy.toInt()), dstSize = IntSize(dw.toInt(), dh.toInt()),
-            alpha = alpha, filterQuality = FilterQuality.None,
-            colorFilter = tint?.let { ColorFilter.tint(it, androidx.compose.ui.graphics.BlendMode.SrcIn) },
-        )
-        val at = strip.plaque.getOrNull(frame)
-        if (cols != null && at != null) {
-            val d = strip.dot * scale
-            for ((i, col) in cols.withIndex()) {
-                if (col == null || i >= 17) continue
-                for (r in 0 until 5) if (col[r]) drawRect(
-                    tint ?: strip.ink, Offset(ox + at[0] * scale + i * d, oy + at[1] * scale + r * d), Size(d, d), alpha = alpha,
-                )
+        val k = minOf(size.width / 9009f, size.height / 1520f)
+        val ox = (size.width - 9009f * k) / 2
+        androidx.compose.ui.graphics.drawscope.translate(ox, 10f * k) {
+            androidx.compose.ui.graphics.drawscope.scale(k, k, pivot = Offset.Zero) {
+                Marks.WORDMARK.forEachIndexed { i, d ->
+                    val p = path(d).also { if (i == 4) it.fillType = androidx.compose.ui.graphics.PathFillType.EvenOdd }
+                    if (i == Marks.WORDMARK.lastIndex) drawPath(p, jewel) else drawPath(p, brush)
+                }
             }
         }
+    }
+}
+
+/** the 善狐 vermilion seal */
+@Composable
+fun Seal(modifier: Modifier, alpha: Float = 1f) {
+    androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.mark_seal), null, modifier, alpha = alpha)
+}
+
+/** the website's divider: a hairline, a small diamond, a hairline */
+@Composable
+fun Ornament(modifier: Modifier = Modifier.size(220.dp, 12.dp), color: Color = Z.gold) {
+    Canvas(modifier) {
+        val c = Offset(size.width / 2, size.height / 2)
+        val r = size.height * .42f
+        val stroke = androidx.compose.ui.graphics.drawscope.Stroke(1f)
+        drawLine(color.copy(alpha = .55f), Offset(0f, c.y), Offset(c.x - r * 2.2f, c.y), 1f)
+        drawLine(color.copy(alpha = .55f), Offset(c.x + r * 2.2f, c.y), Offset(size.width, c.y), 1f)
+        val d = androidx.compose.ui.graphics.Path().apply { moveTo(c.x, c.y - r); lineTo(c.x + r, c.y); lineTo(c.x, c.y + r); lineTo(c.x - r, c.y); close() }
+        drawPath(d, color, style = stroke)
     }
 }

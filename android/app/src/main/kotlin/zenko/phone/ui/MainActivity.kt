@@ -127,10 +127,10 @@ class MainActivity : ComponentActivity() {
     private fun openBedside() = startActivity(Intent(this, BedsideActivity::class.java))
 }
 
-private enum class Tab(val label: String, val kanji: String) { Today("Today", "今日"), Health("Health", "体"), Ask("Ask", "問") }
+private enum class Tab(val label: String, val icon: String) { Today("Today", "shrine"), Health("Health", "flame"), Ask("Ask", "chat") }
 
 @Composable
-private fun App(openBedside: () -> Unit) {
+internal fun App(openBedside: () -> Unit) {
     val ctx = LocalContext.current
     val st = remember { Store.get(ctx) }
     val pairing by st.pairing.collectAsState()
@@ -163,10 +163,14 @@ private fun PairScreen(st: Store) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Spacer(Modifier.height(30.dp))
-        Text("稲荷  ·  ZENKO", style = Z.label())
-        Spacer(Modifier.height(10.dp))
-        Text("Your bedside companion", style = Z.title(Z.goldHi, 32), textAlign = TextAlign.Center)
-        Fox("fox_happy", Modifier.fillMaxWidth().height(190.dp), plaque = Fmt.time(System.currentTimeMillis() / 1000, ZoneId.systemDefault()))
+        Text("Your bedside companion", style = Z.title(Z.moon, 30).copy(fontStyle = androidx.compose.ui.text.font.FontStyle.Italic), textAlign = TextAlign.Center)
+        Spacer(Modifier.height(30.dp))
+        Seal(Modifier.size(92.dp))
+        Spacer(Modifier.height(22.dp))
+        Wordmark(Modifier.size(220.dp, 38.dp))
+        Spacer(Modifier.height(14.dp))
+        Ornament()
+        Spacer(Modifier.height(8.dp))
         Spacer(Modifier.height(16.dp))
         Card(Modifier.fillMaxWidth()) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -265,7 +269,7 @@ private fun Home(st: Store, openBedside: () -> Unit) {
                     Modifier.clickable { tab = t }.padding(horizontal = 22.dp, vertical = 8.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Text(t.kanji, style = androidx.compose.ui.text.TextStyle(fontSize = 18.sp, color = if (on) Z.gold else Z.silver2))
+                    Icon(t.icon, Modifier.size(22.dp), if (on) Z.gold else Z.silver2)
                     Text(t.label.uppercase(), style = Z.label(if (on) Z.goldHi else Z.silver2).copy(fontSize = 10.sp))
                     Box(Modifier.padding(top = 4.dp).size(width = 18.dp, height = 1.dp).background(if (on) Z.gold else Color.Transparent))
                 }
@@ -298,8 +302,8 @@ private fun TopBar(st: Store, onSettings: () -> Unit, openBedside: () -> Unit) {
                 style = Z.body(Z.silver).copy(fontSize = 12.sp), maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
         }
-        Box(Modifier.clickable(onClick = openBedside).padding(10.dp)) { Text("☾", style = Z.title(Z.gold, 24)) }
-        Box(Modifier.clickable(onClick = onSettings).padding(10.dp)) { Text("⚙", style = Z.title(Z.silver, 22)) }
+        Box(Modifier.clickable(onClick = openBedside).padding(10.dp)) { Icon("moon", Modifier.size(24.dp), Z.gold) }
+        Box(Modifier.clickable(onClick = onSettings).padding(10.dp)) { Icon("crest", Modifier.size(24.dp), Z.silver) }
     }
 }
 
@@ -327,7 +331,7 @@ private fun TodayTab(st: Store) {
                         Text(f?.title ?: "Nothing else today", style = Z.title(Z.moon, 26), maxLines = 2, overflow = TextOverflow.Ellipsis)
                         if (f != null) Text(if (f === cur) "${Fmt.mins(f.mins)} block" else "at ${Fmt.time(f.at, zone, s.h24)}", style = Z.body(Z.silver))
                     }
-                    Fox("fox_idle", Modifier.size(120.dp, 88.dp), plaque = Fmt.time(now, zone, true))
+                    Icon(if (agenda.current(now) != null) "flame" else "clock", Modifier.size(44.dp), Z.gold.copy(alpha = .8f))
                 }
             }
         }
@@ -394,7 +398,7 @@ private fun ItemRow(i: Item, now: Long, zone: ZoneId, h24: Boolean, onDone: (() 
                 Modifier.size(30.dp).border(1.dp, if (i.done) Z.jade else Z.line, CircleShape).background(if (i.done) Z.jade.copy(alpha = .25f) else Color.Transparent, CircleShape)
                     .clickable(enabled = !i.done, onClick = onDone),
                 contentAlignment = Alignment.Center,
-            ) { if (i.done) Text("✓", style = Z.body(Z.jadeHi)) }
+            ) { if (i.done) Icon("check", Modifier.size(16.dp), Z.jadeHi) }
         }
     }
 }
@@ -591,8 +595,10 @@ private fun AskTab(st: Store) {
         LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = list, contentPadding = androidx.compose.foundation.layout.PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             item {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Fox("fox_idle", Modifier.size(150.dp, 110.dp), plaque = Fmt.time(System.currentTimeMillis() / 1000, ZoneId.systemDefault()))
-                    Text("Ask me small things, kon~", style = Z.title(Z.goldHi, 22))
+                    Seal(Modifier.size(56.dp))
+                    Spacer(Modifier.height(14.dp))
+                    Text("Ask Zenko", style = Z.title(Z.moon, 28))
+                    Ornament(Modifier.padding(vertical = 8.dp).size(160.dp, 10.dp))
                     Text("what's next · how did I sleep · when is my bio test", style = Z.body(Z.silver).copy(fontSize = 12.sp))
                 }
             }

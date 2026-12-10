@@ -49,11 +49,16 @@ class ShotsTest {
             workouts = listOf(Workout("Run", 32, 310, now - 30000)))))
     }
 
-    private fun shot(name: String, night: Boolean, page: Int = 0) {
+    private fun shot(name: String, night: Boolean, page: Int = 0, home: Boolean = false, unpaired: Boolean = false) {
         val st = Store.get(ApplicationProvider.getApplicationContext())
         st.update { it.copy(nightRed = night, nightFrom = 0, nightTo = 1439) }
+        if (unpaired) st.unpair()
         rule.mainClock.autoAdvance = false
-        rule.setContent { androidx.compose.runtime.CompositionLocalProvider(zenko.phone.ui.LocalStill provides true) { Bedside(startPage = page) } }
+        rule.setContent {
+            androidx.compose.runtime.CompositionLocalProvider(zenko.phone.ui.LocalStill provides true) {
+                if (home) zenko.phone.ui.App(openBedside = {}) else Bedside(startPage = page)
+            }
+        }
         rule.mainClock.advanceTimeBy(3000)
         rule.mainClock.autoAdvance = true
         val bmp = rule.onRoot().captureToImage().asAndroidBitmap()
@@ -65,4 +70,6 @@ class ShotsTest {
     @Test @Config(qualifiers = "w892dp-h412dp-land-hdpi") fun bedside_night() = shot("bedside_night", true)
     @Test @Config(qualifiers = "w892dp-h412dp-land-hdpi") fun bedside_health() = shot("bedside_health", false, 1)
     @Test @Config(qualifiers = "w412dp-h892dp-port-hdpi") fun bedside_portrait() = shot("bedside_portrait", false)
+    @Test @Config(qualifiers = "w412dp-h892dp-port-hdpi") fun home_today() = shot("home_today", false, home = true)
+    @Test @Config(qualifiers = "w412dp-h892dp-port-hdpi") fun pair_screen() = shot("pair_screen", false, home = true, unpaired = true)
 }

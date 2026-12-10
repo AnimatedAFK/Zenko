@@ -336,6 +336,22 @@ Run with `cargo test --release`. The golden files are made by the tools/ scripts
   Network parts (Ollama, online brains, rmapi, USDA/OFF, the web) are tested against stub servers only.
 - The rewards test doesn't replay the 5 s follow-up badge check (in these cases it awards nothing in Python either).
 
+## Phone companion (2026-12-10, new feature beyond zenko.py)
+- Done: the desktop half of the Android app in ../android/. `src/phone.rs` (lib): pairing (random ntfy topic +
+  AES-256-GCM key), sealed messages (`z1.` + b64url(nonce|GCM(raw deflate(JSON)))), the agenda (7 days of
+  timetable blocks, daily/one-off emas, deadlines, anytime emas, a 60-day "soon" list), trimming to one ntfy
+  message, health merging and the Exercise page line, the "pair phone" chat words and the QR pairing page (SVG).
+  `src/phonenet.rs` (bin, Windows): opens the pairing page, posts the agenda when it changes (or every 2 h) to
+  `<topic>d`, polls `<topic>p` every 90 s for Fitbit days ("health"), "done" ticks and "hello".
+- Files: src/phone.rs, src/phonenet.rs, tests/phone.rs, chat.rs (pair words before the router), gympage.rs + hubgym.rs (Fitbit line
+  under the Daily card, only when gym["_fitbit"] is set so goldens are unchanged), main.rs (phonenet::tick).
+- Decisions: relay = ntfy.sh (free, no account, also used by the Town square); the key travels only in the QR code
+  on the laptop's screen; the Gemini key of the online brain goes along in the QR so the phone can answer small
+  questions without the laptop. The phone app follows the website's look (no pixel art; user's call). Data files: phone.json (pairing + sync state), phone_health.json.
+- Tests: tests/phone.rs (5) incl. a shared vector with android/core (Kotlin opens Rust's message, Rust opens Kotlin's);
+  full suite: 75 test binaries pass. Windows cross-build OK. ntfy itself is unreachable from this sandbox: the live
+  relay needs a try on real devices.
+
 ## Next recommended task
 The user tries ZenkoRust.exe on Windows and reports differences; then fix what they find. The user should try ZenkoRust.exe on Windows: every Win32 part (bubble, menus, mic, VOICEVOX, Spotify login, installer, updater) is untested there.
 
