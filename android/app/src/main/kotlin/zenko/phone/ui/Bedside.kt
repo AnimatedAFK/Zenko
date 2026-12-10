@@ -147,7 +147,7 @@ fun rememberNow(): Long {
  * `onNight` lets the activity dim the screen itself.
  */
 @Composable
-fun Bedside(onNight: (Boolean) -> Unit = {}, onExit: (() -> Unit)? = null) {
+fun Bedside(onNight: (Boolean) -> Unit = {}, onExit: (() -> Unit)? = null, startPage: Int = 0) {
     val ctx = LocalContext.current
     val st = remember { Store.get(ctx) }
     val agenda by st.agenda.collectAsState()
@@ -197,7 +197,7 @@ fun Bedside(onNight: (Boolean) -> Unit = {}, onExit: (() -> Unit)? = null) {
             if (n) NightFace(zt, agenda, now, s.h24, Modifier.offset(shiftX.dp, shiftY.dp))
             else {
                 Sky(Modifier.fillMaxSize(), ms)
-                val pager = rememberPagerState { 3 }
+                val pager = rememberPagerState(initialPage = startPage) { 3 }
                 HorizontalPager(pager, Modifier.fillMaxSize().offset(shiftX.dp, shiftY.dp)) { page ->
                     when (page) {
                         0 -> ClockFace(zt, agenda, health, now, s.h24, power, synced, onDone = { Sync.done(ctx, it) })

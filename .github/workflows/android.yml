@@ -41,6 +41,11 @@ jobs:
           echo "ZENKO_VERSION_CODE=${{ github.run_number }}" >> "$GITHUB_ENV"
       - name: Tests (shared logic, incl. the laptop's message format)
         run: ./gradlew --no-daemon :core:test
+      - name: Screenshots of the bedside clock (printed into the log for review)
+        continue-on-error: true
+        run: |
+          ./gradlew --no-daemon :app:testDebugUnitTest --tests zenko.phone.ShotsTest
+          for f in app/build/shots/*.png; do echo "SHOT-BEGIN $(basename $f)"; base64 -w 0 "$f"; echo; echo "SHOT-END"; done
       - name: Signing key
         env:
           KS: ${{ secrets.ZENKO_KEYSTORE_B64 }}
