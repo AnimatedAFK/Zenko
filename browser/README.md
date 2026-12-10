@@ -7,7 +7,14 @@ A fast everyday browser in Zenko's night-shrine style that talks to Zenko.
   Chromium's GPU compositor, so animations run at your screen's full refresh rate.
 - **Built by GitHub Actions** (`.github/workflows/browser.yml`): nothing to install on your PC.
 
-## 0.5.1 (this version)
+## 0.5.2 (this version)
+
+- The icon finally shows everywhere: on the exe, its shortcuts, the taskbar, Alt+Tab and the title bar. Builds
+  made outside Windows had no icon inside the exe at all, so Windows showed a blank one.
+- A new icon: a vermilion torii in front of a globe-moon on Zenko's night-shrine tile with a gold rim, and Zenko
+  peeking through the gate. It's a sibling of the new Zenko app icon. Small sizes have their own simpler drawing.
+
+## 0.5.1
 
 - **Zenko Shrine opens every time the browser starts.** Before, it only appeared in a window with no saved tabs, so with tabs restored from last time you never saw it. Now the shrine opens in front at each launch (your old tabs stay behind it); if one of them already is the shrine, that tab is reused. An old address from before the site moved (zenko-website.vercel.app) is ignored, so it always goes to zenkoshrine.vercel.app.
 

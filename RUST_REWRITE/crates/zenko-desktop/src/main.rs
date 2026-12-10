@@ -1490,12 +1490,12 @@ mod win {
                 cbClsExtra: 0,
                 cbWndExtra: 0,
                 hInstance: hinst,
-                hIcon: std::ptr::null_mut(),
+                hIcon: crate::dialog::res_icon(true),
                 hCursor: LoadCursorW(std::ptr::null_mut(), IDC_ARROW),
                 hbrBackground: std::ptr::null_mut(),
                 lpszMenuName: std::ptr::null(),
                 lpszClassName: cls.as_ptr(),
-                hIconSm: std::ptr::null_mut(),
+                hIconSm: crate::dialog::res_icon(false),
             };
             RegisterClassExW(&wc);
             let title = wide("Zenko");

@@ -671,6 +671,11 @@ impl App {
         else {
             return;
         };
+        #[cfg(windows)]
+        {
+            use tao::platform::windows::WindowExtWindows;
+            w.set_taskbar_icon(big_icon());
+        }
         let b = WebViewBuilder::new_with_web_context(&mut self.ctx)
             .with_url(url)
             .with_devtools(true)
@@ -1720,6 +1725,13 @@ impl App {
     }
 }
 
+/// The taskbar / Alt+Tab icon (ICON_BIG): the embedded icon at 48 px so it stays sharp on 125-150 % screens.
+#[cfg(windows)]
+fn big_icon() -> Option<tao::window::Icon> {
+    use tao::platform::windows::IconExtWindows;
+    tao::window::Icon::from_resource(1, Some(tao::dpi::PhysicalSize::new(48, 48))).ok().or_else(win_icon)
+}
+
 fn win_icon() -> Option<tao::window::Icon> {
     #[cfg(windows)]
     {
@@ -1799,7 +1811,7 @@ fn main() {
     #[cfg(windows)]
     {
         use tao::platform::windows::WindowBuilderExtWindows;
-        wb = wb.with_undecorated_shadow(true);
+        wb = wb.with_undecorated_shadow(true).with_taskbar_icon(big_icon());
     }
     let window = wb.build(&event_loop).expect("could not open a window");
 
