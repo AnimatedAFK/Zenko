@@ -243,6 +243,7 @@ fun Sky(modifier: Modifier, ms: Long) {
         val bite = androidx.compose.ui.graphics.Path().apply { addOval(androidx.compose.ui.geometry.Rect(mc + Offset(mr * .45f, -mr * .2f), mr * .95f)) }
         val crescent = androidx.compose.ui.graphics.Path().apply { op(disc, bite, androidx.compose.ui.graphics.PathOperation.Difference) }
         drawPath(crescent, Brush.radialGradient(listOf(Color(0xFFF6F0E0), Color(0xFFCFC3A2)), center = mc - Offset(mr * .4f, 0f), radius = mr * 1.4f))
+        val t = ms / 1000.0
         for (k in 0 until 26) {
             val x = ((k * 7919) % 1000) / 1000f * size.width
             val y = ((k * 4513) % 1000) / 1000f * size.height * .8f
