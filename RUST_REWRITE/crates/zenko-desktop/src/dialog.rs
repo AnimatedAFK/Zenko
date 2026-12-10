@@ -90,6 +90,35 @@ pub struct Setup {
     pub icon_px: Vec<[u8; 4]>,
 }
 
+/// Zenko's icon from the exe's own resources (id 1, put there by build.rs) at the system's icon size:
+/// big = taskbar / Alt+Tab (SM_CXICON), small = title bar (SM_CXSMICON). Null when the exe has no icon.
+pub(crate) fn res_icon(big: bool) -> HICON {
+    thread_local! {
+        static CACHE: std::cell::Cell<[usize; 2]> = const { std::cell::Cell::new([usize::MAX; 2]) };
+    }
+    let i = big as usize;
+    let mut c = CACHE.with(|c| c.get());
+    if c[i] == usize::MAX {
+        c[i] = unsafe {
+            let (cx, cy) = if big { (SM_CXICON, SM_CYICON) } else { (SM_CXSMICON, SM_CYSMICON) };
+            LoadImageW(GetModuleHandleW(std::ptr::null()), 1 as _, IMAGE_ICON, GetSystemMetrics(cx), GetSystemMetrics(cy),
+                       LR_DEFAULTCOLOR) as usize
+        };
+        CACHE.with(|cc| cc.set(c));
+    }
+    c[i] as HICON
+}
+
+/// (big, small) window icons: the exe's icon, or the drawn icon_pixels one if the exe has none.
+pub(crate) fn window_icons(px: &[[u8; 4]]) -> (HICON, HICON) {
+    let (b, s) = (res_icon(true), res_icon(false));
+    if b.is_null() || s.is_null() {
+        let m = make_icon(px);
+        return (if b.is_null() { m } else { b }, if s.is_null() { m } else { s });
+    }
+    (b, s)
+}
+
 pub(crate) fn make_icon(px: &[[u8; 4]]) -> HICON {
     unsafe {
         let mut bi: BITMAPINFO = std::mem::zeroed();
@@ -206,9 +235,9 @@ pub fn open(s: Setup) {
         let hwnd = CreateWindowExW(WS_EX_TOPMOST, cls.as_ptr(), title.as_ptr(), style, x, y, r.right - r.left,
                                    r.bottom - r.top, std::ptr::null_mut(), std::ptr::null_mut(), hinst,
                                    std::ptr::null());
-        let icon = make_icon(&s.icon_px);
-        SendMessageW(hwnd, WM_SETICON, ICON_BIG as usize, icon as isize);
-        SendMessageW(hwnd, WM_SETICON, ICON_SMALL as usize, icon as isize);
+        let (big, small) = window_icons(&s.icon_px);
+        SendMessageW(hwnd, WM_SETICON, ICON_BIG as usize, big as isize);
+        SendMessageW(hwnd, WM_SETICON, ICON_SMALL as usize, small as isize);
         // style_titlebar: dark title bar, NIGHT caption, INK text, GOLD border, rounded corners
         let bgr = |h: &str| rgb(h);
         for (attr, val) in [(20u32, 1u32), (35, bgr(&t.night)), (36, bgr(&t.ink)), (34, bgr(&t.gold)), (33, 2)] {
@@ -229,7 +258,8 @@ pub fn open(s: Setup) {
                 dragging: false,
                 size: (cw, ch),
                 t0: std::time::Instant::now(),
-                icon,
+                // only a drawn fallback icon is ours to destroy (the exe's icon is cached and shared)
+                icon: if big == res_icon(true) { std::ptr::null_mut() } else { big },
             })
         });
         ShowWindow(hwnd, SW_SHOW);

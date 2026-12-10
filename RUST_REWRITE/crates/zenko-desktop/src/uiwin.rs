@@ -190,12 +190,12 @@ pub fn open_window(name: &str, title: &str, ui: Ui, t: Theme, dpi: f64, x: i32, 
             cbClsExtra: 0,
             cbWndExtra: 0,
             hInstance: hinst,
-            hIcon: LoadIconW(hinst, 1 as _),
+            hIcon: crate::dialog::res_icon(true),
             hCursor: LoadCursorW(std::ptr::null_mut(), IDC_ARROW),
             hbrBackground: std::ptr::null_mut(),
             lpszMenuName: std::ptr::null(),
             lpszClassName: cls.as_ptr(),
-            hIconSm: std::ptr::null_mut(),
+            hIconSm: crate::dialog::res_icon(false),
         };
         RegisterClassExW(&wc);
         let mut r = RECT { left: x, top: y, right: x + w, bottom: y + h };

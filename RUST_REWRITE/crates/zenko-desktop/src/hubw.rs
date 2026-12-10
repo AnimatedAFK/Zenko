@@ -1452,7 +1452,7 @@ pub fn open(page: Option<&str>, init: HubInit) {
 
         let hinst = GetModuleHandleW(std::ptr::null());
         let cls = gdi::wide("ZenkoRustHub");
-        let icon = crate::dialog::make_icon(&init.icon_px);
+        let (icon, icon_sm) = crate::dialog::window_icons(&init.icon_px);
         let wc = WNDCLASSEXW {
             cbSize: std::mem::size_of::<WNDCLASSEXW>() as u32,
             style: CS_DBLCLKS,
@@ -1465,7 +1465,7 @@ pub fn open(page: Option<&str>, init: HubInit) {
             hbrBackground: std::ptr::null_mut(),
             lpszMenuName: std::ptr::null(),
             lpszClassName: cls.as_ptr(),
-            hIconSm: icon,
+            hIconSm: icon_sm,
         };
         RegisterClassExW(&wc);
         let title = gdi::wide("Zenko");
