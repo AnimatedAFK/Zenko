@@ -22,7 +22,7 @@ import zenko.core.HealthDay
 import zenko.core.Workout
 import zenko.phone.ui.Bedside
 
-/** renders the bedside clock with a made-up day into build/shots/*.png (CI publishes them for review) */
+/** renders the bedside clock with a made-up day into build/shots as PNGs (CI publishes them for review) */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], application = android.app.Application::class)
