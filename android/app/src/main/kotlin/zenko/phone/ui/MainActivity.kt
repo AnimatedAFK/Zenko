@@ -163,19 +163,19 @@ private fun PairScreen(st: Store) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Spacer(Modifier.height(30.dp))
-        Text("Your bedside companion", style = Z.title(Z.moon, 30).copy(fontStyle = androidx.compose.ui.text.font.FontStyle.Italic), textAlign = TextAlign.Center)
-        Spacer(Modifier.height(30.dp))
-        Seal(Modifier.size(92.dp))
-        Spacer(Modifier.height(22.dp))
+        Seal(Modifier.size(84.dp))
+        Spacer(Modifier.height(24.dp))
         Wordmark(Modifier.size(220.dp, 38.dp))
         Spacer(Modifier.height(14.dp))
         Ornament()
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(14.dp))
+        Text("Your bedside companion", style = Z.title(Z.moon2, 26).copy(fontStyle = androidx.compose.ui.text.font.FontStyle.Italic), textAlign = TextAlign.Center)
+        Spacer(Modifier.height(10.dp))
         Spacer(Modifier.height(16.dp))
         Card(Modifier.fillMaxWidth()) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("PAIR WITH YOUR LAPTOP", style = Z.label())
-                Step("1", "Open Zenko on the laptop and type  pair phone  in her chat.")
+                Step("1", "Open Zenko on the laptop and type “pair phone” in her chat.")
                 Step("2", "A page with a square code opens. Scan it here.")
                 Step("3", "Your plans, emas and study blocks arrive, and your Fitbit data goes back to the Exercise tab.")
             }

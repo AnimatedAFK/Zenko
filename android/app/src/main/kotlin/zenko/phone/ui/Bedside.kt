@@ -235,13 +235,14 @@ fun Bedside(onNight: (Boolean) -> Unit = {}, onExit: (() -> Unit)? = null, start
 fun Sky(modifier: Modifier, ms: Long) {
     Canvas(modifier) {
         drawRect(Brush.radialGradient(listOf(Color(0xFF1A2046), Z.ink, Z.obsidian), center = Offset(size.width * .3f, size.height * .1f), radius = size.maxDimension))
-        // the moon, low and soft, with its halo (the website's sky)
-        val mc = Offset(size.width * .86f, size.height * .2f)
-        val mr = size.minDimension * .07f
-        drawCircle(Brush.radialGradient(listOf(Z.goldHi.copy(alpha = .16f), Color.Transparent), center = mc, radius = mr * 5), radius = mr * 5, center = mc)
-        drawCircle(Brush.radialGradient(listOf(Color(0xFFF6F0E0), Color(0xFFD9CFB4)), center = mc - Offset(mr * .3f, mr * .3f), radius = mr * 1.3f), radius = mr, center = mc)
-        drawCircle(Z.ink.copy(alpha = .9f), radius = mr * .96f, center = mc + Offset(mr * .42f, -mr * .18f))
-        val t = ms / 1000.0
+        // the moon with its halo (the website's sky), a true crescent, tucked in the corner
+        val mc = Offset(size.width * .93f, size.height * .09f)
+        val mr = size.minDimension * .045f
+        drawCircle(Brush.radialGradient(listOf(Z.goldHi.copy(alpha = .13f), Color.Transparent), center = mc, radius = mr * 6), radius = mr * 6, center = mc)
+        val disc = androidx.compose.ui.graphics.Path().apply { addOval(androidx.compose.ui.geometry.Rect(mc, mr)) }
+        val bite = androidx.compose.ui.graphics.Path().apply { addOval(androidx.compose.ui.geometry.Rect(mc + Offset(mr * .45f, -mr * .2f), mr * .95f)) }
+        val crescent = androidx.compose.ui.graphics.Path().apply { op(disc, bite, androidx.compose.ui.graphics.PathOperation.Difference) }
+        drawPath(crescent, Brush.radialGradient(listOf(Color(0xFFF6F0E0), Color(0xFFCFC3A2)), center = mc - Offset(mr * .4f, 0f), radius = mr * 1.4f))
         for (k in 0 until 26) {
             val x = ((k * 7919) % 1000) / 1000f * size.width
             val y = ((k * 4513) % 1000) / 1000f * size.height * .8f
