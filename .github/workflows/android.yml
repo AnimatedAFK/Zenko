@@ -44,7 +44,8 @@ jobs:
       - name: Screenshots of the bedside clock (printed into the log for review)
         continue-on-error: true
         run: |
-          ./gradlew --no-daemon :app:testDebugUnitTest --tests zenko.phone.ShotsTest
+          # Robolectric downloads its Android jar on first use; try again if Maven Central hiccups
+          for i in 1 2 3; do ./gradlew --no-daemon :app:testDebugUnitTest --tests zenko.phone.ShotsTest && break; sleep 20; done
           for f in app/build/shots/*.png; do echo "SHOT-BEGIN $(basename $f)"; base64 -w 0 "$f"; echo; echo "SHOT-END"; done
       - name: Signing key
         env:
