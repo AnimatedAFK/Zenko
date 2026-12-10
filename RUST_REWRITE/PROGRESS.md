@@ -261,6 +261,18 @@ Branch `claude/project-thread-cxqzjv` (PR #18). Full plan: docs/MIGRATION_PLAN.m
   shrine opens at every launch, in front of restored tabs (before, only with no saved tabs); old
   zenko-website.vercel.app addresses are ignored.
 
+- 2026-12-10 icons (user: "icons are not showing up", make them better): ZenkoRust.exe had **no icon resource** (no
+  build.rs), and ZenkoBrowser's build.rs only embedded one for MSVC-on-Windows, so the cross-built zips were blank.
+  Now `crates/zenko-desktop/build.rs` and `browser/build.rs` embed resource 1 with winresource for MSVC and GNU
+  (needs x86_64-w64-mingw32-windres when cross-building; a missing compiler is a cargo warning, not an error).
+  Runtime: dialog.rs `res_icon(big)` loads resource 1 at SM_CXICON / SM_CXSMICON; `window_icons()` falls back to
+  icon.rs icon_pixels (golden unchanged) only if the exe has none. Used by hub, dialog, Ui windows and the fox class.
+  Browser: taskbar icon (ICON_BIG) at 48 px via with_taskbar_icon / set_taskbar_icon. Shortcuts and Apps & features
+  point at the exe, so they pick the icon up. New art: tools/make_icons.py (+ examples/icon_sprite.rs, the real HD
+  sprite) -> assets/icons/zenko.ico + zenko_browser.ico (copied to browser/assets): shared night-shrine squircle,
+  gold rim, glow, stars, seigaiha; app = Zenko holding her ema, browser = torii + globe-moon with Zenko peeking;
+  16-40 px drawn simpler (her face / torii). 256 px PNG entry, others classic 32-bit DIB. Browser 0.5.2.
+
 ## Architecture decisions (settled)
 - **Logic lives in the library.** zenko-desktop lib = platform-free logic, tested on Linux. src/main.rs and the Windows-only modules (gdi, bubble, menu, panel, dialog, tkw, eat) handle the Win32 side.
 - **The library never calls the OS.** Companion emits `Ev` events (Say, Beep, Ui, Command). The window side feeds it `Env` (work area, idle time, dragging) and reads `win_move`.
