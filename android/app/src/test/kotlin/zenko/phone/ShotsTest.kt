@@ -51,14 +51,14 @@ class ShotsTest {
             workouts = listOf(Workout("Run", 32, 310, now - 30000)))))
     }
 
-    private fun shot(name: String, night: Boolean, page: Int = 0, home: Boolean = false, unpaired: Boolean = false) {
+    private fun shot(name: String, night: Boolean, page: Int = 0, home: Boolean = false, unpaired: Boolean = false, settings: Boolean = false) {
         val st = Store.get(ApplicationProvider.getApplicationContext())
         st.update { it.copy(nightRed = night, nightFrom = 0, nightTo = 1439) }
         if (unpaired) st.unpair()
         val act = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
         act.setContent {
             CompositionLocalProvider(zenko.phone.ui.LocalStill provides true) {
-                if (home) zenko.phone.ui.App(openBedside = {}) else Bedside(startPage = page)
+                if (home) zenko.phone.ui.App(openBedside = {}, startSettings = settings) else Bedside(startPage = page)
             }
         }
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(3))
@@ -75,4 +75,5 @@ class ShotsTest {
     @Test @Config(qualifiers = "w412dp-h892dp-port-hdpi") fun bedside_portrait() = shot("bedside_portrait", false)
     @Test @Config(qualifiers = "w412dp-h892dp-port-hdpi") fun home_today() = shot("home_today", false, home = true)
     @Test @Config(qualifiers = "w412dp-h892dp-port-hdpi") fun pair_screen() = shot("pair_screen", false, home = true, unpaired = true)
+    @Test @Config(qualifiers = "w412dp-h892dp-port-hdpi") fun settings() = shot("settings", false, home = true, settings = true)
 }

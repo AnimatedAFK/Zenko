@@ -130,7 +130,7 @@ class MainActivity : ComponentActivity() {
 private enum class Tab(val label: String, val icon: String) { Today("Today", "shrine"), Health("Health", "flame"), Ask("Ask", "chat") }
 
 @Composable
-internal fun App(openBedside: () -> Unit) {
+internal fun App(openBedside: () -> Unit, startSettings: Boolean = false) {
     val ctx = LocalContext.current
     val st = remember { Store.get(ctx) }
     val pairing by st.pairing.collectAsState()
@@ -144,7 +144,7 @@ internal fun App(openBedside: () -> Unit) {
         Canvas(Modifier.fillMaxSize()) {
             drawRect(Brush.radialGradient(listOf(Color(0xFF1A2046), Z.ink, Z.obsidian), center = Offset(size.width * .5f, 0f), radius = size.maxDimension * .9f))
         }
-        if (pairing == null) PairScreen(st) else Home(st, openBedside)
+        if (pairing == null) PairScreen(st) else Home(st, openBedside, startSettings)
     }
 }
 
@@ -245,9 +245,9 @@ private fun Field(value: String, onChange: (String) -> Unit, hint: String, modif
 // ------------------------------------------------------------------------------------------------ home
 
 @Composable
-private fun Home(st: Store, openBedside: () -> Unit) {
+private fun Home(st: Store, openBedside: () -> Unit, startSettings: Boolean = false) {
     var tab by remember { mutableStateOf(Tab.Today) }
-    var settings by remember { mutableStateOf(false) }
+    var settings by remember { mutableStateOf(startSettings) }
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         TopBar(st, onSettings = { settings = true }, openBedside = openBedside)
         Box(Modifier.weight(1f)) {
@@ -638,13 +638,28 @@ private fun SettingsSheet(st: Store, close: () -> Unit) {
     val ctx = LocalContext.current
     val s by st.settings.collectAsState()
     var confirmUnpair by remember { mutableStateOf(false) }
+    // the phone's own back gesture closes Settings too, instead of leaving the app
+    androidx.activity.compose.BackHandler(onBack = close)
     Box(Modifier.fillMaxSize().background(Color(0xCC000000)).clickable(onClick = close), contentAlignment = Alignment.BottomCenter) {
         Column(
             Modifier.fillMaxWidth().background(Z.ink2, RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp)).border(1.dp, Z.line2, RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp))
                 .clickable(enabled = false) {}.navigationBarsPadding().verticalScroll(rememberScrollState()).padding(22.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Text("SETTINGS", style = Z.label())
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    Modifier.clickable(onClick = close).padding(end = 14.dp, top = 6.dp, bottom = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon("left", Modifier.size(22.dp), Z.gold)
+                    Spacer(Modifier.width(6.dp))
+                    Text("BACK", style = Z.label(Z.goldHi))
+                }
+                Spacer(Modifier.weight(1f))
+                Text("SETTINGS", style = Z.label())
+                Spacer(Modifier.weight(1f))
+                Box(Modifier.clickable(onClick = close).padding(6.dp)) { Icon("x", Modifier.size(20.dp), Z.silver) }
+            }
             Toggle("24-hour clock", s.h24) { v -> st.update { it.copy(h24 = v) } }
             Toggle("Open the bedside clock when I open Zenko while charging", s.autoBedside) { v -> st.update { it.copy(autoBedside = v) } }
             Toggle("Night red after bedtime and in a dark room", s.nightRed) { v -> st.update { it.copy(nightRed = v) } }
