@@ -45,8 +45,6 @@ android {
     buildFeatures { compose = true }
     testOptions {
         unitTests.isIncludeAndroidResources = true
-        // Compose's captureToImage needs Robolectric's hardware renderer for PixelCopy
-        unitTests.all { it.systemProperty("robolectric.pixelCopyRenderMode", "hardware") }
     }
     packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
 }

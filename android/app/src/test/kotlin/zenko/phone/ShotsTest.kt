@@ -1,10 +1,14 @@
 package zenko.phone
 
 import android.graphics.Bitmap
-import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.test.captureToImage
-import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onRoot
+import android.graphics.Canvas
+import android.os.Looper
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.runtime.CompositionLocalProvider
+import java.time.Duration
+import org.robolectric.Robolectric
+import org.robolectric.Shadows.shadowOf
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.io.File
@@ -12,7 +16,6 @@ import java.time.LocalDate
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Before
-import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
@@ -27,7 +30,6 @@ import zenko.phone.ui.Bedside
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], application = android.app.Application::class)
 class ShotsTest {
-    @get:Rule val rule = createComposeRule()
 
     private fun item(id: String, k: String, title: String, at: Long, mins: Int = 0, cat: String = "", done: Boolean = false) =
         JSONObject().put("id", id).put("k", k).put("title", title).put("at", at).put("mins", mins).put("cat", cat).put("done", done)
@@ -53,15 +55,16 @@ class ShotsTest {
         val st = Store.get(ApplicationProvider.getApplicationContext())
         st.update { it.copy(nightRed = night, nightFrom = 0, nightTo = 1439) }
         if (unpaired) st.unpair()
-        rule.mainClock.autoAdvance = false
-        rule.setContent {
-            androidx.compose.runtime.CompositionLocalProvider(zenko.phone.ui.LocalStill provides true) {
+        val act = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
+        act.setContent {
+            CompositionLocalProvider(zenko.phone.ui.LocalStill provides true) {
                 if (home) zenko.phone.ui.App(openBedside = {}) else Bedside(startPage = page)
             }
         }
-        rule.mainClock.advanceTimeBy(3000)
-        rule.mainClock.autoAdvance = true
-        val bmp = rule.onRoot().captureToImage().asAndroidBitmap()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(3))
+        val v = act.window.decorView
+        val bmp = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888)
+        v.draw(Canvas(bmp))
         val out = File("build/shots").apply { mkdirs() }
         File(out, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
