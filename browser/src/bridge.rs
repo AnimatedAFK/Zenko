@@ -63,11 +63,11 @@ pub fn zenko_link() -> Option<(serde_json::Value, bool)> {
 }
 
 /// The Zenko Shrine website: the browser's home page. Zenko tells us its address once a page has linked with her.
-pub const SHRINE_DEFAULT: &str = "https://zenko-website.vercel.app";
+pub const SHRINE_DEFAULT: &str = "https://zenkoshrine.vercel.app";
 pub fn shrine_url() -> String {
     let base = zenko_link()
         .and_then(|(v, _)| v["shrine"].as_str().map(|s| s.trim_end_matches('/').to_string()))
-        .filter(|s| s.starts_with("https://") && !s.contains(char::is_whitespace))
+        .filter(|s| s.starts_with("https://") && !s.contains(char::is_whitespace) && !s.contains("zenko-website.vercel.app"))
         .unwrap_or_else(|| SHRINE_DEFAULT.to_string());
     format!("{base}/?from=zenko-browser#/sanctuary")
 }

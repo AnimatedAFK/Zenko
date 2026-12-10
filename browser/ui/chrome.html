@@ -598,6 +598,62 @@
       ["Close the group", "close", () => ids.forEach((id) => send({ c: "close", id }))],
     ], x, y);
   }
+  // ---- Auto-organize: every tab in this space goes into a group by what the page is about (its IB subject first,
+  // else a topic from its address and title); a group needs two tabs, a lone page stays loose
+  const TOPICS = [
+    ["Music", /music\.youtube|spotify|soundcloud|jiosaavn|gaana|music\.apple|deezer|bandcamp/],
+    ["Videos", /youtube\.|youtu\.be|vimeo|twitch\.tv|netflix|dailymotion|primevideo|hotstar|crunchyroll|disneyplus|\bwatch\b/],
+    ["Email", /mail\.google|gmail|outlook\.(live|office)|proton\.me|mail\.yahoo|\binbox\b/],
+    ["AI", /chatgpt|openai\.com|claude\.ai|gemini\.google|perplexity|copilot\.microsoft|poe\.com/],
+    ["Schoolwork", /classroom\.google|docs\.google|drive\.google|managebac|toddle|canvas|schoology|moodle|kognity|quizlet|savemyexams|revisionvillage|khanacademy|ibo\.org|onedrive|sharepoint|notion\.so|office\.com|onenote|turnitin|\bib\b|past paper/],
+    ["Coding", /github|gitlab|stackoverflow|stackexchange|developer\.|docs\.rs|mdn|w3schools|leetcode|replit|codepen|rust-lang|python\.org/],
+    ["Research", /wikipedia|scholar\.google|jstor|britannica|researchgate|sciencedirect|ncbi\.nlm|nature\.com|springer|arxiv|pubmed/],
+    ["Social", /instagram|facebook|twitter\.com|\bx\.com|reddit|tiktok|discord|whatsapp|snapchat|pinterest|linkedin|threads\.net|tumblr/],
+    ["Shopping", /amazon\.|flipkart|ebay\.|myntra|etsy|aliexpress|meesho|ajio|nykaa|\bcart\b|\bshop/],
+    ["News", /news|bbc\.|cnn\.|nytimes|theguardian|reuters|thehindu|indiatimes|ndtv|hindustantimes|apnews|aljazeera/],
+    ["Games", /chess\.com|lichess|roblox|steampowered|epicgames|poki\.|crazygames|coolmath|miniclip|\bgames?\b/],
+  ];
+  function topicOf(t) {
+    if (t.subject && ZB.SUBJ[t.subject]) return t.subject;
+    const s = ((t.url || "") + " " + (t.title || "")).toLowerCase();
+    for (const [name, re] of TOPICS) if (re.test(s)) return name;
+    return "";
+  }
+  function autoOrganize() {
+    const vis = S.tabs.filter((t) => inSpace(t) && !t.pinned && !/^zenko:/.test(t.url || ""));
+    const want = new Map(), cnt = {};
+    vis.forEach((t) => { const g = topicOf(t); want.set(t.id, g); if (g) cnt[g] = (cnt[g] || 0) + 1; });
+    let moved = 0;
+    vis.forEach((t) => {
+      const g = want.get(t.id), name = g && cnt[g] >= 2 ? g : "-";
+      if ((t.group || "") !== name) { send({ c: "group", id: t.id, name }); moved++; }
+    });
+    const n = Object.values(cnt).filter((c) => c >= 2).length;
+    if (prefs.autoGroups === false) setPref("autoGroups", true);
+    setPref("groupsFolded", []);
+    window.zb.toast(n ? "Sorted " + vis.length + " tabs into " + n + " group" + (n === 1 ? "" : "s") + " ✿" : "Nothing to group yet: open a few more pages first");
+    return moved;
+  }
+  function stripMenu(x, y) {
+    const vis = S.tabs.filter(inSpace);
+    const grouped = vis.some((t) => t.group && t.group !== "-");
+    menuAt([
+      ["Auto-organize tabs", "fox", autoOrganize, "", vis.filter((t) => !t.pinned).length < 2],
+      ["Ungroup all tabs", "close", () => vis.forEach((t) => send({ c: "group", id: t.id, name: "-" })), "", !grouped],
+      ["Fold every group", "side", () => { const G = groupNames(vis); setPref("groupsFolded", [...new Set([...G.values()].filter(Boolean))]); renderTabs(); }, "", !grouped],
+      "-",
+      ["New tab", "plus", () => send({ c: "new" }), keys.newTab],
+      ["Reopen closed tab", "reload", () => send({ c: "reopen" }), keys.reopen, !S.closed],
+    ], x, y);
+  }
+  for (const sel of ["#bar", "#sidecol"]) {
+    const el = $(sel);
+    if (el) el.addEventListener("contextmenu", (e) => {
+      if (e.defaultPrevented || e.target.closest("input, textarea, .winbtns")) return;
+      e.preventDefault();
+      stripMenu(e.clientX, e.clientY);
+    });
+  }
   let pendingGroup = "", knownIds = new Set();
   function renderTabs() {
     const box = $("#tabs");
@@ -862,6 +918,7 @@
   }
   function closePal(keepFocus) {
     if (!palOpen) return;
+    if (ctxOpen) { const cid = ctxOpen; setTimeout(() => { if (ctxOpen === cid) { ctxOpen = 0; send({ c: "ctxPick", id: cid, cmd: null }); } }, 160); }
     palOpen = false;
     clipOn = false;
     $("#ov").classList.remove("show", "clip", "sel");
@@ -1176,6 +1233,7 @@
     ];
     menuAt(items, r.left, r.bottom + 4);
   }
+  let ctxOpen = 0;
   function menuAt(items, x, y) {
     menuItems = items; menuX = x; menuY = y;
     const m = $("#tmenu");
@@ -1369,7 +1427,7 @@
         box.appendChild(ta);
         const row = document.createElement("div"); row.className = "row";
         const b = document.createElement("button"); b.className = "obtn solid"; b.textContent = "Send to Zenko's notes";
-        b.onclick = () => { if (ta.value.trim()) send({ c: "toZenko", item: { kind: "note", text: ta.value, title: t.title, url: t.url, subject: t.group || t.subject || "" } }); };
+        b.onclick = () => { if (ta.value.trim()) send({ c: "toZenko", item: { kind: "note", text: ta.value, title: t.title, url: t.url, subject: (SUBJECTS.includes(t.group) ? t.group : "") || t.subject || "" } }); };
         row.appendChild(b); box.appendChild(row);
       }
       const all = Object.entries(notesAll()).sort((a, b) => b[1].at - a[1].at).filter(([kk]) => kk !== key);
@@ -1625,6 +1683,34 @@
     maximized(m) { S.max = m; renderTools(); },
     focusAddress() { openPal("here", ""); },
     toast(m) { note(m, 3500); },
+    // a page's right-click, drawn in Zenko's look (Edge's own entries plus ours); the pick goes back to the page
+    ctx(id, x, y, list) {
+      const ICO = { back: "back", forward: "fwd", reload: "reload", cut: "clip", copy: "clip", paste: "clip",
+        pasteAndMatchStyle: "clip", copyLinkLocation: "clip", copyImage: "clip", copyImageLocation: "clip", copyLinkToHighlight: "clip",
+        saveAs: "save", saveImageAs: "save", saveLinkAs: "save", saveMediaAs: "save", print: "note", selectAll: "plus",
+        openLinkInNewWindow: "pop", openLinkInNewTab: "pop", inspectElement: "gear", viewPageSource: "gear", emoji: "star",
+        share: "pop", webCapture: "eye", readAloud: "sound", spellcheck: "book", other: "star" };
+      const guess = (l) => /zenko/i.test(l) ? "fox" : /translat/i.test(l) ? "globe" : /search|look up/i.test(l) ? "search"
+        : /peek|image/i.test(l) ? "eye" : /split/i.test(l) ? "split" : /profile/i.test(l) ? "user" : /link|copy/i.test(l) ? "clip"
+        : /summar|note|cite/i.test(l) ? "note" : /quiz|flashcard|word/i.test(l) ? "book" : /save/i.test(l) ? "save" : /clip/i.test(l) ? "clip" : "star";
+      const pick = (c) => { ctxOpen = 0; send({ c: "ctxPick", id, cmd: c }); };
+      const conv = (arr) => {
+        const out = [];
+        for (const it of arr) {
+          if (it.k === 4) { if (out.length && out[out.length - 1] !== "-") out.push("-"); continue; }
+          const ic = ICO[it.n] || guess(it.l);
+          const lab = (it.k === 1 || it.k === 2) && it.x ? "✓ " + it.l : it.l;
+          if (it.k === 3) out.push([lab, ic, null, "›", !it.e, () => conv(it.kids)]);
+          else out.push([lab, ic, () => pick(it.c), it.s || "", !it.e]);
+        }
+        while (out.length && out[out.length - 1] === "-") out.pop();
+        return out;
+      };
+      const items = conv(list);
+      if (!items.length) { pick(null); return; }
+      ctxOpen = id;
+      menuAt(items, x, y);
+    },
     link(d) {
       ZL = d || {};
       const b = $("#b-zenko");

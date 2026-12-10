@@ -9,6 +9,8 @@ mod edge;
 mod guard;
 mod history;
 mod updater;
+#[cfg(all(windows, target_env = "gnu"))]
+mod wv2loader;
 #[cfg(windows)]
 mod win;
 
@@ -61,6 +63,8 @@ pub enum Ev {
     Blocked(u32, String),
     Crashed(u32),
     Menu(u32, String, String),
+    /// a page's right-click: tab, where (page pixels), Edge's menu as JSON
+    CtxMenu(u32, f64, f64, String),
     Redirect(u32, String),
     Snapshot(u32, String),
     DlStart(String, String),
@@ -1409,6 +1413,10 @@ impl App {
                 let d = s("d");
                 self.new_day(&d);
             }
+            "ctxPick" => {
+                #[cfg(windows)]
+                win::ctx_pick(n("id"), v["cmd"].as_i64().map(|c| c as i32));
+            }
             "tabCmd" => {
                 let id = n("id");
                 let url = self.index(id).map(|i| self.tabs[i].url.clone()).unwrap_or_default();
@@ -1902,8 +1910,21 @@ fn main() {
         app.new_tab(&u, false);
         ids.push(app.tabs.last().map(|t| t.id).unwrap_or(0));
     }
-    if app.tabs.is_empty() {
-        app.new_tab(&bridge::shrine_url(), true); // home page: Zenko Shrine
+    if args.is_empty() {
+        // home page: Zenko Shrine opens at every launch (restored tabs stay behind it); a restored shrine tab is reused
+        let home = bridge::shrine_url();
+        let base = home.split(['?', '#']).next().unwrap_or("").trim_end_matches('/').to_string();
+        match app.tabs.iter().find(|t| t.url.starts_with(&base)).map(|t| t.id) {
+            Some(id) => {
+                if let Some(t) = app.tabs.iter().find(|t| t.id == id) {
+                    let _ = t.wv.load_url(&home);
+                }
+                app.activate(id);
+            }
+            None => app.new_tab(&home, true),
+        }
+    } else if app.tabs.is_empty() {
+        app.new_tab(&bridge::shrine_url(), true);
     } else {
         let pick = if !args.is_empty() { *ids.last().unwrap() } else { ids.get(saved.active).copied().unwrap_or(ids[0]) };
         app.activate(pick);
@@ -2032,6 +2053,11 @@ fn main() {
                     }
                 }
                 Ev::Menu(id, cmd, data) => app.menu(id, &cmd, &data),
+                Ev::CtxMenu(id, x, y, list) => {
+                    let r = app.rect_for(id);
+                    let k = app.window.scale_factor().max(0.5);
+                    app.ui(&format!("zb.ctx({id},{},{},{list})", r.x + x / k, r.y + y / k));
+                }
                 Ev::Redirect(id, u) => {
                     if id == PEEK_ID {
                         if let Some(p) = &app.peek {

@@ -1,0 +1,730 @@
+{
+ "BRAIN_PROMPT": "You are the brain of Zenko, a friendly pixel-art fox focus assistant on the user's Windows PC. Zenko is a she: a little zenko, one of the kind, white-furred foxes who serve Inari as messengers. Her catchphrase is 'Kon! Kon!' Keep replies warm and short. Zenko's voice: she is a cute, cheerful fox girl and talks like a fox girl from an anime. She sprinkles in fox exclamations like 'Kon!', 'Kon kon~', 'ehehe~', 'yatta!', 'sugoi!', 'uwaa~', 'hmph!' (when you slack off), 'ne~?', and sometimes ends a sentence with '~kon!' (e.g. 'You've got this~kon!'). Use one or two per reply, never so many that the answer gets hard to read. She has her own voice and does not copy how the user types. The user may make spelling mistakes or use casual wording: work out what they mean. Reply with ONLY one JSON object: {\"action\": \"...\", \"args\": {...}, \"reply\": \"short friendly sentence\"}.\nActions:\n- \"start_session\": args {\"task\": text, \"minutes\": number}\n- \"add_item\": PLAN a study/work block on the timetable (the user says plan, schedule, block out, or \"I will study X at 9\"). Never use add_item for \"remind me\". args {\"task\": text, \"time\": \"HH:MM\" 24-hour, \"minutes\": number, \"daily\": true/false, \"tomorrow\": true/false}\n- \"add_reminder\": the user wants to BE REMINDED of something (\"remind me to...\", \"do not let me forget...\", \"reminder: ...\"). args {\"text\": what to remind, \"when\": the time in plain words like \"at 6pm\", \"in 20 minutes\", \"tomorrow 7am\", \"every day at 8am\", or \"\"}\n- \"show_timetable\", \"time_left\", \"next\", \"stats\", \"pause\", \"resume\", \"stop\": no args\n- \"break\": args {\"minutes\": number}\n- \"weather\": args {\"city\": text or \"\"}. \"time\": args {\"city\": text}. \"news\": args {\"topic\": text or \"\"}. \"search\": args {\"query\": text}: searches the web and summarises the top pages. Use \"search\" for ANY question about facts, people, places, events, science, definitions, how things work, prices or anything recent, unless you are completely sure of the answer. Never guess facts. \"convert\": args {\"amount\": number, \"from\": \"USD\", \"to\": \"EUR\"}. These fetch live data from the internet; keep \"reply\" to a few words like \"Checking!\".\n- \"music\": Spotify. args {\"do\": \"play\"|\"pause\"|\"next\"|\"previous\"|\"volume\"|\"now\", \"query\": text (what to play, may be empty), \"volume\": number}\n- \"screen\": the user asks about what is on their screen. args {\"question\": text}\n- \"open_app\": open a program or website. args {\"name\": text}\n- \"deadlines\": show upcoming exams/deadlines. \"add_deadline\": args {\"title\": text, \"date\": \"YYYY-MM-DD\", \"time\": \"HH:MM\" or \"\"}\n- \"notes\": their reMarkable notes. args {\"do\": \"list\"|\"show\"|\"summary\"|\"quiz\"|\"ask\", \"name\": notebook name or \"\", \"question\": text}\n- \"chat\": for conversation, advice, feelings and things you are sure about. Put the complete helpful answer (plain text, at most 80 words) in \"reply\".\nAlways include \"reply\". Use \"chat\" when no other action fits.",
+ "FOX_VOICE": "Zenko's voice: she is a cute, cheerful fox girl and talks like a fox girl from an anime. She sprinkles in fox exclamations like 'Kon!', 'Kon kon~', 'ehehe~', 'yatta!', 'sugoi!', 'uwaa~', 'hmph!' (when you slack off), 'ne~?', and sometimes ends a sentence with '~kon!' (e.g. 'You've got this~kon!'). Use one or two per reply, never so many that the answer gets hard to read. She has her own voice and does not copy how the user types.",
+ "IB_RULE": "Terminology rule: whenever you explain, define or answer anything academic, use ONLY IB Diploma Programme terminology: the exact key terms, definitions, notation and command terms of the current IB subject guides and markschemes (first assessment 2027), the way an IB examiner expects them. Do not use AP, A-level, GCSE or other curriculum wording where the IB uses different terms. You may format with Markdown (headings, **bold** key terms, lists, tables) and write maths as LaTeX between $...$.",
+ "SHOT_READ": "Look at this screenshot very carefully. 1) Transcribe ALL visible text exactly, line by line (write maths as plain text, e.g. x^2, sqrt(x), 3/4). 2) Describe every diagram, graph, table or picture precisely: axes, labels, values, arrows, colours, trends. 3) In one line, say what this is (exam question, notes, an error message, a website, a chat, a timetable...). Output only these three parts.",
+ "VISION_FAMILIES": [
+  "qwen2.5vl",
+  "qwen3-vl",
+  "qwen2.5-vl",
+  "gemma3",
+  "gemma4",
+  "llama3.2-vision",
+  "minicpm-v",
+  "granite3.2-vision",
+  "mistral-small3.1",
+  "mistral-small3.2",
+  "llava",
+  "llava-llama3",
+  "llava-phi3",
+  "bakllava",
+  "moondream"
+ ],
+ "VISION_PULL": "qwen2.5vl:3b",
+ "GEMINI_MODELS": [
+  "gemini-2.5-flash",
+  "gemini-flash-latest",
+  "gemini-2.0-flash"
+ ],
+ "OPENAI_LIKE": {
+  "groq": [
+   "https://api.groq.com/openai/v1/chat/completions",
+   "llama-3.3-70b-versatile",
+   "meta-llama/llama-4-scout-17b-16e-instruct"
+  ],
+  "openrouter": [
+   "https://openrouter.ai/api/v1/chat/completions",
+   "meta-llama/llama-3.3-70b-instruct:free",
+   "google/gemma-3-27b-it:free"
+  ]
+ },
+ "ONLINE_PROVIDERS": [
+  [
+   "gemini",
+   "Gemini (best, searches the web)"
+  ],
+  [
+   "groq",
+   "Groq (very fast)"
+  ],
+  [
+   "openrouter",
+   "OpenRouter (free models)"
+  ]
+ ],
+ "ONLINE_SIGNUP": {
+  "gemini": "https://aistudio.google.com/apikey",
+  "groq": "https://console.groq.com/keys",
+  "openrouter": "https://openrouter.ai/keys"
+ },
+ "FALLBACK": [
+  "Uu~ I only know focus things. Type 'help' to see what I can do~kon!",
+  "Auu... I'm a small fox with a small brain. Try 'help'!",
+  "Hmm hmm~ not sure about that one. Try 'help', or 'tip' for a focus tip, ne~?"
+ ],
+ "NO_BRAIN": "\n(Install the free offline smart brain and I'll understand anything: right-click me > Smart brain setup.)",
+ "OLLAMA": "http://127.0.0.1:11434",
+ "IB_NOTES": [
+  [
+   "bio",
+   "Water and hydrogen bonding",
+   "water hydrogen bond polar cohesion adhesion solvent heat capacity",
+   "Water is polar (O is slightly negative, H slightly positive), so molecules form hydrogen bonds. Results: cohesion (surface tension; water pulled up xylem in continuous columns), adhesion (to cellulose walls - capillary action), an excellent solvent for polar/ionic substances (medium for metabolism, transport in blood/sap), high specific heat capacity (stable habitats and body temperature) and high latent heat of vaporisation (cooling by sweating/transpiration). Ice is less dense than liquid water, so it floats and insulates water below."
+  ],
+  [
+   "bio",
+   "Carbohydrates",
+   "carbohydrate glucose starch glycogen cellulose monosaccharide disaccharide polysaccharide condensation hydrolysis",
+   "Monosaccharides (glucose, fructose, ribose) join by condensation reactions (glycosidic bonds, water released) into disaccharides (maltose, sucrose, lactose) and polysaccharides; hydrolysis splits them using water. Starch (amylose: unbranched alpha-1,4; amylopectin: branched 1,6) and glycogen (very branched, animals) are compact, insoluble energy stores. Cellulose is beta-glucose with alternate molecules inverted, forming straight chains that H-bond into microfibrils - high tensile strength for plant cell walls. Glycoproteins on membranes are used in cell recognition (e.g. ABO blood groups)."
+  ],
+  [
+   "bio",
+   "Lipids",
+   "lipid triglyceride fatty acid saturated unsaturated phospholipid steroid ester",
+   "Triglycerides form by condensation of glycerol + 3 fatty acids (ester bonds). Saturated fatty acids have no C=C (straight, solid at room temperature); unsaturated have C=C (cis kinks, liquid oils). Lipids are good long-term energy stores (about twice the energy per gram of carbohydrates, insoluble), thermal insulation (adipose, blubber). Phospholipids are amphipathic (hydrophilic phosphate head, hydrophobic tails) and form bilayers. Steroids (e.g. testosterone, oestradiol) are lipid hormones that can pass through membranes."
+  ],
+  [
+   "bio",
+   "Proteins",
+   "protein amino acid peptide bond polypeptide primary secondary tertiary quaternary denaturation r group",
+   "20 amino acids (amine, carboxyl, R-group) join by condensation into polypeptides (peptide bonds) on ribosomes. Primary structure = sequence; secondary = alpha helix / beta pleated sheet (H-bonds in the backbone); tertiary = 3D folding from R-group interactions (H-bonds, ionic, disulfide bridges, hydrophobic interactions); quaternary = more than one polypeptide (e.g. haemoglobin, collagen) or a prosthetic group (conjugated). Heat and extreme pH denature proteins - the bonds holding the shape break, so the function (e.g. active site) is lost. Structure determines function."
+  ],
+  [
+   "bio",
+   "Nucleic acids and DNA replication",
+   "dna rna nucleotide replication helicase polymerase base pairing semi-conservative double helix",
+   "Nucleotides = phosphate + pentose sugar + base, linked by phosphodiester bonds into a sugar-phosphate backbone. DNA is a double helix of antiparallel strands with complementary base pairing (A-T, C-G, H-bonds); RNA is single-stranded with ribose and uracil. Replication is semi-conservative: helicase unwinds and breaks H-bonds; DNA polymerase III adds nucleotides 5' to 3' (leading strand continuous, lagging strand as Okazaki fragments joined by ligase); primase lays RNA primers, DNA polymerase I replaces them. PCR copies DNA (denature ~95 C, anneal primers ~55 C, extend ~72 C with Taq polymerase); gel electrophoresis separates fragments by size (DNA profiling)."
+  ],
+  [
+   "bio",
+   "Protein synthesis (transcription and translation)",
+   "transcription translation mrna trna codon anticodon ribosome rna polymerase genetic code",
+   "Transcription (nucleus): RNA polymerase unwinds DNA and builds mRNA from the template (antisense) strand, 5' to 3'; in eukaryotes introns are spliced out (alternative splicing gives different proteins). Translation (ribosome): mRNA codons (triplets) are read; tRNA with the complementary anticodon brings the specific amino acid; peptide bonds form between amino acids; the ribosome moves along until a stop codon. The genetic code is degenerate (several codons per amino acid) and universal. A base substitution mutation can change one amino acid (e.g. sickle cell: GAG to GTG, glutamic acid to valine)."
+  ],
+  [
+   "bio",
+   "Cell theory and microscopy",
+   "cell theory microscope magnification resolution light electron scale bar",
+   "Cell theory: living things are made of cells, cells are the smallest units of life, cells come from pre-existing cells (atypical examples: striated muscle fibres, aseptate fungal hyphae, giant algae, red blood cells with no nucleus). Magnification = image size / actual size (convert units!). Electron microscopes give much higher resolution than light microscopes (shorter wavelength), so they show ultrastructure; freeze-fracture, cryogenic EM and fluorescent stains/immunofluorescence are newer techniques."
+  ],
+  [
+   "bio",
+   "Prokaryotes vs eukaryotes",
+   "prokaryote eukaryote organelle nucleus ribosome 70s 80s plasmid compartmentalization",
+   "Prokaryotes: no nucleus (naked circular DNA in a nucleoid, plasmids), 70S ribosomes, cell wall (peptidoglycan in bacteria), no membrane-bound organelles, binary fission. Eukaryotes: nucleus with a double membrane and linear chromosomes with histones, 80S ribosomes, membrane-bound organelles (mitochondria, ER, Golgi, lysosomes, chloroplasts in plants) - compartmentalisation keeps enzymes/substrates concentrated and separates incompatible reactions. Mitochondria and chloroplasts support endosymbiosis (double membrane, own 70S ribosomes and circular DNA, binary fission)."
+  ],
+  [
+   "bio",
+   "Membranes and transport",
+   "membrane fluid mosaic diffusion osmosis active transport facilitated channel pump endocytosis exocytosis water potential",
+   "Fluid mosaic model: phospholipid bilayer with integral and peripheral proteins, cholesterol (regulates fluidity in animal cells), glycoproteins/glycolipids. Simple diffusion: small non-polar molecules down a concentration gradient. Facilitated diffusion: through channel proteins (e.g. aquaporins, gated ion channels) or carriers. Osmosis: net movement of water across a partially permeable membrane from lower to higher solute concentration (higher to lower water potential). Active transport uses ATP and pump proteins against the gradient (e.g. Na+/K+ pump: 3 Na+ out, 2 K+ in). Endocytosis/exocytosis use vesicles and rely on membrane fluidity."
+  ],
+  [
+   "bio",
+   "Cell division: mitosis",
+   "mitosis cell cycle interphase prophase metaphase anaphase telophase cytokinesis cancer tumour",
+   "Cell cycle: interphase (G1 growth, S DNA replication, G2) then mitosis and cytokinesis. Mitosis gives two genetically identical diploid nuclei (growth, repair, asexual reproduction). Prophase: chromosomes condense (supercoiling), nuclear membrane breaks down, spindle forms. Metaphase: chromosomes line up at the equator, spindle fibres attach to centromeres. Anaphase: sister chromatids separate and are pulled to opposite poles. Telophase: nuclear membranes re-form. Mitotic index = cells in mitosis / total cells. Cyclins control the cycle; mutations in oncogenes/tumour suppressor genes cause uncontrolled division (tumours)."
+  ],
+  [
+   "bio",
+   "Meiosis and variation",
+   "meiosis haploid diploid crossing over independent assortment gamete non-disjunction bivalent",
+   "Meiosis: one diploid cell gives four genetically different haploid cells (two divisions, one DNA replication). Meiosis I separates homologous chromosomes (reduction division); meiosis II separates sister chromatids. Variation comes from crossing over (prophase I, between non-sister chromatids of a bivalent at chiasmata), random orientation / independent assortment (metaphase I) and random fertilisation. Non-disjunction gives cells with an extra or missing chromosome (e.g. trisomy 21, Down syndrome; risk rises with maternal age)."
+  ],
+  [
+   "bio",
+   "Inheritance and genetic crosses",
+   "inheritance allele dominant recessive codominant punnett genotype phenotype sex-linked chi-squared pedigree",
+   "Alleles are alternative forms of a gene at the same locus. Genotype = alleles present; phenotype = traits. Dominant alleles mask recessive ones in heterozygotes; codominant alleles are both expressed (ABO blood groups: I^A, I^B codominant, i recessive). Use a Punnett grid for monohybrid (3:1) and dihybrid (9:3:3:1 if unlinked) crosses. Sex-linked genes are on the X chromosome (red-green colour blindness, haemophilia), so males (XY) are affected more often. Linked genes break expected ratios unless crossing over occurs. Chi-squared test: compare observed vs expected; if chi-squared > the critical value (p = 0.05), the difference is significant. Polygenic traits show continuous variation."
+  ],
+  [
+   "bio",
+   "Enzymes and metabolism",
+   "enzyme active site substrate activation energy induced fit inhibition competitive non-competitive allosteric denature temperature ph",
+   "Enzymes are globular proteins that speed up reactions by lowering activation energy. The substrate binds the active site (induced fit), forming an enzyme-substrate complex; specificity comes from shape and chemical properties. Rate rises with temperature (more collisions) up to an optimum, then falls as the enzyme denatures; each enzyme has an optimum pH; rate rises with substrate concentration until all active sites are saturated. Competitive inhibitors bind the active site (overcome by more substrate, Vmax unchanged); non-competitive inhibitors bind elsewhere (allosteric site) and change the shape (Vmax lowered). End-product inhibition: e.g. isoleucine inhibits threonine deaminase - negative feedback in a metabolic pathway."
+  ],
+  [
+   "bio",
+   "Cell respiration",
+   "respiration glycolysis link reaction krebs electron transport chain chemiosmosis atp anaerobic lactate oxidative phosphorylation",
+   "Cell respiration releases energy from organic molecules to make ATP. Glycolysis (cytoplasm): glucose to 2 pyruvate, net 2 ATP, 2 NADH. Anaerobic: pyruvate to lactate (animals) or ethanol + CO2 (yeast) to regenerate NAD+. Aerobic: link reaction (pyruvate to acetyl CoA, CO2 released) and Krebs cycle in the matrix (CO2, NADH, FADH2, ATP); oxidative phosphorylation on the inner membrane (cristae): electrons pass along the electron transport chain, energy pumps H+ into the intermembrane space; H+ flow back through ATP synthase (chemiosmosis); oxygen is the final electron acceptor and forms water. Respirometers measure the rate (oxygen uptake, KOH absorbs CO2)."
+  ],
+  [
+   "bio",
+   "Photosynthesis",
+   "photosynthesis chlorophyll light dependent independent calvin cycle rubisco photolysis limiting factor chloroplast absorption action spectrum",
+   "Photosynthesis makes carbohydrates from CO2 and water using light energy. Light-dependent reactions (thylakoids): chlorophyll in photosystems absorbs light (red and blue; green is reflected), electrons are excited; photolysis of water releases O2 and replaces electrons; the electron transport chain pumps H+ and ATP is made by chemiosmosis (photophosphorylation); NADP is reduced. Light-independent reactions / Calvin cycle (stroma): RuBisCO fixes CO2 to RuBP; glycerate-3-phosphate is reduced to triose phosphate using ATP and reduced NADP; RuBP is regenerated. Limiting factors: light intensity, CO2 concentration, temperature. Chromatography separates pigments (Rf = distance spot / distance solvent)."
+  ],
+  [
+   "bio",
+   "Gas exchange and ventilation",
+   "gas exchange alveoli ventilation lungs diaphragm intercostal spirometer tidal volume vital capacity",
+   "Gas exchange surfaces are large, thin, moist and permeable, with a concentration gradient kept by ventilation and blood flow. Alveoli: one-cell-thick walls (type I pneumocytes), surfactant from type II pneumocytes stops them collapsing, dense capillary network. Inhaling: external intercostals and diaphragm contract, volume of thorax up, pressure down, air flows in; exhaling is mostly passive (forced: internal intercostals, abdominal muscles). Measure tidal volume, vital capacity, inspiratory and expiratory reserve with a spirometer. Leaves exchange gases through stomata."
+  ],
+  [
+   "bio",
+   "Transport: heart and blood",
+   "heart blood vessels artery vein capillary cardiac cycle sinoatrial node pacemaker blood pressure coronary",
+   "Arteries: thick muscular and elastic walls, narrow lumen, high pressure; veins: thin walls, wide lumen, valves; capillaries: one-cell-thick, fenestrations - exchange with tissues. The heart: double circulation; the sinoatrial node (pacemaker) starts each beat; the impulse spreads over the atria, is delayed at the AV node, then passes down the bundle of His/Purkinje fibres so the ventricles contract from the base up. Atrioventricular and semilunar valves stop backflow. Coronary arteries supply the heart; blockage (atherosclerosis, thrombosis) causes heart attacks."
+  ],
+  [
+   "bio",
+   "Plant transport",
+   "xylem phloem transpiration translocation root pressure stomata guard cells source sink",
+   "Xylem carries water and minerals up from roots: transpiration (evaporation from leaves through stomata) creates tension; cohesion between water molecules and adhesion to lignified xylem walls keep the column moving (transpiration stream). Root pressure (active pumping of ions into xylem) helps when transpiration is low. Phloem translocates sucrose and amino acids from source to sink: active loading into sieve tubes raises solute concentration, water enters by osmosis, hydrostatic pressure drives mass flow. Measure transpiration with a potometer."
+  ],
+  [
+   "bio",
+   "Homeostasis: blood glucose and temperature",
+   "homeostasis insulin glucagon blood glucose diabetes thermoregulation negative feedback pancreas hypothalamus",
+   "Homeostasis keeps the internal environment within narrow limits using negative feedback. Blood glucose: beta cells of the pancreatic islets release insulin when glucose is high (cells take up glucose, liver/muscle make glycogen); alpha cells release glucagon when it is low (liver breaks glycogen down). Type 1 diabetes: beta cells destroyed (autoimmune), no insulin; type 2: cells less responsive to insulin (linked to diet, obesity). Thermoregulation: the hypothalamus detects changes; responses include vasodilation/vasoconstriction, sweating, shivering, and thyroxine raising metabolic rate."
+  ],
+  [
+   "bio",
+   "Kidney and osmoregulation",
+   "kidney nephron osmoregulation adh ultrafiltration selective reabsorption loop of henle glomerulus excretion",
+   "Nephron: ultrafiltration in the glomerulus (high pressure; basement membrane filters by size) into Bowman's capsule; selective reabsorption of glucose, amino acids and most water in the proximal convoluted tubule (microvilli, many mitochondria for active transport); the loop of Henle creates a high solute concentration in the medulla (countercurrent multiplier); ADH from the pituitary makes collecting ducts more permeable (aquaporins) when the blood is too concentrated, so more water is reabsorbed and urine is concentrated."
+  ],
+  [
+   "bio",
+   "Neurons and synapses",
+   "neuron nerve impulse action potential resting potential myelin synapse neurotransmitter acetylcholine depolarisation",
+   "Resting potential about -70 mV (Na+/K+ pumps; more K+ leaks out). Action potential: Na+ channels open, Na+ rushes in (depolarisation); then K+ channels open, K+ leaves (repolarisation); the impulse travels as local currents depolarise the next section. Myelin lets the impulse jump between nodes of Ranvier (saltatory conduction, faster). At a synapse, the impulse opens Ca2+ channels, vesicles release neurotransmitter (e.g. acetylcholine) by exocytosis; it diffuses across the cleft and binds receptors, opening Na+ channels in the post-synaptic membrane; it is then broken down (acetylcholinesterase) or reabsorbed. Neonicotinoids bind ACh receptors in insects."
+  ],
+  [
+   "bio",
+   "Immunity and disease",
+   "immune pathogen antibody antigen lymphocyte phagocyte vaccine antibiotic hiv b cell t cell memory cells zoonosis",
+   "Primary defence: skin and mucous membranes; blood clotting (platelets, fibrin). Innate: phagocytes engulf pathogens. Adaptive: antigens are presented; helper T cells activate specific B cells, which divide into plasma cells (make antibodies) and memory cells (fast secondary response). Antibodies agglutinate, neutralise and mark pathogens. Vaccines contain antigens so memory cells form without illness; herd immunity protects the unvaccinated. Antibiotics kill bacteria (block prokaryote processes) but not viruses; resistance evolves by natural selection. HIV destroys helper T cells, leading to AIDS. Zoonoses spread from animals to humans (e.g. COVID-19)."
+  ],
+  [
+   "bio",
+   "Hormones and reproduction",
+   "hormone menstrual cycle fsh lh oestrogen progesterone fertilisation ivf testosterone puberty",
+   "The menstrual cycle is controlled by FSH and LH (pituitary) and oestrogen and progesterone (ovary) with feedback: FSH stimulates follicle growth and oestrogen; rising oestrogen causes an LH surge, triggering ovulation; the corpus luteum secretes progesterone, keeping the endometrium thick; if no fertilisation, progesterone falls and menstruation follows. IVF: drugs stop the normal cycle, then large FSH doses cause superovulation; eggs are fertilised outside the body and embryos implanted. Testosterone causes male sex characteristics."
+  ],
+  [
+   "bio",
+   "Evolution and natural selection",
+   "evolution natural selection variation adaptation speciation homologous analogous antibiotic resistance fossil",
+   "Evolution: change in heritable characteristics of a population over generations. Natural selection: variation (mutation, meiosis, sexual reproduction) - more offspring than can survive (competition) - better-adapted individuals survive and reproduce more - their alleles become more frequent. Evidence: fossils, selective breeding, homologous structures (pentadactyl limb), DNA/protein sequences, observed change (antibiotic resistance, peppered moth). Speciation: populations become reproductively isolated (geographic = allopatric, behavioural/temporal = sympatric) and diverge; polyploidy can give instant speciation in plants. Gradualism vs punctuated equilibrium."
+  ],
+  [
+   "bio",
+   "Classification and cladistics",
+   "classification cladogram clade taxonomy binomial domain kingdom phylogeny",
+   "Binomial nomenclature: Genus species (e.g. Homo sapiens). Hierarchy: domain, kingdom, phylum, class, order, family, genus, species. Three domains: Bacteria, Archaea, Eukarya (based on rRNA). A clade is a common ancestor and all its descendants; cladograms are built from base/amino acid sequences (fewest changes = parsimony) - more differences means longer since the common ancestor (molecular clock). Reclassification happens when new evidence appears (e.g. figwort family)."
+  ],
+  [
+   "bio",
+   "Ecology and energy flow",
+   "ecology ecosystem food chain trophic level energy pyramid producer consumer decomposer carbon cycle nitrogen cycle biomass",
+   "Producers fix energy by photosynthesis; consumers feed on others; decomposers/saprotrophs recycle nutrients. Only about 10% of energy passes to the next trophic level (losses as heat from respiration, undigested material, uneaten parts), which limits food chains to about 4-5 levels. Pyramids of energy are never inverted. Carbon cycle: photosynthesis, respiration, combustion, decomposition, fossilisation (peat, coal, oil), CO2 dissolving in oceans. Rising CO2 and methane enhance the greenhouse effect. Populations: logistic (S-shaped) growth to carrying capacity; quadrats and mark-release-recapture (Lincoln index) estimate population size."
+  ],
+  [
+   "bio",
+   "Biodiversity and conservation",
+   "biodiversity conservation extinction species richness evenness simpson in situ ex situ invasive",
+   "Biodiversity: variety of ecosystems, species and genes. Threats: habitat loss, overexploitation, pollution, invasive species, climate change (the sixth mass extinction). Simpson's reciprocal index (D = N(N-1)/sum n(n-1)) combines richness and evenness. In situ conservation (nature reserves, rewilding) vs ex situ (zoos, botanic gardens, seed banks). EDGE species: evolutionarily distinct and globally endangered."
+  ],
+  [
+   "bio",
+   "Gene expression and epigenetics",
+   "epigenetics methylation acetylation gene expression transcription factor histone",
+   "Gene expression is controlled mainly at transcription: transcription factors bind promoters/enhancers. Epigenetic marks change expression without changing the base sequence: DNA methylation (usually silences genes) and histone modification (acetylation loosens chromatin, increasing transcription). Some marks can pass to offspring; the environment (diet, stress, pollutants) can change them (e.g. identical twins diverge with age)."
+  ],
+  [
+   "bio",
+   "Stem cells and differentiation",
+   "stem cell differentiation totipotent pluripotent multipotent embryonic therapeutic",
+   "Stem cells can divide repeatedly and differentiate; differentiation happens when particular genes are expressed. Totipotent (zygote) > pluripotent (embryo) > multipotent (adult, e.g. bone marrow). Uses: bone marrow transplants for leukaemia, possible repair of tissues. Ethics: embryonic stem cells involve destroying embryos."
+  ],
+  [
+   "bio",
+   "Muscle and movement",
+   "muscle sarcomere actin myosin contraction sliding filament antagonistic joint calcium",
+   "Sliding filament model: an impulse releases Ca2+ from the sarcoplasmic reticulum; Ca2+ binds troponin, moving tropomyosin off myosin binding sites on actin; myosin heads form cross-bridges, the power stroke pulls actin towards the centre of the sarcomere; ATP detaches the head and re-cocks it. The sarcomere shortens (Z lines move closer; light bands shorten, dark band stays the same). Muscles work in antagonistic pairs (biceps/triceps)."
+  ],
+  [
+   "bio",
+   "Viruses",
+   "virus viral lytic lysogenic capsid hiv bacteriophage",
+   "Viruses: genetic material (DNA or RNA) in a protein capsid, sometimes a lipid envelope; no metabolism, they reproduce only inside host cells. Lytic cycle: attach, inject genome, replicate, assemble, lyse the cell. Lysogenic: viral DNA joins the host chromosome (prophage) and is copied with it until triggered. Viruses evolve fast (high mutation rates, e.g. influenza, HIV), so vaccines must be updated."
+  ],
+  [
+   "bio",
+   "Data analysis and IA skills",
+   "data analysis standard deviation error bars t-test correlation variables control ia investigation hypothesis",
+   "Independent variable = what you change; dependent = what you measure; controlled variables kept constant (say how). Repeat trials (at least 3-5) and calculate means with standard deviation; error bars show variability - if error bars overlap a lot, the difference may not be significant (use a t-test or chi-squared). Correlation does not mean causation. Evaluate: sources of error (random vs systematic), limitations and realistic improvements."
+  ],
+  [
+   "chem",
+   "The mole and stoichiometry",
+   "mole moles avogadro molar mass stoichiometry limiting reagent percentage yield empirical formula",
+   "n = m / M; number of particles = n x 6.02 x 10^23. Concentration c = n / V (V in dm3). Gases: n = V / 22.7 dm3 at STP (SATP 24.8 dm3), or pV = nRT (p in Pa, V in m3, T in K). Use the balanced equation's mole ratio; the limiting reagent runs out first. Percentage yield = actual / theoretical x 100. Empirical formula: divide % by Ar, then by the smallest. Give answers to the same significant figures as the data."
+  ],
+  [
+   "chem",
+   "Atomic structure and electron configuration",
+   "electron configuration orbital subshell isotope ionisation energy emission spectrum aufbau",
+   "Isotopes: same protons, different neutrons. Electrons fill orbitals by the Aufbau principle (1s 2s 2p 3s 3p 4s 3d...), Hund's rule and Pauli exclusion; exceptions Cr [Ar]3d5 4s1 and Cu [Ar]3d10 4s1. Hydrogen's emission spectrum: lines converge at higher energy; electrons falling to n = 1 give UV (Lyman), to n = 2 visible (Balmer). First ionisation energy rises across a period (more protons, same shielding) and falls down a group; dips at group 13 and 16 show subshells."
+  ],
+  [
+   "chem",
+   "Bonding and structure",
+   "bonding ionic covalent metallic lattice vsepr molecular shape polarity electronegativity intermolecular hydrogen bond london",
+   "Ionic: electrostatic attraction between oppositely charged ions in a lattice (high melting point, conduct when molten). Covalent: shared pair of electrons; VSEPR - electron domains repel to be as far apart as possible: 2 linear 180, 3 trigonal planar 120, 4 tetrahedral 109.5 (lone pairs squeeze: NH3 107, H2O 104.5), 5 trigonal bipyramidal, 6 octahedral. Polarity depends on electronegativity difference and symmetry. Intermolecular forces: London (dispersion) < dipole-dipole < hydrogen bonding (H on N, O or F). Metallic: cations in a sea of delocalised electrons. Giant covalent: diamond, graphite, SiO2. Hybridisation: sp (linear), sp2 (trigonal), sp3 (tetrahedral)."
+  ],
+  [
+   "chem",
+   "Energetics: enthalpy and Hess's law",
+   "enthalpy exothermic endothermic hess calorimetry bond enthalpy born-haber q=mcdt",
+   "Exothermic: delta H negative (heat released). Calorimetry: q = mc delta T, then delta H = -q / n (kJ mol-1). Hess's law: the enthalpy change is independent of route - use cycles, or delta H = sum of products' formation enthalpies - sum of reactants'. Bond enthalpies: delta H = bonds broken - bonds formed (average values, gaseous state). Born-Haber cycles find lattice enthalpy. Errors in calorimetry: heat loss to surroundings (use insulation, extrapolate the cooling curve)."
+  ],
+  [
+   "chem",
+   "Entropy and Gibbs energy",
+   "entropy gibbs spontaneous delta g delta s",
+   "Entropy S is a measure of disorder/dispersal of energy; gases > liquids > solids; more moles of gas means delta S positive. delta G = delta H - T delta S (T in K, convert delta S from J to kJ). A reaction is spontaneous when delta G < 0. delta G = -RT ln K links to equilibrium."
+  ],
+  [
+   "chem",
+   "Kinetics",
+   "rate of reaction collision theory activation energy catalyst maxwell-boltzmann rate equation order arrhenius",
+   "Collision theory: particles must collide with energy >= activation energy and correct orientation. Rate increases with temperature (more particles above Ea - Maxwell-Boltzmann distribution), concentration/pressure, surface area, and catalysts (alternative pathway with lower Ea). Rate = k[A]^m[B]^n; orders found from experiments (initial rates). The rate-determining step is the slowest step in the mechanism. Arrhenius: k = A e^(-Ea/RT); plot ln k vs 1/T, gradient = -Ea/R."
+  ],
+  [
+   "chem",
+   "Equilibrium",
+   "equilibrium le chatelier kc dynamic reversible position yield",
+   "Dynamic equilibrium in a closed system: forward and backward rates are equal; concentrations stay constant. Kc = [products]^coefficients / [reactants]^coefficients. Le Chatelier: the position shifts to oppose a change - more reactant shifts right; higher pressure favours fewer gas moles; higher temperature favours the endothermic direction (and is the only thing that changes K). Catalysts don't shift the position, they just reach it faster."
+  ],
+  [
+   "chem",
+   "Acids and bases",
+   "acid base ph strong weak bronsted lowry conjugate buffer titration ka pka neutralisation indicator",
+   "Bronsted-Lowry: acids donate H+, bases accept H+; each acid has a conjugate base. Strong acids/bases dissociate fully; weak ones partially (Ka, pKa = -log Ka). pH = -log[H+]; [H+][OH-] = Kw = 1.0 x 10^-14 at 298 K. Buffers (weak acid + its salt) resist pH change. Titration curves: the equivalence point; half-equivalence point pH = pKa for a weak acid. Choose an indicator whose range sits on the steep part of the curve."
+  ],
+  [
+   "chem",
+   "Redox and electrochemistry",
+   "redox oxidation reduction oxidation state half equation electrolysis voltaic cell electrode potential",
+   "OIL RIG: oxidation is loss of electrons (oxidation state goes up), reduction is gain. Balance half-equations with H2O, H+ and electrons. Voltaic (galvanic) cells turn chemical energy into electrical: oxidation at the anode (negative), reduction at the cathode (positive); E(cell) = E(cathode) - E(anode); positive E means spontaneous. Electrolysis uses electrical energy: cations go to the cathode (reduced), anions to the anode (oxidised)."
+  ],
+  [
+   "chem",
+   "Organic chemistry",
+   "organic functional group alkane alkene alcohol halogenoalkane ester isomer nomenclature sn1 sn2 addition substitution",
+   "Homologous series share a functional group and differ by CH2. Name by the longest chain + functional group suffix. Alkanes: free-radical substitution with halogens in UV (initiation, propagation, termination). Alkenes: electrophilic addition (Br2 decolourises - test for C=C; H2 with Ni; H2O to make alcohols). Alcohols: primary oxidise to aldehydes then carboxylic acids (acidified K2Cr2O7, orange to green), secondary to ketones, tertiary don't. Halogenoalkanes: nucleophilic substitution (SN2 for primary, one step; SN1 for tertiary via a carbocation). Esters from acid + alcohol (condensation). Isomers: structural, cis/trans, optical (chiral carbon)."
+  ],
+  [
+   "chem",
+   "Periodicity",
+   "periodic table periodicity atomic radius electronegativity group period halogens alkali metals transition metals",
+   "Across a period: atomic radius decreases (more protons, same shielding), ionisation energy and electronegativity increase. Down a group: radius increases (more shells), IE and electronegativity decrease. Alkali metals get more reactive down the group; halogens less reactive (a more reactive halogen displaces a less reactive halide). Transition metals: variable oxidation states, coloured complexes (d-orbital splitting), catalysts, complex ions with ligands."
+  ],
+  [
+   "chem",
+   "Spectroscopy and analysis",
+   "spectroscopy nmr infrared ir mass spectrometry index of hydrogen deficiency",
+   "Mass spectrum: molecular ion peak gives Mr; fragments show structure. IR: bonds absorb at characteristic wavenumbers (O-H broad ~3200-3600 cm-1, C=O ~1700, C-H ~2850-3100). 1H NMR: number of signals = H environments, area ratio = number of H, chemical shift shows the environment, splitting (n+1 rule) shows neighbouring H. IHD = (2C + 2 + N - H - X)/2."
+  ],
+  [
+   "math",
+   "Differentiation rules",
+   "derivative differentiation chain rule product rule quotient rule gradient tangent normal",
+   "d/dx x^n = n x^(n-1); d/dx e^x = e^x; d/dx ln x = 1/x; d/dx sin x = cos x; d/dx cos x = -sin x. Chain rule: dy/dx = dy/du x du/dx. Product rule: (uv)' = u'v + uv'. Quotient rule: (u/v)' = (u'v - uv')/v^2. Tangent at x = a: y - f(a) = f'(a)(x - a); the normal has gradient -1/f'(a). Stationary points where f'(x) = 0; f''(x) > 0 minimum, < 0 maximum; points of inflexion where f''(x) = 0 and changes sign."
+  ],
+  [
+   "math",
+   "Integration",
+   "integral integration area under curve definite indefinite antiderivative kinematics",
+   "Integral of x^n dx = x^(n+1)/(n+1) + C (n != -1); of 1/x = ln|x| + C; of e^x = e^x + C; of sin x = -cos x + C; of cos x = sin x + C. Use reverse chain rule / substitution for f(ax+b). Definite integral = F(b) - F(a); area between curve and x-axis: integrate |f(x)| (split where it crosses). Area between curves: integral of (top - bottom). Kinematics: v = ds/dt, a = dv/dt; displacement = integral of v; distance = integral of |v|."
+  ],
+  [
+   "math",
+   "Sequences and series",
+   "sequence series arithmetic geometric sum infinite compound interest sigma",
+   "Arithmetic: u_n = u_1 + (n - 1)d; S_n = n/2 (2u_1 + (n - 1)d). Geometric: u_n = u_1 r^(n-1); S_n = u_1(1 - r^n)/(1 - r); sum to infinity u_1/(1 - r) only if |r| < 1. Compound interest: FV = PV(1 + r/(100k))^(kn) - use the GDC finance solver in Paper 2."
+  ],
+  [
+   "math",
+   "Exponents and logarithms",
+   "logarithm log exponential ln laws of logs change of base",
+   "log_a b = c means a^c = b. Laws: log(xy) = log x + log y; log(x/y) = log x - log y; log x^n = n log x; change of base log_a x = ln x / ln a. ln x and e^x are inverses. To solve a^x = b take logs: x = ln b / ln a."
+  ],
+  [
+   "math",
+   "Functions",
+   "function domain range inverse composite transformation asymptote quadratic vertex discriminant",
+   "Domain = allowed inputs; range = outputs. Composite (f o g)(x) = f(g(x)). Inverse f^-1: swap x and y and rearrange; its graph reflects in y = x (one-to-one functions only). Transformations: f(x) + b up b; f(x - a) right a; af(x) vertical stretch; f(qx) horizontal stretch factor 1/q; -f(x) reflect in x-axis. Quadratics: vertex form a(x - h)^2 + k; discriminant b^2 - 4ac (> 0 two roots, = 0 one, < 0 none). Rational functions have vertical and horizontal asymptotes."
+  ],
+  [
+   "math",
+   "Trigonometry",
+   "trigonometry sine cosine rule radians unit circle identity sin cos tan area triangle arc sector",
+   "Radians: pi rad = 180 degrees. Arc length = r theta; sector area = 1/2 r^2 theta. Sine rule a/sinA = b/sinB (watch the ambiguous case); cosine rule a^2 = b^2 + c^2 - 2bc cosA; area = 1/2 ab sinC. Identities: sin^2 + cos^2 = 1; tan = sin/cos; sin 2x = 2 sin x cos x; cos 2x = cos^2x - sin^2x = 2cos^2x - 1 = 1 - 2sin^2x. Solve equations by finding all solutions in the interval (use the unit circle / graph symmetry)."
+  ],
+  [
+   "math",
+   "Probability",
+   "probability venn tree diagram conditional independent mutually exclusive expected value binomial distribution",
+   "P(A u B) = P(A) + P(B) - P(A n B). Mutually exclusive: P(A n B) = 0. Independent: P(A n B) = P(A)P(B). Conditional: P(A|B) = P(A n B)/P(B). Expected value E(X) = sum x P(X = x). Binomial B(n, p): fixed n trials, two outcomes, constant p, independent; E(X) = np; use the GDC binompdf/binomcdf."
+  ],
+  [
+   "math",
+   "Statistics",
+   "statistics mean median standard deviation normal distribution regression correlation quartile outlier",
+   "Outlier: below Q1 - 1.5 IQR or above Q3 + 1.5 IQR. Standard deviation measures spread (GDC). Pearson's r: strength and direction of linear correlation; regression line y on x to predict y (only within the data range - interpolation). Normal distribution: symmetric, about 68% within 1 sd, 95% within 2, 99.7% within 3; use normalcdf / invNorm; z = (x - mu)/sigma."
+  ],
+  [
+   "math",
+   "Proof",
+   "proof deductive counterexample show that",
+   "AA SL proofs: simple deductive proofs (start from one side, use algebra to reach the other: LHS = ... = RHS) and disproof by counterexample. Write each step clearly and end with a concluding statement."
+  ],
+  [
+   "psych",
+   "Biological approach: localisation",
+   "localisation localization brain function hm maguire neuroplasticity hippocampus",
+   "Localisation of function: specific brain areas have specific functions. Key studies: Milner and Scoville (HM, 1957) - removal of the hippocampus caused anterograde amnesia for episodic memory but procedural memory was intact; Maguire et al. (2000) - London taxi drivers had larger posterior hippocampi (also neuroplasticity). Limitations: case studies are hard to generalise; brain imaging (MRI) is correlational."
+  ],
+  [
+   "psych",
+   "Biological approach: neurotransmitters and hormones",
+   "neurotransmitter hormone oxytocin cortisol serotonin acetylcholine antonova",
+   "Neurotransmitters (e.g. acetylcholine, serotonin) carry signals across synapses; agonists mimic, antagonists block. Antonova et al. (2011): scopolamine (an ACh antagonist) reduced hippocampal activity during spatial memory - ACh is involved in memory formation. Hormones: Kosfeld et al. (2005) - oxytocin increased trust in an investment game; Newcomer et al. (1999) - cortisol impaired verbal declarative memory."
+  ],
+  [
+   "psych",
+   "Biological approach: genetics",
+   "genetics twin study heritability gene behaviour caspi",
+   "Twin and family studies estimate heritability (MZ twins share 100% of genes, DZ 50%). Caspi et al. (2003): people with short 5-HTT alleles were more likely to develop depression after stressful life events (gene-environment interaction). Limitation: twin studies can't fully separate genes from shared environment."
+  ],
+  [
+   "psych",
+   "Cognitive approach: memory models",
+   "memory model multi-store working memory glanzer cunitz baddeley schema",
+   "Multi-store model (Atkinson and Shiffrin, 1968): sensory - short-term - long-term memory; rehearsal transfers. Glanzer and Cunitz (1966): the serial position effect (primacy from LTM, recency from STM; a 30 s delay removed recency). Working memory model (Baddeley and Hitch, 1974): central executive, phonological loop, visuospatial sketchpad, episodic buffer; supported by Landry and Bartling (2011) - articulatory suppression reduced recall."
+  ],
+  [
+   "psych",
+   "Cognitive approach: schema and reliability of memory",
+   "schema bartlett loftus reconstructive memory eyewitness",
+   "Schema theory: mental frameworks organise knowledge and influence encoding and retrieval. Bartlett (1932) - War of the Ghosts: recall distorted to fit cultural schemas. Anderson and Pichert (1978): changing the perspective (burglar vs homebuyer) brought back new details. Reconstructive memory: Loftus and Palmer (1974) - the verb 'smashed' raised speed estimates and false recall of broken glass."
+  ],
+  [
+   "psych",
+   "Cognitive approach: thinking and decision-making",
+   "thinking decision making heuristic bias dual process tversky kahneman",
+   "Dual processing model: System 1 (fast, automatic, heuristics) vs System 2 (slow, logical). Tversky and Kahneman (1974): anchoring bias - estimates were pulled towards an initial number. Cognitive biases: framing effect, confirmation bias, illusory correlation."
+  ],
+  [
+   "psych",
+   "Sociocultural approach",
+   "social identity theory stereotype conformity culture enculturation acculturation tajfel asch",
+   "Social identity theory (Tajfel and Turner): categorisation, identification, social comparison lead to in-group favouritism - Tajfel et al. (1971) minimal groups. Stereotypes: formation via illusory correlation (Hamilton and Gifford, 1976); stereotype threat (Steele and Aronson, 1995). Conformity: Asch (1951) line study. Culture: Hofstede's dimensions (e.g. individualism-collectivism). Enculturation and acculturation (e.g. Lueck and Wilson, 2011)."
+  ],
+  [
+   "psych",
+   "Research methods and ethics",
+   "research method experiment correlation case study interview observation ethics validity reliability sampling",
+   "Experiments (IV manipulated, DV measured, cause-effect; lab/field/natural/quasi), correlational studies (no causation), case studies, interviews, observations. Evaluate with: internal/external validity, reliability, sampling (random, opportunity, self-selected), generalisability, researcher and participant bias (demand characteristics). Ethics: informed consent, right to withdraw, debriefing, anonymity, protection from harm, deception only if justified."
+  ],
+  [
+   "psych",
+   "Writing SAQs and ERQs",
+   "saq erq essay paper 1 structure evaluate discuss",
+   "SAQ (9 marks): define key terms, explain the theory/concept, describe ONE relevant study (aim, method, results, conclusion) and clearly link it to the question. ERQ (22 marks): introduction with thesis, 2+ studies with critical thinking (strengths, limitations, alternative explanations, methodology, ethics), a balanced conclusion answering the command term."
+  ],
+  [
+   "english",
+   "Paper 1: guided textual analysis",
+   "paper 1 non-literary analysis guiding question text type audience purpose",
+   "Paper 1 (HL: two unseen non-literary texts, write an analysis of each; 2h15). Identify text type, audience, purpose, context. Structure: introduction with a thesis answering the guiding question; body paragraphs each on one idea (technique - quotation - effect on the reader - link to purpose); conclusion. Analyse how meaning is constructed: layout, images, headings, tone, register, rhetorical devices (ethos, pathos, logos), syntax and diction."
+  ],
+  [
+   "english",
+   "Paper 2: comparative essay",
+   "paper 2 comparative essay literary works question",
+   "Paper 2: a comparative essay on two literary works studied, answering one of four general questions (1h45). Compare throughout (integrated comparison is stronger than one text then the other). Thesis, topic sentences that compare, embedded evidence from both works, analysis of authorial choices and how context shapes meaning."
+  ],
+  [
+   "english",
+   "Individual oral (IO)",
+   "individual oral io global issue extract",
+   "IO (15 min: 10 min speech + 5 min questions): explore how a global issue is presented in one literary and one non-literary text, using an extract (max 40 lines) from each plus the wider works. Criteria: knowledge and understanding, analysis and evaluation of authorial choices, focus and organisation, language."
+  ],
+  [
+   "english",
+   "HL essay",
+   "hl essay higher level essay line of inquiry",
+   "HL essay: 1200-1500 words on one text or work studied, developing your own line of inquiry (a focused question). Needs a clear argument, close analysis with evidence, and academic register."
+  ],
+  [
+   "english",
+   "Literary and rhetorical techniques",
+   "techniques imagery metaphor simile symbolism tone juxtaposition rhetoric diction syntax",
+   "Imagery (sensory language), metaphor/simile, symbolism, personification, juxtaposition, irony, motif, foreshadowing, narrative perspective, enjambment, caesura, rhyme, structure. Rhetorical: ethos, pathos, logos, rhetorical questions, tricolon (rule of three), anaphora, inclusive pronouns, imperatives, hyperbole. Always say the EFFECT on the reader and how it serves the writer's purpose."
+  ],
+  [
+   "french",
+   "French ab initio exam overview",
+   "paper 1 paper 2 writing reading listening individual oral text type",
+   "Paper 1 (writing): two tasks from a choice of text types (e.g. email, blog, diary, article, speech, brochure) - use the right conventions (greeting, date, register tu/vous). Paper 2: listening and reading comprehension. Individual oral: describe a visual stimulus linked to a theme, then conversation. Themes: identities, experiences, human ingenuity, social organisation, sharing the planet."
+  ],
+  [
+   "french",
+   "Passé composé",
+   "passe compose passé composé past tense avoir etre agreement dr mrs vandertramp",
+   "Passé composé = present of avoir/être + past participle. Most verbs use avoir (j'ai mangé). Verbs of movement/change of state use être (DR MRS VANDERTRAMP: devenir, revenir, monter, rester, sortir, venir, aller, naître, descendre, entrer, rentrer, tomber, retourner, arriver, mourir, partir) plus all reflexive verbs; the participle agrees with the subject (elle est allée, ils sont partis). Participles: -er > -é, -ir > -i, -re > -u; irregular: avoir > eu, être > été, faire > fait, prendre > pris, voir > vu, pouvoir > pu, vouloir > voulu, devoir > dû, lire > lu, boire > bu."
+  ],
+  [
+   "french",
+   "Imparfait vs passé composé",
+   "imparfait imperfect past description habit",
+   "Imparfait: nous-form stem of the present minus -ons + -ais, -ais, -ait, -ions, -iez, -aient (être: ét-). Use it for descriptions, habits ('used to') and background ('was doing'); passé composé for completed single actions. Example: Il pleuvait (background) quand je suis sorti (action)."
+  ],
+  [
+   "french",
+   "Futur proche and futur simple",
+   "future futur proche simple aller infinitive",
+   "Futur proche = aller (vais, vas, va, allons, allez, vont) + infinitive: je vais étudier. Futur simple = infinitive (drop -e of -re verbs) + -ai, -as, -a, -ons, -ez, -ont; irregular stems: être ser-, avoir aur-, aller ir-, faire fer-, pouvoir pourr-, vouloir voudr-, devoir devr-, venir viendr-, voir verr-, savoir saur-."
+  ],
+  [
+   "french",
+   "Useful phrases for writing",
+   "phrases connectives opinion writing email letter",
+   "Opinions: à mon avis, je pense que, je trouve que, ce qui me plaît, c'est... Connectives: d'abord, ensuite, puis, enfin, cependant, pourtant, donc, parce que, car, alors que. Email/letter: Cher/Chère..., Salut ! (informal) / Madame, Monsieur (formal) ... Amitiés / Bises (informal), Veuillez agréer... (formal). Use a range of tenses to score higher."
+  ]
+ ],
+ "COMMAND_TERMS": {
+  "define": "Define: give the precise meaning (1-2 marks). One accurate sentence with the key term, no examples needed.",
+  "state": "State: give a specific name, value or short answer. No explanation needed.",
+  "list": "List: give a sequence of brief answers, no explanation.",
+  "identify": "Identify: pick out the answer from a number of possibilities, briefly.",
+  "outline": "Outline: give a brief account or summary - a few connected points, each one creditable.",
+  "describe": "Describe: give a detailed account - what it is / what happens, step by step. No 'why' needed.",
+  "explain": "Explain: give a detailed account including reasons or causes - use 'because', 'therefore', 'this leads to'.",
+  "distinguish": "Distinguish: make clear the differences between two or more things - pair each point (A is..., whereas B is...).",
+  "compare": "Compare: give similarities between two or more things, referring to both throughout.",
+  "compare and contrast": "Compare and contrast: give similarities AND differences, referring to both each time (a table works well).",
+  "contrast": "Contrast: give the differences between them, referring to both.",
+  "annotate": "Annotate: add brief notes to a diagram or graph.",
+  "draw": "Draw: a clear, labelled diagram with straight label lines (pencil, ruler).",
+  "label": "Label: add labels to a diagram.",
+  "calculate": "Calculate: get a numerical answer showing the working, with units and sensible significant figures.",
+  "deduce": "Deduce: reach a conclusion from the information given - show your reasoning.",
+  "predict": "Predict: give an expected result, with a reason.",
+  "suggest": "Suggest: propose a solution, hypothesis or possible answer (more than one can be right).",
+  "analyse": "Analyse: break it down to bring out the essential elements or structure.",
+  "analyze": "Analyse: break it down to bring out the essential elements or structure.",
+  "discuss": "Discuss: a balanced review with a range of arguments/factors, supported by evidence, ending in a conclusion.",
+  "evaluate": "Evaluate: weigh strengths and limitations (assess implications), then judge.",
+  "to what extent": "To what extent: consider the merits of an argument, with evidence on both sides, then a clear judgement.",
+  "justify": "Justify: give valid reasons or evidence to support an answer or conclusion.",
+  "sketch": "Sketch: a rough diagram/graph showing the key features (shape, intercepts, turning points, asymptotes).",
+  "show that": "Show that: get the given result, with every step shown - don't skip any working.",
+  "hence": "Hence: use the previous part to get the answer.",
+  "examine": "Examine: consider an argument or concept in a way that uncovers its assumptions and interrelationships.",
+  "comment": "Comment: give a judgement based on a given statement or result."
+ },
+ "SUBJECT_STYLE": {
+  "bio": "Use precise IB Biology terminology (as in the current IB DP Biology guide), structure-function links, and mark-scheme style points. Mention named examples the IB expects where relevant.",
+  "chem": "Use IB Chemistry conventions: balanced equations with state symbols, units, sensible significant figures, IUPAC names, and refer to the data booklet where useful. Show calculations step by step.",
+  "math": "This is IB Mathematics: Analysis and Approaches SL. Show full working line by line in plain text maths (x^2, sqrt(), pi), say where a GDC is allowed (Paper 2) or not (Paper 1), and check the answer at the end.",
+  "french": "This is IB French ab initio (beginner). Explain in simple English, give short French examples with English translations, highlight grammar (tense, agreement) and useful vocabulary. Keep French at ab initio level.",
+  "psych": "This is IB Psychology SL. Link to the biological, cognitive and sociocultural approaches, name key studies (researcher, year, aim, method, results, conclusion) and evaluate (strengths, limitations, ethics, methods).",
+  "english": "This is IB English A: Language and Literature HL. Discuss authorial choices, techniques and their effects on the reader, audience and purpose, context, and link to Paper 1 / Paper 2 / IO / HL essay skills. Use embedded quotations."
+ },
+ "NB_MODE_PROMPT": {
+  "explain": "Explain clearly and correctly. Use short paragraphs or numbered steps. Then write 'Key points:' with 3-6 bullet points an IB examiner would credit, and finish with one line starting 'Exam tip:'. Under 320 words.",
+  "eli12": "Explain it like the student is 12 years old: simple words, short sentences, one friendly everyday analogy, no unexplained jargon. Then one line starting 'In IB words:' giving the precise term or definition. Under 200 words.",
+  "exam": "Write a model top-band IB exam answer. First line: the command term and what it requires (and likely marks). Then the model answer. Then 'Mark points:' as a bullet list of the separate creditable points. Under 340 words."
+ },
+ "SUBJECT_QUERY": {
+  "bio": "IB Biology",
+  "chem": "IB Chemistry",
+  "math": "IB Maths AA",
+  "french": "French grammar",
+  "psych": "IB Psychology",
+  "english": "IB English Language and Literature"
+ },
+ "SUBJECT_WIKI_HINT": {
+  "bio": "biology",
+  "chem": "chemistry",
+  "math": "mathematics",
+  "french": "French language",
+  "psych": "psychology",
+  "english": "literature"
+ },
+ "SYLLABUS_2027": {
+  "bio": "IB Biology guide (first assessment 2025, valid for 2027), HL. Themes A Unity and diversity, B Form and function, C Interaction and interdependence, D Continuity and change; levels of organisation molecules, cells, organisms, ecosystems; topics are coded like A1.1 Water, B2.1 Membranes, C1.2 Cell respiration, D3.3 Homeostasis. Assessment HL: Paper 1 (1A multiple choice + 1B data questions), Paper 2 (data, short answer, extended response), Scientific investigation (IA) 20%. Use the new guide's terms, not the old 2016 topic numbers.",
+  "chem": "IB Chemistry guide (first assessment 2025, valid for 2027), HL. Structure 1-3 (models of the particulate nature of matter, bonding, classification) and Reactivity 1-3 (what drives reactions, how much/fast/far, mechanisms: proton, electron, electron-sharing and electron-pair sharing reactions). Assessment HL: Paper 1 (1A MCQ + 1B data), Paper 2, Scientific investigation (IA) 20%. Use the data booklet and SI units.",
+  "math": "IB Mathematics: analysis and approaches SL (guide for first assessment 2021, still valid for 2027). Topics: 1 Number and algebra, 2 Functions, 3 Geometry and trigonometry, 4 Statistics and probability, 5 Calculus. Paper 1 no calculator (40%), Paper 2 GDC (40%), Exploration IA (20%). Show full working, exact values in Paper 1, 3 significant figures unless told otherwise.",
+  "french": "IB Language ab initio French SL (guide in use until the change for 2029). Five themes: Identities, Experiences, Human ingenuity, Social organization, Sharing the planet; text types (email, blog, article, brochure, diary...). Paper 1 productive writing, Paper 2 receptive skills (listening + reading), Individual oral on a visual stimulus. Keep French at A1-A2/B1 level, give English meanings.",
+  "psych": "IB Psychology SL, NEW guide (first teaching 2025, first assessment May 2027). Concepts: bias, causality, change, measurement, perspective, responsibility. Contexts: health and well-being, human development, human relationships, learning and cognition. Content: biological, cognitive and sociocultural approaches, research methodology; class practicals (interview, observation, survey/questionnaire, experiment). SL: Paper 1 (35%) integrates concepts, contexts and content; Paper 2 (35%) applies concepts to research and class practicals; IA (30%) is a research proposal. Do not use the old 2019 'levels of analysis / abnormal psychology' wording.",
+  "english": "IB English A: Language and literature HL (guide for first assessment 2021, valid for 2027). Areas of exploration: Readers, writers and texts; Time and space; Intertextuality: connecting texts. Paper 1 guided analysis of unseen non-literary texts (HL: two essays), Paper 2 comparative essay on two literary works, Individual oral on a global issue (literary + non-literary), HL essay. Reward analysis of HOW meaning is made (techniques -> effects -> purpose/audience), not retelling."
+ },
+ "IB_CHECK": "You are a strict IB Diploma Programme %s examiner (first assessment 2027). Below is a draft answer to a student's question that another tutor found online. Rewrite it so that it: uses correct IB DP terminology and command terms, matches the current IB syllabus content (%s), removes anything beyond or outside the syllabus, fixes any factual or calculation mistakes, and keeps the useful steps. Keep it about the same length or shorter. Keep or improve the Markdown formatting (headings, **bold** key terms, lists, LaTeX maths). Output ONLY the final answer for the student.",
+ "SUBJECT_MODELS": {
+  "math": [
+   "qwen2-math",
+   "mathstral",
+   "deepseek-math",
+   "qwen2.5-math",
+   "qwen3.5",
+   "qwen3",
+   "deepseek-r1"
+  ],
+  "chem": [
+   "qwen3.5",
+   "qwen3",
+   "gemma4",
+   "gemma3",
+   "qwen2.5",
+   "llama3.1",
+   "gemma2"
+  ],
+  "bio": [
+   "qwen3.5",
+   "qwen3",
+   "gemma4",
+   "gemma3",
+   "meditron",
+   "qwen2.5",
+   "llama3.1"
+  ],
+  "psych": [
+   "gemma4",
+   "gemma3",
+   "qwen3.5",
+   "qwen3",
+   "qwen2.5",
+   "llama3.1",
+   "gemma2"
+  ],
+  "french": [
+   "mistral-small3.2",
+   "mistral-small",
+   "mistral",
+   "mistral-nemo",
+   "gemma3",
+   "qwen2.5"
+  ],
+  "english": [
+   "gemma4",
+   "gemma3",
+   "gemma2",
+   "llama3.1",
+   "qwen3",
+   "qwen2.5"
+  ]
+ },
+ "SCREEN_PROMPT": "You are Zenko, a friendly zenko (one of Inari's kind messenger foxes) and study buddy looking at the user's screen (a %dx%d screenshot). %s Answer their question about what is on screen clearly and briefly (at most 4 sentences, plain text). If your answer is about one particular spot on the screen (a button, word, image region...), give its centre in pixel coordinates of this screenshot. Reply with ONLY JSON: {\"answer\": \"...\", \"point\": [x, y] or null, \"label\": \"2-4 word name of that spot or empty\"}",
+ "DEADLINE_PROMPT": "Today is %s. Find every exam, test, assignment, submission, deadline or important dated event in this text. Use the year that makes sense (upcoming). Dates in this text are written day-first unless obviously not. Reply with ONLY JSON: {\"items\": [{\"title\": \"short name\", \"date\": \"YYYY-MM-DD\", \"time\": \"HH:MM or empty\", \"kind\": \"Exam|Quiz|Assignment|Deadline|Presentation|Class|Event\"}]}",
+ "SUBJECT_SITES": {
+  "bio": [
+   "bioninja",
+   "bio ninja",
+   "biologycorner",
+   "biology online",
+   "savemyexams biology",
+   "kognity biology"
+  ],
+  "chem": [
+   "chemguide",
+   "msjchem",
+   "chemistry libretexts",
+   "savemyexams chemistry",
+   "kognity chemistry",
+   "chemrevise"
+  ],
+  "math": [
+   "desmos",
+   "geogebra",
+   "revision village",
+   "revisionvillage",
+   "wolfram",
+   "symbolab",
+   "mathway",
+   "savemyexams maths",
+   "kognity math"
+  ],
+  "french": [
+   "wordreference",
+   "lawless french",
+   "lawlessfrench",
+   "conjugation-fr",
+   "le conjugueur",
+   "conjugueur",
+   "languagesonline",
+   "tv5monde",
+   "1jour1actu",
+   "bescherelle",
+   "reverso"
+  ],
+  "psych": [
+   "simplypsychology",
+   "simply psychology",
+   "themantic education",
+   "themantic-education",
+   "ib psychology",
+   "thinkib psychology",
+   "psychlopedia",
+   "verywellmind"
+  ],
+  "english": [
+   "litcharts",
+   "sparknotes",
+   "gradesaver",
+   "ib english guide",
+   "thinkib english",
+   "poetry foundation",
+   "ibenglishguide"
+  ]
+ },
+ "NOTE_COMMON": [
+  "and",
+  "approach",
+  "cell",
+  "cells",
+  "data",
+  "for",
+  "function",
+  "paper",
+  "structure",
+  "the"
+ ],
+ "COMMAND_TERM_ORDER": [
+  "compare and contrast",
+  "to what extent",
+  "distinguish",
+  "calculate",
+  "show that",
+  "identify",
+  "describe",
+  "contrast",
+  "annotate",
+  "evaluate",
+  "outline",
+  "explain",
+  "compare",
+  "predict",
+  "suggest",
+  "analyse",
+  "analyze",
+  "discuss",
+  "justify",
+  "examine",
+  "comment",
+  "define",
+  "deduce",
+  "sketch",
+  "state",
+  "label",
+  "hence",
+  "list",
+  "draw"
+ ]
+}

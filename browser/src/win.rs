@@ -356,9 +356,6 @@ pub fn extras(wv: &WebView, id: u32, proxy: EventLoopProxy<Ev>, guard: Rc<RefCel
                         add.push(("Clip part of this page".into(), "clip".into(), page.clone(), true));
                         add.push(("Send page to Zenko notes".into(), "pageNote".into(), page.clone(), true));
                     }
-                    if add.is_empty() {
-                        return Ok(());
-                    }
                     let make = |label: &str, cmd: String, data: String| -> Option<ICoreWebView2ContextMenuItem> {
                         let item = env9.CreateContextMenuItem(&HSTRING::from(label), None, COREWEBVIEW2_CONTEXT_MENU_ITEM_KIND_COMMAND).ok()?;
                         let p2 = p.clone();
@@ -395,13 +392,72 @@ pub fn extras(wv: &WebView, id: u32, proxy: EventLoopProxy<Ev>, guard: Rc<RefCel
                             }
                         }
                     }
-                    if let Ok(sep) = env9.CreateContextMenuItem(&HSTRING::from(""), None, COREWEBVIEW2_CONTEXT_MENU_ITEM_KIND_SEPARATOR) {
-                        let _ = items.InsertValueAtIndex(at, &sep);
+                    if at > 0 {
+                        if let Ok(sep) = env9.CreateContextMenuItem(&HSTRING::from(""), None, COREWEBVIEW2_CONTEXT_MENU_ITEM_KIND_SEPARATOR) {
+                            let _ = items.InsertValueAtIndex(at, &sep);
+                        }
+                    }
+                    // the themed menu: the frame page draws the whole list (Edge's own entries and ours) in Zenko's
+                    // look; the pick comes back through ctx_pick, which runs it as if it was chosen in Edge's menu
+                    if THEMED_MENU.with(|c| c.get()) {
+                        if let Ok(d) = a.GetDeferral() {
+                            let _ = a.SetHandled(true);
+                            let mut pt = Default::default();
+                            let _ = a.Location(&mut pt);
+                            let list = ctx_items(&items);
+                            CTX.with(|c| {
+                                if let Some((_, old)) = c.borrow_mut().insert(id, (a.clone(), d)) {
+                                    let _ = old.Complete();
+                                }
+                            });
+                            let _ = p.send_event(Ev::CtxMenu(id, pt.x as f64, pt.y as f64, serde_json::Value::Array(list).to_string()));
+                        }
                     }
                     Ok(())
                 })),
                 &mut tok,
             );
+        }
+    }
+}
+
+thread_local! {
+    static CTX: RefCell<std::collections::HashMap<u32, (ICoreWebView2ContextMenuRequestedEventArgs, ICoreWebView2Deferral)>> =
+        RefCell::new(Default::default());
+    /// prefs.themedMenu (on unless turned off): Zenko's own right-click menu instead of Edge's white one
+    pub static THEMED_MENU: std::cell::Cell<bool> = const { std::cell::Cell::new(true) };
+}
+
+/// Edge's menu as plain data for the frame page: label (without the & mnemonics), name, command id, kind, on/off,
+/// tick, shortcut and the submenu's own items
+unsafe fn ctx_items(c: &ICoreWebView2ContextMenuItemCollection) -> Vec<serde_json::Value> {
+    let mut n = 0u32;
+    let _ = c.Count(&mut n);
+    let mut out = vec![];
+    for i in 0..n {
+        let Ok(it) = c.GetValueAtIndex(i) else { continue };
+        let mut kind = COREWEBVIEW2_CONTEXT_MENU_ITEM_KIND::default();
+        let _ = it.Kind(&mut kind);
+        let (mut cmd, mut en, mut ck) = (0i32, windows_core::BOOL::default(), windows_core::BOOL::default());
+        let _ = it.CommandId(&mut cmd);
+        let _ = it.IsEnabled(&mut en);
+        let _ = it.IsChecked(&mut ck);
+        let label = s_of(|p| it.Label(p)).replace("&&", "\u{1}").replace('&', "").replace("\u{1}", "&");
+        let kids = if kind == COREWEBVIEW2_CONTEXT_MENU_ITEM_KIND_SUBMENU { it.Children().map(|k| ctx_items(&k)).unwrap_or_default() } else { vec![] };
+        out.push(serde_json::json!({"l": label, "n": s_of(|p| it.Name(p)), "c": cmd, "k": kind.0, "e": en.as_bool(),
+                                    "x": ck.as_bool(), "s": s_of(|p| it.ShortcutKeyDescription(p)), "kids": kids}));
+    }
+    out
+}
+
+/// the themed menu closed: run the picked entry (Edge's or ours), or nothing
+pub fn ctx_pick(id: u32, cmd: Option<i32>) {
+    if let Some((a, d)) = CTX.with(|c| c.borrow_mut().remove(&id)) {
+        unsafe {
+            if let Some(c) = cmd {
+                let _ = a.SetSelectedCommandId(c);
+            }
+            let _ = d.Complete();
         }
     }
 }

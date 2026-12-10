@@ -1,0 +1,343 @@
+{
+ "now": 1700000000.0,
+ "apps": [
+  {
+   "name": "spotify",
+   "reply": "Opening Spotify.",
+   "log": [
+    [
+     "start",
+     "spotify:"
+    ]
+   ]
+  },
+  {
+   "name": "the word app please",
+   "reply": "Opening Word.",
+   "log": [
+    [
+     "start",
+     "winword"
+    ]
+   ]
+  },
+  {
+   "name": "anki",
+   "reply": "Opening Anki.",
+   "log": [
+    [
+     "start",
+     "C:/sm/Anki.lnk"
+    ]
+   ]
+  },
+  {
+   "name": "remarkable",
+   "reply": "Opening reMarkable.",
+   "log": [
+    [
+     "start",
+     "C:/sm/reMarkable.lnk"
+    ]
+   ]
+  },
+  {
+   "name": "geogebra",
+   "reply": "Opening GeoGebra Classic 6.",
+   "log": [
+    [
+     "start",
+     "C:/sm/GG.lnk"
+    ]
+   ]
+  },
+  {
+   "name": "geo",
+   "reply": "Opening GeoGebra Classic 6.",
+   "log": [
+    [
+     "start",
+     "C:/sm/GG.lnk"
+    ]
+   ]
+  },
+  {
+   "name": "steam for me",
+   "reply": "Opening Steam.",
+   "log": [
+    [
+     "start",
+     "C:/sm/Steam.url"
+    ]
+   ]
+  },
+  {
+   "name": "desmos",
+   "reply": "Opening Desmos.",
+   "log": [
+    [
+     "start",
+     "C:/sm/Desmos.url"
+    ]
+   ]
+  },
+  {
+   "name": "obsidian",
+   "reply": "Opening Obsidian.",
+   "log": [
+    [
+     "start",
+     "obsidian:"
+    ],
+    [
+     "start",
+     "C:/sm/Obsidian.lnk"
+    ]
+   ]
+  },
+  {
+   "name": "notion",
+   "reply": "Opening notion.",
+   "log": [
+    [
+     "start",
+     "notion:"
+    ],
+    [
+     "start",
+     "notion"
+    ]
+   ]
+  },
+  {
+   "name": "youtube",
+   "reply": "Opening Youtube in your browser.",
+   "log": [
+    [
+     "browse",
+     "https://www.youtube.com"
+    ]
+   ]
+  },
+  {
+   "name": "google drive",
+   "reply": "Opening Google Drive in your browser.",
+   "log": [
+    [
+     "browse",
+     "https://drive.google.com"
+    ]
+   ]
+  },
+  {
+   "name": "brave",
+   "reply": "I couldn't find an app called \u201cbrave\u201d on this PC.",
+   "log": [
+    [
+     "start",
+     "brave"
+    ],
+    [
+     "start",
+     "brave"
+    ]
+   ]
+  },
+  {
+   "name": "minecraft",
+   "reply": "I couldn't find an app called \u201cminecraft\u201d on this PC.",
+   "log": [
+    [
+     "start",
+     "minecraft"
+    ]
+   ]
+  },
+  {
+   "name": "",
+   "reply": "Open what? e.g. 'open spotify'.",
+   "log": []
+  },
+  {
+   "name": "  the app ",
+   "reply": "Open what? e.g. 'open spotify'.",
+   "log": []
+  },
+  {
+   "name": "Open  WhatsApp Web!",
+   "reply": "Opening open whatsapp web.",
+   "log": [
+    [
+     "start",
+     "openwhatsappweb"
+    ]
+   ]
+  },
+  {
+   "name": "calc",
+   "reply": "Opening Calc.",
+   "log": [
+    [
+     "start",
+     "calc"
+    ]
+   ]
+  },
+  {
+   "name": "visual studio",
+   "reply": "Opening Visual Studio Code.",
+   "log": [
+    [
+     "start",
+     "C:/sm/Code.lnk"
+    ]
+   ]
+  },
+  {
+   "name": "claude",
+   "reply": "Opening Claude in your browser.",
+   "log": [
+    [
+     "browse",
+     "https://claude.ai"
+    ]
+   ]
+  },
+  {
+   "name": "excel",
+   "reply": "Opening Excel.",
+   "log": [
+    [
+     "start",
+     "excel"
+    ]
+   ]
+  },
+  {
+   "name": "file explorer",
+   "reply": "Opening File Explorer.",
+   "log": [
+    [
+     "start",
+     "explorer"
+    ]
+   ]
+  }
+ ],
+ "pulls": [
+  {
+   "state": null,
+   "text": ""
+  },
+  {
+   "state": {
+    "name": "qwen2.5vl:3b",
+    "t0": 1699999990.0,
+    "said": 0,
+    "status": "pulling manifest",
+    "total": 0,
+    "done": 0,
+    "end": null
+   },
+   "text": "starting..."
+  },
+  {
+   "state": {
+    "name": "qwen2.5vl:3b",
+    "t0": 1699999990.0,
+    "said": 0,
+    "status": "pulling abc",
+    "total": 0,
+    "done": 0,
+    "end": null
+   },
+   "text": "pulling abc..."
+  },
+  {
+   "state": {
+    "name": "qwen2.5vl:3b",
+    "t0": 1699999995.0,
+    "said": 0,
+    "status": "pulling abc",
+    "total": 3200000000.0,
+    "done": 0,
+    "end": null
+   },
+   "text": "0% \u00b7 0.0 of 3.2 GB"
+  },
+  {
+   "state": {
+    "name": "qwen2.5vl:3b",
+    "t0": 1699999400.0,
+    "said": 0,
+    "status": "pulling abc",
+    "total": 3200000000.0,
+    "done": 1100000000.0,
+    "end": null
+   },
+   "text": "34% \u00b7 1.1 of 3.2 GB \u00b7 about 19m left"
+  },
+  {
+   "state": {
+    "name": "qwen2.5vl:3b",
+    "t0": 1699999400.0,
+    "said": 0,
+    "status": "pulling abc",
+    "total": 3200000000.0,
+    "done": 3199900000.0,
+    "end": null
+   },
+   "text": "99% \u00b7 3.2 of 3.2 GB \u00b7 about 1m left"
+  },
+  {
+   "state": {
+    "name": "qwen2.5vl:3b",
+    "t0": 1699999400.0,
+    "said": 0,
+    "status": "pulling abc",
+    "total": 3200000000.0,
+    "done": 500,
+    "end": null
+   },
+   "text": "0% \u00b7 0.0 of 3.2 GB"
+  },
+  {
+   "state": {
+    "name": "qwen2.5vl:3b",
+    "t0": 1699999990.0,
+    "said": 0,
+    "status": "verifying sha256 digest",
+    "total": 0,
+    "done": 0,
+    "end": null
+   },
+   "text": "checking the file..."
+  },
+  {
+   "state": {
+    "name": "qwen2.5vl:3b",
+    "t0": 1699999990.0,
+    "said": 0,
+    "status": "success",
+    "total": 1,
+    "done": 1,
+    "end": 1700000000.0,
+    "err": null
+   },
+   "text": "finished"
+  },
+  {
+   "state": {
+    "name": "qwen2.5vl:3b",
+    "t0": 1699999990.0,
+    "said": 0,
+    "status": "x",
+    "total": 1,
+    "done": 1,
+    "end": 1700000000.0,
+    "err": "pull model manifest: file does not exist, and some more words to clip it"
+   },
+   "text": "failed: pull model manifest: file does not exist, and some more wor\u2026"
+  }
+ ]
+}

@@ -47444,7 +47444,7 @@ class Z23Street:
 # ==================================================================================================================
 SHRINE_PATH = os.path.join(DATA_DIR, "shrine.json")
 SHRINE_PORTS = (47213, 47214, 47215)
-SHRINE_HOME = "https://zenko-website.vercel.app"
+SHRINE_HOME = "https://zenkoshrine.vercel.app"
 SHRINE_LOCAL = ("settings", "timer", "focusRun", "sample", "v", "created")   # stay in each browser
 SHRINE_MOODS = ["rough", "meh", "okay", "good", "great"]                       # website mood 1..5
 
@@ -47746,8 +47746,15 @@ class ZenkoShrine:
         web = [s for s in doc.get("sessions", []) if isinstance(s, dict) and not str(s.get("id", "")).startswith(("app-", "appf-"))]
         ids = {str(s.get("id")) for s in web}
         L = self.life
+        now_of = {}
+        for s in web:
+            try:
+                now_of[str(s.get("id"))] = [datetime.date.fromtimestamp(float(s.get("start")) / 1000).isoformat(),
+                                            s.get("subj"), int(float(s.get("mins") or 0) * 60)]
+            except (TypeError, ValueError):
+                pass
         for sid_, c in list(cred.items()):
-            if sid_ not in ids:                                   # deleted on the website: take its time back out
+            if sid_ not in ids or now_of.get(sid_) != c:          # deleted or edited on the website: take it back out
                 dd = L["slog"].get(c[0], {})
                 dd[c[1]] = max(0, dd.get(c[1], 0) - c[2])
                 del cred[sid_]
@@ -47803,7 +47810,7 @@ class ZenkoShrine:
             base[k] = v
         base["gym"] = dict(gm, routines=[r for r in gm.get("routines", []) if isinstance(r, dict) and not r.get("app")],
                            logs=[l for l in gm.get("logs", []) if isinstance(l, dict) and not l.get("app")])
-        base.pop("weights", None)
+        base["gym"].pop("weights", None)
         R2 = dict(R)
         R2["entries"] = {k: {"wins": e.get("wins", ""), "challenges": e.get("challenges", "")}
                          for k, e in (R.get("entries") or {}).items() if isinstance(e, dict) and (e.get("wins") or e.get("challenges"))}

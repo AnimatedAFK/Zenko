@@ -1,0 +1,179 @@
+{
+ "now": 1765440000.0,
+ "cases": [
+  {
+   "before": {
+    "text": "Bio flashcards",
+    "at": 1765477800.0,
+    "repeat": null
+   },
+   "typed": [
+    "Bio flashcards ch 4",
+    "7pm",
+    true
+   ],
+   "start_when": "6:30pm",
+   "start_daily": false,
+   "error": "",
+   "after": {
+    "text": "Bio flashcards ch 4",
+    "at": 1765479600.0,
+    "repeat": "daily",
+    "rang": false
+   }
+  },
+  {
+   "before": {
+    "text": "Call mum",
+    "at": 1765523100.0,
+    "repeat": "daily"
+   },
+   "typed": [
+    "Call mum",
+    "",
+    false
+   ],
+   "start_when": "tomorrow 7:05am",
+   "start_daily": true,
+   "error": "",
+   "after": {
+    "text": "Call mum",
+    "at": null,
+    "repeat": null,
+    "rang": false
+   }
+  },
+  {
+   "before": {
+    "text": "Chem IA draft",
+    "at": 1765789200.0,
+    "repeat": null
+   },
+   "typed": [
+    "Chem IA draft",
+    "friday at 4pm",
+    false
+   ],
+   "start_when": "monday 9:00am",
+   "start_daily": false,
+   "error": "",
+   "after": {
+    "text": "Chem IA draft",
+    "at": 1765555200.0,
+    "repeat": null,
+    "rang": false
+   }
+  },
+  {
+   "before": {
+    "text": "Water plants",
+    "at": null,
+    "repeat": null
+   },
+   "typed": [
+    "   ",
+    "6pm",
+    false
+   ],
+   "start_when": "",
+   "start_daily": false,
+   "error": "Write something on it first~",
+   "after": null
+  },
+  {
+   "before": {
+    "text": "Water plants",
+    "at": null,
+    "repeat": null
+   },
+   "typed": [
+    "Water plants",
+    "blah",
+    false
+   ],
+   "start_when": "",
+   "start_daily": false,
+   "error": "I couldn't read that time. Try 6pm or tomorrow 7am.",
+   "after": null
+  },
+  {
+   "before": {
+    "text": "Stretch",
+    "at": 1765368000.0,
+    "repeat": null
+   },
+   "typed": [
+    "Stretch break",
+    "in 20 min",
+    false
+   ],
+   "start_when": "wednesday 12:00pm",
+   "start_daily": false,
+   "error": "",
+   "after": {
+    "text": "Stretch break",
+    "at": 1765441200.0,
+    "repeat": null,
+    "rang": false
+   }
+  },
+  {
+   "before": {
+    "text": "x",
+    "at": 1765447200.0,
+    "repeat": null
+   },
+   "typed": [
+    "Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long ",
+    "18:00",
+    true
+   ],
+   "start_when": "10:00am",
+   "start_daily": false,
+   "error": "",
+   "after": {
+    "text": "Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long ",
+    "at": 1765476000.0,
+    "repeat": "daily",
+    "rang": false
+   }
+  },
+  {
+   "before": {
+    "text": "French oral",
+    "at": 1766217600.0,
+    "repeat": null
+   },
+   "typed": [
+    "French oral",
+    "tomorrow 7:30am",
+    false
+   ],
+   "start_when": "saturday 8:00am",
+   "start_daily": false,
+   "error": "",
+   "after": {
+    "text": "French oral",
+    "at": 1765524600.0,
+    "repeat": null,
+    "rang": false
+   }
+  },
+  {
+   "before": {
+    "text": "Read",
+    "at": 1765461600.0,
+    "repeat": null
+   },
+   "typed": [
+    "Read",
+    "25",
+    false
+   ],
+   "start_when": "2:00pm",
+   "start_daily": false,
+   "error": "I couldn't read that time. Try 6pm or tomorrow 7am.",
+   "after": null
+  }
+ ]
+}
