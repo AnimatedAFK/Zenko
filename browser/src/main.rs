@@ -1910,8 +1910,21 @@ fn main() {
         app.new_tab(&u, false);
         ids.push(app.tabs.last().map(|t| t.id).unwrap_or(0));
     }
-    if app.tabs.is_empty() {
-        app.new_tab(&bridge::shrine_url(), true); // home page: Zenko Shrine
+    if args.is_empty() {
+        // home page: Zenko Shrine opens at every launch (restored tabs stay behind it); a restored shrine tab is reused
+        let home = bridge::shrine_url();
+        let base = home.split(['?', '#']).next().unwrap_or("").trim_end_matches('/').to_string();
+        match app.tabs.iter().find(|t| t.url.starts_with(&base)).map(|t| t.id) {
+            Some(id) => {
+                if let Some(t) = app.tabs.iter().find(|t| t.id == id) {
+                    let _ = t.wv.load_url(&home);
+                }
+                app.activate(id);
+            }
+            None => app.new_tab(&home, true),
+        }
+    } else if app.tabs.is_empty() {
+        app.new_tab(&bridge::shrine_url(), true);
     } else {
         let pick = if !args.is_empty() { *ids.last().unwrap() } else { ids.get(saved.active).copied().unwrap_or(ids[0]) };
         app.activate(pick);

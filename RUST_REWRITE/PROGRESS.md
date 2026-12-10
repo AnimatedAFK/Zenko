@@ -252,6 +252,15 @@ Branch `claude/project-thread-cxqzjv` (PR #18). Full plan: docs/MIGRATION_PLAN.m
   - Browser: themed page right-click menu (win.rs ctx_items/ctx_pick with a deferral, chrome.html zb.ctx), tab-bar
     right-click "Auto-organize tabs" (topic groups added to prefs.js SUBJ).
 
+- 2026-12-10 fixes (user report): **ema Edit** did nothing (zenko.py's "Edit ema" window was never ported, the pill
+  only logged a trace). Now src/emaedit.rs builds it with the Ui toolkit (hub_card "Rewrite this ema", What / When /
+  Every day, error line, Cancel / Save, Enter saves, Tab switches box), opened via hubrem `run:ema_edit\t<id>` ->
+  main.rs hub_run/run_command, Outs routed in the uiwin loop. Logic in ema.rs: `ema_when_text` (the When box's start
+  text), `ema_edit_read` (Save's checks + ema_parse), `Companion::ema_rewrite`. Golden: tools/make_golden_emaedit.py
+  drives the real Tk dialog (9 cases) -> golden/emaedit.json, test tests/emaedit.rs. **Zenko Browser 0.5.1**: the
+  shrine opens at every launch, in front of restored tabs (before, only with no saved tabs); old
+  zenko-website.vercel.app addresses are ignored.
+
 ## Architecture decisions (settled)
 - **Logic lives in the library.** zenko-desktop lib = platform-free logic, tested on Linux. src/main.rs and the Windows-only modules (gdi, bubble, menu, panel, dialog, tkw, eat) handle the Win32 side.
 - **The library never calls the OS.** Companion emits `Ev` events (Say, Beep, Ui, Command). The window side feeds it `Env` (work area, idle time, dragging) and reads `win_move`.

@@ -46,6 +46,8 @@ mod rmwin;
 #[cfg(windows)]
 mod ttnow;
 #[cfg(windows)]
+mod emaedit;
+#[cfg(windows)]
 mod voicehost;
 #[cfg(windows)]
 mod ears;
@@ -624,6 +626,9 @@ mod win {
                 if crate::ttnow::out(&o, &mut app.fox, t) {
                     continue;
                 }
+                if crate::emaedit::out(&o, &mut app.fox) {
+                    continue;
+                }
                 app.fox.events.push(Ev::Ui("tap".into())); // PixelButton._release: ui_sound("tap")
                 if o.win == "askstring" {
                     // New folder's name
@@ -808,7 +813,7 @@ mod win {
     /// what the hub's Settings page asks of the app: the fox's size and colours (as the menu does), the font (the hub
     /// opens again with it), a voice test
     fn hub_run(app: &mut App, c: &str) {
-        if c.starts_with("size:") || matches!(c, "ptable" | "calc" | "open_bible" | "french_dict" | "open_ptable" | "open_calc"
+        if c.starts_with("size:") || c.starts_with("ema_edit\t") || matches!(c, "ptable" | "calc" | "open_bible" | "french_dict" | "open_ptable" | "open_calc"
                                                    | "open_french_dict" | "french" | "bible") {
             run_command(app, c);
         } else if c.starts_with("theme:") {
@@ -903,6 +908,10 @@ mod win {
                 return;
             }
             if crate::smallwins::open(c, &mut app.fox, &th, &fu, app.dpi) {
+                return;
+            }
+            if let Some(id) = c.strip_prefix("ema_edit\t") {
+                crate::emaedit::open(&mut app.fox, id, &th, &fu, app.dpi);
                 return;
             }
             if let Some(i) = c.strip_prefix("tt_now:").and_then(|i| i.parse::<usize>().ok()) {

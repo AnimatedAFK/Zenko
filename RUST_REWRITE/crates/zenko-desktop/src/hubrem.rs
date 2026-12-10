@@ -264,8 +264,8 @@ pub(super) fn click(x: &mut HubW, mx: i32, my: i32) -> bool {
             crate::win::with_fox(move |fox, _| fox.ema_snooze(&eid, 10));
         }
         "edit" => {
-            // (zenko.py's "Rewrite this ema" dialog isn't ported yet: the app is asked for it)
-            crate::win::with_fox(move |fox, _| fox.trace.push(format!("ema_edit:{eid}")));
+            // ema_edit: the "Edit ema" window (emaedit.rs)
+            out(&format!("run:ema_edit\t{eid}"));
         }
         _ => {}
     }

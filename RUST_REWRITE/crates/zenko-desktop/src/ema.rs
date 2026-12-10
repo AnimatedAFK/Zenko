@@ -305,6 +305,39 @@ fn s_of(e: &Value, k: &str) -> String {
     }
 }
 
+/// ema_edit's When box to start with: "" today, "tomorrow ", else the weekday ("monday "), then "6:30pm"
+pub fn ema_when_text(at: Option<f64>, now: f64) -> String {
+    let Some(at) = at.filter(|&a| a != 0.0) else { return String::new() };
+    let d = day_of(at) - day_of(now);
+    const DAYS: [&str; 7] = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
+    let pre = match d {
+        0 => String::new(),
+        1 => "tomorrow ".into(),
+        _ => format!("{} ", DAYS[weekday(day_of(at)) as usize]),
+    };
+    let (h, m) = hm_of(at);
+    let h12 = if h % 12 == 0 { 12 } else { h % 12 };
+    format!("{pre}{h12}:{m:02}{}", if h < 12 { "am" } else { "pm" })
+}
+
+/// ema_edit's Save: the new (text, at), or the line it shows under the boxes
+pub fn ema_edit_read(text: &str, when: &str, now: f64) -> Result<(String, Option<f64>), &'static str> {
+    let t = text.trim();
+    if t.is_empty() {
+        return Err("Write something on it first~");
+    }
+    let w = when.trim();
+    let mut at = None;
+    if !w.is_empty() {
+        let q = if rx!(r"[a-z]{3}|in \d").is_match(w) { format!("x {w}") } else { format!("x at {w}") };
+        at = ema_parse(&q, now).1;
+        if at.is_none() {
+            return Err("I couldn't read that time. Try 6pm or tomorrow 7am.");
+        }
+    }
+    Ok((t.chars().take(160).collect(), at))
+}
+
 impl Companion {
     pub fn ema_list(&self) -> Vec<Value> {
         read_json("zenko_life.json")["ema"].as_array().cloned().unwrap_or_default()
@@ -387,6 +420,17 @@ impl Companion {
             e["at"] = json!(t + minutes as f64 * 60.0);
             e["rang"] = json!(false);
             e["done"] = json!(false);
+        });
+        self.brain.ema_last = Some(id.into());
+    }
+
+    /// ema_edit's Save: new words, time and "Every day", rung again when it's time
+    pub fn ema_rewrite(&mut self, id: &str, text: &str, at: Option<f64>, daily: bool) {
+        self.ema_edit(id, |e| {
+            e["text"] = json!(text);
+            e["at"] = json!(at);
+            e["repeat"] = if daily { json!("daily") } else { Value::Null };
+            e["rang"] = json!(false);
         });
         self.brain.ema_last = Some(id.into());
     }

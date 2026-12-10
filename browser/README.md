@@ -7,7 +7,11 @@ A fast everyday browser in Zenko's night-shrine style that talks to Zenko.
   Chromium's GPU compositor, so animations run at your screen's full refresh rate.
 - **Built by GitHub Actions** (`.github/workflows/browser.yml`): nothing to install on your PC.
 
-## 0.5.0 (this version)
+## 0.5.1 (this version)
+
+- **Zenko Shrine opens every time the browser starts.** Before, it only appeared in a window with no saved tabs, so with tabs restored from last time you never saw it. Now the shrine opens in front at each launch (your old tabs stay behind it); if one of them already is the shrine, that tab is reused. An old address from before the site moved (zenko-website.vercel.app) is ignored, so it always goes to zenkoshrine.vercel.app.
+
+## 0.5.0
 
 - **Zenko Shrine is the home page.** The new house button next to Reload (or Alt+Home, or "Zenko Shrine" in the menu) opens the Zenko Shrine website, and a fresh window with no saved tabs starts there. Once the shrine has linked with Zenko, the browser follows whatever address it lives at.
 - **Live with Zenko.** With Zenko open (zenko24 or newer), the shrine syncs with her live: your timetable, upcoming deadlines and emas, study time, check-ins and body weight move both ways, and everything else in the sanctuary is kept by Zenko, so this browser and any other on the PC show the same thing. The page talks to Zenko on this PC only. If a prompt asks whether the page may reach devices on your network, choose Allow.
