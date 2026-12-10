@@ -6,7 +6,7 @@
   const PORTS = [47213, 47214, 47215];
   const LOCAL = ['settings', 'timer', 'focusRun', 'sample', 'v', 'created'];
   const MEMO = 'zenko.sync.v1';
-  let base = null, port = null, rev = '', state = 'idle', timer = 0, pushing = false, pairT = 0;
+  let base = null, port = null, rev = '', state = 'idle', timer = 0, pushing = false, pairT = 0, lastOps = '', lastRev = '';
   try { const m = JSON.parse(localStorage.getItem(MEMO) || 'null'); if (m && m.base) { base = m.base; rev = m.rev || ''; port = m.port || null; } } catch (e) {}
   // Browsers may ask before a page reaches this PC, so only look for Zenko once you have asked to link
   // (or in Zenko Browser, whose home button adds ?from=zenko-browser).
@@ -54,10 +54,12 @@
   const editing = () => { const a = document.activeElement; return $open() || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.closest('#sanct')); };
   const $open = () => { const m = document.getElementById('modal'); return m && m.classList.contains('open'); };
   function adopt(doc, r) {
+    const before = shared();
     for (const k of Object.keys(S)) if (!LOCAL.includes(k) && !(k in doc)) delete S[k];
     for (const k in doc) if (!LOCAL.includes(k)) S[k] = doc[k];
     base = JSON.parse(JSON.stringify(doc)); rev = r; memo();
     Z.saveLocal();
+    if (same(before, shared())) return;                   // nothing on screen changed: leave the page alone
     const sanct = document.getElementById('sanct');
     if (sanct && !sanct.hidden && Z.hallNow) Z.renderHall(Z.hallNow(), true);
   }
@@ -92,8 +94,12 @@
     if (pushing || editing()) return;                     // typing or a dialog open: wait until it is done
     const now = shared();
     if (base && !same(now, base)) {
+      const ops = diff(base, now), key = JSON.stringify(ops);
+      // Zenko already took these exact changes and answered with this rev: it keeps those fields its own way,
+      // so stop offering them again (that ping-pong redrew the page every few seconds)
+      if (key === lastOps && rev === lastRev) { base = now; memo(); return; }
       pushing = true;
-      try { const r = await call('state', { ops: diff(base, now) }); if (r && r.doc) adopt(r.doc, r.rev); } finally { pushing = false; }
+      try { const r = await call('state', { ops }); if (r && r.doc) { adopt(r.doc, r.rev); lastOps = key; lastRev = r.rev; } } finally { pushing = false; }
       return;
     }
     const r = await call('state?rev=' + rev);

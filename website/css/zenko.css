@@ -738,3 +738,6 @@ input[type=range]:active::-webkit-slider-thumb{box-shadow:0 0 0 8px rgba(212,177
 @keyframes syncBlink{50%{opacity:.2}}
 @media (prefers-reduced-motion:reduce){.sync-chip i{animation:none!important}}
 @media (max-width:760px){.hall-head [data-sync]{order:-1;width:100%}}
+
+/* a hall redrawn with fresh data: no transitions, values just land */
+.hall-quiet,.hall-quiet *,.hall-quiet *::before,.hall-quiet *::after{transition:none!important}
