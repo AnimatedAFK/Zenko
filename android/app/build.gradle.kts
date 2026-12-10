@@ -12,7 +12,7 @@ val ks = System.getenv("ZENKO_KEYSTORE")?.takeIf { it.isNotBlank() }?.let { file
 
 android {
     namespace = "zenko.phone"
-    compileSdk = 35
+    compileSdk = 36
     defaultConfig {
         applicationId = "app.zenko.phone"
         minSdk = 28
