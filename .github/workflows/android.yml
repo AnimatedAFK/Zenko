@@ -69,7 +69,7 @@ jobs:
         with:
           name: Zenko-phone-${{ steps.v.outputs.name }}
           path: android/out/*
-      - name: Draft pre-release
+      - name: Public pre-release (the phone downloads it from a plain link; pre-releases never reach the desktop updater)
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -81,8 +81,8 @@ jobs:
           [ -s notes.md ] || echo "Zenko phone ${{ steps.v.outputs.name }}" > notes.md
           if [ "$STATE" = "true" ]; then
             gh release upload "$TAG" out/* --clobber
-            gh release edit "$TAG" --notes-file notes.md
+            gh release edit "$TAG" --notes-file notes.md --draft=false --prerelease
           else
-            gh release create "$TAG" out/* --draft --prerelease --target "$GITHUB_SHA" --title "Zenko phone ${{ steps.v.outputs.name }}" --notes-file notes.md
+            gh release create "$TAG" out/* --prerelease --target "$GITHUB_SHA" --title "Zenko phone ${{ steps.v.outputs.name }}" --notes-file notes.md
           fi
           gh release view "$TAG" --json url -q .url
