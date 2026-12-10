@@ -265,6 +265,7 @@ private fun ClockFace(zt: ZonedDateTime, a: Agenda, health: List<HealthDay>, now
     val zone = zt.zone
     BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 28.dp, vertical = 22.dp)) {
         val wide = maxWidth > maxHeight
+        val mh = maxHeight
         val clockSize = if (wide) (maxHeight.value * .42f).toInt().coerceIn(80, 190) else (maxWidth.value * .3f).toInt().coerceIn(72, 140)
         val left: @Composable () -> Unit = {
             Column {
@@ -292,7 +293,7 @@ private fun ClockFace(zt: ZonedDateTime, a: Agenda, health: List<HealthDay>, now
             Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1.1f)) {
                     left()
-                    Fox("fox_idle", Modifier.fillMaxWidth().height((maxHeight.value * .34f).dp), plaque = Fmt.time(now, zone, true))
+                    Fox("fox_idle", Modifier.fillMaxWidth().height((mh.value * .34f).dp), plaque = Fmt.time(now, zone, true))
                 }
                 Spacer(Modifier.width(24.dp))
                 right(Modifier.weight(1f))
