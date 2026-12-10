@@ -14,13 +14,28 @@
   const empty = (icon, title, body) => `<div class="empty"><svg viewBox="0 0 24 24" class="ico" style="width:44px;height:44px;stroke-width:1"><use href="#i-${icon}"/></svg><b>${title}</b><span>${body}</span></div>`;
   const btn = (label, attrs = '', cls = 'small', icon = '') => `<button class="btn ${cls}" ${attrs}><span class="shine"></span><span>${icon ? ico(icon) : ''}${label}</span></button>`;
   const check = (on) => `<span class="check ${on ? 'on' : ''}"><svg viewBox="0 0 12 12"><path d="M2.5 6.2l2.4 2.4L9.6 3.6"/></svg></span>`;
+  /* quiet = the same hall drawn again with new data (a sync from Zenko, or an edit here):
+     everything lands in its final state at once, so entrance animations only play when you enter a hall */
+  let quiet = false;
   function mount(html, after) {
     const r = root(); r.innerHTML = html;
-    Z.edges(r); Z.bindPointer(r); Z.reveal(r); Z.countAll(r);
+    r.classList.toggle('hall-quiet', quiet);
+    if (quiet) {
+      $$('[data-rv],.reveal-line', r).forEach((el) => (el.closest('h1,h2,[data-rv]') || el).classList.add('in'));
+      $$('[data-count]', r).forEach((el) => { el.dataset.v = el.dataset.count; el.textContent = (parseFloat(el.dataset.count) || 0).toFixed(+(el.dataset.dec || 0)) + (el.dataset.suffix || ''); });
+      $$('[data-w]', r).forEach((el) => (el.style.transform = `scaleX(${el.dataset.w})`));
+    }
+    Z.edges(r); Z.bindPointer(r);
+    if (!quiet) { Z.reveal(r); Z.countAll(r); }
     $$('.chart .ln', r).forEach((p) => { try { p.style.setProperty('--len', Math.ceil(p.getTotalLength()) + 1); } catch (e) {} });
     $$('input[type=range]', r).forEach((x) => x.style.setProperty('--v', ((x.value - x.min) / (x.max - x.min)) * 100 + '%'));
-    requestAnimationFrame(() => $$('[data-w]', r).forEach((el) => (el.style.transform = `scaleX(${el.dataset.w})`)));
+    if (!quiet) requestAnimationFrame(() => $$('[data-w]', r).forEach((el) => (el.style.transform = `scaleX(${el.dataset.w})`)));
     after && after(r);
+    if (quiet) {
+      // skip one-off entrance animations to their end; looping ones (spinning rings, the live dot) keep going
+      try { r.getAnimations({ subtree: true }).forEach((a) => { const t = a.effect && a.effect.getTiming(); if (t && t.iterations !== Infinity) a.finish(); }); } catch (e) {}
+      requestAnimationFrame(() => requestAnimationFrame(() => r.classList.remove('hall-quiet')));
+    }
   }
   let current = 'sanctuary';
   const rerender = () => Z.renderHall(current, true);
@@ -55,7 +70,7 @@
   }
   const shortD = (k) => { const d = Z.parse(k); return `${d.getDate()} ${Z.MONTHS[d.getMonth()].slice(0, 3)}`; };
   const ring = (frac, big, small) => { const R = 80, C = 2 * Math.PI * R; return `<div class="ring-wrap"><svg viewBox="0 0 180 180"><g class="ticks">${Array.from({ length: 48 }, (_, i) => { const a = (i / 48) * Math.PI * 2; return `<line x1="${90 + Math.cos(a) * 86}" y1="${90 + Math.sin(a) * 86}" x2="${90 + Math.cos(a) * 89}" y2="${90 + Math.sin(a) * 89}"/>`; }).join('')}</g><circle class="track" cx="90" cy="90" r="${R}"/><circle class="bar" cx="90" cy="90" r="${R}" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-off="${C * (1 - Z.clamp(frac, 0, 1))}"/></svg><div class="mid"><b class="num">${big}</b><span>${small}</span></div></div>`; };
-  const animRings = (r) => requestAnimationFrame(() => setTimeout(() => $$('.ring-wrap .bar', r).forEach((c) => (c.style.strokeDashoffset = c.dataset.off)), 60));
+  const animRings = (r) => { const go = () => $$('.ring-wrap .bar', r).forEach((c) => (c.style.strokeDashoffset = c.dataset.off)); quiet ? go() : requestAnimationFrame(() => setTimeout(go, 60)); };
 
   /* ——— badges (the Archive): every one is computed from real data ——— */
   const BADGES = [
@@ -517,5 +532,5 @@
   /* ——— entry point ——— */
   const R = { sanctuary, path, library, mountain, pond, ward, archive };
   Z.hallNow = () => current;
-  Z.renderHall = (name, keepScroll) => { current = name; const y = scrollY; (R[name] || sanctuary)(); if (keepScroll) scrollTo(0, y); Z.syncWorld && Z.syncWorld(); };
+  Z.renderHall = (name, keepScroll) => { quiet = !!keepScroll && name === current && !!root().firstChild; current = name; const y = scrollY; try { (R[name] || sanctuary)(); } finally { quiet = false; } if (keepScroll) scrollTo(0, y); Z.syncWorld && Z.syncWorld(); };
 })();
