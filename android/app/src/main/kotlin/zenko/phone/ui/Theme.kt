@@ -20,6 +20,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
@@ -105,7 +107,7 @@ fun Icon(name: String, modifier: Modifier = Modifier.size(22.dp), color: Color =
     val ds = Marks.ICONS[name] ?: return
     Canvas(modifier) {
         val k = size.minDimension / 24f
-        androidx.compose.ui.graphics.drawscope.scale(k, k, pivot = Offset.Zero) {
+        scale(k, k, pivot = Offset.Zero) {
             for (d in ds) drawPath(path(d), color, style = androidx.compose.ui.graphics.drawscope.Stroke(
                 1.5f, cap = androidx.compose.ui.graphics.StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
         }
@@ -118,8 +120,8 @@ fun Wordmark(modifier: Modifier, brush: Brush = Z.metal, jewel: Color = Z.goldHi
     Canvas(modifier) {
         val k = minOf(size.width / 9009f, size.height / 1520f)
         val ox = (size.width - 9009f * k) / 2
-        androidx.compose.ui.graphics.drawscope.translate(ox, 10f * k) {
-            androidx.compose.ui.graphics.drawscope.scale(k, k, pivot = Offset.Zero) {
+        translate(ox, 10f * k) {
+            scale(k, k, pivot = Offset.Zero) {
                 Marks.WORDMARK.forEachIndexed { i, d ->
                     val p = path(d).also { if (i == 4) it.fillType = androidx.compose.ui.graphics.PathFillType.EvenOdd }
                     if (i == Marks.WORDMARK.lastIndex) drawPath(p, jewel) else drawPath(p, brush)
