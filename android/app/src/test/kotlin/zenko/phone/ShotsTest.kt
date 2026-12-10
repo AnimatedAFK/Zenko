@@ -53,8 +53,9 @@ class ShotsTest {
         val st = Store.get(ApplicationProvider.getApplicationContext())
         st.update { it.copy(nightRed = night, nightFrom = 0, nightTo = 1439) }
         rule.mainClock.autoAdvance = false
-        rule.setContent { Bedside(startPage = page) }
+        rule.setContent { androidx.compose.runtime.CompositionLocalProvider(zenko.phone.ui.LocalStill provides true) { Bedside(startPage = page) } }
         rule.mainClock.advanceTimeBy(3000)
+        rule.mainClock.autoAdvance = true
         val bmp = rule.onRoot().captureToImage().asAndroidBitmap()
         val out = File("build/shots").apply { mkdirs() }
         File(out, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }

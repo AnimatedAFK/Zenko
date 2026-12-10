@@ -81,6 +81,9 @@ object Z {
 
 val CardShape = CutCornerShape(10.dp)
 
+/** true in screenshot tests: no endless animation or sync loops, so the screen can settle */
+val LocalStill = androidx.compose.runtime.staticCompositionLocalOf { false }
+
 /** a lacquer card: glass, a hairline of gold, chamfered corners like the website's */
 @Composable
 fun Card(modifier: Modifier = Modifier, accent: Boolean = false, content: @Composable BoxScope.() -> Unit) {
@@ -148,7 +151,8 @@ fun Fox(name: String, modifier: Modifier, plaque: String? = null, tint: Color? =
     val ctx = LocalContext.current
     val strip = remember(name) { FoxArt.load(ctx, name) }
     var t by remember { mutableLongStateOf(0L) }
-    LaunchedEffect(name) { while (true) withFrameMillis { t = it } }
+    val still = LocalStill.current
+    LaunchedEffect(name) { if (!still) while (true) withFrameMillis { t = it } }
     val frame = ((t / strip.ms) % strip.frames).toInt()
     val cols = remember(plaque) { plaque?.let { FoxArt.columns(it) } }
     Canvas(modifier) {

@@ -131,8 +131,9 @@ fun rememberLux(): Float? {
 @Composable
 fun rememberNow(): Long {
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    val still = LocalStill.current
     LaunchedEffect(Unit) {
-        while (true) {
+        while (!still) {
             now = System.currentTimeMillis()
             delay(1000 - now % 1000)
         }
@@ -165,15 +166,16 @@ fun Bedside(onNight: (Boolean) -> Unit = {}, onExit: (() -> Unit)? = null, start
     val night = forceNight ?: autoNight
     LaunchedEffect(night) { onNight(night) }
     // keep the plan fresh while it sits on the nightstand
+    val still = LocalStill.current
     LaunchedEffect(Unit) {
-        while (true) {
+        while (!still) {
             Sync.run(ctx, health = false)
             delay(60_000)
         }
     }
     var banner by remember { mutableStateOf<Pair<String, String>?>(null) }
     LaunchedEffect(Unit) {
-        Notify.events.collect {
+        if (!still) Notify.events.collect {
             banner = it
             delay(15_000)
             banner = null
