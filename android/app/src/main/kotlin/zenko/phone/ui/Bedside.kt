@@ -1,5 +1,6 @@
 package zenko.phone.ui
 
+import androidx.compose.runtime.withFrameMillis
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -233,28 +234,56 @@ fun Bedside(onNight: (Boolean) -> Unit = {}, onExit: (() -> Unit)? = null, start
 /** a very slow night sky: a few stars and foxfire motes that drift (barely) so the screen is never static */
 @Composable
 fun Sky(modifier: Modifier, ms: Long) {
+    // its own smooth clock (about 30 fps), read only while drawing, so the sky glides instead of
+    // stepping once a second, and nothing else recomposes
+    val still = LocalStill.current
+    val t0 = remember { ms }
+    val clock = remember { mutableLongStateOf(0L) }
+    LaunchedEffect(still) {
+        if (!still) while (true) {
+            withFrameMillis { clock.longValue = it }
+            delay(33)
+        }
+    }
+    val stars = remember {
+        val r = java.util.Random(7)
+        List(46) { floatArrayOf(r.nextFloat(), r.nextFloat() * r.nextFloat() * .85f, .5f + r.nextFloat() * r.nextFloat() * 1.3f, 7f + r.nextFloat() * 9f, r.nextFloat() * 6.28f, .25f + r.nextFloat() * .45f) }
+    }
     Canvas(modifier) {
+        val t = (if (still) t0 else clock.longValue) / 1000.0
         drawRect(Brush.radialGradient(listOf(Color(0xFF1A2046), Z.ink, Z.obsidian), center = Offset(size.width * .3f, size.height * .1f), radius = size.maxDimension))
+        // two broad veils of mist, drifting so slowly you only notice it over minutes
+        for (k in 0 until 2) {
+            val cx = size.width * (.25f + .5f * k + .12f * kotlin.math.sin(t / (90 + 40 * k) + k * 2).toFloat())
+            val cy = size.height * (.62f + .1f * k)
+            val r = size.maxDimension * (.55f - .1f * k)
+            drawCircle(Brush.radialGradient(listOf(Color(0xFF2A3466).copy(alpha = .16f), Color.Transparent), center = Offset(cx, cy), radius = r), radius = r, center = Offset(cx, cy))
+        }
         // the moon with its halo (the website's sky), a true crescent, tucked in the corner
         val mc = Offset(size.width * .93f, size.height * .09f)
         val mr = size.minDimension * .045f
-        drawCircle(Brush.radialGradient(listOf(Z.goldHi.copy(alpha = .13f), Color.Transparent), center = mc, radius = mr * 6), radius = mr * 6, center = mc)
+        val breathe = (1f + .06f * kotlin.math.sin(t / 9).toFloat())
+        drawCircle(Brush.radialGradient(listOf(Z.goldHi.copy(alpha = .12f), Color.Transparent), center = mc, radius = mr * 6 * breathe), radius = mr * 6 * breathe, center = mc)
         val disc = androidx.compose.ui.graphics.Path().apply { addOval(androidx.compose.ui.geometry.Rect(mc, mr)) }
         val bite = androidx.compose.ui.graphics.Path().apply { addOval(androidx.compose.ui.geometry.Rect(mc + Offset(mr * .45f, -mr * .2f), mr * .95f)) }
         val crescent = androidx.compose.ui.graphics.Path().apply { op(disc, bite, androidx.compose.ui.graphics.PathOperation.Difference) }
         drawPath(crescent, Brush.radialGradient(listOf(Color(0xFFF6F0E0), Color(0xFFCFC3A2)), center = mc - Offset(mr * .4f, 0f), radius = mr * 1.4f))
-        val t = ms / 1000.0
-        for (k in 0 until 26) {
-            val x = ((k * 7919) % 1000) / 1000f * size.width
-            val y = ((k * 4513) % 1000) / 1000f * size.height * .8f
-            val tw = (0.35 + 0.35 * kotlin.math.sin(t / (3 + k % 5) + k)).toFloat()
-            drawCircle(Z.moon.copy(alpha = tw * .5f), radius = if (k % 6 == 0) 2.2f else 1.3f, center = Offset(x, y))
+        // stars: fine points that breathe softly, each at its own slow pace
+        val u = density
+        for (st in stars) {
+            val a = st[5] * (.55f + .45f * kotlin.math.sin(t * 6.283 / st[3] + st[4]).toFloat())
+            val c = Offset(st[0] * size.width, st[1] * size.height)
+            if (st[2] > 1.3f) drawCircle(Brush.radialGradient(listOf(Z.moon.copy(alpha = a * .35f), Color.Transparent), center = c, radius = st[2] * u * 3), radius = st[2] * u * 3, center = c)
+            drawCircle(Z.moon.copy(alpha = a), radius = st[2] * u * .6f, center = c)
         }
-        for (k in 0 until 5) {
-            val p = ((t / (40 + k * 9) + k * .21) % 1.0).toFloat()
-            val x = (((k * 3301) % 1000) / 1000f + .04f * kotlin.math.sin(t / 7 + k).toFloat()) * size.width
-            val y = size.height * (1.05f - p * 1.1f)
-            drawCircle(Brush.radialGradient(listOf(Z.foxfire.copy(alpha = .22f), Color.Transparent), center = Offset(x, y), radius = 40f), radius = 40f, center = Offset(x, y))
+        // three faint foxfire motes rising very slowly, fading in and out at the ends
+        for (k in 0 until 3) {
+            val p = ((t / (150 + k * 40) + k * .33) % 1.0).toFloat()
+            val fade = kotlin.math.sin(p * Math.PI).toFloat()
+            val x = (.18f + .32f * k + .03f * kotlin.math.sin(t / 11 + k).toFloat()) * size.width
+            val y = size.height * (1.0f - p * .8f)
+            val r = 70f * u
+            drawCircle(Brush.radialGradient(listOf(Z.foxfire.copy(alpha = .09f * fade), Color.Transparent), center = Offset(x, y), radius = r), radius = r, center = Offset(x, y))
         }
     }
 }
