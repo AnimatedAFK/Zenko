@@ -1,0 +1,83 @@
+name: Zenko phone (Android)
+
+# Builds the phone companion (android/). Every push that touches android/ runs the tests and builds the APK
+# (downloadable from the run's artifacts). On main it also leaves a DRAFT pre-release "phone-vX.Y.Z" with the APK,
+# so the desktop's own updater (which only looks at normal releases) never mistakes it for a Zenko update.
+# Signing: set the repository secrets ZENKO_KEYSTORE_B64 (base64 of a .jks) and ZENKO_KEYSTORE_PASSWORD to sign
+# every build with one key (then updates install over each other). Without them the build uses a throwaway key.
+on:
+  push:
+    paths: ["android/**", ".github/workflows/android.yml"]
+  pull_request:
+    paths: ["android/**", ".github/workflows/android.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Version
+        id: v
+        run: |
+          V=$(grep -m1 -oP '^version=\K.+' version.properties)
+          echo "name=$V" >> "$GITHUB_OUTPUT"
+          echo "ZENKO_VERSION_NAME=$V" >> "$GITHUB_ENV"
+          echo "ZENKO_VERSION_CODE=${{ github.run_number }}" >> "$GITHUB_ENV"
+      - name: Tests (shared logic, incl. the laptop's message format)
+        run: ./gradlew --no-daemon :core:test
+      - name: Signing key
+        env:
+          KS: ${{ secrets.ZENKO_KEYSTORE_B64 }}
+          KSP: ${{ secrets.ZENKO_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$KS" ]; then
+            echo "$KS" | base64 -d > "$RUNNER_TEMP/zenko.jks"
+            echo "ZENKO_KEYSTORE=$RUNNER_TEMP/zenko.jks" >> "$GITHUB_ENV"
+            echo "ZENKO_KEYSTORE_PASSWORD=$KSP" >> "$GITHUB_ENV"
+          else
+            echo "No ZENKO_KEYSTORE_B64 secret: signing with a throwaway key"
+          fi
+      - name: Build the APK
+        run: |
+          ./gradlew --no-daemon :app:assembleRelease
+          mkdir -p out
+          cp app/build/outputs/apk/release/app-release.apk out/Zenko-phone.apk
+          (cd out && sha256sum Zenko-phone.apk | cut -d' ' -f1 > Zenko-phone.apk.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Zenko-phone-${{ steps.v.outputs.name }}
+          path: android/out/*
+      - name: Draft pre-release
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: phone-v${{ steps.v.outputs.name }}
+        run: |
+          STATE=$(gh release view "$TAG" --json isDraft -q '.isDraft' 2>/dev/null || echo none)
+          if [ "$STATE" = "false" ]; then echo "$TAG is already published"; exit 0; fi
+          awk '/^## /{if(p)exit} /^## '"${{ steps.v.outputs.name }}"'/{p=1;next} p' CHANGES.md > notes.md || true
+          [ -s notes.md ] || echo "Zenko phone ${{ steps.v.outputs.name }}" > notes.md
+          if [ "$STATE" = "true" ]; then
+            gh release upload "$TAG" out/* --clobber
+            gh release edit "$TAG" --notes-file notes.md
+          else
+            gh release create "$TAG" out/* --draft --prerelease --target "$GITHUB_SHA" --title "Zenko phone ${{ steps.v.outputs.name }}" --notes-file notes.md
+          fi
+          gh release view "$TAG" --json url -q .url

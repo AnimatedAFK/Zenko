@@ -32,6 +32,8 @@ mod net;
 #[cfg(windows)]
 mod sqnet;
 #[cfg(windows)]
+mod phonenet;
+#[cfg(windows)]
 mod uiwin;
 #[cfg(windows)]
 mod koiwin;
@@ -663,6 +665,7 @@ mod win {
                 }
             }
             crate::sqnet::boot(t, &app.fox.cfg);
+            crate::phonenet::tick(&mut app.fox, t);
             crate::toolwins::tick(&mut app.fox, t);
             crate::smallwins::tick(&mut app.fox, t);
             crate::eyeshost::tick(&mut app.fox, t);

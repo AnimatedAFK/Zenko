@@ -20,6 +20,9 @@ num-bigint = "0.4"
 num-traits = "0.2"
 num-integer = "0.1"
 miniz_oxide = "0.9"
+aes-gcm = "0.10"
+qrcode = { version = "0.14", default-features = false }
+base64 = "0.22"
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.59", features = [
