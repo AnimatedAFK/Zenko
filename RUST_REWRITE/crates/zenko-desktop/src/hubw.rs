@@ -72,6 +72,8 @@ pub struct HubInit {
 }
 
 struct HubW {
+    /// the last timer frame's time (frame-rate independent motion)
+    last_frame: f64,
     hwnd: HWND,
     hub: Hub,
     fonts: GdiFonts,
@@ -196,10 +198,76 @@ struct HubW {
 
 /// z21_show's vertical slide: the new page comes in from below (or above), the old one goes out the other way
 struct Slide {
-    pg: usize,
-    op: usize,
     d: i32,
     t0: f64,
+    /// the website's page change (Dec 2026): pictures of the old and the new page, taken once, then each frame only
+    /// blends them (no layout, no repaint): (old dc, old bitmap, new dc, new bitmap, the stage's box)
+    snap: Option<(HDC, HBITMAP, HDC, HBITMAP, (i32, i32, i32, i32))>,
+}
+
+/// how long a page change takes (s) and how far the new page rises (px)
+const PAGE_IN_S: f64 = 0.26;
+const PAGE_RISE: f64 = 18.0;
+
+/// the stage's box in the window
+fn stage_box(x: &HubW) -> (i32, i32, i32, i32) {
+    let st = x.hub.ids.stage;
+    let (ax, ay) = x.hub.ui.abs(st);
+    (ax, ay, x.hub.ui.ws[st].w, x.hub.ui.ws[st].h)
+}
+
+/// a copy of part of the back buffer: (dc, bitmap)
+unsafe fn grab(src: HDC, r: (i32, i32, i32, i32)) -> (HDC, HBITMAP) {
+    unsafe {
+        let dc = CreateCompatibleDC(src);
+        let bmp = CreateCompatibleBitmap(src, r.2.max(1), r.3.max(1));
+        SelectObject(dc, bmp as _);
+        BitBlt(dc, 0, 0, r.2, r.3, src, r.0, r.1, SRCCOPY);
+        (dc, bmp)
+    }
+}
+
+/// the whole window painted into the back buffer (no blit to the screen)
+unsafe fn render_back(x: &mut HubW) {
+    unsafe {
+        let (w, h) = (x.hub.ui.ws[0].w, x.hub.ui.ws[0].h);
+        let Some((mdc, _, bw, bh, bits)) = x.back else { return };
+        if (bw, bh) != (w, h) {
+            return;
+        }
+        let d = x.hub.ui.draw(&x.fonts, &x.hub.t, now(x));
+        crate::uiwin::skin_paint(mdc, bits, w, h, (0, 0, w, h), &d, &x.fonts);
+        SelectClipRgn(mdc, std::ptr::null_mut());
+        x.last_draw = d;
+    }
+}
+
+/// one frame of the page change into the back buffer's stage: the old page, the new one over it fading in as it rises
+unsafe fn slide_compose(x: &HubW, e: f64) {
+    unsafe {
+        let (Some(sl), Some((mdc, ..))) = (&x.slide, x.back) else { return };
+        let Some((odc, _, ndc, _, r)) = sl.snap else { return };
+        BitBlt(mdc, r.0, r.1, r.2, r.3, odc, 0, 0, SRCCOPY);
+        let dy = (PAGE_RISE * sl.d as f64 * (1.0 - e)).round() as i32;
+        let bf = BLENDFUNCTION { BlendOp: AC_SRC_OVER as u8, BlendFlags: 0,
+                                 SourceConstantAlpha: (e.clamp(0.0, 1.0) * 255.0).round() as u8, AlphaFormat: 0 };
+        // (the part pushed past the stage's edge is cut off)
+        let (sy, ty, hh) = if dy >= 0 { (0, r.1 + dy, r.3 - dy) } else { (-dy, r.1, r.3 + dy) };
+        if hh > 0 {
+            GdiAlphaBlend(mdc, r.0, ty, r.2, hh, ndc, 0, sy, r.2, hh, bf);
+        }
+    }
+}
+
+fn free_snap(sn: Option<(HDC, HBITMAP, HDC, HBITMAP, (i32, i32, i32, i32))>) {
+    if let Some((a, b, c, d, _)) = sn {
+        unsafe {
+            DeleteDC(a);
+            DeleteObject(b as _);
+            DeleteDC(c);
+            DeleteObject(d as _);
+        }
+    }
 }
 
 const SERIF: &str = "Georgia";
@@ -282,22 +350,32 @@ fn show(x: &mut HubW, page: &str) {
     let pg = page_frame(x, page);
     let op = old.as_deref().and_then(|o| x.pages.iter().find(|(k, _)| k == o).map(|p| p.1));
     let hh = x.hub.ui.ws[x.hub.ids.stage].h;
-    let smooth = x.slide_s.is_some() && hh > 50 && op.is_some() && pg.is_some();
-    if let (true, Some(pg), Some(op)) = (smooth, pg, op) {
-        place(x, pg, Some(d * hh));
-        x.hub.ui.ws[op].low = true;
-        x.hub.ui.ws[pg].low = false;
-        x.slide = Some(Slide { pg, op, d, t0: now(x) });
-    } else {
-        if let Some(op) = op {
-            place(x, op, None);
-        }
-        if let Some(pg) = pg {
-            place(x, pg, Some(0));
-        }
+    let smooth = x.slide_s.is_some() && hh > 50 && op.is_some() && pg.is_some() && x.back.is_some() && !x.minimized;
+    // the old page as it is on screen now (the back buffer holds exactly that)
+    let r = stage_box(x);
+    let old_pic = if smooth { x.back.map(|b| unsafe { grab(b.0, r) }) } else { None };
+    if let Some(op) = op {
+        place(x, op, None);
+    }
+    if let Some(pg) = pg {
+        place(x, pg, Some(0));
     }
     relayout(x);
     after_show(x, page);
+    if let (Some((odc, obmp)), Some(pg), Some(op)) = (old_pic, pg, op) {
+        // the new page painted once into the back buffer and kept; the screen still shows the old one, and each
+        // frame blends the two (slide_compose), so the change costs two pictures instead of a repaint per frame
+        unsafe {
+            render_back(x);
+            let mdc = x.back.unwrap().0;
+            let (ndc, nbmp) = grab(mdc, r);
+            BitBlt(mdc, r.0, r.1, r.2, r.3, odc, 0, 0, SRCCOPY);
+            let _ = (pg, op);
+            x.slide = Some(Slide { d, t0: now(x), snap: Some((odc, obmp, ndc, nbmp, r)) });
+        }
+    } else {
+        unsafe { InvalidateRect(x.hwnd, std::ptr::null(), 0) };
+    }
 }
 
 /// pg.place(x=0, y=.., relwidth=1, relheight=1), or place_forget with None
@@ -314,10 +392,9 @@ fn place(x: &mut HubW, id: usize, y: Option<i32>) {
 
 fn finish_slide(x: &mut HubW) {
     if let Some(s) = x.slide.take() {
-        place(x, s.op, None);
-        place(x, s.pg, Some(0));
-        x.hub.ui.ws[s.op].low = false;
-        relayout(x);
+        free_snap(s.snap);
+        // (the pages were placed when the change began: the screen only needs the new page's own picture again)
+        unsafe { InvalidateRect(x.hwnd, std::ptr::null(), 0) };
     }
 }
 
@@ -1486,7 +1563,7 @@ pub fn open(page: Option<&str>, init: HubInit) {
             size: (w, h), min, cursor: IDC_ARROW, faded: false,
             anim: zenko_desktop::hubanim::HubAnim::new(0.0, (x0 as u64) << 20 ^ 0x9e37_79b9),
             theme: init.theme.clone(), living: init.living, glow_next: 0.0, burst: None, particles: init.particles, minimized: false,
-            slide_s: init.slide_s, dpi: init.dpi, pages: vec![], slide: None, chat: None, chat_seen: None, home: None, home_next: 0.0, home_intro: None, music_playing: false, you: None, daily: None, daily_d: DailyData::default(), daily_next: 0.0, tt: None, tt_d: TtData::default(), tt_next: 0.0, up: None, up_d: UpData::default(), up_next: 0.0, up_chk: 0.0, up_menu: None, rem: None, rem_d: Default::default(), rem_anim: 0.0, rem_chk: 0.0, set: None, set_try: String::new(), set_focus: None, set_rule_do: String::new(), cust: None, cust_focus: None, cust_anim: 0.0, nb: None, notes: None, notes_st: Default::default(), screen: None, gym: None, garden: None, gd_menu: false, att: None, att_x: None, att_menu: None, att_status: false, last_draw: vec![], back: None, gd_pending: None, gd_catch: None, gd_badge_at: 0.0, gd_next: 0.0, gd_panel_at: 0.0, map: None, mp_next: 0.0, mp_badge_at: 0.0, square: None, sq_paint_at: 0.0, sq_next: 0.0, sq_preview: None, sq_menu_msg: None, screen_range: 1, screen_next: 0.0, opened_s: init.opened_s, reveal: None, flash: None, prebuild_at: 2.5, ask: None,
+            slide_s: init.slide_s, dpi: init.dpi, pages: vec![], slide: None, chat: None, chat_seen: None, home: None, home_next: 0.0, home_intro: None, music_playing: false, you: None, daily: None, daily_d: DailyData::default(), daily_next: 0.0, tt: None, tt_d: TtData::default(), tt_next: 0.0, up: None, up_d: UpData::default(), up_next: 0.0, up_chk: 0.0, up_menu: None, rem: None, rem_d: Default::default(), rem_anim: 0.0, rem_chk: 0.0, set: None, set_try: String::new(), set_focus: None, set_rule_do: String::new(), cust: None, cust_focus: None, cust_anim: 0.0, nb: None, notes: None, notes_st: Default::default(), screen: None, gym: None, garden: None, gd_menu: false, att: None, att_x: None, att_menu: None, att_status: false, last_draw: vec![], back: None, gd_pending: None, gd_catch: None, gd_badge_at: 0.0, gd_next: 0.0, gd_panel_at: 0.0, map: None, mp_next: 0.0, mp_badge_at: 0.0, square: None, sq_paint_at: 0.0, sq_next: 0.0, sq_preview: None, sq_menu_msg: None, screen_range: 1, screen_next: 0.0, opened_s: init.opened_s, reveal: None, flash: None, prebuild_at: 1.2, ask: None, last_frame: 0.0,
             chat_q: Default::default(), typing: None, sb_drag: None,
         }));
         with(|x| {
@@ -1499,7 +1576,9 @@ pub fn open(page: Option<&str>, init: HubInit) {
         });
         ShowWindow(hwnd, SW_SHOW);
         SetForegroundWindow(hwnd);
-        SetTimer(hwnd, 1, 45, None);
+        // 60 frames a second (Dec 2026): a 16 ms timer with the system timer at 1 ms while the window is open
+        windows_sys::Win32::Media::timeBeginPeriod(1);
+        SetTimer(hwnd, 1, 16, None);
         crate::eyeshost::accept_files(hwnd);
         out("sound:open");
     }
@@ -1536,7 +1615,8 @@ pub fn close() {
                 DeleteObject(bmp as _);
                 DeleteDC(mdc);
             }
-            DestroyWindow(x.hwnd)
+            DestroyWindow(x.hwnd);
+            windows_sys::Win32::Media::timeEndPeriod(1);
         };
         crate::win::with_fox(|fox, _| fox.hub_page = None);
         out("closed");
@@ -1680,6 +1760,10 @@ unsafe fn paint(x: &mut HubW, dc: HDC, rc: RECT) {
         // the smooth painter (skin.rs): anti-aliased shapes, see-through fills, text in GDI on the same buffer
         crate::uiwin::skin_paint(mdc, bits, w, h, rect, &d, &x.fonts);
         SelectClipRgn(mdc, std::ptr::null_mut());
+        if let Some(sl) = &x.slide {
+            let t = ((n - sl.t0) / x.slide_s.unwrap_or(PAGE_IN_S).min(PAGE_IN_S)).min(1.0);
+            slide_compose(x, 1.0 - (1.0 - t).powi(4));
+        }
         BitBlt(dc, rect.0, rect.1, rect.2, rect.3, mdc, rect.0, rect.1, SRCCOPY);
     }
 }
@@ -1688,9 +1772,23 @@ unsafe fn paint(x: &mut HubW, dc: HDC, rc: RECT) {
 fn damage(x: &mut HubW) -> Option<RECT> {
     let d = x.hub.ui.draw(&x.fonts, &x.hub.t, now(x));
     let (w, h) = (x.hub.ui.ws[0].w, x.hub.ui.ws[0].h);
-    let r = zenko_desktop::ui::damage(&x.last_draw, &d, (w, h));
+    let rs = zenko_desktop::ui::damage_rects(&x.last_draw, &d, (w, h));
     x.last_draw = d;
-    r.map(|(l, t, rw, rh)| RECT { left: l, top: t, right: l + rw, bottom: t + rh })
+    if rs.is_empty() {
+        return None;
+    }
+    // each changed box painted now, straight to the screen (one WM_PAINT would repaint the box around all of them)
+    if x.back.map(|b| (b.2, b.3)) == Some((w, h)) && !x.minimized {
+        unsafe {
+            let dc = GetDC(x.hwnd);
+            for r in rs {
+                paint(x, dc, RECT { left: r.0, top: r.1, right: r.0 + r.2, bottom: r.1 + r.3 });
+            }
+            ReleaseDC(x.hwnd, dc);
+        }
+        return None;
+    }
+    Some(RECT { left: 0, top: 0, right: w, bottom: h })
 }
 
 /// one animation step (hub_anim's frame parts at the "smooth" motion level), the fade-in and a pending zk_fit
@@ -1743,7 +1841,10 @@ fn step(x: &mut HubW) -> bool {
         }
     }
     let c = x.ctx.clone();
-    x.hub.glide(&c);
+    // the menu pill's glide: zenko.py moves it 32% of the way every 45 ms frame; the same pace per real time
+    let dt = (n - x.last_frame).clamp(0.0, 0.1);
+    x.last_frame = n;
+    x.hub.glide_by(&c, 1.0 - (1.0 - 0.32f64).powf(dt / 0.045));
     // hub_anim: stars, particles and the little fox (she needs the app's fox for her mood and clothes); not drawn
     // while the window is minimized
     if !x.minimized {
@@ -1759,6 +1860,7 @@ fn step(x: &mut HubW) -> bool {
         let (style, col) = zenko_desktop::hubanim::particle_style(&x.theme, x.ctx.seasons, x.ctx.weather.as_deref(),
                                                                   &x.ctx.season, &th.gold, &th.glow, &th.acc);
         let (night, ink) = (th.night.clone(), th.ink.clone());
+        x.anim.step = dt / 0.045;
         x.anim.frame(&mut x.hub.side, t, &night, &ink, &style, &col, x.particles, Some(lf), &pal, x.ctx.hd);
     }
     x.hub.side_sync();
@@ -1785,20 +1887,22 @@ fn step(x: &mut HubW) -> bool {
         }
     }
     x.hub.tip_update(n);
-    // z21_show's slide: ease out over SLIDE_MS
+    // the page change: the new page fades in as it rises, easing out (website --e-out), at the full frame rate
     if let Some(sl) = &x.slide {
-        let t = ((n - sl.t0) / x.slide_s.unwrap_or(0.23)).min(1.0);
-        let e = 1.0 - (1.0 - t).powi(3);
-        let hh = x.hub.ui.ws[x.hub.ids.stage].h;
-        let y = (sl.d as f64 * hh as f64 * (1.0 - e)).round() as i32;
-        let (pg, op, d) = (sl.pg, sl.op, sl.d);
+        let t = ((n - sl.t0) / x.slide_s.unwrap_or(PAGE_IN_S).min(PAGE_IN_S)).min(1.0);
         if t >= 1.0 {
             finish_slide(x);
         } else {
-            place(x, pg, Some(y));
-            place(x, op, Some(y - d * hh));
-            let (w, h) = x.size;
-            x.hub.layout(&x.fonts, w, h);
+            let e = 1.0 - (1.0 - t).powi(4);
+            let r = sl.snap.map(|s| s.4);
+            unsafe {
+                slide_compose(x, e);
+                if let (Some(r), Some((mdc, ..))) = (r, x.back) {
+                    let dc = GetDC(x.hwnd);
+                    BitBlt(dc, r.0, r.1, r.2, r.3, mdc, r.0, r.1, SRCCOPY);
+                    ReleaseDC(x.hwnd, dc);
+                }
+            }
         }
     }
     chat_step(x);
@@ -2427,7 +2531,7 @@ fn palette_tick(x: &mut HubW, n: f64) -> bool {
         dirty = true;
     }
     if n >= x.prebuild_at && x.slide.is_none() && !x.minimized {
-        x.prebuild_at = n + 0.35;
+        x.prebuild_at = n + 0.2;
         if let Some(p) = PREBUILD.iter().find(|p| !x.pages.iter().any(|(k, _)| k == *p) && page_built(p)) {
             page_frame(x, p);
         }

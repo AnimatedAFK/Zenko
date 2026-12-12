@@ -195,6 +195,47 @@ pub fn damage(old: &[Draw], new: &[Draw], win: (i32, i32)) -> Option<(i32, i32, 
     bb.map(|b| (b.0, b.1, b.2 - b.0, b.3 - b.1))
 }
 
+/// what changed as separate boxes (x, y, w, h): overlapping ones merged, so a twinkle in the sidebar and a clock
+/// hand on the page repaint two small boxes instead of the box around both (the 60 fps window paints each)
+pub fn damage_rects(old: &[Draw], new: &[Draw], win: (i32, i32)) -> Vec<(i32, i32, i32, i32)> {
+    let full = (0, 0, win.0, win.1);
+    if old.len() != new.len() {
+        return vec![full];
+    }
+    let (mut co, mut cn) = (full, full);
+    let mut v: Vec<(i32, i32, i32, i32)> = vec![];
+    let mut add = |r: (i32, i32, i32, i32)| {
+        if r.2 <= 0 || r.3 <= 0 {
+            return;
+        }
+        let mut b = (r.0, r.1, r.0 + r.2, r.1 + r.3);
+        loop {
+            let hit = v.iter().position(|o| b.0 < o.2 && o.0 < b.2 && b.1 < o.3 && o.1 < b.3);
+            match hit {
+                Some(i) => {
+                    let o = v.swap_remove(i);
+                    b = (b.0.min(o.0), b.1.min(o.1), b.2.max(o.2), b.3.max(o.3));
+                }
+                None => break,
+            }
+        }
+        v.push(b);
+    };
+    for (a, b) in old.iter().zip(new) {
+        if let Draw::Clip(c) = a {
+            co = c.unwrap_or(full);
+        }
+        if let Draw::Clip(c) = b {
+            cn = c.unwrap_or(full);
+        }
+        if a != b {
+            add(co);
+            add(cn);
+        }
+    }
+    v.into_iter().map(|b| (b.0, b.1, b.2 - b.0, b.3 - b.1)).collect()
+}
+
 /// zenko.py round_frame's background canvas: rbox(0, 0, W-1, H-1, r, fill, outline, shape) and the lit rim
 #[derive(Clone, Debug)]
 pub struct Card {

@@ -394,11 +394,16 @@ pub fn nav_list(cfg: &crate::Cfg) -> Vec<(String, String)> {
 impl Hub {
     /// hub_anim's menu pill glide: a third of the way to the chosen item each frame
     pub fn glide(&mut self, c: &crate::hubside::SideCtx) -> bool {
+        self.glide_by(c, 0.32)
+    }
+
+    /// the glide with its own share of the way per frame (the 60 fps window works it out from the frame time)
+    pub fn glide_by(&mut self, c: &crate::hubside::SideCtx, k: f64) -> bool {
         let (Some(to), Some(y)) = (self.side.pill_to, self.side.pill_y) else { return false };
         if (to - y).abs() <= 0.5 {
             return false;
         }
-        let dy = (to - y) * 0.32;
+        let dy = (to - y) * k;
         self.side.pill_y = Some(y + if dy.abs() > 0.5 { dy } else { to - y });
         self.side.nav(c);
         true
