@@ -333,14 +333,12 @@ private fun TopBar(st: Store, onSettings: () -> Unit, openBedside: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(start = 22.dp, end = 12.dp, top = 12.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text("$hello${agenda.name.takeIf { it.isNotBlank() }?.let { ", ${it.split(" ").first()}" } ?: ""}", style = Z.title(Z.moon, 26))
-            val ago = now - synced
             Text(
                 when {
                     agenda.sentAt == 0L && err.isNotBlank() -> "Can't reach the sync yet: $err"
                     agenda.sentAt == 0L && synced == 0L -> "Waiting for your laptop's first plan…"
                     agenda.sentAt == 0L -> "Paired. Open Zenko on the laptop to send your plan."
-                    else -> "Plan from your laptop, " + (if (now - agenda.sentAt < 120) "just now" else Fmt.until(now - agenda.sentAt).removePrefix("in ") + " ago") +
-                        (if (ago > 1800) " · offline" else "")
+                    else -> "Plan from your laptop, " + (if (now - agenda.sentAt < 120) "just now" else Fmt.until(now - agenda.sentAt).removePrefix("in ") + " ago")
                 },
                 style = Z.body(Z.silver).copy(fontSize = 12.sp), maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
