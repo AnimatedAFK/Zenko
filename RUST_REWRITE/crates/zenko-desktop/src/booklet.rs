@@ -72,6 +72,22 @@ pub fn sections(src: &str) -> Vec<(String, Vec<String>)> {
     out
 }
 
+/// a section's chip: the heading up to its bracket or colon, cut at a word to 20 letters
+fn chip_label(h: &str) -> String {
+    let base = h.split(['(', ':']).next().unwrap_or(h).trim();
+    let mut out = String::new();
+    for w in base.split_whitespace() {
+        if !out.is_empty() && out.chars().count() + 1 + w.chars().count() > 20 {
+            break;
+        }
+        if !out.is_empty() {
+            out.push(' ');
+        }
+        out.push_str(w);
+    }
+    out
+}
+
 /// plain words of a line, for matching ("$\frac{a}{b}$" still finds "frac", "ΔH" finds "dh" too)
 fn norm(s: &str) -> String {
     s.to_lowercase().replace('\u{394}', "d").replace('\u{2013}', "-").replace('\u{2212}', "-")
@@ -156,7 +172,7 @@ impl BookletWin {
                 row = ui.frame(win, &bg);
                 ui.pack(row, Pack::default().fill(Fill::X).padx(16, 16).pady(if i == 0 { 4 } else { 0 }, 2));
             }
-            let short: String = h.split(['(', ':']).next().unwrap_or(h).trim().chars().take(22).collect();
+            let short = chip_label(h);
             let l = ui.label(row, &short, &th.field, &th.ink, Font::new(&f.ui, 8, false));
             ui.ws[l].padx = 7;
             ui.ws[l].pady = 2;
@@ -387,12 +403,12 @@ pub const MATH: &str = r#"## Prior learning
 - Geometric series: $S_n = \frac{u_1(r^n - 1)}{r - 1} = \frac{u_1(1 - r^n)}{1 - r}$, $r \neq 1$
 - Infinite geometric series: $S_\infty = \frac{u_1}{1 - r}$, $|r| < 1$
 - Compound interest: $FV = PV \times \left(1 + \frac{r}{100k}\right)^{kn}$ (FV future value, PV present value, n years, k compounding periods a year, r% nominal annual rate)
-- Exponents and logarithms: $a^x = b \iff x = \log_a b$, with $a > 0$, $b > 0$, $a \neq 1$
+- Exponents and logarithms: $a^x = b$ exactly when $x = \log_a b$, with $a > 0$, $b > 0$, $a \neq 1$
 - $a^x = e^{x\ln a}$
 - $\log_a a^x = x = a^{\log_a x}$
 - Change of base: $\log_b a = \frac{\log_c a}{\log_c b}$
 - Laws of logarithms: $\log_a xy = \log_a x + \log_a y$, $\log_a \frac{x}{y} = \log_a x - \log_a y$, $\log_a x^m = m\log_a x$
-- Binomial theorem ($n \in \mathbb{N}$): $(a + b)^n = a^n + {}^nC_1 a^{n-1}b + \cdots + {}^nC_r a^{n-r}b^r + \cdots + b^n$
+- Binomial theorem ($n$ a positive whole number): $(a + b)^n = a^n + {}^nC_1 a^{n-1}b + ... + {}^nC_r a^{n-r}b^r + ... + b^n$
 - ${}^nC_r = \frac{n!}{r!(n - r)!}$
 - Percentage error $\varepsilon = \left|\frac{v_A - v_E}{v_E}\right| \times 100\%$ ($v_E$ exact value, $v_A$ approximate value)
 
@@ -435,12 +451,12 @@ pub const MATH: &str = r#"## Prior learning
 
 ## Topic 5: Calculus
 - Derivative from first principles: $f'(x) = \lim_{h \to 0}\left(\frac{f(x + h) - f(x)}{h}\right)$
-- Derivative of $x^n$: $f(x) = x^n \Rightarrow f'(x) = nx^{n-1}$
+- Derivative of $x^n$: $f(x) = x^n$ gives $f'(x) = nx^{n-1}$
 - Derivative of $\sin x$ is $\cos x$, of $\cos x$ is $-\sin x$
 - Derivative of $e^x$ is $e^x$, of $\ln x$ is $\frac{1}{x}$
-- Chain rule: $y = g(u)$, $u = f(x) \Rightarrow \frac{dy}{dx} = \frac{dy}{du} \times \frac{du}{dx}$
-- Product rule: $y = uv \Rightarrow \frac{dy}{dx} = u\frac{dv}{dx} + v\frac{du}{dx}$
-- Quotient rule: $y = \frac{u}{v} \Rightarrow \frac{dy}{dx} = \frac{v\frac{du}{dx} - u\frac{dv}{dx}}{v^2}$
+- Chain rule: $y = g(u)$, $u = f(x)$ gives $\frac{dy}{dx} = \frac{dy}{du} \times \frac{du}{dx}$
+- Product rule: $y = uv$ gives $\frac{dy}{dx} = u\frac{dv}{dx} + v\frac{du}{dx}$
+- Quotient rule: $y = \frac{u}{v}$ gives $\frac{dy}{dx} = \frac{v\frac{du}{dx} - u\frac{dv}{dx}}{v^2}$
 - Integral of $x^n$: $\int x^n\,dx = \frac{x^{n+1}}{n + 1} + C$, $n \neq -1$
 - Standard integrals: $\int \frac{1}{x}\,dx = \ln|x| + C$, $\int \sin x\,dx = -\cos x + C$, $\int \cos x\,dx = \sin x + C$, $\int e^x\,dx = e^x + C$
 - Area between a curve and the x-axis: $A = \int_a^b |y|\,dx$
@@ -467,6 +483,8 @@ mod tests {
         assert_eq!(n, 1);
         let (_, n) = search(CHEM, "zzzz");
         assert_eq!(n, 0);
+        assert_eq!(chip_label("Average bond enthalpies at 298 K (kJ/mol)"), "Average bond");
+        assert_eq!(chip_label("Topic 1: Number and algebra"), "Topic 1");
         assert_eq!(Book::of("open_chem_booklet"), Some(Book::Chem));
         assert_eq!(Book::of("formula_booklet"), Some(Book::Math));
     }

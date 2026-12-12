@@ -140,6 +140,21 @@ fn main() {
     let t = zenko_desktop::theme::theme(&cfg);
     let font_ui = zenko_desktop::theme::ui_family(&cfg, "Zen Maru Gothic");
     let fonts = Faces2::new();
+    if page == "chem" || page == "math" {
+        // a booklet window (args 6: a search)
+        let book = if page == "chem" { zenko_desktop::booklet::Book::Chem } else { zenko_desktop::booklet::Book::Math };
+        let tf = zenko_desktop::toolwin::ToolFonts { ui: font_ui.clone(), serif: "Georgia".into(), jp: "Zen Old Mincho".into() };
+        let mut ui = zenko_desktop::ui::Ui::new(&t.paper);
+        let mut bw = zenko_desktop::booklet::BookletWin::build(&mut ui, &t, &tf, book);
+        if let Some(q) = args.get(6) {
+            zenko_desktop::toolwin::set_entry(&mut ui, bw.q, q);
+            bw.find(&mut ui, true);
+        }
+        bw.fit(&mut ui, &fonts, w, h);
+        let d = ui.draw(&fonts, &t, 1.0);
+        save(&out, w, h, &d, &fonts);
+        return;
+    }
     let mut fox = zenko_desktop::Companion::new(cfg.clone(), 1.0, now);
     let nav = zenko_desktop::hubwin::nav_list(&cfg);
     let mut hub = Hub::new(&t, &font_ui, nav, true, cfg.b("ui_border", true), w, h, 3, 0.0);
@@ -200,22 +215,27 @@ fn main() {
     let t0 = std::time::Instant::now();
     let d = hub.ui.draw(&fonts, &t, 1.0);
     let t_draw = t0.elapsed();
+    let t1 = save(&out, w, h, &d, &fonts);
+    println!("{out}: {} items, draw list {:.1} ms, paint {:.1} ms", d.len(), t_draw.as_secs_f64() * 1e3,
+             t1 * 1e3);
+}
+
+fn save(out: &str, w: i32, h: i32, d: &[zenko_desktop::ui::Draw], fonts: &Faces2) -> f64 {
     let mut buf = vec![0u8; (w * h * 4) as usize];
     let t1 = std::time::Instant::now();
     {
         let mut s = Surface::new(&mut buf, w as usize, h as usize, false, (0, 0, w, h));
-        let mut tp = Paint(&fonts);
-        paint_list(&mut s, &d, &mut tp);
+        let mut tp = Paint(fonts);
+        paint_list(&mut s, d, &mut tp);
     }
     let t_paint = t1.elapsed();
     for p in buf.chunks_mut(4) {
         p[3] = 255;
     }
-    let file = std::fs::File::create(&out).unwrap();
+    let file = std::fs::File::create(out).unwrap();
     let mut enc = png::Encoder::new(std::io::BufWriter::new(file), w as u32, h as u32);
     enc.set_color(png::ColorType::Rgba);
     enc.set_depth(png::BitDepth::Eight);
     enc.write_header().unwrap().write_image_data(&buf).unwrap();
-    println!("{out}: {} items, draw list {:.1} ms, paint {:.1} ms", d.len(), t_draw.as_secs_f64() * 1e3,
-             t_paint.as_secs_f64() * 1e3);
+    t_paint.as_secs_f64()
 }
