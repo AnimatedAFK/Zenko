@@ -33,6 +33,8 @@ pub struct Theme {
     pub missbg: String,
     pub donebtn: String,
     pub delbtn: String,
+    /// the Dec 2026 website look (smooth metal buttons, display headings)
+    pub shrine: bool,
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -67,6 +69,7 @@ fn realm(night: &str, paper: &str, card: &str, ink: &str, grey: &str, acc: &str,
         missbg: mixhex(card, "#ff6b7d", 0.13),
         donebtn: mixhex(card, "#5fd39a", 0.34),
         delbtn: mixhex(card, "#ff6b7d", 0.32),
+        shrine: false,
     }
 }
 
@@ -97,8 +100,64 @@ pub fn theme_named(name: &str) -> Theme {
     realm(t[0], t[1], t[2], t[3], t[4], t[5], t[6], t[7], t[8], t[9])
 }
 
+/// The Dec 2026 restyle ("shrine look", on by default in the app, off for the zenko.py goldens): the website's
+/// colours (obsidian and indigo ink, moonlight text, silver, leaf gold, jade and crimson) under every theme. The theme
+/// keeps its accent; its night colours tint the website's neutrals a little so each theme still feels its own.
+pub fn shrine(cfg: &Cfg) -> bool {
+    cfg.b("shrine_look", false)
+}
+
+/// the app's interface font: the website's Zenko Sans in the shrine look (unless a font was picked by hand)
+pub fn ui_family(cfg: &Cfg, fallback: &str) -> String {
+    let picked = cfg.s("app_font", "");
+    if shrine(cfg) && picked.is_empty() {
+        return "Zenko Sans".into();
+    }
+    if picked.is_empty() { fallback.into() } else { picked }
+}
+
+/// the heading font in the shrine look (the website's Bodoni-cut display face)
+pub const DISPLAY: &str = "Zenko Display";
+
+fn shrine_realm(t: &[&str; 10], acc: [&str; 4], name: &str) -> Theme {
+    let tint = |base: &str, k: f64| mixhex(base, t[0], k);
+    let night = tint("#07080d", 0.35);
+    let paper = tint("#0c0f18", 0.30);
+    let card = tint("#131726", 0.28);
+    let (a, ad, gold, glow) = if name == "snow" && acc[0] == t[5] {
+        ("#d4b16a", "#f4e4b4", "#d4b16a", "#f4e4b4")
+    } else {
+        (acc[0], acc[1], acc[2], acc[3])
+    };
+    let mut th = realm(&night, &paper, &card, "#ece7da", "#8f97a8", a, ad, gold, glow, "#0b0d15");
+    th.good = "#8fd0b8".into();
+    th.bad = "#c4555a".into();
+    th.line = mixhex(&card, gold, 0.22);
+    th.edge = mixhex(&card, gold, 0.34);
+    th.field = mixhex(&card, "#ece7da", 0.05);
+    th.hover = mixhex(&card, gold, 0.10);
+    th.banner = mixhex(&paper, gold, 0.06);
+    th.donebg = mixhex(&card, "#8fd0b8", 0.12);
+    th.missbg = mixhex(&card, "#c4555a", 0.14);
+    th.donebtn = mixhex(&card, "#8fd0b8", 0.30);
+    th.delbtn = mixhex(&card, "#c4555a", 0.32);
+    th.shrine = true;
+    th
+}
+
 /// apply_theme(cfg["theme"]) with the accent from cfg["accent"] on top.
 pub fn theme(cfg: &Cfg) -> Theme {
+    let th = theme_base(cfg);
+    if !shrine(cfg) {
+        return th;
+    }
+    let name = cfg.s("theme", "snow");
+    let t = THEMES.iter().find(|(k, _)| *k == name).unwrap_or(&THEMES[0]).1;
+    let acc = [th.acc.as_str(), th.accd.as_str(), th.gold.as_str(), th.glow.as_str()];
+    shrine_realm(&t, acc, &name)
+}
+
+fn theme_base(cfg: &Cfg) -> Theme {
     let name = cfg.s("theme", "snow");
     let t = THEMES.iter().find(|(k, _)| *k == name).unwrap_or(&THEMES[0]).1;
     let acc = cfg.s("accent", "theme");

@@ -534,7 +534,8 @@ pub fn hub_title_draw(cv: &mut Canvas, w: i32, title: &str, sub: &str, t: &Theme
         cv.rect(sx, sy, sx + 2.0, sy + 2.0).fill(&f).outline("");
     }
     let tf = if font_title.is_empty() { font_ui } else { font_title };
-    cv.text(28.0, 18.0, title).anchor("nw").fill(&t.ink).font(Font::new(tf, ts, true));
+    let (tf, tb) = if t.shrine { (crate::theme::DISPLAY, false) } else { (tf, true) };
+    cv.text(28.0, 18.0, title).anchor("nw").fill(&t.ink).font(Font::new(tf, ts + if t.shrine { 3 } else { 0 }, tb));
     cv.text(30.0, (18.0 + ts as f64 * 1.9 + 8.0) as i32 as f64, sub).anchor("nw").wrap((w - 60) as f64).fill(&t.grey)
         .font(Font::new(font_ui, ss, false)).tags(&["status"]);
     let hf = hh as f64;

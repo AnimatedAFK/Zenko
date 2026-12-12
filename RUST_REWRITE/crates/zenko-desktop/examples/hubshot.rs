@@ -1,0 +1,220 @@
+//! Screenshots of the hub window without Windows: the frame, the sidebar and one page laid out by the real lib code,
+//! painted by skin.rs (the same smooth painter the app uses) with text from ab_glyph.
+//!   cargo run --release -p zenko-desktop --example hubshot -- out.png <page> [w h] [theme]
+//! pages: home, deadlines, daily. Set APPDATA to a scratch folder (the app's data files are read from there).
+use ab_glyph::{Font as _, FontVec, PxScale, ScaleFont};
+use std::collections::HashMap;
+use zenko_desktop::hubside::SideCtx;
+use zenko_desktop::hubwin::{Hub, zk_factor};
+use zenko_desktop::pagekit::Faces;
+use zenko_desktop::skin::{Surface, TextPainter, paint_list};
+use zenko_desktop::ui::{Font, Fonts, Place};
+
+struct Faces2 {
+    files: HashMap<String, FontVec>,
+}
+
+fn load(p: &str) -> Option<FontVec> {
+    FontVec::try_from_vec(std::fs::read(p).ok()?).ok()
+}
+
+impl Faces2 {
+    fn new() -> Faces2 {
+        let a = concat!(env!("CARGO_MANIFEST_DIR"), "/../../assets/fonts/");
+        let s = "/usr/share/fonts/truetype/";
+        let list = [
+            ("zs", format!("{a}zenko-sans.ttf")), ("zsb", format!("{a}zenko-sans-bold.ttf")),
+            ("zd", format!("{a}zenko-display.ttf")), ("zdb", format!("{a}zenko-display-bold.ttf")),
+            ("zm", format!("{a}ZenMaruGothic-Regular.ttf")), ("zmb", format!("{a}ZenMaruGothic-Bold.ttf")),
+            ("zo", format!("{a}ZenOldMincho-Bold.ttf")),
+            ("ls", format!("{s}liberation/LiberationSans-Regular.ttf")), ("lsb", format!("{s}liberation/LiberationSans-Bold.ttf")),
+            ("lr", format!("{s}liberation/LiberationSerif-Regular.ttf")), ("lrb", format!("{s}liberation/LiberationSerif-Bold.ttf")),
+            ("lm", format!("{s}liberation/LiberationMono-Regular.ttf")),
+            ("jp", "/usr/share/fonts/opentype/ipafont-gothic/ipag.ttf".into()),
+        ];
+        Faces2 { files: list.iter().filter_map(|(k, p)| load(p).map(|f| (k.to_string(), f))).collect() }
+    }
+    fn key(&self, f: &Font) -> &FontVec {
+        let fam = f.family.to_lowercase();
+        let k = if fam.starts_with("zenko sans") {
+            if f.bold { "zsb" } else { "zs" }
+        } else if fam.starts_with("zenko display") {
+            if f.bold { "zdb" } else { "zd" }
+        } else if fam.contains("maru") {
+            if f.bold { "zmb" } else { "zm" }
+        } else if fam.contains("old mincho") {
+            "zo"
+        } else if fam.contains("georgia") || fam.contains("serif") || fam.contains("cambria") || fam.contains("mincho") {
+            if f.bold { "lrb" } else { "lr" }
+        } else if fam.contains("consol") || fam.contains("mono") || fam.contains("courier") {
+            "lm"
+        } else if fam.contains("gothic") || fam.contains("meiryo") {
+            "jp"
+        } else if f.bold {
+            "lsb"
+        } else {
+            "ls"
+        };
+        self.files.get(k).or_else(|| self.files.get("ls")).unwrap()
+    }
+    fn px(f: &Font) -> f32 {
+        if f.size < 0 { (-f.size) as f32 } else { (f.size as f32 * 96.0 / 72.0).round() }
+    }
+    /// the font for each char (the fallback when the face lacks it) and its scale
+    fn pick<'a>(&'a self, f: &Font, ch: char) -> (&'a FontVec, PxScale) {
+        let mut ft = self.key(f);
+        if ft.glyph_id(ch).0 == 0 && !ch.is_whitespace() {
+            ft = self.files.get("jp").unwrap_or(ft);
+        }
+        let em = Self::px(f);
+        let upem = ft.units_per_em().unwrap_or(1000.0);
+        let hu = ft.height_unscaled();
+        (ft, PxScale::from(em * hu / upem))
+    }
+}
+
+impl Fonts for Faces2 {
+    fn width(&self, f: &Font, s: &str) -> i32 {
+        let mut w = 0.0;
+        for ch in s.chars() {
+            let (ft, sc) = self.pick(f, ch);
+            w += ft.as_scaled(sc).h_advance(ft.glyph_id(ch));
+        }
+        w.round() as i32
+    }
+    fn metrics(&self, f: &Font) -> (i32, i32) {
+        let ft = self.key(f);
+        let (_, sc) = self.pick(f, 'a');
+        let s = ft.as_scaled(sc);
+        (s.ascent().ceil() as i32, (-s.descent()).ceil() as i32)
+    }
+}
+
+struct Paint<'a>(&'a Faces2);
+
+impl TextPainter for Paint<'_> {
+    fn text(&mut self, buf: &mut [u8], w: usize, h: usize, x: i32, y: i32, baseline: bool, s: &str, f: &Font,
+            color: [u8; 3], clip: (i32, i32, i32, i32)) {
+        let (asc, des) = self.0.metrics(f);
+        for (li, line) in s.split('\n').enumerate() {
+            let by = if baseline { y } else { y + asc } + li as i32 * (asc + des);
+            let mut pen = x as f32;
+            for ch in line.chars() {
+                let (ft, sc) = self.0.pick(f, ch);
+                let gid = ft.glyph_id(ch);
+                let g = gid.with_scale_and_position(sc, ab_glyph::point(pen, by as f32));
+                pen += ft.as_scaled(sc).h_advance(gid);
+                if let Some(o) = ft.outline_glyph(g) {
+                    let b = o.px_bounds();
+                    o.draw(|gx, gy, c| {
+                        let (px, py) = (b.min.x as i32 + gx as i32, b.min.y as i32 + gy as i32);
+                        if px < clip.0 || py < clip.1 || px >= clip.0 + clip.2 || py >= clip.1 + clip.3
+                            || px < 0 || py < 0 || px as usize >= w || py as usize >= h {
+                            return;
+                        }
+                        let a = (c.min(1.0) * 255.0) as u32;
+                        let i = (py as usize * w + px as usize) * 4;
+                        for k in 0..3 {
+                            buf[i + k] = ((buf[i + k] as u32 * (255 - a) + color[k] as u32 * a) / 255) as u8;
+                        }
+                    });
+                }
+            }
+        }
+    }
+}
+
+fn main() {
+    let args: Vec<String> = std::env::args().collect();
+    let out = args.get(1).cloned().unwrap_or("hub.png".into());
+    let page = args.get(2).cloned().unwrap_or("home".into());
+    let w: i32 = args.get(3).and_then(|s| s.parse().ok()).unwrap_or(1240);
+    let h: i32 = args.get(4).and_then(|s| s.parse().ok()).unwrap_or(800);
+    let theme_name = args.get(5).cloned().unwrap_or("snow".into());
+    let now = zenko_desktop::unix_now();
+    let cfg = zenko_desktop::Cfg::load();
+    let mut cfgv = cfg.raw.clone();
+    cfgv["theme"] = theme_name.clone().into();
+    cfgv["robe"] = "none".into();
+    let cfg = zenko_desktop::Cfg::from(cfgv);
+    let t = zenko_desktop::theme::theme(&cfg);
+    let font_ui = zenko_desktop::theme::ui_family(&cfg, "Zen Maru Gothic");
+    let fonts = Faces2::new();
+    let mut fox = zenko_desktop::Companion::new(cfg.clone(), 1.0, now);
+    let nav = zenko_desktop::hubwin::nav_list(&cfg);
+    let mut hub = Hub::new(&t, &font_ui, nav, true, cfg.b("ui_border", true), w, h, 3, 0.0);
+    (hub.side.w, hub.side.h) = (1, 1);
+    hub.side.layout(false);
+    hub.side.status_text = "Ready when you are".into();
+    hub.fit_fonts(zk_factor(w, h, 1.0, font_ui == "Zen Maru Gothic"));
+    hub.layout(&fonts, w, h);
+    let (_, month, _, hh, mm, _) = zenko_desktop::local_now();
+    let ctx = SideCtx {
+        t: t.clone(), font_ui: font_ui.clone(), jp: "IPAGothic".into(), fox_name: "Zenko".into(),
+        catchphrase: "Kon! Kon!".into(), part: zenko_desktop::hubside::daypart(hh, mm).0.into(),
+        season: zenko_desktop::hubside::season_of(month).into(), sky: true, seasons: true, weather: None,
+        nav_compact: false, zk_f: hub.zk_f, hd: true, pins: vec![], linked: false, scene: String::new(),
+    };
+    hub.side.page = Some(page.clone());
+    hub.side.draw(&ctx);
+    hub.side_sync();
+    hub.tip_update(0.0);
+    let f = Faces::of(&font_ui, &t);
+    let cm10 = (100.0 * 96.0 / 25.4 + 0.5) as i32;
+    let pg = hub.ui.frame(hub.ids.stage, &t.paper);
+    hub.ui.ws[pg].place = Some(Place { y: 0, relw: Some(1.0), relh: Some(1.0), ..Default::default() });
+    match page.as_str() {
+        "home" => {
+            let d = fox.home_data();
+            let mut hp = zenko_desktop::homepage::HomePage::build(&mut hub.ui, pg, &t, &f, cm10, &d);
+            hub.layout(&fonts, w, h);
+            hp.fit(&mut hub.ui, &fonts, &t, &f, hub.zk_f, w, h);
+        }
+        "daily" => {
+            let d = fox.daily_data();
+            let mut dp = zenko_desktop::dailypage::DailyPage::build(&mut hub.ui, pg, &t, &f, cm10, &d);
+            hub.layout(&fonts, w, h);
+            dp.fit(&mut hub.ui, &fonts, &t, &f, &d, hub.zk_f, w, h);
+        }
+        "deadlines" => {
+            let mut d = fox.up_data();
+            d.jp = "IPAGothic".into();
+            d.serif = "Georgia".into();
+            d.mincho = "Zen Old Mincho".into();
+            hub.layout(&fonts, w, h);
+            let main = hub.ui.ws[hub.ids.stage].w;
+            let wide = main >= 1000;
+            let s = if wide { if w >= 1180 { 340 } else { 290 } } else { 300 };
+            let mut up = zenko_desktop::uppage::UpPage::build(&mut hub.ui, pg, &t, &f, cm10, &d, wide, s);
+            let im = fox.small_fox(now);
+            up.set_fox(std::rc::Rc::new(zenko_desktop::tkcanvas::Photo { w: im.w, h: im.h, px: im.px }));
+            up.draw_clock(&mut hub.ui, &t, &f, &d);
+            hub.layout(&fonts, w, h);
+            up.fit(&mut hub.ui, &fonts, &t, &f, hub.zk_f, w, h);
+            up.tick(&mut hub.ui, &t, &d);
+        }
+        _ => {}
+    }
+    hub.layout(&fonts, w, h);
+    let t0 = std::time::Instant::now();
+    let d = hub.ui.draw(&fonts, &t, 1.0);
+    let t_draw = t0.elapsed();
+    let mut buf = vec![0u8; (w * h * 4) as usize];
+    let t1 = std::time::Instant::now();
+    {
+        let mut s = Surface::new(&mut buf, w as usize, h as usize, false, (0, 0, w, h));
+        let mut tp = Paint(&fonts);
+        paint_list(&mut s, &d, &mut tp);
+    }
+    let t_paint = t1.elapsed();
+    for p in buf.chunks_mut(4) {
+        p[3] = 255;
+    }
+    let file = std::fs::File::create(&out).unwrap();
+    let mut enc = png::Encoder::new(std::io::BufWriter::new(file), w as u32, h as u32);
+    enc.set_color(png::ColorType::Rgba);
+    enc.set_depth(png::BitDepth::Eight);
+    enc.write_header().unwrap().write_image_data(&buf).unwrap();
+    println!("{out}: {} items, draw list {:.1} ms, paint {:.1} ms", d.len(), t_draw.as_secs_f64() * 1e3,
+             t_paint.as_secs_f64() * 1e3);
+}

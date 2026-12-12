@@ -4,7 +4,7 @@
 //! and the parts of hub_anim / hub_tick that live in the frame (menu pill glide, the fading tips, the status line).
 
 use crate::gdi;
-use crate::uiwin::{GdiFonts, to_ops};
+use crate::uiwin::GdiFonts;
 use std::cell::RefCell;
 use windows_sys::Win32::Foundation::*;
 use windows_sys::Win32::Graphics::Dwm::DwmSetWindowAttribute;
@@ -48,7 +48,7 @@ mod hubsquare;
 mod paletwin;
 use serde_json::Value;
 use zenko_desktop::pagekit::Faces;
-use zenko_desktop::ui::{Draw, Kind, Place};
+use zenko_desktop::ui::{Kind, Place};
 
 /// what the app hands the window when it opens
 pub struct HubInit {
@@ -161,7 +161,7 @@ struct HubW {
     att_status: bool,
     /// the last frame's draw list (to repaint only what changed) and the window's back buffer (dc, bitmap, w, h)
     last_draw: Vec<zenko_desktop::ui::Draw>,
-    back: Option<(HDC, HBITMAP, i32, i32)>,
+    back: Option<(HDC, HBITMAP, i32, i32, *mut u8)>,
     gd_pending: Option<String>,
     gd_catch: Option<(f64, String, i64, f64, bool)>,
     gd_badge_at: f64,
@@ -323,7 +323,7 @@ fn finish_slide(x: &mut HubW) {
 
 /// hub_after_show: the chat's entry takes the keyboard
 fn faces(x: &HubW) -> Faces {
-    Faces { ui: x.hub.font_ui.clone(), title: String::new() }
+    Faces::of(&x.hub.font_ui, &x.hub.t)
 }
 
 /// hub_refresh_home with what the app has now; `force` rebuilds the focus card
@@ -929,7 +929,7 @@ fn relayout(x: &mut HubW) {
         cp.sync_scroll(&mut x.hub.ui, &x.fonts, &th);
     }
     if let Some(yp) = x.you.as_mut() {
-        let (th, f) = (x.hub.t.clone(), Faces { ui: x.hub.font_ui.clone(), title: String::new() });
+        let (th, f) = (x.hub.t.clone(), Faces::of(&x.hub.font_ui, &x.hub.t));
         yp.fit(&mut x.hub.ui, &x.fonts, &th, &f, x.hub.zk_f, w, h);
         let sc = yp.sc.clone();
         let y = x.hub.ui.ws[sc.cv].yoff;
@@ -958,7 +958,7 @@ fn relayout(x: &mut HubW) {
     hubmap::fit(x, w, h);
     hubsquare::fit(x, w, h);
     if let Some(dp) = x.daily.as_mut() {
-        let (th, f) = (x.hub.t.clone(), Faces { ui: x.hub.font_ui.clone(), title: String::new() });
+        let (th, f) = (x.hub.t.clone(), Faces::of(&x.hub.font_ui, &x.hub.t));
         let d = x.daily_d.clone();
         dp.fit(&mut x.hub.ui, &x.fonts, &th, &f, &d, x.hub.zk_f, w, h);
         let sc = dp.sc.clone();
@@ -968,7 +968,7 @@ fn relayout(x: &mut HubW) {
         sc.draw_bar(&mut x.hub.ui, false, &th);
     }
     if let Some(hp) = x.home.as_mut() {
-        let (th, f) = (x.hub.t.clone(), Faces { ui: x.hub.font_ui.clone(), title: String::new() });
+        let (th, f) = (x.hub.t.clone(), Faces::of(&x.hub.font_ui, &x.hub.t));
         hp.fit(&mut x.hub.ui, &x.fonts, &th, &f, x.hub.zk_f, w, h);
         let sc = hp.sc.clone();
         let y = x.hub.ui.ws[sc.cv].yoff;
@@ -1532,7 +1532,7 @@ pub fn close() {
     let h = HUB.with(|v| v.borrow_mut().take());
     if let Some(x) = h {
         unsafe {
-            if let Some((mdc, bmp, _, _)) = x.back {
+            if let Some((mdc, bmp, _, _, _)) = x.back {
                 DeleteObject(bmp as _);
                 DeleteDC(mdc);
             }
@@ -1665,32 +1665,20 @@ unsafe fn paint(x: &mut HubW, dc: HDC, rc: RECT) {
         // the back buffer keeps the last picture, so only the part Windows asks for is drawn again
         let mut rect = (rc.left, rc.top, rc.right - rc.left, rc.bottom - rc.top);
         if x.back.map(|b| (b.2, b.3)) != Some((w, h)) {
-            if let Some((mdc, bmp, _, _)) = x.back.take() {
+            if let Some((mdc, bmp, _, _, _)) = x.back.take() {
                 DeleteObject(bmp as _);
                 DeleteDC(mdc);
             }
             let mdc = CreateCompatibleDC(dc);
-            let bmp = CreateCompatibleBitmap(dc, w.max(1), h.max(1));
+            let (bmp, bits) = crate::uiwin::dib(dc, w, h);
             SelectObject(mdc, bmp as _);
-            x.back = Some((mdc, bmp, w, h));
+            x.back = Some((mdc, bmp, w, h, bits));
             rect = (0, 0, w, h);
         }
-        let (mdc, _, _, _) = x.back.unwrap();
+        let (mdc, _, _, _, bits) = x.back.unwrap();
         let d = x.hub.ui.draw_in(&x.fonts, &x.hub.t, n, rect);
-        let mut run: Vec<Draw> = vec![];
-        for item in d {
-            if let Draw::Tk { x: ox, y: oy, ops } = item {
-                gdi::draw(mdc, &to_ops(&x.fonts, &run));
-                run.clear();
-                let mut old = POINT { x: 0, y: 0 };
-                SetViewportOrgEx(mdc, ox, oy, &mut old);
-                crate::tkpaint::paint(mdc, &ops, &x.fonts);
-                SetViewportOrgEx(mdc, old.x, old.y, std::ptr::null_mut());
-            } else {
-                run.push(item);
-            }
-        }
-        gdi::draw(mdc, &to_ops(&x.fonts, &run));
+        // the smooth painter (skin.rs): anti-aliased shapes, see-through fills, text in GDI on the same buffer
+        crate::uiwin::skin_paint(mdc, bits, w, h, rect, &d, &x.fonts);
         SelectClipRgn(mdc, std::ptr::null_mut());
         BitBlt(dc, rect.0, rect.1, rect.2, rect.3, mdc, rect.0, rect.1, SRCCOPY);
     }

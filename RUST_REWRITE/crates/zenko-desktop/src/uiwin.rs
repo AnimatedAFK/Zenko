@@ -526,3 +526,61 @@ unsafe extern "system" fn proc_(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) ->
         }
     }
 }
+
+/// skin.rs's text in GDI: drawn straight into the DIB the shapes are painted in, in the fonts the layout measured
+pub struct GdiText<'a> {
+    pub dc: HDC,
+    pub fonts: &'a GdiFonts,
+}
+
+impl zenko_desktop::skin::TextPainter for GdiText<'_> {
+    fn text(&mut self, _buf: &mut [u8], _w: usize, _h: usize, x: i32, y: i32, baseline: bool, s: &str, f: &Font,
+            color: [u8; 3], clip: (i32, i32, i32, i32)) {
+        unsafe {
+            let dc = self.dc;
+            SaveDC(dc);
+            IntersectClipRect(dc, clip.0, clip.1, clip.0 + clip.2, clip.1 + clip.3);
+            SetBkMode(dc, TRANSPARENT as i32);
+            SelectObject(dc, self.fonts.h(f) as _);
+            SetTextColor(dc, color[0] as u32 | (color[1] as u32) << 8 | (color[2] as u32) << 16);
+            SetTextAlign(dc, if baseline { TA_LEFT | TA_BASELINE } else { TA_LEFT | TA_TOP });
+            let ls = self.fonts.linespace(f);
+            for (i, line) in s.split('\n').enumerate() {
+                let u: Vec<u16> = line.encode_utf16().collect();
+                gdi::text_out(dc, x, y + i as i32 * ls, &u);
+            }
+            RestoreDC(dc, -1);
+        }
+    }
+    fn flush(&mut self) {
+        unsafe { GdiFlush() };
+    }
+}
+
+/// a 32-bit top-down DIB section for a back buffer: (bitmap, bits)
+pub fn dib(dc: HDC, w: i32, h: i32) -> (HBITMAP, *mut u8) {
+    unsafe {
+        let mut bi: BITMAPINFO = std::mem::zeroed();
+        bi.bmiHeader.biSize = std::mem::size_of::<BITMAPINFOHEADER>() as u32;
+        bi.bmiHeader.biWidth = w.max(1);
+        bi.bmiHeader.biHeight = -h.max(1);
+        bi.bmiHeader.biPlanes = 1;
+        bi.bmiHeader.biBitCount = 32;
+        bi.bmiHeader.biCompression = BI_RGB;
+        let mut bits: *mut core::ffi::c_void = std::ptr::null_mut();
+        let bmp = CreateDIBSection(dc, &bi, DIB_RGB_COLORS, &mut bits, std::ptr::null_mut(), 0);
+        (bmp, bits as *mut u8)
+    }
+}
+
+/// the display list painted smoothly (skin.rs) into a DIB back buffer selected into `mdc`, only inside `rect`
+pub unsafe fn skin_paint(mdc: HDC, bits: *mut u8, w: i32, h: i32, rect: (i32, i32, i32, i32), d: &[Draw], fonts: &GdiFonts) {
+    unsafe {
+        GdiFlush();
+        let buf = std::slice::from_raw_parts_mut(bits, (w.max(1) * h.max(1) * 4) as usize);
+        let mut s = zenko_desktop::skin::Surface::new(buf, w as usize, h as usize, true, rect);
+        let mut tp = GdiText { dc: mdc, fonts };
+        zenko_desktop::skin::paint_list(&mut s, d, &mut tp);
+        GdiFlush();
+    }
+}

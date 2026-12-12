@@ -1572,6 +1572,32 @@ impl Ui {
         let w = &self.ws[id];
         let mut v = vec![];
         match &w.kind {
+            Kind::Button { text, font, color, fg, enabled, hover, down, .. } if t.shrine => {
+                // the website's buttons: a long hexagon with pointed ends; the main (accent) button is leaf-gold
+                // metal with dark text, the others a quiet glass plate with a gold hairline that brightens on hover
+                let (wd, ht) = (w.w.max(4), w.h.max(4));
+                let dy = *down as i32;
+                let k = ((ht - 2) / 2).min(11);
+                let (x0, y0, x1, y1) = (1, 1 + dy, wd - 2, ht - 2 + dy);
+                let ym = (y0 + y1 + 1) / 2;
+                let pts = vec![(x0 + k, y0), (x1 - k, y0), (x1, ym), (x1 - k, y1), (x0 + k, y1), (x0, ym)];
+                let main = color == &t.acc || color == &t.gold;
+                let (fill, edge, fgc) = if !enabled {
+                    (mixhex(&t.card, &t.paper, 0.4), mixhex(&t.line, &t.paper, 0.5), mixhex(&t.grey, &t.paper, 0.4))
+                } else if main {
+                    let f = if *down { "~metal-lo" } else if *hover { "~metal-hi" } else { "~metal" };
+                    (f.to_string(), mixhex(&t.gold, "#ffffff", if *hover { 0.45 } else { 0.25 }), "#1a1308".to_string())
+                } else {
+                    // (red / green buttons keep their meaning; everything else is the glass plate)
+                    let keep = [&t.delbtn, &t.donebtn, &t.bad, &t.good].contains(&color);
+                    let base = if keep { color.clone() } else { mixhex(&t.card, &t.gold, 0.05) };
+                    let fg = if keep || fg != &t.onacc { fg } else { &t.ink };
+                    let f = if *down { mixhex(&base, "#000000", 0.2) } else if *hover { mixhex(&base, &t.gold, 0.12) } else { base };
+                    (f, if *hover { t.gold.clone() } else { t.line.clone() }, if *hover { mixhex(fg, "#ffffff", 0.2) } else { fg.clone() })
+                };
+                v.push(Item::Poly { pts, fill: Some(fill), outline: Some(edge) });
+                v.push(Item::Text { x: wd / 2, y: ht / 2 + dy, text: text.clone(), font: font.clone(), color: fgc });
+            }
             Kind::Button { text, font, color, fg, enabled, shape, hover, down, .. } => {
                 let (wd, ht) = (w.w.max(4), w.h.max(4));
                 let bg = color.as_str();

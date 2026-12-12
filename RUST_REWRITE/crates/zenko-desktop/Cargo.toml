@@ -23,6 +23,7 @@ miniz_oxide = "0.9"
 aes-gcm = "0.10"
 qrcode = { version = "0.14", default-features = false }
 base64 = "0.22"
+tiny-skia = { version = "0.11", default-features = false, features = ["std", "simd"] }
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.59", features = [
@@ -38,3 +39,5 @@ winresource = "0.1"
 
 [dev-dependencies]
 gif = "0.13"
+ab_glyph = "0.2"
+png = "0.17"
