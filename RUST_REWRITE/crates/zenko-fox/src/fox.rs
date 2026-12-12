@@ -134,7 +134,7 @@ fn tail_group(b: &[V2; 4], mat: u8, scale: f32) -> Group {
     let n = 9;
     let mut g = Group::new(3.0);
     let pts: Vec<V2> = (0..=n).map(|i| bezier(b, i as f32 / n as f32)).collect();
-    let r = |t: f32| (mix(6.0, 2.5, t) + 16.5 * (std::f32::consts::PI * t.powf(0.72)).sin().max(0.0).powf(0.7)) * scale;
+    let r = |t: f32| (mix(6.0, 0.8, t) + 16.5 * (std::f32::consts::PI * t.powf(0.72)).sin().max(0.0).powf(0.7)) * scale;
     for i in 0..n {
         let t0 = i as f32 / n as f32;
         let t1 = (i + 1) as f32 / n as f32;
@@ -144,7 +144,7 @@ fn tail_group(b: &[V2; 4], mat: u8, scale: f32) -> Group {
         g.push(
             Prim::new(Sh::Cone { a, b: bb, ra: r(t0), rb: r(t1) }, mat)
                 .t(t0, t1)
-                .fl(Fl::Axis { o: pts[0], dir, sp: 11.0 * scale, amp: 4.4 * scale * (0.75 + 0.55 * (std::f32::consts::PI * t0).sin()), sweep: 0.05 }),
+                .fl(Fl::Axis { o: pts[0], dir, sp: 11.0 * scale, amp: 4.4 * scale * (0.75 + 0.55 * (std::f32::consts::PI * t0).sin()) * (1.0 - 0.6 * smoothstep(0.75, 1.0, t1)), sweep: 0.05 }),
         );
     }
     g
