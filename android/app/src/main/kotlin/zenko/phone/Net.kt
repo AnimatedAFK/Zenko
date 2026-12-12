@@ -3,6 +3,7 @@ package zenko.phone
 import java.net.HttpURLConnection
 import java.net.URL
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
@@ -28,14 +29,39 @@ object Net {
         return code to text
     }
 
-    /** the laptop's newest agenda since the last one we saw (null: nothing new) */
-    suspend fun pullAgenda(p: Pairing, since: String): Pair<String, JSONObject>? = withContext(Dispatchers.IO) {
+    /** what the laptop sent since the last message we saw: the newest agenda and newest status (each may be null) */
+    class Pulled(val last: String?, val agenda: JSONObject?, val status: JSONObject?)
+
+    suspend fun pull(p: Pairing, since: String): Pulled = withContext(Dispatchers.IO) {
         val (code, body) = http(Ntfy.pollUrl(p.toPhone, since.ifBlank { "12h" }))
         if (code >= 300) throw IllegalStateException("sync server said $code")
-        val msgs = Ntfy.parse(body)
-        msgs.sortedBy { it.time }.mapNotNull { m ->
-            Crypto.open(p.key, m.message)?.takeIf { it.optString("t") == "agenda" }?.let { m.id to it }
-        }.lastOrNull()
+        val msgs = Ntfy.parse(body).sortedBy { it.time }
+        val opened = msgs.mapNotNull { m -> Crypto.open(p.key, m.message) }
+        Pulled(msgs.lastOrNull()?.id, opened.lastOrNull { it.optString("t") == "agenda" }, opened.lastOrNull { it.optString("t") == "status" })
+    }
+
+    /**
+     * the live line while the app is open: ntfy's JSON stream of the laptop's topic. Each sealed message is handed
+     * to [onMsg] with its id as it arrives (about a second after the laptop sends it). Returns when the line drops.
+     */
+    suspend fun stream(p: Pairing, since: String, onMsg: (String, JSONObject) -> Unit) = withContext(Dispatchers.IO) {
+        val c = URL("${Ntfy.SERVER}/${p.toPhone}/json?since=${since.ifBlank { "1h" }}").openConnection() as HttpURLConnection
+        c.connectTimeout = 15000
+        c.readTimeout = 100_000 // ntfy sends a keepalive every 45 s
+        c.setRequestProperty("User-Agent", "Zenko-phone")
+        try {
+            if (c.responseCode >= 300) throw IllegalStateException("sync server said ${c.responseCode}")
+            c.inputStream.bufferedReader().use { r ->
+                while (true) {
+                    ensureActive()
+                    val line = r.readLine() ?: break
+                    val m = Ntfy.parse(line).firstOrNull() ?: continue
+                    Crypto.open(p.key, m.message)?.let { onMsg(m.id, it) }
+                }
+            }
+        } finally {
+            c.disconnect()
+        }
     }
 
     suspend fun send(p: Pairing, msg: JSONObject): Boolean = withContext(Dispatchers.IO) {

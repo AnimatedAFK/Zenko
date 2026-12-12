@@ -10,6 +10,7 @@ import org.json.JSONObject
 import zenko.core.Agenda
 import zenko.core.HealthDay
 import zenko.core.Pairing
+import zenko.core.Remote
 
 /** everything the phone keeps: the pairing, the last agenda, Fitbit days, chat, settings. One place, observable. */
 class Store private constructor(ctx: Context) {
@@ -23,11 +24,56 @@ class Store private constructor(ctx: Context) {
     val syncedAt = MutableStateFlow(p.getLong("synced_at", 0))
     val syncError = MutableStateFlow("")
 
+    /** the laptop's focus/break/lock-in state as last confirmed (or, for a few seconds after a tap, as predicted) */
+    val remote = MutableStateFlow(loadRemote())
+    /** phone clock (unix s) when the laptop last answered: a status means Zenko is running there */
+    val laptopSeen = MutableStateFlow(p.getLong("laptop_seen", 0))
+    /** a remote command on its way: (what, sent at); cleared when the laptop's answer arrives */
+    val pending = MutableStateFlow<Pair<String, Long>?>(null)
+    /** a short message for the remote ("Laptop didn't answer…"), shown as a toast */
+    val toast = MutableStateFlow<String?>(null)
+    private var confirmed: Remote = remote.value
+
+    private fun loadRemote(): Remote = p.getString("remote", null)?.let { runCatching { Remote.parse(JSONObject(it)) }.getOrNull() } ?: Remote.IDLE
+
+    /** a status from the laptop: the truth, replacing any prediction */
+    fun saveRemote(json: JSONObject) {
+        val r = Remote.parse(json)
+        if (r.at < confirmed.at) return // an older message arriving late
+        val seen = System.currentTimeMillis() / 1000
+        p.edit().putString("remote", json.toString()).putLong("laptop_seen", seen).apply()
+        confirmed = r
+        remote.value = r
+        laptopSeen.value = seen
+        pending.value?.let { (_, at) -> if (r.at >= at - 2) pending.value = null }
+    }
+
+    /** what the screen shows right after a tap, before the laptop confirms */
+    fun predict(r: Remote, what: String) {
+        remote.value = r
+        pending.value = what to System.currentTimeMillis() / 1000
+    }
+
+    /** the laptop never answered: back to what it last said */
+    fun revert(msg: String) {
+        remote.value = confirmed
+        pending.value = null
+        toast.value = msg
+    }
+
+    var since: String
+        get() = p.getString("since", "") ?: ""
+        set(v) = p.edit().putString("since", v).apply()
+
     fun pair(code: String): Boolean {
         val pr = Pairing.parse(code) ?: return false
         p.edit().putString("pair", code.trim()).remove("agenda").remove("since").putStringSet("done", emptySet()).apply()
         pairing.value = pr
         agenda.value = Agenda.EMPTY
+        p.edit().remove("remote").remove("laptop_seen").apply()
+        confirmed = Remote.IDLE
+        remote.value = Remote.IDLE
+        laptopSeen.value = 0
         return true
     }
 
@@ -62,8 +108,6 @@ class Store private constructor(ctx: Context) {
         p.edit().putStringSet("done", doneSet() + id).apply()
         agenda.value = agenda.value.withDone(id, true)
     }
-
-    val since get() = p.getString("since", "") ?: ""
 
     fun touchSynced(ok: Boolean, err: String = "") {
         if (ok) {

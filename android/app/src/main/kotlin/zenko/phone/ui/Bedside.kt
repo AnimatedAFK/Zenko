@@ -233,8 +233,8 @@ fun Bedside(onNight: (Boolean) -> Unit = {}, onExit: (() -> Unit)? = null, start
 
 /** a very slow night sky: a few stars and foxfire motes that drift (barely) so the screen is never static */
 @Composable
-fun Sky(modifier: Modifier, ms: Long) {
-    // its own smooth clock (about 30 fps), read only while drawing, so the sky glides instead of
+fun Sky(modifier: Modifier, ms: Long, moon: Boolean = true) {
+    // its own frame clock (every display frame, 60 fps), read only while drawing, so the sky glides instead of
     // stepping once a second, and nothing else recomposes
     val still = LocalStill.current
     val t0 = remember { ms }
@@ -242,7 +242,6 @@ fun Sky(modifier: Modifier, ms: Long) {
     LaunchedEffect(still) {
         if (!still) while (true) {
             withFrameMillis { clock.longValue = it }
-            delay(33)
         }
     }
     val stars = remember {
@@ -261,13 +260,15 @@ fun Sky(modifier: Modifier, ms: Long) {
         }
         // the moon with its halo (the website's sky), a true crescent, tucked in the corner
         val mc = Offset(size.width * .93f, size.height * .09f)
-        val mr = size.minDimension * .045f
-        val breathe = (1f + .06f * kotlin.math.sin(t / 9).toFloat())
-        drawCircle(Brush.radialGradient(listOf(Z.goldHi.copy(alpha = .12f), Color.Transparent), center = mc, radius = mr * 6 * breathe), radius = mr * 6 * breathe, center = mc)
-        val disc = androidx.compose.ui.graphics.Path().apply { addOval(androidx.compose.ui.geometry.Rect(mc, mr)) }
-        val bite = androidx.compose.ui.graphics.Path().apply { addOval(androidx.compose.ui.geometry.Rect(mc + Offset(mr * .45f, -mr * .2f), mr * .95f)) }
-        val crescent = androidx.compose.ui.graphics.Path().apply { op(disc, bite, androidx.compose.ui.graphics.PathOperation.Difference) }
-        drawPath(crescent, Brush.radialGradient(listOf(Color(0xFFF6F0E0), Color(0xFFCFC3A2)), center = mc - Offset(mr * .4f, 0f), radius = mr * 1.4f))
+        if (moon) {
+            val mr = size.minDimension * .045f
+            val breathe = (1f + .06f * kotlin.math.sin(t / 9).toFloat())
+            drawCircle(Brush.radialGradient(listOf(Z.goldHi.copy(alpha = .12f), Color.Transparent), center = mc, radius = mr * 6 * breathe), radius = mr * 6 * breathe, center = mc)
+            val disc = androidx.compose.ui.graphics.Path().apply { addOval(androidx.compose.ui.geometry.Rect(mc, mr)) }
+            val bite = androidx.compose.ui.graphics.Path().apply { addOval(androidx.compose.ui.geometry.Rect(mc + Offset(mr * .45f, -mr * .2f), mr * .95f)) }
+            val crescent = androidx.compose.ui.graphics.Path().apply { op(disc, bite, androidx.compose.ui.graphics.PathOperation.Difference) }
+            drawPath(crescent, Brush.radialGradient(listOf(Color(0xFFF6F0E0), Color(0xFFCFC3A2)), center = mc - Offset(mr * .4f, 0f), radius = mr * 1.4f))
+        }
         // stars: fine points that breathe softly, each at its own slow pace
         val u = density
         for (st in stars) {

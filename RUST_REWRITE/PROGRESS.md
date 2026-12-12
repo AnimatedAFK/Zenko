@@ -364,6 +364,17 @@ Run with `cargo test --release`. The golden files are made by the tools/ scripts
   full suite: 75 test binaries pass. Windows cross-build OK. ntfy itself is unreachable from this sandbox: the live
   relay needs a try on real devices.
 
+## Phone remote (2026-12-12)
+- Done: the phone is now a remote for the laptop. phone.rs: `status()` / `status_hash()` / `Companion::phone_status()`
+  (session task/planned/elapsed/paused/dist/ref, break, lock-in until, today's focused seconds) and
+  `Companion::phone_command(now, c, v)` for start (a timetable ref starts that block as itself) / pause / resume /
+  finish / stop / break / endbreak / lockin / unlock / ping. phonenet.rs: one long-lived ntfy /json stream on the
+  phone topic replaces the 90 s poll (a tap reaches Zenko in about a second; reconnects with backoff; message ids
+  de-duplicated; commands older than 2 min ignored), and status posts within ~4 s of any change, every 3 min while
+  something runs, and on every command/ping.
+- Files: crates/zenko-desktop/src/phone.rs, phonenet.rs, tests/phone.rs (remote_status_and_commands).
+- Tests: tests/phone.rs 6/6 pass; Windows cross-check (x86_64-pc-windows-msvc) clean. Live ntfy still untested here.
+
 ## Next recommended task
 The user tries ZenkoRust.exe on Windows and reports differences; then fix what they find. The user should try ZenkoRust.exe on Windows: every Win32 part (bubble, menus, mic, VOICEVOX, Spotify login, installer, updater) is untested there.
 

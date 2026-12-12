@@ -1,7 +1,9 @@
 # Zenko phone
 
-A slim second screen for ZenkoRust on the laptop, not a second Zenko: a bedside clock while charging, today's
-emas, blocks and deadlines with reminders, the Fitbit's data from Health Connect, and small questions.
+A slim second screen and remote for ZenkoRust on the laptop, not a second Zenko: the Now tab starts, pauses,
+finishes and stops focus sessions, breaks and lock-in on the laptop (core/Remote.kt; laptop side in phone.rs
+`phone_command`), plus a bedside clock while charging, today's emas, blocks and deadlines with reminders, the
+Fitbit's data from Health Connect, and small questions.
 It follows the zenkoshrine website's look (seal, wordmark, fonts, colours).
 
 - `core/`: plain Kotlin, tested anywhere (`./gradlew :core:test`): the sealed message format shared with

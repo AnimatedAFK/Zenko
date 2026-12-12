@@ -1,5 +1,12 @@
 # Zenko phone
 
+## 1.1.0
+- The phone is now a remote for Zenko on your laptop. The new **Now** tab has a focus dial (time left as a gliding gold sweep with a jewel at its tip), one big button to start, pause or resume a focus session on the laptop, Done and Stop, breaks, and lock-in. One tap starts the block that's on now (or about to start) as itself, so finishing it ticks it off.
+- Taps reach the laptop in about a second (a live link while the app is open), and the screen changes at once; if the laptop doesn't answer, it says so and goes back.
+- Shows whether the laptop is connected, what's on the timetable now and next, and how long you've focused today.
+- **Plan** is a timeline of today: a gold line with diamond nodes, the block on now highlighted with its progress, the website's diamond ticks, and a play button on any block to focus on it on the laptop.
+- Smoother everywhere: tabs swipe and glide at the display's frame rate (60 fps) with a gold underline that follows your finger, cards rise in like the website, buttons sink and spring under your finger, numbers roll into place, and the night sky behind the app moves every frame. Needs ZenkoRust from 12 Dec 2026 or later on the laptop.
+
 ## 1.0.1
 - Calmer, smoother bedside sky: it now glides at its own steady frame rate (it used to jump once a second), with softly breathing stars, slow mist and faint foxfire.
 - Settings has a Back button (and a close ×), and the phone's back gesture closes Settings instead of leaving the app.
