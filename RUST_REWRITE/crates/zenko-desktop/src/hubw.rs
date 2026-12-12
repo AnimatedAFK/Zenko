@@ -2477,7 +2477,14 @@ fn palette_open(x: &mut HubW) {
     }
     let (fox, session) = crate::win::with_fox(|f, _| (f.fox_name(), f.session.is_some()))
         .unwrap_or_else(|| ("Zenko".into(), false));
-    let its = items(&ItemsIn { nav_all: &nav, visible: &visible, cards: &cards, session, fox: &fox });
+    let mut its = items(&ItemsIn { nav_all: &nav, visible: &visible, cards: &cards, session, fox: &fox });
+    if x.hub.t.shrine {
+        for (title, run, w) in [("Chemistry data booklet", "do:open_chem_booklet", "chemistry chem data booklet pka nmr ir bond enthalpy electrode"),
+                                ("Math AA formula booklet", "do:open_math_booklet", "math maths formula booklet sheet sine cosine binomial calculus")] {
+            its.push(zenko_desktop::palette::PItem { title: title.into(), kind: "Tool window".into(), sub: String::new(),
+                                                    words: w.into(), boost: 0.0, run: run.into() });
+        }
+    }
     let fonts = GdiFonts::new(x.dpi);
     let p = Palette::new(&x.hub.t, &x.hub.font_ui, x.size.0, x.hub.zk_f, its, &fox, &fonts);
     paletwin::open(p, fonts, x.hub.t.clone(), x.hwnd, window_rect(x.hwnd));

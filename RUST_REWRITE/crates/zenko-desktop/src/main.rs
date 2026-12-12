@@ -818,7 +818,7 @@ mod win {
     /// opens again with it), a voice test
     fn hub_run(app: &mut App, c: &str) {
         if c.starts_with("size:") || c.starts_with("ema_edit\t") || matches!(c, "ptable" | "calc" | "open_bible" | "french_dict" | "open_ptable" | "open_calc"
-                                                   | "open_french_dict" | "french" | "bible") {
+                                                   | "open_french_dict" | "french" | "bible" | "open_chem_booklet" | "open_math_booklet") {
             run_command(app, c);
         } else if c.starts_with("theme:") {
             // set_theme: the window opens again on the page it was on
