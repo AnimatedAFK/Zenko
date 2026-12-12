@@ -7,7 +7,7 @@
 use std::os::windows::process::CommandExt;
 use std::path::PathBuf;
 use std::sync::Mutex;
-use windows_sys::Win32::Media::Audio::{PlaySoundW, SND_ASYNC, SND_FILENAME, SND_NODEFAULT};
+use windows_sys::Win32::Media::Audio::{PlaySoundW, SND_ASYNC, SND_NODEFAULT};
 use zenko_desktop::voice::{self, Ready, mono, state};
 use zenko_desktop::{Cfg, Companion};
 
@@ -198,8 +198,7 @@ pub fn vv_speak(text: &str, sid: i64, done: Option<Got>) -> bool {
                     return;
                 }
             }
-            let w: Vec<u16> = p.to_string_lossy().encode_utf16().chain(Some(0)).collect();
-            unsafe { PlaySoundW(w.as_ptr(), std::ptr::null_mut(), SND_FILENAME | SND_NODEFAULT) }; // blocking, in this thread
+            play_voice(&p, false); // blocking, in this thread
         }
     });
     true
@@ -330,9 +329,35 @@ pub fn play_beep(p: PathBuf) {
         if state().said > t0 - 0.8 {
             return;
         }
-        let w: Vec<u16> = p.to_string_lossy().encode_utf16().chain(Some(0)).collect();
-        unsafe { PlaySoundW(w.as_ptr(), std::ptr::null_mut(), SND_FILENAME | SND_ASYNC | SND_NODEFAULT) };
+        play_voice(&p, true);
     });
+}
+
+/// her voice (a chirp or a spoken line) at the voice volume, apart from the music (Dec 2026); the scaled copy is
+/// played from memory and kept until the next one starts
+pub fn play_voice(p: &std::path::Path, asynch: bool) {
+    use windows_sys::Win32::Media::Audio::SND_MEMORY;
+    static KEEP: Mutex<Vec<Vec<u8>>> = Mutex::new(vec![]);
+    let pct = zenko_desktop::sound::VOICE_PCT.load(std::sync::atomic::Ordering::Relaxed);
+    if pct == 0 {
+        return;
+    }
+    let Ok(raw) = std::fs::read(p) else { return };
+    let data = zenko_desktop::sound::scaled_wav(&raw, pct as f64 / 100.0);
+    let flags = SND_MEMORY | SND_NODEFAULT | if asynch { SND_ASYNC } else { 0 };
+    if asynch {
+        let mut k = KEEP.lock().unwrap();
+        k.push(data);
+        let ptr = k.last().unwrap().as_ptr();
+        unsafe { PlaySoundW(ptr as *const u16, std::ptr::null_mut(), flags) };
+        // (PlaySound stops the one before when a new one starts, so only the newest buffer must live on)
+        let n = k.len();
+        if n > 2 {
+            k.drain(..n - 2);
+        }
+    } else {
+        unsafe { PlaySoundW(data.as_ptr() as *const u16, std::ptr::null_mut(), flags) };
+    }
 }
 
 /// ui_sound: quiet while she is talking (one sound channel)

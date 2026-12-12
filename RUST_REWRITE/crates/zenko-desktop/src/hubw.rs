@@ -4,7 +4,7 @@
 //! and the parts of hub_anim / hub_tick that live in the frame (menu pill glide, the fading tips, the status line).
 
 use crate::gdi;
-use crate::uiwin::{GdiFonts, to_ops};
+use crate::uiwin::GdiFonts;
 use std::cell::RefCell;
 use windows_sys::Win32::Foundation::*;
 use windows_sys::Win32::Graphics::Dwm::DwmSetWindowAttribute;
@@ -48,7 +48,7 @@ mod hubsquare;
 mod paletwin;
 use serde_json::Value;
 use zenko_desktop::pagekit::Faces;
-use zenko_desktop::ui::{Draw, Kind, Place};
+use zenko_desktop::ui::{Kind, Place};
 
 /// what the app hands the window when it opens
 pub struct HubInit {
@@ -72,6 +72,8 @@ pub struct HubInit {
 }
 
 struct HubW {
+    /// the last timer frame's time (frame-rate independent motion)
+    last_frame: f64,
     hwnd: HWND,
     hub: Hub,
     fonts: GdiFonts,
@@ -161,7 +163,7 @@ struct HubW {
     att_status: bool,
     /// the last frame's draw list (to repaint only what changed) and the window's back buffer (dc, bitmap, w, h)
     last_draw: Vec<zenko_desktop::ui::Draw>,
-    back: Option<(HDC, HBITMAP, i32, i32)>,
+    back: Option<(HDC, HBITMAP, i32, i32, *mut u8)>,
     gd_pending: Option<String>,
     gd_catch: Option<(f64, String, i64, f64, bool)>,
     gd_badge_at: f64,
@@ -196,10 +198,76 @@ struct HubW {
 
 /// z21_show's vertical slide: the new page comes in from below (or above), the old one goes out the other way
 struct Slide {
-    pg: usize,
-    op: usize,
     d: i32,
     t0: f64,
+    /// the website's page change (Dec 2026): pictures of the old and the new page, taken once, then each frame only
+    /// blends them (no layout, no repaint): (old dc, old bitmap, new dc, new bitmap, the stage's box)
+    snap: Option<(HDC, HBITMAP, HDC, HBITMAP, (i32, i32, i32, i32))>,
+}
+
+/// how long a page change takes (s) and how far the new page rises (px)
+const PAGE_IN_S: f64 = 0.26;
+const PAGE_RISE: f64 = 18.0;
+
+/// the stage's box in the window
+fn stage_box(x: &HubW) -> (i32, i32, i32, i32) {
+    let st = x.hub.ids.stage;
+    let (ax, ay) = x.hub.ui.abs(st);
+    (ax, ay, x.hub.ui.ws[st].w, x.hub.ui.ws[st].h)
+}
+
+/// a copy of part of the back buffer: (dc, bitmap)
+unsafe fn grab(src: HDC, r: (i32, i32, i32, i32)) -> (HDC, HBITMAP) {
+    unsafe {
+        let dc = CreateCompatibleDC(src);
+        let bmp = CreateCompatibleBitmap(src, r.2.max(1), r.3.max(1));
+        SelectObject(dc, bmp as _);
+        BitBlt(dc, 0, 0, r.2, r.3, src, r.0, r.1, SRCCOPY);
+        (dc, bmp)
+    }
+}
+
+/// the whole window painted into the back buffer (no blit to the screen)
+unsafe fn render_back(x: &mut HubW) {
+    unsafe {
+        let (w, h) = (x.hub.ui.ws[0].w, x.hub.ui.ws[0].h);
+        let Some((mdc, _, bw, bh, bits)) = x.back else { return };
+        if (bw, bh) != (w, h) {
+            return;
+        }
+        let d = x.hub.ui.draw(&x.fonts, &x.hub.t, now(x));
+        crate::uiwin::skin_paint(mdc, bits, w, h, (0, 0, w, h), &d, &x.fonts);
+        SelectClipRgn(mdc, std::ptr::null_mut());
+        x.last_draw = d;
+    }
+}
+
+/// one frame of the page change into the back buffer's stage: the old page, the new one over it fading in as it rises
+unsafe fn slide_compose(x: &HubW, e: f64) {
+    unsafe {
+        let (Some(sl), Some((mdc, ..))) = (&x.slide, x.back) else { return };
+        let Some((odc, _, ndc, _, r)) = sl.snap else { return };
+        BitBlt(mdc, r.0, r.1, r.2, r.3, odc, 0, 0, SRCCOPY);
+        let dy = (PAGE_RISE * sl.d as f64 * (1.0 - e)).round() as i32;
+        let bf = BLENDFUNCTION { BlendOp: AC_SRC_OVER as u8, BlendFlags: 0,
+                                 SourceConstantAlpha: (e.clamp(0.0, 1.0) * 255.0).round() as u8, AlphaFormat: 0 };
+        // (the part pushed past the stage's edge is cut off)
+        let (sy, ty, hh) = if dy >= 0 { (0, r.1 + dy, r.3 - dy) } else { (-dy, r.1, r.3 + dy) };
+        if hh > 0 {
+            GdiAlphaBlend(mdc, r.0, ty, r.2, hh, ndc, 0, sy, r.2, hh, bf);
+        }
+    }
+}
+
+fn free_snap(sn: Option<(HDC, HBITMAP, HDC, HBITMAP, (i32, i32, i32, i32))>) {
+    if let Some((a, b, c, d, _)) = sn {
+        unsafe {
+            DeleteDC(a);
+            DeleteObject(b as _);
+            DeleteDC(c);
+            DeleteObject(d as _);
+        }
+    }
 }
 
 const SERIF: &str = "Georgia";
@@ -282,22 +350,32 @@ fn show(x: &mut HubW, page: &str) {
     let pg = page_frame(x, page);
     let op = old.as_deref().and_then(|o| x.pages.iter().find(|(k, _)| k == o).map(|p| p.1));
     let hh = x.hub.ui.ws[x.hub.ids.stage].h;
-    let smooth = x.slide_s.is_some() && hh > 50 && op.is_some() && pg.is_some();
-    if let (true, Some(pg), Some(op)) = (smooth, pg, op) {
-        place(x, pg, Some(d * hh));
-        x.hub.ui.ws[op].low = true;
-        x.hub.ui.ws[pg].low = false;
-        x.slide = Some(Slide { pg, op, d, t0: now(x) });
-    } else {
-        if let Some(op) = op {
-            place(x, op, None);
-        }
-        if let Some(pg) = pg {
-            place(x, pg, Some(0));
-        }
+    let smooth = x.slide_s.is_some() && hh > 50 && op.is_some() && pg.is_some() && x.back.is_some() && !x.minimized;
+    // the old page as it is on screen now (the back buffer holds exactly that)
+    let r = stage_box(x);
+    let old_pic = if smooth { x.back.map(|b| unsafe { grab(b.0, r) }) } else { None };
+    if let Some(op) = op {
+        place(x, op, None);
+    }
+    if let Some(pg) = pg {
+        place(x, pg, Some(0));
     }
     relayout(x);
     after_show(x, page);
+    if let (Some((odc, obmp)), Some(pg), Some(op)) = (old_pic, pg, op) {
+        // the new page painted once into the back buffer and kept; the screen still shows the old one, and each
+        // frame blends the two (slide_compose), so the change costs two pictures instead of a repaint per frame
+        unsafe {
+            render_back(x);
+            let mdc = x.back.unwrap().0;
+            let (ndc, nbmp) = grab(mdc, r);
+            BitBlt(mdc, r.0, r.1, r.2, r.3, odc, 0, 0, SRCCOPY);
+            let _ = (pg, op);
+            x.slide = Some(Slide { d, t0: now(x), snap: Some((odc, obmp, ndc, nbmp, r)) });
+        }
+    } else {
+        unsafe { InvalidateRect(x.hwnd, std::ptr::null(), 0) };
+    }
 }
 
 /// pg.place(x=0, y=.., relwidth=1, relheight=1), or place_forget with None
@@ -314,16 +392,43 @@ fn place(x: &mut HubW, id: usize, y: Option<i32>) {
 
 fn finish_slide(x: &mut HubW) {
     if let Some(s) = x.slide.take() {
-        place(x, s.op, None);
-        place(x, s.pg, Some(0));
-        x.hub.ui.ws[s.op].low = false;
-        relayout(x);
+        free_snap(s.snap);
+        // (the pages were placed when the change began: the screen only needs the new page's own picture again)
+        unsafe { InvalidateRect(x.hwnd, std::ptr::null(), 0) };
+    }
+}
+
+/// the title bar's voice button: her chirps and spoken lines on / off (the chat's mute switch, voice_muted); the
+/// background music and interface sounds carry on
+pub(self) fn voice_toggle(x: &mut HubW) {
+    let muted = crate::win::with_fox(|fox, _| {
+        let m = !fox.cfg.b("voice_muted", false);
+        zenko_desktop::update_config(&mut fox.cfg, |v| v["voice_muted"] = m.into());
+        zenko_desktop::sound::sync_voice(&fox.cfg);
+        m
+    }).unwrap_or(false);
+    crate::voicehost::set_muted(muted);
+    voice_show(x, !muted);
+    relayout(x);
+}
+
+/// the voice button and the chat's mute button showing whether her voice is on
+fn voice_show(x: &mut HubW, on: bool) {
+    x.hub.voice_on = on;
+    x.hub.voice_draw();
+    if let Some(cp) = x.chat.as_ref() {
+        let th = x.hub.t.clone();
+        if let Kind::Button { text, color, fg, .. } = &mut x.hub.ui.ws[cp.mute].kind {
+            *text = if on { "Mute" } else { "Unmute" }.into();
+            *color = if on { th.start.clone() } else { th.acc.clone() };
+            *fg = if on { th.ink.clone() } else { th.onacc.clone() };
+        }
     }
 }
 
 /// hub_after_show: the chat's entry takes the keyboard
 fn faces(x: &HubW) -> Faces {
-    Faces { ui: x.hub.font_ui.clone(), title: String::new() }
+    Faces::of(&x.hub.font_ui, &x.hub.t)
 }
 
 /// hub_refresh_home with what the app has now; `force` rebuilds the focus card
@@ -929,7 +1034,7 @@ fn relayout(x: &mut HubW) {
         cp.sync_scroll(&mut x.hub.ui, &x.fonts, &th);
     }
     if let Some(yp) = x.you.as_mut() {
-        let (th, f) = (x.hub.t.clone(), Faces { ui: x.hub.font_ui.clone(), title: String::new() });
+        let (th, f) = (x.hub.t.clone(), Faces::of(&x.hub.font_ui, &x.hub.t));
         yp.fit(&mut x.hub.ui, &x.fonts, &th, &f, x.hub.zk_f, w, h);
         let sc = yp.sc.clone();
         let y = x.hub.ui.ws[sc.cv].yoff;
@@ -958,7 +1063,7 @@ fn relayout(x: &mut HubW) {
     hubmap::fit(x, w, h);
     hubsquare::fit(x, w, h);
     if let Some(dp) = x.daily.as_mut() {
-        let (th, f) = (x.hub.t.clone(), Faces { ui: x.hub.font_ui.clone(), title: String::new() });
+        let (th, f) = (x.hub.t.clone(), Faces::of(&x.hub.font_ui, &x.hub.t));
         let d = x.daily_d.clone();
         dp.fit(&mut x.hub.ui, &x.fonts, &th, &f, &d, x.hub.zk_f, w, h);
         let sc = dp.sc.clone();
@@ -968,7 +1073,7 @@ fn relayout(x: &mut HubW) {
         sc.draw_bar(&mut x.hub.ui, false, &th);
     }
     if let Some(hp) = x.home.as_mut() {
-        let (th, f) = (x.hub.t.clone(), Faces { ui: x.hub.font_ui.clone(), title: String::new() });
+        let (th, f) = (x.hub.t.clone(), Faces::of(&x.hub.font_ui, &x.hub.t));
         hp.fit(&mut x.hub.ui, &x.fonts, &th, &f, x.hub.zk_f, w, h);
         let sc = hp.sc.clone();
         let y = x.hub.ui.ws[sc.cv].yoff;
@@ -1076,20 +1181,9 @@ fn chat_cmd(x: &mut HubW, cmd: &str) {
             send(&q);
         }
     } else if cmd == "chat_mute" {
-        // voice_mute(): her voice off / on, and the button says which
-        let on = crate::win::with_fox(|fox, _| {
-            let on = !fox.cfg.b("voice_muted", false);
-            zenko_desktop::update_config(&mut fox.cfg, |v| v["voice_muted"] = on.into());
-            on
-        }).unwrap_or(false);
-        crate::voicehost::set_muted(on);
-        let th = x.hub.t.clone();
-        if let Kind::Button { text, color, fg, .. } = &mut x.hub.ui.ws[mute].kind {
-            *text = if on { "Unmute" } else { "Mute" }.into();
-            *color = if on { th.acc.clone() } else { th.start.clone() };
-            *fg = if on { th.onacc.clone() } else { th.ink.clone() };
-        }
-        relayout(x);
+        // voice_mute(): her voice off / on, and the button says which (the title bar's voice button too)
+        let _ = mute;
+        voice_toggle(x);
     } else if cmd == "chat_mic" {
         crate::win::with_fox(|fox, t| crate::ears::voice_toggle(fox, t));
     } else if cmd == "chat_talk" {
@@ -1446,6 +1540,8 @@ pub fn open(page: Option<&str>, init: HubInit) {
         let mut ctx = init.ctx.clone();
         ctx.zk_f = hub.zk_f;
         hub.side.page = Some(page.unwrap_or("home").into());
+        hub.voice_on = !crate::win::with_fox(|fox, _| fox.cfg.b("voice_muted", false)).unwrap_or(false);
+        hub.voice_draw();
         hub.side.draw(&ctx);
         hub.side_sync();
         hub.tip_update(0.0);
@@ -1486,7 +1582,7 @@ pub fn open(page: Option<&str>, init: HubInit) {
             size: (w, h), min, cursor: IDC_ARROW, faded: false,
             anim: zenko_desktop::hubanim::HubAnim::new(0.0, (x0 as u64) << 20 ^ 0x9e37_79b9),
             theme: init.theme.clone(), living: init.living, glow_next: 0.0, burst: None, particles: init.particles, minimized: false,
-            slide_s: init.slide_s, dpi: init.dpi, pages: vec![], slide: None, chat: None, chat_seen: None, home: None, home_next: 0.0, home_intro: None, music_playing: false, you: None, daily: None, daily_d: DailyData::default(), daily_next: 0.0, tt: None, tt_d: TtData::default(), tt_next: 0.0, up: None, up_d: UpData::default(), up_next: 0.0, up_chk: 0.0, up_menu: None, rem: None, rem_d: Default::default(), rem_anim: 0.0, rem_chk: 0.0, set: None, set_try: String::new(), set_focus: None, set_rule_do: String::new(), cust: None, cust_focus: None, cust_anim: 0.0, nb: None, notes: None, notes_st: Default::default(), screen: None, gym: None, garden: None, gd_menu: false, att: None, att_x: None, att_menu: None, att_status: false, last_draw: vec![], back: None, gd_pending: None, gd_catch: None, gd_badge_at: 0.0, gd_next: 0.0, gd_panel_at: 0.0, map: None, mp_next: 0.0, mp_badge_at: 0.0, square: None, sq_paint_at: 0.0, sq_next: 0.0, sq_preview: None, sq_menu_msg: None, screen_range: 1, screen_next: 0.0, opened_s: init.opened_s, reveal: None, flash: None, prebuild_at: 2.5, ask: None,
+            slide_s: init.slide_s, dpi: init.dpi, pages: vec![], slide: None, chat: None, chat_seen: None, home: None, home_next: 0.0, home_intro: None, music_playing: false, you: None, daily: None, daily_d: DailyData::default(), daily_next: 0.0, tt: None, tt_d: TtData::default(), tt_next: 0.0, up: None, up_d: UpData::default(), up_next: 0.0, up_chk: 0.0, up_menu: None, rem: None, rem_d: Default::default(), rem_anim: 0.0, rem_chk: 0.0, set: None, set_try: String::new(), set_focus: None, set_rule_do: String::new(), cust: None, cust_focus: None, cust_anim: 0.0, nb: None, notes: None, notes_st: Default::default(), screen: None, gym: None, garden: None, gd_menu: false, att: None, att_x: None, att_menu: None, att_status: false, last_draw: vec![], back: None, gd_pending: None, gd_catch: None, gd_badge_at: 0.0, gd_next: 0.0, gd_panel_at: 0.0, map: None, mp_next: 0.0, mp_badge_at: 0.0, square: None, sq_paint_at: 0.0, sq_next: 0.0, sq_preview: None, sq_menu_msg: None, screen_range: 1, screen_next: 0.0, opened_s: init.opened_s, reveal: None, flash: None, prebuild_at: 1.2, ask: None, last_frame: 0.0,
             chat_q: Default::default(), typing: None, sb_drag: None,
         }));
         with(|x| {
@@ -1499,7 +1595,9 @@ pub fn open(page: Option<&str>, init: HubInit) {
         });
         ShowWindow(hwnd, SW_SHOW);
         SetForegroundWindow(hwnd);
-        SetTimer(hwnd, 1, 45, None);
+        // 60 frames a second (Dec 2026): a 16 ms timer with the system timer at 1 ms while the window is open
+        windows_sys::Win32::Media::timeBeginPeriod(1);
+        SetTimer(hwnd, 1, 16, None);
         crate::eyeshost::accept_files(hwnd);
         out("sound:open");
     }
@@ -1532,11 +1630,12 @@ pub fn close() {
     let h = HUB.with(|v| v.borrow_mut().take());
     if let Some(x) = h {
         unsafe {
-            if let Some((mdc, bmp, _, _)) = x.back {
+            if let Some((mdc, bmp, _, _, _)) = x.back {
                 DeleteObject(bmp as _);
                 DeleteDC(mdc);
             }
-            DestroyWindow(x.hwnd)
+            DestroyWindow(x.hwnd);
+            windows_sys::Win32::Media::timeEndPeriod(1);
         };
         crate::win::with_fox(|fox, _| fox.hub_page = None);
         out("closed");
@@ -1665,33 +1764,25 @@ unsafe fn paint(x: &mut HubW, dc: HDC, rc: RECT) {
         // the back buffer keeps the last picture, so only the part Windows asks for is drawn again
         let mut rect = (rc.left, rc.top, rc.right - rc.left, rc.bottom - rc.top);
         if x.back.map(|b| (b.2, b.3)) != Some((w, h)) {
-            if let Some((mdc, bmp, _, _)) = x.back.take() {
+            if let Some((mdc, bmp, _, _, _)) = x.back.take() {
                 DeleteObject(bmp as _);
                 DeleteDC(mdc);
             }
             let mdc = CreateCompatibleDC(dc);
-            let bmp = CreateCompatibleBitmap(dc, w.max(1), h.max(1));
+            let (bmp, bits) = crate::uiwin::dib(dc, w, h);
             SelectObject(mdc, bmp as _);
-            x.back = Some((mdc, bmp, w, h));
+            x.back = Some((mdc, bmp, w, h, bits));
             rect = (0, 0, w, h);
         }
-        let (mdc, _, _, _) = x.back.unwrap();
+        let (mdc, _, _, _, bits) = x.back.unwrap();
         let d = x.hub.ui.draw_in(&x.fonts, &x.hub.t, n, rect);
-        let mut run: Vec<Draw> = vec![];
-        for item in d {
-            if let Draw::Tk { x: ox, y: oy, ops } = item {
-                gdi::draw(mdc, &to_ops(&x.fonts, &run));
-                run.clear();
-                let mut old = POINT { x: 0, y: 0 };
-                SetViewportOrgEx(mdc, ox, oy, &mut old);
-                crate::tkpaint::paint(mdc, &ops, &x.fonts);
-                SetViewportOrgEx(mdc, old.x, old.y, std::ptr::null_mut());
-            } else {
-                run.push(item);
-            }
-        }
-        gdi::draw(mdc, &to_ops(&x.fonts, &run));
+        // the smooth painter (skin.rs): anti-aliased shapes, see-through fills, text in GDI on the same buffer
+        crate::uiwin::skin_paint(mdc, bits, w, h, rect, &d, &x.fonts);
         SelectClipRgn(mdc, std::ptr::null_mut());
+        if let Some(sl) = &x.slide {
+            let t = ((n - sl.t0) / x.slide_s.unwrap_or(PAGE_IN_S).min(PAGE_IN_S)).min(1.0);
+            slide_compose(x, 1.0 - (1.0 - t).powi(4));
+        }
         BitBlt(dc, rect.0, rect.1, rect.2, rect.3, mdc, rect.0, rect.1, SRCCOPY);
     }
 }
@@ -1700,9 +1791,23 @@ unsafe fn paint(x: &mut HubW, dc: HDC, rc: RECT) {
 fn damage(x: &mut HubW) -> Option<RECT> {
     let d = x.hub.ui.draw(&x.fonts, &x.hub.t, now(x));
     let (w, h) = (x.hub.ui.ws[0].w, x.hub.ui.ws[0].h);
-    let r = zenko_desktop::ui::damage(&x.last_draw, &d, (w, h));
+    let rs = zenko_desktop::ui::damage_rects(&x.last_draw, &d, (w, h));
     x.last_draw = d;
-    r.map(|(l, t, rw, rh)| RECT { left: l, top: t, right: l + rw, bottom: t + rh })
+    if rs.is_empty() {
+        return None;
+    }
+    // each changed box painted now, straight to the screen (one WM_PAINT would repaint the box around all of them)
+    if x.back.map(|b| (b.2, b.3)) == Some((w, h)) && !x.minimized {
+        unsafe {
+            let dc = GetDC(x.hwnd);
+            for r in rs {
+                paint(x, dc, RECT { left: r.0, top: r.1, right: r.0 + r.2, bottom: r.1 + r.3 });
+            }
+            ReleaseDC(x.hwnd, dc);
+        }
+        return None;
+    }
+    Some(RECT { left: 0, top: 0, right: w, bottom: h })
 }
 
 /// one animation step (hub_anim's frame parts at the "smooth" motion level), the fade-in and a pending zk_fit
@@ -1755,7 +1860,10 @@ fn step(x: &mut HubW) -> bool {
         }
     }
     let c = x.ctx.clone();
-    x.hub.glide(&c);
+    // the menu pill's glide: zenko.py moves it 32% of the way every 45 ms frame; the same pace per real time
+    let dt = (n - x.last_frame).clamp(0.0, 0.1);
+    x.last_frame = n;
+    x.hub.glide_by(&c, 1.0 - (1.0 - 0.32f64).powf(dt / 0.045));
     // hub_anim: stars, particles and the little fox (she needs the app's fox for her mood and clothes); not drawn
     // while the window is minimized
     if !x.minimized {
@@ -1771,6 +1879,7 @@ fn step(x: &mut HubW) -> bool {
         let (style, col) = zenko_desktop::hubanim::particle_style(&x.theme, x.ctx.seasons, x.ctx.weather.as_deref(),
                                                                   &x.ctx.season, &th.gold, &th.glow, &th.acc);
         let (night, ink) = (th.night.clone(), th.ink.clone());
+        x.anim.step = dt / 0.045;
         x.anim.frame(&mut x.hub.side, t, &night, &ink, &style, &col, x.particles, Some(lf), &pal, x.ctx.hd);
     }
     x.hub.side_sync();
@@ -1797,20 +1906,22 @@ fn step(x: &mut HubW) -> bool {
         }
     }
     x.hub.tip_update(n);
-    // z21_show's slide: ease out over SLIDE_MS
+    // the page change: the new page fades in as it rises, easing out (website --e-out), at the full frame rate
     if let Some(sl) = &x.slide {
-        let t = ((n - sl.t0) / x.slide_s.unwrap_or(0.23)).min(1.0);
-        let e = 1.0 - (1.0 - t).powi(3);
-        let hh = x.hub.ui.ws[x.hub.ids.stage].h;
-        let y = (sl.d as f64 * hh as f64 * (1.0 - e)).round() as i32;
-        let (pg, op, d) = (sl.pg, sl.op, sl.d);
+        let t = ((n - sl.t0) / x.slide_s.unwrap_or(PAGE_IN_S).min(PAGE_IN_S)).min(1.0);
         if t >= 1.0 {
             finish_slide(x);
         } else {
-            place(x, pg, Some(y));
-            place(x, op, Some(y - d * hh));
-            let (w, h) = x.size;
-            x.hub.layout(&x.fonts, w, h);
+            let e = 1.0 - (1.0 - t).powi(4);
+            let r = sl.snap.map(|s| s.4);
+            unsafe {
+                slide_compose(x, e);
+                if let (Some(r), Some((mdc, ..))) = (r, x.back) {
+                    let dc = GetDC(x.hwnd);
+                    BitBlt(dc, r.0, r.1, r.2, r.3, mdc, r.0, r.1, SRCCOPY);
+                    ReleaseDC(x.hwnd, dc);
+                }
+            }
         }
     }
     chat_step(x);
@@ -1895,6 +2006,11 @@ fn hover(x: &mut HubW, mx: i32, my: i32) {
     if ph != x.hub.pill_hover {
         x.hub.pill_hover = ph;
         x.hub.pill_draw(&x.fonts);
+    }
+    let vh = part == "voice";
+    if vh != x.hub.voice_hover {
+        x.hub.voice_hover = vh;
+        x.hub.voice_draw();
     }
     let key = if part == "side" {
         let (_, ay) = x.hub.ui.abs(x.hub.ids.side_cv);
@@ -2055,7 +2171,7 @@ unsafe extern "system" fn proc_(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) ->
                             hubgym::focus_left(x, old);
                             hubsquare::focus_left(x, old);
                             hubup::focus_left(x, old);
-                            hubup::press(x, mx, my);
+                            hubup::press(x, mx, my, msg == WM_LBUTTONDBLCLK);
                         }
                         return;
                     }
@@ -2177,6 +2293,7 @@ unsafe extern "system" fn proc_(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) ->
                     match part {
                         "min" | "max" | "close" => act = Some(part),
                         "pill" if !moved => palette_open(x),
+                        "voice" if !moved => voice_toggle(x),
                         "side" if !moved => {
                             let (_, ay) = x.hub.ui.abs(x.hub.ids.side_cv);
                             if let Some(k) = x.hub.side.key_at(my - ay, x.ctx.nav_compact) {
@@ -2360,7 +2477,14 @@ fn palette_open(x: &mut HubW) {
     }
     let (fox, session) = crate::win::with_fox(|f, _| (f.fox_name(), f.session.is_some()))
         .unwrap_or_else(|| ("Zenko".into(), false));
-    let its = items(&ItemsIn { nav_all: &nav, visible: &visible, cards: &cards, session, fox: &fox });
+    let mut its = items(&ItemsIn { nav_all: &nav, visible: &visible, cards: &cards, session, fox: &fox });
+    if x.hub.t.shrine {
+        for (title, run, w) in [("Chemistry data booklet", "do:open_chem_booklet", "chemistry chem data booklet pka nmr ir bond enthalpy electrode"),
+                                ("Math AA formula booklet", "do:open_math_booklet", "math maths formula booklet sheet sine cosine binomial calculus")] {
+            its.push(zenko_desktop::palette::PItem { title: title.into(), kind: "Tool window".into(), sub: String::new(),
+                                                    words: w.into(), boost: 0.0, run: run.into() });
+        }
+    }
     let fonts = GdiFonts::new(x.dpi);
     let p = Palette::new(&x.hub.t, &x.hub.font_ui, x.size.0, x.hub.zk_f, its, &fox, &fonts);
     paletwin::open(p, fonts, x.hub.t.clone(), x.hwnd, window_rect(x.hwnd));
@@ -2439,7 +2563,7 @@ fn palette_tick(x: &mut HubW, n: f64) -> bool {
         dirty = true;
     }
     if n >= x.prebuild_at && x.slide.is_none() && !x.minimized {
-        x.prebuild_at = n + 0.35;
+        x.prebuild_at = n + 0.2;
         if let Some(p) = PREBUILD.iter().find(|p| !x.pages.iter().any(|(k, _)| k == *p) && page_built(p)) {
             page_frame(x, p);
         }

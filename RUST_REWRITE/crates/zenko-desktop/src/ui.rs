@@ -195,6 +195,47 @@ pub fn damage(old: &[Draw], new: &[Draw], win: (i32, i32)) -> Option<(i32, i32, 
     bb.map(|b| (b.0, b.1, b.2 - b.0, b.3 - b.1))
 }
 
+/// what changed as separate boxes (x, y, w, h): overlapping ones merged, so a twinkle in the sidebar and a clock
+/// hand on the page repaint two small boxes instead of the box around both (the 60 fps window paints each)
+pub fn damage_rects(old: &[Draw], new: &[Draw], win: (i32, i32)) -> Vec<(i32, i32, i32, i32)> {
+    let full = (0, 0, win.0, win.1);
+    if old.len() != new.len() {
+        return vec![full];
+    }
+    let (mut co, mut cn) = (full, full);
+    let mut v: Vec<(i32, i32, i32, i32)> = vec![];
+    let mut add = |r: (i32, i32, i32, i32)| {
+        if r.2 <= 0 || r.3 <= 0 {
+            return;
+        }
+        let mut b = (r.0, r.1, r.0 + r.2, r.1 + r.3);
+        loop {
+            let hit = v.iter().position(|o| b.0 < o.2 && o.0 < b.2 && b.1 < o.3 && o.1 < b.3);
+            match hit {
+                Some(i) => {
+                    let o = v.swap_remove(i);
+                    b = (b.0.min(o.0), b.1.min(o.1), b.2.max(o.2), b.3.max(o.3));
+                }
+                None => break,
+            }
+        }
+        v.push(b);
+    };
+    for (a, b) in old.iter().zip(new) {
+        if let Draw::Clip(c) = a {
+            co = c.unwrap_or(full);
+        }
+        if let Draw::Clip(c) = b {
+            cn = c.unwrap_or(full);
+        }
+        if a != b {
+            add(co);
+            add(cn);
+        }
+    }
+    v.into_iter().map(|b| (b.0, b.1, b.2 - b.0, b.3 - b.1)).collect()
+}
+
 /// zenko.py round_frame's background canvas: rbox(0, 0, W-1, H-1, r, fill, outline, shape) and the lit rim
 #[derive(Clone, Debug)]
 pub struct Card {
@@ -1572,6 +1613,32 @@ impl Ui {
         let w = &self.ws[id];
         let mut v = vec![];
         match &w.kind {
+            Kind::Button { text, font, color, fg, enabled, hover, down, .. } if t.shrine => {
+                // the website's buttons: a long hexagon with pointed ends; the main (accent) button is leaf-gold
+                // metal with dark text, the others a quiet glass plate with a gold hairline that brightens on hover
+                let (wd, ht) = (w.w.max(4), w.h.max(4));
+                let dy = *down as i32;
+                let k = ((ht - 2) / 2).min(11);
+                let (x0, y0, x1, y1) = (1, 1 + dy, wd - 2, ht - 2 + dy);
+                let ym = (y0 + y1 + 1) / 2;
+                let pts = vec![(x0 + k, y0), (x1 - k, y0), (x1, ym), (x1 - k, y1), (x0 + k, y1), (x0, ym)];
+                let main = color == &t.acc || color == &t.gold;
+                let (fill, edge, fgc) = if !enabled {
+                    (mixhex(&t.card, &t.paper, 0.4), mixhex(&t.line, &t.paper, 0.5), mixhex(&t.grey, &t.paper, 0.4))
+                } else if main {
+                    let f = if *down { "~metal-lo" } else if *hover { "~metal-hi" } else { "~metal" };
+                    (f.to_string(), mixhex(&t.gold, "#ffffff", if *hover { 0.45 } else { 0.25 }), "#1a1308".to_string())
+                } else {
+                    // (red / green buttons keep their meaning; everything else is the glass plate)
+                    let keep = [&t.delbtn, &t.donebtn, &t.bad, &t.good].contains(&color);
+                    let base = if keep { color.clone() } else { mixhex(&t.card, &t.gold, 0.05) };
+                    let fg = if keep || fg != &t.onacc { fg } else { &t.ink };
+                    let f = if *down { mixhex(&base, "#000000", 0.2) } else if *hover { mixhex(&base, &t.gold, 0.12) } else { base };
+                    (f, if *hover { t.gold.clone() } else { t.line.clone() }, if *hover { mixhex(fg, "#ffffff", 0.2) } else { fg.clone() })
+                };
+                v.push(Item::Poly { pts, fill: Some(fill), outline: Some(edge) });
+                v.push(Item::Text { x: wd / 2, y: ht / 2 + dy, text: text.clone(), font: font.clone(), color: fgc });
+            }
             Kind::Button { text, font, color, fg, enabled, shape, hover, down, .. } => {
                 let (wd, ht) = (w.w.max(4), w.h.max(4));
                 let bg = color.as_str();

@@ -410,7 +410,7 @@ mod win {
         };
         if e.animate && !crate::eat::is_running() {
             let th = theme(&app.fox.cfg);
-            let fam = crate::gdi::ui_font(&app.fox.cfg.s("app_font", ""));
+            let fam = crate::gdi::app_font(&app.fox.cfg);
             let fox = &mut app.fox;
             crate::eat::start(rect, &e.site, &th, &fam, app.dpi, |s, p, f, z| fox.eat_image(t, s, p, f, z));
             app.eating = Some(e);
@@ -522,6 +522,7 @@ mod win {
         app.fox.events.extend(due);
         let evs: Vec<Ev> = app.fox.events.drain(..).collect();
         let sc = SoundCfg::from(&app.fox.cfg);
+        zenko_desktop::sound::sync_voice(&app.fox.cfg);
         for e in evs {
             match e {
                 Ev::Say { text, secs, choices } => {
@@ -817,7 +818,7 @@ mod win {
     /// opens again with it), a voice test
     fn hub_run(app: &mut App, c: &str) {
         if c.starts_with("size:") || c.starts_with("ema_edit\t") || matches!(c, "ptable" | "calc" | "open_bible" | "french_dict" | "open_ptable" | "open_calc"
-                                                   | "open_french_dict" | "french" | "bible") {
+                                                   | "open_french_dict" | "french" | "bible" | "open_chem_booklet" | "open_math_booklet") {
             run_command(app, c);
         } else if c.starts_with("theme:") {
             // set_theme: the window opens again on the page it was on
@@ -859,7 +860,7 @@ mod win {
             ASK_KEY.with(|k| *k.borrow_mut() = key);
             if !crate::uiwin::is_open("askstring") {
                 let th = theme(&app.fox.cfg);
-                let fu = crate::gdi::ui_font(&app.fox.cfg.s("app_font", ""));
+                let fu = crate::gdi::app_font(&app.fox.cfg);
                 let mut u = zenko_desktop::ui::Ui::new(&th.card);
                 use zenko_desktop::ui::{Fill, Font, Pack, Side};
                 let f = u.round_frame(0, &th.card, &th.gold, 12, "round", 10, &th.ink);
@@ -906,7 +907,7 @@ mod win {
         {
             // the study tools' windows (open_ptable / open_french_dict / open_calc / open_bible[:ref])
             let th = theme(&app.fox.cfg);
-            let fu = crate::gdi::ui_font(&app.fox.cfg.s("app_font", ""));
+            let fu = crate::gdi::app_font(&app.fox.cfg);
             if crate::toolwins::open(c, &mut app.fox, &th, &fu, app.dpi) {
                 return;
             }
@@ -1089,7 +1090,7 @@ mod win {
         let cp: String = cp.trim().chars().take(40).collect();
         zenko_desktop::hubside::SideCtx {
             t: theme(c),
-            font_ui: crate::gdi::ui_font(&c.s("app_font", "")),
+            font_ui: crate::gdi::app_font(c),
             jp: jp_font(),
             fox_name: if fname.is_empty() { "Zenko".into() } else { fname },
             catchphrase: if cp.is_empty() { "Kon! Kon!".into() } else { cp },
@@ -1120,7 +1121,7 @@ mod win {
         let init = crate::hubw::HubInit {
             t,
             opened_s: app.t0.elapsed().as_secs_f64(),
-            font_ui: crate::gdi::ui_font(&c.s("app_font", "")),
+            font_ui: crate::gdi::app_font(c),
             navkeys: zenko_desktop::hubwin::nav_list(c),
             ctx: side_ctx(app),
             status: hub_status(app),
@@ -1156,7 +1157,7 @@ mod win {
         if !fox.checkin_opening(t, force) {
             return;
         }
-        let ui = fox.checkin_ui(&crate::gdi::ui_font(&fox.cfg.s("app_font", "")));
+        let ui = fox.checkin_ui(&crate::gdi::app_font(&fox.cfg));
         let scr = unsafe { (GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN)) };
         let root = (app.x, app.y);
         let fox = &app.fox;
@@ -1179,7 +1180,7 @@ mod win {
         let c = &fox.cfg;
         let setup = crate::dialog::Setup {
             theme: theme(c),
-            font_ui: crate::gdi::ui_font(&c.s("app_font", "")),
+            font_ui: crate::gdi::app_font(c),
             dpi: app.dpi,
             last_task: c.s("last_task", ""),
             last_minutes: crate::dialog::py_str(c.raw.get("last_minutes")),
@@ -1471,7 +1472,7 @@ mod win {
             let t0 = Instant::now();
             let cfg = Cfg::load();
             let family = if cfg.s("bubble_font", "app") == "app" {
-                crate::gdi::ui_font(&cfg.s("app_font", ""))
+                crate::gdi::app_font(&cfg)
             } else {
                 "Consolas".to_string()
             };
