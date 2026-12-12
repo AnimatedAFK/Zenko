@@ -731,6 +731,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "zenko-fox"
+version = "0.1.0"
+
+[[package]]
 name = "zenko-sound"
 version = "0.1.0"
 dependencies = [
