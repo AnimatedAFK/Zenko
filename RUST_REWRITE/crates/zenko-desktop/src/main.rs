@@ -522,6 +522,7 @@ mod win {
         app.fox.events.extend(due);
         let evs: Vec<Ev> = app.fox.events.drain(..).collect();
         let sc = SoundCfg::from(&app.fox.cfg);
+        zenko_desktop::sound::sync_voice(&app.fox.cfg);
         for e in evs {
             match e {
                 Ev::Say { text, secs, choices } => {

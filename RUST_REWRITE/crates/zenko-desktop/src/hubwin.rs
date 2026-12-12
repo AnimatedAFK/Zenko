@@ -30,6 +30,8 @@ pub struct HubIds {
     pub bmax: Option<usize>,
     pub bclose: Option<usize>,
     pub pill: Option<usize>,
+    /// the shrine look's voice button in the title bar (her chirps and speech on / off)
+    pub voice: Option<usize>,
     pub line: usize,
     pub tipbar: usize,
     pub tip: usize,
@@ -52,6 +54,9 @@ pub struct Hub {
     pub pill_hover: bool,
     /// which window button the mouse is over ("min", "max", "close")
     pub btn_hover: Option<&'static str>,
+    /// her voice is on (the title bar's voice button shows it)
+    pub voice_on: bool,
+    pub voice_hover: bool,
 }
 
 /// zenko.py _lerp3 (int() truncation, t clamped)
@@ -160,6 +165,13 @@ impl Hub {
             ui.pack(pill, Pack::default().side(PSide::Left).padx(6, 0).pady(4, 4));
             (ids.bar, ids.title, ids.btns, ids.bmin, ids.bmax, ids.bclose, ids.pill) =
                 (Some(bar), Some(lab), Some(btns), Some(a), Some(b), Some(c), Some(pill));
+            if t.shrine {
+                // Dec 2026: a voice button beside the search, so her chirps and lines can be hushed in one click
+                // while the Japanese background music plays on
+                let v = ui.canvas(bar, &night, 74, 26);
+                ui.pack(v, Pack::default().side(PSide::Left).padx(8, 0).pady(4, 4));
+                ids.voice = Some(v);
+            }
         }
         let line = ui.frame(right, &t.line);
         ui.ws[line].opt_h = 1;
@@ -183,7 +195,7 @@ impl Hub {
         }
         let mut hub = Hub { ui, ids, side: Side::new(navkeys, 2), t: t.clone(), font_ui: font_ui.into(), zk_f: 1.0,
                             tiles: None, border_wh: (0, 0), tip_i, tip_t0: now, tip_now: None, pill_hover: false,
-                            btn_hover: None };
+                            btn_hover: None, voice_on: true, voice_hover: false };
         hub.ui.ws[0].w = w;
         hub.ui.ws[0].h = h;
         hub.buttons_draw();
@@ -330,6 +342,31 @@ impl Hub {
         self.ui.ws[id].opt_w = w;
     }
 
+    /// the voice button: a speaker with sound waves (on) or a small cross (off), and its word
+    pub fn voice_draw(&mut self) {
+        let Some(id) = self.ids.voice else { return };
+        let (night, ink, gold) = (self.t.night.clone(), self.t.ink.clone(), self.t.gold.clone());
+        let (on, hover) = (self.voice_on, self.voice_hover);
+        let fu = self.font_ui.clone();
+        let cv = canvas_of(&mut self.ui, id);
+        *cv = Canvas::default();
+        let base = mixhex(&night, &ink, if hover { 0.10 } else { 0.05 });
+        let edge = mixhex(&night, &gold, if hover { 0.45 } else if on { 0.22 } else { 0.14 });
+        cv.poly(round_pts_flat(1.0, 1.0, 72.0, 24.0, 99, 2, "pill")).fill(&base).outline(&edge).join("miter");
+        let col = if on { gold.clone() } else { mixhex(&night, &ink, 0.45) };
+        // the speaker: a small box and its cone
+        cv.poly(vec![10.0, 10.0, 13.0, 10.0, 18.0, 6.0, 18.0, 20.0, 13.0, 16.0, 10.0, 16.0]).fill(&col).outline("");
+        if on {
+            cv.arc(14.0, 8.0, 24.0, 18.0, -50.0, 100.0, "arc").outline(&col).width(1.4);
+            cv.arc(13.0, 5.0, 28.0, 21.0, -50.0, 100.0, "arc").outline(&col).width(1.4);
+        } else {
+            cv.line(vec![21.0, 10.0, 26.0, 16.0]).fill(&col).width(1.6).cap("round");
+            cv.line(vec![26.0, 10.0, 21.0, 16.0]).fill(&col).width(1.6).cap("round");
+        }
+        cv.text(33.0, 13.0, if on { "Voice" } else { "Hushed" }).anchor("w")
+            .fill(&mixhex(&night, &ink, if hover { 0.85 } else { 0.62 })).font(Font::new(&fu, 9, false));
+    }
+
     /// hub_anim's rotating tip: a new one every 9 s, fading in over 0.6 s and out over the last second
     pub fn tip_update(&mut self, now: f64) -> bool {
         let mut e = now - self.tip_t0;
@@ -450,6 +487,7 @@ impl Hub {
         if inside(self.ids.bmax) { return "max"; }
         if inside(self.ids.bclose) { return "close"; }
         if inside(self.ids.pill) { return "pill"; }
+        if inside(self.ids.voice) { return "voice"; }
         if inside(self.ids.title) { return "title"; }
         if inside(self.ids.bar) { return "bar"; }
         if inside(Some(self.ids.side_cv)) { return "side"; }

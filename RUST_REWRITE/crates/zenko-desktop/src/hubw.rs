@@ -398,6 +398,34 @@ fn finish_slide(x: &mut HubW) {
     }
 }
 
+/// the title bar's voice button: her chirps and spoken lines on / off (the chat's mute switch, voice_muted); the
+/// background music and interface sounds carry on
+pub(self) fn voice_toggle(x: &mut HubW) {
+    let muted = crate::win::with_fox(|fox, _| {
+        let m = !fox.cfg.b("voice_muted", false);
+        zenko_desktop::update_config(&mut fox.cfg, |v| v["voice_muted"] = m.into());
+        zenko_desktop::sound::sync_voice(&fox.cfg);
+        m
+    }).unwrap_or(false);
+    crate::voicehost::set_muted(muted);
+    voice_show(x, !muted);
+    relayout(x);
+}
+
+/// the voice button and the chat's mute button showing whether her voice is on
+fn voice_show(x: &mut HubW, on: bool) {
+    x.hub.voice_on = on;
+    x.hub.voice_draw();
+    if let Some(cp) = x.chat.as_ref() {
+        let th = x.hub.t.clone();
+        if let Kind::Button { text, color, fg, .. } = &mut x.hub.ui.ws[cp.mute].kind {
+            *text = if on { "Mute" } else { "Unmute" }.into();
+            *color = if on { th.start.clone() } else { th.acc.clone() };
+            *fg = if on { th.ink.clone() } else { th.onacc.clone() };
+        }
+    }
+}
+
 /// hub_after_show: the chat's entry takes the keyboard
 fn faces(x: &HubW) -> Faces {
     Faces::of(&x.hub.font_ui, &x.hub.t)
@@ -1153,20 +1181,9 @@ fn chat_cmd(x: &mut HubW, cmd: &str) {
             send(&q);
         }
     } else if cmd == "chat_mute" {
-        // voice_mute(): her voice off / on, and the button says which
-        let on = crate::win::with_fox(|fox, _| {
-            let on = !fox.cfg.b("voice_muted", false);
-            zenko_desktop::update_config(&mut fox.cfg, |v| v["voice_muted"] = on.into());
-            on
-        }).unwrap_or(false);
-        crate::voicehost::set_muted(on);
-        let th = x.hub.t.clone();
-        if let Kind::Button { text, color, fg, .. } = &mut x.hub.ui.ws[mute].kind {
-            *text = if on { "Unmute" } else { "Mute" }.into();
-            *color = if on { th.acc.clone() } else { th.start.clone() };
-            *fg = if on { th.onacc.clone() } else { th.ink.clone() };
-        }
-        relayout(x);
+        // voice_mute(): her voice off / on, and the button says which (the title bar's voice button too)
+        let _ = mute;
+        voice_toggle(x);
     } else if cmd == "chat_mic" {
         crate::win::with_fox(|fox, t| crate::ears::voice_toggle(fox, t));
     } else if cmd == "chat_talk" {
@@ -1523,6 +1540,8 @@ pub fn open(page: Option<&str>, init: HubInit) {
         let mut ctx = init.ctx.clone();
         ctx.zk_f = hub.zk_f;
         hub.side.page = Some(page.unwrap_or("home").into());
+        hub.voice_on = !crate::win::with_fox(|fox, _| fox.cfg.b("voice_muted", false)).unwrap_or(false);
+        hub.voice_draw();
         hub.side.draw(&ctx);
         hub.side_sync();
         hub.tip_update(0.0);
@@ -1988,6 +2007,11 @@ fn hover(x: &mut HubW, mx: i32, my: i32) {
         x.hub.pill_hover = ph;
         x.hub.pill_draw(&x.fonts);
     }
+    let vh = part == "voice";
+    if vh != x.hub.voice_hover {
+        x.hub.voice_hover = vh;
+        x.hub.voice_draw();
+    }
     let key = if part == "side" {
         let (_, ay) = x.hub.ui.abs(x.hub.ids.side_cv);
         x.hub.side.key_at(my - ay, x.ctx.nav_compact)
@@ -2269,6 +2293,7 @@ unsafe extern "system" fn proc_(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) ->
                     match part {
                         "min" | "max" | "close" => act = Some(part),
                         "pill" if !moved => palette_open(x),
+                        "voice" if !moved => voice_toggle(x),
                         "side" if !moved => {
                             let (_, ay) = x.hub.ui.abs(x.hub.ids.side_cv);
                             if let Some(k) = x.hub.side.key_at(my - ay, x.ctx.nav_compact) {
