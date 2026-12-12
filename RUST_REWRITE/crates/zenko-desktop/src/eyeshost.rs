@@ -293,7 +293,7 @@ fn show_pointer(fox: &Companion, (wx, wy): (i32, i32), x: i32, y: i32, label: &s
     let th = zenko_desktop::theme::theme(&fox.cfg);
     PTR_DRAW.with(|d| *d.borrow_mut() = Some((th.acc.clone(), th.night.clone(), th.ink.clone(), th.bub.clone(), th.gold.clone(), dpi)));
     LABEL.with(|l| *l.borrow_mut() = label.to_string());
-    FONT.with(|f| *f.borrow_mut() = crate::gdi::ui_font(&fox.cfg.s("app_font", "")));
+    FONT.with(|f| *f.borrow_mut() = crate::gdi::app_font(&fox.cfg));
     let u = fox.u.max(1.0);
     let (wp, hp) = ((220.0 * u) as i32, (64.0 * u) as i32);
     let fx = (wx + fox.colw + (fox.w - fox.colw) / 2) as f64;

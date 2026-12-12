@@ -375,6 +375,31 @@ Run with `cargo test --release`. The golden files are made by the tools/ scripts
 - Files: crates/zenko-desktop/src/phone.rs, phonenet.rs, tests/phone.rs (remote_status_and_commands).
 - Tests: tests/phone.rs 6/6 pass; Windows cross-check (x86_64-pc-windows-msvc) clean. Live ntfy still untested here.
 
+## 2026-12-12: website look (shrine_look), 60fps, voice volume, Day Scroll, booklets
+All new behaviour sits behind cfg `shrine_look` (on in Cfg::load, off in Cfg::from) and `Theme.shrine`, so every golden
+still compares against zenko.py unchanged.
+- Look: `skin.rs` paints the hub's draw list with tiny-skia (anti-aliased) into a DIB back buffer, GDI text on top.
+  Website fonts bundled (assets/fonts, made by tools/app_fonts.py from Bodoni Moda/Jost): Zenko Display for titles,
+  Zenko Sans for the UI, with a Zen Maru Gothic fallback per run for glyphs they lack (gdi.rs). Palette = website
+  colours tinted by the theme (theme::shrine_realm). Buttons: hexagon plates, the main one leaf-gold metal. The wood
+  border, sidebar scene and icons are kept on purpose (the user likes them).
+- 60fps: 16 ms timer + timeBeginPeriod(1); HubAnim.step and glide_by scale motion by frame time; a page change blends
+  two snapshots (0.26 s, rise 18 px, ease-out) instead of relayouting every frame; damage boxes paint separately.
+  Before: 45 ms timer (~22fps) and a 0.23 s slide that relaid and repainted the whole window each frame. After: draw
+  list 0.2-0.9 ms, full-window paint 15-27 ms in the Linux preview (most frames paint only damage boxes).
+- Voice: title-bar Voice/Hushed pill + Settings > voice: on/off and voice_volume (20/45/70/100, default 45), apart from
+  the music. WAVs are scaled in memory (sound::scaled_wav, SND_MEMORY); SAPI uses ISpVoice::SetVolume. Piper isn't
+  scaled.
+- Upcoming: website-style clock (draw_clock_shrine, same rings, free-hour marking and hover info) and `dayscroll.rs`
+  beside it: drag to move, lower edge to stretch, drag on empty space for a new block, double-click locks; repeating
+  timetable items are locked. Edits write timetable.json (hubup::scroll_apply). The autoplanner is unchanged.
+- Booklets: `booklet.rs` Chemistry data booklet + Math AA SL formula booklet (study copies, labelled unofficial), search
+  as you type, section chips. Opened from the Chemistry/Math books, Ctrl+K, chat ("data booklet", "formula booklet").
+- Preview: `cargo build --release --example hubshot`, then `APPDATA=<dir> target/release/examples/hubshot out.png
+  <home|daily|deadlines|chem|math> [w h theme query]`.
+- Tests: full suite 75 binaries pass (new: dayscroll x2, booklet, sound wav gain). Windows cross-build clean.
+- Open: nothing ran on real Windows yet (ClearType text over the tiny-skia layer, the slide blend, SAPI volume).
+
 ## Next recommended task
 The user tries ZenkoRust.exe on Windows and reports differences; then fix what they find. The user should try ZenkoRust.exe on Windows: every Win32 part (bubble, menus, mic, VOICEVOX, Spotify login, installer, updater) is untested there.
 

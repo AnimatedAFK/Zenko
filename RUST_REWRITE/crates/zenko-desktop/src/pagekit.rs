@@ -17,6 +17,13 @@ pub struct Faces {
     pub title: String,
 }
 
+impl Faces {
+    /// the page fonts for this theme: the website's display face for headings in the shrine look
+    pub fn of(ui: &str, th: &Theme) -> Faces {
+        Faces { ui: ui.into(), title: if th.shrine { crate::theme::DISPLAY.into() } else { String::new() } }
+    }
+}
+
 /// tk.Label(parent, text, bg, fg, font=(family, size[, "bold"]), anchor="w")
 #[allow(clippy::too_many_arguments)]
 pub fn label_w(ui: &mut Ui, parent: usize, text: &str, bg: &str, fg: &str, family: &str, size: i32, bold: bool) -> usize {
@@ -36,7 +43,7 @@ pub fn hub_card(ui: &mut Ui, parent: usize, title: Option<&str>, shape: &'static
         let d = ui.label(row, "\u{25c6}", &bg, &th.gold, Font::new(&f.ui, 7, false));
         ui.pack(d, Pack::default().side(Side::Left).padx(0, 6));
         let (fam, n) = if f.title.is_empty() { (f.ui.as_str(), 11) } else { (f.title.as_str(), 13) };
-        let l = label_w(ui, row, t, &bg, &th.gold, fam, n, true);
+        let l = label_w(ui, row, t, &bg, &th.gold, fam, n, !th.shrine);
         ui.pack(l, Pack::default().side(Side::Left));
     }
     c

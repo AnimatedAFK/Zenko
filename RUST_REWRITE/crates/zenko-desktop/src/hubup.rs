@@ -397,10 +397,70 @@ fn quick(x: &mut HubW, on: bool) {
     redraw_clock(x);
 }
 
+/// the Day Scroll's canvas and the point in it, when (mx, my) is over it
+fn scroll_at(x: &HubW, mx: i32, my: i32) -> Option<(f64, f64)> {
+    let sc = x.up.as_ref()?.scroll.as_ref()?;
+    let w = x.hub.ui.ws.get(sc.cv)?;
+    let (ax, ay) = x.hub.ui.abs(sc.cv);
+    (w.mapped && mx >= ax && my >= ay && mx < ax + w.w && my < ay + w.h).then(|| ((mx - ax) as f64, (my - ay) as f64))
+}
+
+fn scroll_draw(x: &mut HubW) {
+    let (th, f) = (x.hub.t.clone(), faces(x));
+    if let Some(sc) = x.up.as_mut().and_then(|u| u.scroll.as_mut()) {
+        sc.draw(&mut x.hub.ui, &th, &f);
+    }
+}
+
+/// a Day Scroll gesture written into the timetable, then the page and the clock again
+fn scroll_apply(x: &mut HubW, e: zenko_desktop::dayscroll::Edit) {
+    use zenko_desktop::dayscroll::Edit;
+    crate::win::with_fox(move |fox, _| {
+        match e {
+            Edit::Set { idx, start, mins } => {
+                if let Some(it) = fox.tt.get_mut(idx) {
+                    it["start"] = serde_json::json!(start);
+                    it["mins"] = serde_json::json!(mins);
+                }
+            }
+            Edit::New { date, start, mins } => {
+                fox.tt.push(serde_json::json!({"task": "Study block", "start": start, "mins": mins, "date": date, "done": []}));
+            }
+            Edit::Lock { idx, on } => {
+                if let Some(it) = fox.tt.get_mut(idx) {
+                    if on {
+                        it["lock"] = serde_json::json!(true);
+                    } else if let Some(o) = it.as_object_mut() {
+                        o.remove("lock");
+                    }
+                }
+            }
+        }
+        zenko_desktop::tt::save_tt(&fox.tt);
+    });
+    out("sound:toggle");
+    render(x);
+    redraw_clock(x);
+    relayout(x);
+}
+
 /// a click on the page that isn't a button: the clock ring, a calendar day, the ✕ and milestone labels, a menu
-pub(super) fn press(x: &mut HubW, mx: i32, my: i32) -> bool {
+pub(super) fn press(x: &mut HubW, mx: i32, my: i32, dbl: bool) -> bool {
     if x.hub.side.page.as_deref() != Some("deadlines") {
         return false;
+    }
+    if let Some((lx, ly)) = scroll_at(x, mx, my) {
+        let sc = x.up.as_mut().and_then(|u| u.scroll.as_mut()).unwrap();
+        if dbl {
+            sc.drag = None;
+            if let Some(e) = sc.double(lx, ly) {
+                scroll_apply(x, e);
+            }
+        } else if sc.press(lx, ly) && sc.drag.is_some() {
+            out("sound:tap");
+            scroll_draw(x);
+        }
+        return true;
     }
     let Some(up) = x.up.as_ref() else { return false };
     let inside = |id: usize| {
@@ -492,6 +552,42 @@ pub(super) fn motion(x: &mut HubW, mx: i32, my: i32) -> bool {
     if x.hub.side.page.as_deref() != Some("deadlines") {
         return false;
     }
+    // the Day Scroll: a drag moves its block; otherwise the block under the pointer lights up and says what it is
+    if x.up.as_ref().and_then(|u| u.scroll.as_ref()).is_some() {
+        let over = scroll_at(x, mx, my);
+        let sc = x.up.as_mut().and_then(|u| u.scroll.as_mut()).unwrap();
+        if sc.drag.is_some() {
+            let (ay, cv) = (x.hub.ui.abs(sc.cv).1, sc.cv);
+            let _ = cv;
+            if sc.motion((my - ay) as f64) {
+                scroll_draw(x);
+            }
+            x.cursor = IDC_SIZENS;
+            return true;
+        }
+        let hit = over.and_then(|(lx, ly)| sc.hit(lx, ly));
+        let hov = hit.map(|h| h.0);
+        if hov != sc.hover {
+            sc.hover = hov;
+            let txt = hov.map(|i| sc.info(i));
+            scroll_draw(x);
+            if let (Some(t), Some(up)) = (txt, x.up.as_ref()) {
+                let info = up.info;
+                if let Kind::Label { text, .. } = &mut x.hub.ui.ws[info].kind {
+                    *text = t;
+                }
+                relayout(x);
+            }
+        }
+        if let Some((_, edge)) = hit {
+            x.cursor = if edge { IDC_SIZENS } else { IDC_HAND };
+            return true;
+        }
+        if over.is_some() {
+            x.cursor = IDC_CROSS;
+            return true;
+        }
+    }
     let Some(up) = x.up.as_ref() else { return false };
     if up.clock == 0 || !x.hub.ui.ws[up.clock].mapped {
         return false;
@@ -524,6 +620,10 @@ pub(super) fn motion(x: &mut HubW, mx: i32, my: i32) -> bool {
 
 /// up_release: the painting ends, the plan follows
 pub(super) fn release(x: &mut HubW) {
+    if let Some(e) = x.up.as_mut().and_then(|u| u.scroll.as_mut()).and_then(|sc| sc.release()) {
+        scroll_apply(x, e);
+        return;
+    }
     let Some(up) = x.up.as_mut() else { return };
     if up.paint.take().is_some() {
         replan();

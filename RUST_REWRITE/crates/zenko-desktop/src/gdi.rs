@@ -22,10 +22,15 @@ pub const KEY: u32 = 0x00ff00ff; // #ff00ff, the see-through colour
 /// The fonts zenko.py carries (Zen Maru Gothic, Zen Old Mincho), loaded for this app only (like AddFontResourceEx
 /// with FR_PRIVATE in zenko21): nothing is installed.
 pub fn load_fonts() {
-    static FONTS: [&[u8]; 3] = [
+    static FONTS: [&[u8]; 7] = [
         include_bytes!("../../../assets/fonts/ZenMaruGothic-Regular.ttf"),
         include_bytes!("../../../assets/fonts/ZenMaruGothic-Bold.ttf"),
         include_bytes!("../../../assets/fonts/ZenOldMincho-Bold.ttf"),
+        // the website's faces (Dec 2026 restyle): Zenko Sans (Jost) and Zenko Display (Bodoni Moda), tools/app_fonts.py
+        include_bytes!("../../../assets/fonts/zenko-sans.ttf"),
+        include_bytes!("../../../assets/fonts/zenko-sans-bold.ttf"),
+        include_bytes!("../../../assets/fonts/zenko-display.ttf"),
+        include_bytes!("../../../assets/fonts/zenko-display-bold.ttf"),
     ];
     for f in FONTS {
         let mut n = 0u32;
@@ -54,6 +59,14 @@ pub fn font_exists(name: &str) -> bool {
     found
 }
 
+/// the app's interface font: Zenko Sans in the shrine look unless one was picked, else zenko.py's set_ui_font
+pub fn app_font(c: &zenko_desktop::Cfg) -> String {
+    if zenko_desktop::theme::shrine(c) && c.s("app_font", "").is_empty() {
+        return "Zenko Sans".into();
+    }
+    ui_font(&c.s("app_font", ""))
+}
+
 /// zenko.py set_ui_font: the chosen font if Windows has it, else Zen Maru Gothic, else Segoe UI.
 pub fn ui_font(wanted: &str) -> String {
     for n in [wanted, "Zen Maru Gothic", "Segoe UI Variable Display", "Segoe UI Variable Text", "Segoe UI"] {
@@ -71,6 +84,23 @@ pub fn tk_font(family: &str, points: i32, bold: bool, dpi: f64) -> HFONT {
 
 pub fn tk_font_s(family: &str, points: i32, bold: bool, italic: bool, dpi: f64) -> HFONT {
     let px = (points as f64 * dpi / 72.0 + 0.5) as i32;
+    let zk = family.starts_with("Zenko ");
+    let h = make_font(family, px, bold, italic, if zk { CLEARTYPE_NATURAL_QUALITY as u32 } else { DEFAULT_QUALITY as u32 });
+    if zk {
+        // the website faces have Latin only: Japanese, Greek, maths signs... come from Zen Maru Gothic (bundled),
+        // or Segoe UI when even that lacks them
+        let fb = make_font("Zen Maru Gothic", px, bold, italic, DEFAULT_QUALITY as u32);
+        FALLBACK.with(|m| m.borrow_mut().insert(h as isize, fb));
+    }
+    h
+}
+
+thread_local! {
+    /// a website-face HFONT -> the font its missing characters are drawn with
+    static FALLBACK: std::cell::RefCell<std::collections::HashMap<isize, HFONT>> = std::cell::RefCell::new(Default::default());
+}
+
+fn make_font(family: &str, px: i32, bold: bool, italic: bool, quality: u32) -> HFONT {
     let name = wide(family);
     unsafe {
         CreateFontW(
@@ -85,7 +115,7 @@ pub fn tk_font_s(family: &str, points: i32, bold: bool, italic: bool, dpi: f64) 
             DEFAULT_CHARSET as u32,
             OUT_TT_PRECIS as u32,
             CLIP_DEFAULT_PRECIS as u32,
-            DEFAULT_QUALITY as u32,
+            quality,
             (DEFAULT_PITCH as u32) | (FF_DONTCARE as u32),
             name.as_ptr(),
         )
@@ -99,10 +129,80 @@ pub struct TextLayout {
     pub line_h: i32,
 }
 
-pub fn extent(dc: HDC, s: &[u16]) -> i32 {
+fn extent1(dc: HDC, s: &[u16]) -> i32 {
     let mut sz = SIZE { cx: 0, cy: 0 };
     unsafe { GetTextExtentPoint32W(dc, s.as_ptr(), s.len() as i32, &mut sz) };
     sz.cx
+}
+
+/// the runs of `s` the selected font can draw itself (true) and the ones its fallback draws (false)
+fn runs(dc: HDC, s: &[u16]) -> Option<(HFONT, HFONT, Vec<(bool, std::ops::Range<usize>)>)> {
+    let f = unsafe { GetCurrentObject(dc, OBJ_FONT as u32) } as HFONT;
+    let fb = FALLBACK.with(|m| m.borrow().get(&(f as isize)).copied())?;
+    let mut gi = vec![0u16; s.len()];
+    unsafe { GetGlyphIndicesW(dc, s.as_ptr(), s.len() as i32, gi.as_mut_ptr(), GGI_MARK_NONEXISTING_GLYPHS) };
+    let mut out: Vec<(bool, std::ops::Range<usize>)> = vec![];
+    for (i, g) in gi.iter().enumerate() {
+        let own = *g != 0xffff || s[i] == b' ' as u16;
+        match out.last_mut() {
+            Some((o, r)) if *o == own => r.end = i + 1,
+            _ => out.push((own, i..i + 1)),
+        }
+    }
+    Some((f, fb, out))
+}
+
+/// the text's width in the DC's font (a website face measures its missing characters in its fallback font)
+pub fn extent(dc: HDC, s: &[u16]) -> i32 {
+    match runs(dc, s) {
+        Some((f, fb, rs)) if rs.len() > 1 || rs.first().is_some_and(|r| !r.0) => {
+            let mut w = 0;
+            for (own, r) in rs {
+                if own {
+                    w += extent1(dc, &s[r]);
+                } else {
+                    unsafe { SelectObject(dc, fb as _) };
+                    w += extent1(dc, &s[r]);
+                    unsafe { SelectObject(dc, f as _) };
+                }
+            }
+            w
+        }
+        _ => extent1(dc, s),
+    }
+}
+
+/// TextOutW with the fallback font for what the DC's font lacks (both on the main font's baseline)
+pub fn text_out(dc: HDC, x: i32, y: i32, s: &[u16]) {
+    unsafe {
+        match runs(dc, s) {
+            Some((f, fb, rs)) if rs.len() > 1 || rs.first().is_some_and(|r| !r.0) => {
+                let al = GetTextAlign(dc);
+                let mut by = y;
+                if al & TA_BASELINE != TA_BASELINE {
+                    let mut tm: TEXTMETRICW = std::mem::zeroed();
+                    GetTextMetricsW(dc, &mut tm);
+                    by = y + tm.tmAscent;
+                }
+                SetTextAlign(dc, (al & !(TA_BASELINE | TA_BOTTOM)) | TA_BASELINE);
+                let mut px = x;
+                for (own, r) in rs {
+                    if !own {
+                        SelectObject(dc, fb as _);
+                    }
+                    TextOutW(dc, px, by, s[r.clone()].as_ptr(), r.len() as i32);
+                    px += extent1(dc, &s[r]);
+                    if !own {
+                        SelectObject(dc, f as _);
+                    }
+                }
+                SetTextAlign(dc, al);
+            }
+            _ => {
+                TextOutW(dc, x, y, s.as_ptr(), s.len() as i32);
+            }
+        }
+    }
 }
 
 /// Tk_ComputeTextLayout: words wrapped at `wrap` pixels (0 = no wrap), newlines kept, trailing spaces not counted.
@@ -316,7 +416,7 @@ pub unsafe fn draw(dc: HDC, ops: &[Op]) {
                     SetTextColor(dc, *color);
                     for (i, l) in lay.lines.iter().enumerate() {
                         let lx = if *right { x + lay.width - extent(dc, trim_end(l)) } else { *x };
-                        TextOutW(dc, lx, y + i as i32 * lay.line_h, l.as_ptr(), l.len() as i32);
+                        text_out(dc, lx, y + i as i32 * lay.line_h, l);
                     }
                     SelectObject(dc, of);
                 }
