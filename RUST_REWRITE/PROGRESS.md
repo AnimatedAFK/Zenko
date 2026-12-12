@@ -386,3 +386,30 @@ The user tries ZenkoRust.exe on Windows and reports differences; then fix what t
 - make_golden_page.py garden drops after(50) frames, the 230 ms foxfire flicker and breath_start's second panel, pins
   time.monotonic/random.random only inside `_final`, and ends with zk_fit (a panel rebuilt there misses its Map scaling).
 - Cross-compile with `cargo build --release --target x86_64-pc-windows-gnu`.
+
+## Premium painted fox (2026-12-12, new feature beyond zenko.py, user's call)
+- User: the pixel fox looks like a game sprite (fat white blob, stick legs, cloud tail). Wants high resolution,
+  readable fur, slim real fox body, layered tails, anime-level smooth 60 fps motion, website-like premium feel.
+- Done (stage 1, previews for approval, NOT wired into the app yet): new crate `crates/zenko-fox` (no deps).
+  - `sdf.rs`: signed-distance shapes (circle, ellipse, round cone, rounded polygon, tapered stroke) joined by smooth
+    union; fur = sawtooth "clump" displacement of the outer edge along a flow axis or around a centre.
+  - `render.rs`: per-pixel painter: fake-3D normals from an inflated distance field, soft anime cel shading (lit /
+    shade / deep), strand lines at clump notches, moonlit rim light, thin coloured line art, decals (eyes, ear pink,
+    markings, nose, mouth), soft contact shadows. Premultiplied RGBA with anti-aliased alpha (fits the desktop
+    window's UpdateLayeredWindow ULW_ALPHA path; no colour key, so no magenta fringe).
+  - `fox.rs`: the model (stage 360x270 units, ground y=250, faces right; mirror to face left): white zenko, red ear
+    tips, golden anime eyes, red brow marks, gold forehead jewel, red collar + gold bell, three foxfire-tipped tails,
+    ema plaque on a cord (EmaRect tells the app where to paint the clock).
+  - `anim.rs`: `Fox::step(dt)` -> Frame; acts Sit/Stand/Walk/Sleep/Happy; staggered eased transitions (hips lead,
+    head follows), springs on head, ears (bouncy, flicks), every tail control point (follow-through) and the ema
+    swing; blinks (incl. doubles), glances, breathing. Walk = lateral-sequence gait; WALK_SPEED (units/s) is the
+    ground speed that keeps planted paws still.
+  - Speed: ~9 ms/frame at scale 1 on 4 cores (row bands over threads once per frame, prim bbox culling, bounded
+    fur maths, gradients from the cached field). Next: tile culling of empty space to get well under 5 ms.
+- Files: Cargo.toml (workspace member + dev opt-level 3 for zenko-fox), crates/zenko-fox/** (examples: still,
+  sheet, bench, reel = raw RGB frames for ffmpeg previews).
+- Tests: crates/zenko-fox/tests/fox.rs (5): finite + on-stage poses, continuous transitions, walking paws don't
+  slide, anti-aliased premultiplied output + ema rect, deterministic + mirror. `cargo test -p zenko-fox` passes.
+- Next: user approves/changes the look from the preview videos; then wire into the desktop fox (main.rs present()
+  + the hub sidebar), map the old states (idle moves, lick, curl/sleep, walk, rig poses, play) onto acts, keep
+  outfits/robes as a later stage.

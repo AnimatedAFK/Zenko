@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/zenko-art", "crates/zenko-sound", "crates/zenko-desktop"]
+members = ["crates/zenko-art", "crates/zenko-fox", "crates/zenko-sound", "crates/zenko-desktop"]
 
 [profile.release]
 opt-level = 3
@@ -8,3 +8,6 @@ lto = true
 codegen-units = 1
 panic = "abort"
 strip = true
+
+[profile.dev.package.zenko-fox]
+opt-level = 3

@@ -1,0 +1,7 @@
+[package]
+name = "zenko-fox"
+version = "0.1.0"
+edition = "2024"
+description = "Zenko's premium painted fox: resolution-independent SDF renderer + smooth 60 fps animation."
+
+[dependencies]
