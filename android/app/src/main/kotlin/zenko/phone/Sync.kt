@@ -57,7 +57,10 @@ object Sync {
             if (!st.helloSent) {
                 if (Net.send(p, JSONObject().put("t", "hello").put("device", Build.MANUFACTURER.replaceFirstChar { it.uppercase() } + " " + Build.MODEL))) st.helloSent = true
             }
-            Net.pullAgenda(p, st.since)?.let { (id, j) -> st.saveAgenda(j, id) }
+            val got = Net.pull(p, st.since)
+            got.agenda?.let { st.saveAgenda(it, got.last ?: st.since) }
+            got.status?.let { st.saveRemote(it) }
+            got.last?.let { st.since = it }
             st.touchSynced(true)
         } catch (e: Exception) {
             ok = false
@@ -91,6 +94,73 @@ object Sync {
 
     fun now(ctx: Context) {
         scope.launch { run(ctx) }
+    }
+
+    // ------------------------------------------------------------------ the remote
+
+    /** one sealed message from the laptop, from the live line */
+    fun take(ctx: Context, id: String, j: JSONObject) {
+        val st = Store.get(ctx)
+        when (j.optString("t")) {
+            "agenda" -> { st.saveAgenda(j, id); Alarms.reschedule(ctx) }
+            "status" -> st.saveRemote(j)
+        }
+        st.since = id
+        st.touchSynced(true)
+    }
+
+    private var live: kotlinx.coroutines.Job? = null
+
+    /**
+     * While the app is on screen: a live line to the laptop (its taps and timers arrive within a second) and a
+     * ping every 90 s so the laptop says it's there. Stops when the app goes to the background.
+     */
+    fun startLive(ctx: Context) {
+        if (live?.isActive == true) return
+        val app = ctx.applicationContext
+        live = scope.launch {
+            launch {
+                while (true) {
+                    Store.get(app).pairing.value?.let { Net.send(it, zenko.core.Remote.cmd("ping")) }
+                    kotlinx.coroutines.delay(90_000)
+                }
+            }
+            var wait = 2_000L
+            while (true) {
+                val st = Store.get(app)
+                val p = st.pairing.value
+                if (p == null) { kotlinx.coroutines.delay(5_000); continue }
+                val t0 = System.currentTimeMillis()
+                runCatching { Net.stream(p, st.since) { id, j -> take(app, id, j) } }
+                    .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
+                wait = if (System.currentTimeMillis() - t0 > 30_000) 2_000 else (wait * 2).coerceAtMost(60_000)
+                kotlinx.coroutines.delay(wait)
+            }
+        }
+    }
+
+    fun stopLive() {
+        live?.cancel()
+        live = null
+    }
+
+    /**
+     * A tap on the remote: the screen changes straight away ([predicted]), the command goes to the laptop, and the
+     * laptop's own status confirms it (or, after 12 s of silence, the screen goes back and says so).
+     */
+    fun cmd(ctx: Context, cmd: JSONObject, predicted: zenko.core.Remote) {
+        val st = Store.get(ctx)
+        val p = st.pairing.value ?: return
+        st.predict(predicted, cmd.optString("c"))
+        val sent = System.currentTimeMillis() / 1000
+        scope.launch {
+            if (!Net.send(p, cmd)) {
+                st.revert("Couldn't reach the internet. Nothing changed on the laptop.")
+                return@launch
+            }
+            kotlinx.coroutines.delay(12_000)
+            if (st.pending.value?.second == sent) st.revert("Your laptop didn't answer. Is Zenko open on it?")
+        }
     }
 }
 
