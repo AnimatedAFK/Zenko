@@ -139,7 +139,7 @@ class MainActivity : ComponentActivity() {
 private enum class Tab(val label: String, val icon: String) { Now("Now", "torii"), Plan("Plan", "shrine"), Health("Health", "flame"), Ask("Ask", "chat") }
 
 @Composable
-internal fun App(openBedside: () -> Unit, startSettings: Boolean = false) {
+internal fun App(openBedside: () -> Unit, startSettings: Boolean = false, startTab: Int = 0) {
     val ctx = LocalContext.current
     val st = remember { Store.get(ctx) }
     val pairing by st.pairing.collectAsState()
@@ -156,7 +156,7 @@ internal fun App(openBedside: () -> Unit, startSettings: Boolean = false) {
             drawRect(Brush.radialGradient(listOf(Color.Transparent, Color(0xA6030408)), center = Offset(size.width * .5f, size.height * .4f), radius = size.maxDimension * .75f))
         }
         androidx.compose.animation.Crossfade(pairing == null, animationSpec = tween(Ease.D3, easing = Ease.out), label = "paired") { unpaired ->
-            if (unpaired) PairScreen(st) else Home(st, openBedside, startSettings)
+            if (unpaired) PairScreen(st) else Home(st, openBedside, startSettings, startTab)
         }
     }
 }
@@ -258,8 +258,8 @@ private fun Field(value: String, onChange: (String) -> Unit, hint: String, modif
 // ------------------------------------------------------------------------------------------------ home
 
 @Composable
-private fun Home(st: Store, openBedside: () -> Unit, startSettings: Boolean = false) {
-    val pager = rememberPagerState { Tab.entries.size }
+private fun Home(st: Store, openBedside: () -> Unit, startSettings: Boolean = false, startTab: Int = 0) {
+    val pager = rememberPagerState(initialPage = startTab) { Tab.entries.size }
     val scope = rememberCoroutineScope()
     var settings by remember { mutableStateOf(startSettings) }
     fun go(t: Tab) = scope.launch { pager.animateScrollToPage(t.ordinal, animationSpec = tween(Ease.D3, easing = Ease.out)) }
