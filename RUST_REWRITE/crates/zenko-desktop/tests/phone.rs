@@ -181,3 +181,55 @@ fn from_phone_and_health() {
     health_merge(&mut store, &many, 7.0);
     assert_eq!(store["days"].as_object().unwrap().len(), 60);
 }
+
+#[test]
+fn remote_status_and_commands() {
+    // status: what the phone's remote shows
+    let st = status(Some(("Bio HL", 1500.0, 61.7, false, 3.2, Some("tt:abc:2026-12-12".into()))), None, Some(1_800_000_500.4), 3600.9,
+                    1_800_000_000.0);
+    assert_eq!(st, json!({"t": "status", "v": 1, "at": 1_800_000_000i64,
+        "s": {"task": "Bio HL", "planned": 1500, "elapsed": 61, "paused": false, "dist": 3, "ref": "tt:abc:2026-12-12"},
+        "brk": null, "lock": 1_800_000_500i64, "today": 3600}));
+    let idle = status(None, Some((300.0, 10.0)), None, 0.0, 5.0);
+    assert_eq!(idle["s"], Value::Null);
+    assert_eq!(idle["brk"], json!({"planned": 300, "elapsed": 10}));
+    // the hash moves on real changes and every 3 minutes of running, not every second
+    let at = |e: f64, paused: bool| status_hash(&status(Some(("A", 1500.0, e, paused, 0.0, None)), None, None, 0.0, 9.0));
+    assert_eq!(at(10.0, false), at(170.0, false));
+    assert_ne!(at(10.0, false), at(190.0, false));
+    assert_ne!(at(10.0, false), at(10.0, true));
+    // the remote's commands
+    assert_eq!(read_phone(&json!({"t": "cmd", "c": "pause"})), Some(FromPhone::Cmd("pause".into(), json!({"t": "cmd", "c": "pause"}))));
+    assert_eq!(read_phone(&json!({"t": "cmd", "c": "format_disk"})), None);
+    assert_eq!(read_phone(&json!({"t": "cmd"})), None);
+
+    let dir = std::env::temp_dir().join(format!("zenko-remote-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    unsafe { std::env::set_var("APPDATA", &dir) };
+    let mut fox = zenko_desktop::Companion::new(zenko_desktop::Cfg::from(json!({"robe": "none", "ema_plan": false})), 1.0, 1000.0);
+    fox.tt = vec![json!({"task": "Chem HL past paper", "start": "16:00", "mins": 45, "zid": "z9"})];
+    assert!(fox.phone_command(1000.0, "ping", &json!({})));
+    assert!(!fox.phone_command(1000.0, "pause", &json!({})), "nothing to pause");
+    assert!(fox.phone_command(1000.0, "start", &json!({"ref": "tt:z9:2026-12-12"})));
+    let s = fox.session.as_ref().unwrap();
+    assert_eq!((s.task.as_str(), s.planned, s.item), ("Chem HL past paper", 2700.0, Some(0)));
+    assert_eq!(fox.phone_status()["s"]["ref"].as_str().unwrap().split(':').nth(1), Some("z9"));
+    assert!(!fox.phone_command(1001.0, "start", &json!({"task": "other"})), "one session at a time");
+    assert!(fox.phone_command(1002.0, "pause", &json!({})));
+    assert!(fox.session.as_ref().unwrap().paused);
+    assert!(!fox.phone_command(1003.0, "pause", &json!({})), "already paused");
+    assert!(fox.phone_command(1004.0, "resume", &json!({})));
+    assert!(!fox.session.as_ref().unwrap().paused);
+    assert!(fox.phone_command(1005.0, "stop", &json!({})));
+    assert!(fox.session.is_none());
+    assert!(fox.phone_command(1006.0, "start", &json!({"task": "  Psych notes ", "mins": 999})));
+    assert_eq!((fox.session.as_ref().unwrap().task.as_str(), fox.session.as_ref().unwrap().planned), ("Psych notes", 240.0 * 60.0));
+    assert!(fox.phone_command(1007.0, "break", &json!({"mins": 10})));
+    assert_eq!(fox.brk.as_ref().unwrap().planned, 600.0);
+    assert!(fox.session.as_ref().unwrap().paused, "a break pauses the session");
+    assert!(fox.phone_command(1008.0, "endbreak", &json!({})));
+    assert!(fox.brk.is_none() && !fox.session.as_ref().unwrap().paused);
+    assert!(fox.phone_command(1009.0, "finish", &json!({})));
+    assert!(fox.session.is_none());
+    let _ = std::fs::remove_dir_all(&dir);
+}
