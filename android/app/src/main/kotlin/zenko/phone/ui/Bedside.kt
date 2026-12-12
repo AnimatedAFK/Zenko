@@ -234,7 +234,7 @@ fun Bedside(onNight: (Boolean) -> Unit = {}, onExit: (() -> Unit)? = null, start
 /** a very slow night sky: a few stars and foxfire motes that drift (barely) so the screen is never static */
 @Composable
 fun Sky(modifier: Modifier, ms: Long) {
-    // its own smooth clock (about 30 fps), read only while drawing, so the sky glides instead of
+    // its own frame clock (every display frame, 60 fps), read only while drawing, so the sky glides instead of
     // stepping once a second, and nothing else recomposes
     val still = LocalStill.current
     val t0 = remember { ms }
@@ -242,7 +242,6 @@ fun Sky(modifier: Modifier, ms: Long) {
     LaunchedEffect(still) {
         if (!still) while (true) {
             withFrameMillis { clock.longValue = it }
-            delay(33)
         }
     }
     val stars = remember {
