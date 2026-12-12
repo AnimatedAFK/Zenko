@@ -2171,7 +2171,7 @@ unsafe extern "system" fn proc_(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) ->
                             hubgym::focus_left(x, old);
                             hubsquare::focus_left(x, old);
                             hubup::focus_left(x, old);
-                            hubup::press(x, mx, my);
+                            hubup::press(x, mx, my, msg == WM_LBUTTONDBLCLK);
                         }
                         return;
                     }

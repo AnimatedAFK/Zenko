@@ -111,6 +111,7 @@ pub mod squarelink;
 pub mod shrine;
 pub mod phone;
 pub mod skin;
+pub mod dayscroll;
 pub use play::{Play, Pose, Prop};
 
 /// Things the desktop fox asks the window side to do (the bubble, sounds, menu commands).
