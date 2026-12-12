@@ -151,7 +151,7 @@ internal fun App(openBedside: () -> Unit, startSettings: Boolean = false, startT
     }
     Box(Modifier.fillMaxSize().background(Z.obsidian)) {
         // the website's living night sky behind everything (drawn on its own frame clock, nothing recomposes)
-        Sky(Modifier.fillMaxSize(), remember { System.currentTimeMillis() })
+        Sky(Modifier.fillMaxSize(), remember { System.currentTimeMillis() }, moon = false)
         Canvas(Modifier.fillMaxSize()) {
             drawRect(Brush.radialGradient(listOf(Color.Transparent, Color(0xA6030408)), center = Offset(size.width * .5f, size.height * .4f), radius = size.maxDimension * .75f))
         }
@@ -336,8 +336,8 @@ private fun TopBar(st: Store, onSettings: () -> Unit, openBedside: () -> Unit) {
             val ago = now - synced
             Text(
                 when {
-                    err.isNotBlank() && synced == 0L -> "Can't reach the sync yet: $err"
-                    synced == 0L -> "Waiting for your laptop's first plan…"
+                    agenda.sentAt == 0L && err.isNotBlank() -> "Can't reach the sync yet: $err"
+                    agenda.sentAt == 0L && synced == 0L -> "Waiting for your laptop's first plan…"
                     agenda.sentAt == 0L -> "Paired. Open Zenko on the laptop to send your plan."
                     else -> "Plan from your laptop, " + (if (now - agenda.sentAt < 120) "just now" else Fmt.until(now - agenda.sentAt).removePrefix("in ") + " ago") +
                         (if (ago > 1800) " · offline" else "")

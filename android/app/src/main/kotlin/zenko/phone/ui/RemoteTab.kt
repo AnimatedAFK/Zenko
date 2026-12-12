@@ -412,6 +412,11 @@ private fun RoundGhost(icon: String, desc: String, onClick: () -> Unit) {
 private fun DrawScope.playPause(m: Float, color: Color) {
     val w = size.width
     val h = size.height
+    if (m < .01f) {
+        // at rest: one clean triangle (two halves would show a hairline seam)
+        drawPath(Path().apply { moveTo(w * .18f, 0f); lineTo(w * .92f, h * .5f); lineTo(w * .18f, h); close() }, color)
+        return
+    }
     // left half: triangle's left part -> left bar; right half: triangle's tip -> right bar
     val l = Path().apply {
         moveTo(lerpF(w * .18f, w * .16f, m), lerpF(0f, 0f, m))
