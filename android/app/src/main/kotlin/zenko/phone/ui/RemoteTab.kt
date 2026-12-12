@@ -322,7 +322,7 @@ private fun DialFace(r: Remote, mode: Mode, locked: Boolean, now: Long) {
     }
 }
 
-internal fun fade() = (fadeIn(tween(Ease.D2, easing = Ease.out)) + slideInVertically(tween(Ease.D2, easing = Ease.out)) { it / 3 }) togetherWith
+internal fun androidx.compose.animation.AnimatedContentTransitionScope<*>.fade(): androidx.compose.animation.ContentTransform = (fadeIn(tween(Ease.D2, easing = Ease.out)) + slideInVertically(tween(Ease.D2, easing = Ease.out)) { it / 3 }) togetherWith
     (fadeOut(tween(Ease.D1)) + slideOutVertically(tween(Ease.D1)) { -it / 3 }) using SizeTransform(clip = false)
 
 /** numbers that roll into place digit by digit, each on a fixed width so nothing jiggles */
