@@ -423,23 +423,18 @@ The user tries ZenkoRust.exe on Windows and reports differences; then fix what t
   time.monotonic/random.random only inside `_final`, and ends with zk_fit (a panel rebuilt there misses its Map scaling).
 - Cross-compile with `cargo build --release --target x86_64-pc-windows-gnu`.
 
-## Sprite-sheet fox, frame by frame (2026-12-13, new feature beyond zenko.py, user's call)
-- History: a painted SDF fox (crate zenko-fox) and then a warp/tween rig from a parts sheet were both REJECTED
-  ("terrifying"; tween wobble). Both are deleted. The user wants the cute HD pixel fox from their ChatGPT sheets,
-  played as real frame-by-frame animation, in a 60 fps window.
-- Done: cfg `frame_fox` (off in the lib, on in Cfg::load). `src/framefox.rs`: loads assets/framefox/frames.bin
-  (ZFF1, zlib RGBA clips), Player maps desktop states -> clips: idle/focus/alert/blink -> `front` (ping-pong),
-  qwalk{L,R}N -> `walk` frame N (mirrored for L), rig* -> `run`, lick -> `groom`, mood happy -> `happy`, curl ->
-  `liedown` once then `sleep`, un-curl -> `wake` once; `shy` once every 30-90 s while idle. 0.14 s dissolve
-  between clips (no warping). Frames scale by z/2 (premultiplied bilinear, cached). lib.rs draw_frame_fox: anchor
-  (colw+50z, fox_y+76z), blit_over (soft alpha), wooden ema with the clock (draw_belly_at, 1.5z dots) or the music
-  tablet in front of her while she faces you; held/peek/ledge still use the old sprite.
-- Sources (user uploads, not committed): main sheet 329a5a29 (idle/walk/run/groom/shy, 1:1), 52a20e67 row 4
-  (happy x1.35), 953e5143 rows 0-2 (liedown/sleep/wake x0.91), 606af9d4 row 6 (front idle x1.65). Rebuild with
-  tools/framefox_slice.py then tools/framefox_pack.py (green key: alpha from g-max(r,b), despill, per-clip alignment
-  by alpha correlation, feet on one line).
-- Tests: tests/framefox.rs (clips load, state mapping incl. lie down/sleep/wake order and fade, desktop frame has
-  soft edges + ema; off = classic sprite). Example framefox_reel = raw RGBA window frames for ffmpeg.
-- Problems/next: front idle has no blink and no matching side->front turn; asked the user for one more ChatGPT
-  sheet (turn to front, front idle with blink, front happy, turn back). Sleep set is from another ChatGPT run
-  (slightly different tails). Hub sidebar/custom page still show the old sprite. Outfits: prompt after approval.
+## Handmade pixel fox, frame by frame (2026-12-13, new feature beyond zenko.py, user's call)
+- History: painted SDF fox, tween rig, then ChatGPT sprite sheets were all REJECTED (the sheets were
+  inconsistent frame to frame, "flickers like a fire", too dark). The user loved the handmade idle: every
+  frame built by Claude from ONE master drawing (assets/framefox/master.png, 114x96, from their forest
+  reference) with whole-pixel edits only. Keep that method for any new pose.
+- cfg `frame_fox` (off in the lib, on in Cfg::load). `src/framefox.rs`: assets/framefox/frames.bin (ZFF1,
+  230 KB) clips idle 8 (tail sway + breath), blink 4, flick 4 (ear), walk 8, run 8, happy 8, groom 8,
+  liedown 8, sleep 8, wake 8. Player: idle/focus/alert -> idle (+ ear flick every 7-21 s), blink state ->
+  blink, qwalk{L,R}N -> walk frame N (mirrored for L), rig* -> run, lick -> groom, mood happy -> happy, curl
+  -> liedown once then sleep, un-curl -> wake once; 0.14 s dissolve between clips. Frames shown at z x with
+  nearest neighbour (crisp). lib.rs draw_frame_fox: anchor (colw+50z, fox_y+76z), wooden ema + clock
+  (draw_belly_at) or music tablet at her chest while she sits; foxfire anchors moved off her face;
+  carry/peek/ledge still use the old sprite.
+- Tools: tools/framefox_build/ (README), tools/framefox_pack.py. Tests: tests/framefox.rs.
+- Next: user's look check on Windows; carry/peek/ledge and hub sidebar poses in the new art; outfits.

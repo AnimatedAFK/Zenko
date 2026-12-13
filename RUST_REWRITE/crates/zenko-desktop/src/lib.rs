@@ -1407,7 +1407,7 @@ impl Companion {
             let p = self.ff.pic(pc, pf, z, pfl);
             blit_over(out, p, ax + p.ox, ay + p.oy, k);
         }
-        if framefox::clips()[ci].name != "front" {
+        if !matches!(framefox::clips()[ci].name.as_str(), "idle" | "blink" | "flick") {
             return;
         }
         if self.tablet_shown(state) {
@@ -1418,7 +1418,7 @@ impl Companion {
             }
             let key = format!("tablet|{}", rows.join("/"));
             let im = self.img(key, |_| vec![Grid::from_rows(&rows)], Some(pal)).clone();
-            blit(out, &im, ax + 20 * z - im.w as i32 / 2, ay - im.h as i32 - 4 * z);
+            blit(out, &im, ax + 26 * z - im.w as i32 / 2, ay - im.h as i32 - 6 * z);
             return;
         }
         // a little wooden ema in her front paws, the clock/timer written on it
@@ -1426,7 +1426,7 @@ impl Companion {
         let (tw, th) = (17 * cell, 5 * cell);
         let (pw, ph) = (tw + 4 * cell, th + 5 * cell);
         // centred on her chest (the clip anchor is the middle of fox + tails, so her body is right of it)
-        let (px0, py0) = (ax + 20 * z - pw / 2, ay - ph - 4 * z);
+        let (px0, py0) = (ax + 26 * z - pw / 2, ay - ph - 6 * z);
         let (edge, wood, roof) = ([92u8, 52, 28], [222u8, 176, 116], [184u8, 126, 72]);
         let roof_h = 2 * cell;
         for y in 0..ph {
@@ -1459,7 +1459,10 @@ impl Companion {
             "sleep" => 0.35,
             _ => 1.0,
         } * if mood == "happy" { 1.8 } else { 1.0 };
-        let anchors: &[(f64, f64, f64)] = if !curled {
+        let anchors: &[(f64, f64, f64)] = if !curled && self.cfg.b("frame_fox", false) {
+            // (Rust, frame_fox) round the handmade fox: above her tails, over her back, by her chest
+            &[(2.0, 18.0, 0.0), (34.0, -6.0, 2.1), (88.0, -12.0, 4.2)]
+        } else if !curled {
             &[(2.0, 16.0, 0.0), (66.0, 2.0, 2.1), (98.0, 22.0, 4.2)]
         } else {
             &[(88.0, 30.0, 0.0), (6.0, 34.0, 3.0)]

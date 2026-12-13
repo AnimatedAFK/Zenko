@@ -1,4 +1,4 @@
-//! (Rust, cfg frame_fox) the sprite-sheet fox: packed clips load, states map to the right clips,
+//! (Rust, cfg frame_fox) the handmade pixel fox: packed clips load, states map to the right clips,
 //! one-shot clips finish, and the desktop frame draws her with soft edges and the ema clock.
 use serde_json::json;
 use zenko_desktop::framefox::{clips, Player};
@@ -11,9 +11,9 @@ fn name(p: &(usize, usize, bool)) -> &'static str {
 #[test]
 fn clips_load() {
     let c = clips();
-    for n in ["front", "idle", "walk", "run", "groom", "shy", "happy", "liedown", "sleep", "wake"] {
+    for (n, nf) in [("idle", 8), ("blink", 4), ("flick", 4), ("walk", 8), ("run", 8), ("groom", 8), ("happy", 8), ("liedown", 8), ("sleep", 8), ("wake", 8)] {
         let k = c.iter().find(|x| x.name == n).unwrap_or_else(|| panic!("missing {n}"));
-        assert_eq!(k.frames.len(), 8, "{n}");
+        assert_eq!(k.frames.len(), nf, "{n}");
         assert!(k.fps > 0.0);
         for f in &k.frames {
             assert_eq!(f.px.len(), f.w * f.h);
@@ -27,7 +27,8 @@ fn clips_load() {
 fn states_pick_clips() {
     let mut p = Player::default();
     let a = p.pick(10.0, "idle", "idle", false, 0.5).unwrap();
-    assert_eq!(name(&a), "front");
+    assert_eq!(name(&a), "idle");
+    assert_eq!(name(&p.pick(10.05, "blink", "idle", false, 0.5).unwrap()), "blink");
     let w = p.pick(10.1, "qwalkL3", "idle", false, 0.5).unwrap();
     assert_eq!((name(&w), w.1, w.2), ("walk", 3, true));
     let w = p.pick(10.2, "qwalkR5", "idle", false, 0.5).unwrap();
@@ -40,7 +41,7 @@ fn states_pick_clips() {
     assert_eq!(name(&p.pick(22.0, "curl", "sleep", true, 0.5).unwrap()), "sleep");
     assert_eq!(name(&p.pick(30.0, "idle", "idle", false, 0.5).unwrap()), "wake");
     assert_eq!(name(&p.pick(30.5, "idle", "idle", false, 0.5).unwrap()), "wake");
-    assert_eq!(name(&p.pick(32.0, "idle", "idle", false, 0.5).unwrap()), "front");
+    assert_eq!(name(&p.pick(32.0, "idle", "idle", false, 0.5).unwrap()), "idle");
     // the dissolve from the last pose is over after FADE
     assert!(p.prev.is_some());
     p.pick(32.5, "idle", "idle", false, 0.5);
@@ -54,14 +55,17 @@ fn desktop_frame_draws_sheet_fox() {
     f.env.work = (0, 0, 1920, 1040);
     f.env.screen_w = 1920;
     let fr = f.frame(1001.0, (0, 0), (500, 500));
-    let soft = fr.px.iter().filter(|p| p[3] > 0 && p[3] < 255).count();
     let solid = fr.px.iter().filter(|p| p[3] == 255).count();
-    assert!(solid > 8000, "solid {solid}");
-    assert!(soft > 100, "soft edges {soft}");
+    assert!(solid > 20000, "solid {solid}");
+    // crisp pixel art: whole art pixels are z x z squares of one colour (z = 2 here)
+    let i = fr.px.iter().position(|p| p[3] == 255 && p[..3] == [252, 252, 252]).unwrap();
+    let (x, y) = (i % fr.w, i / fr.w);
+    let same = |dx: usize, dy: usize| fr.px[(y + dy) * fr.w + x + dx] == fr.px[i];
+    assert!(same(1, 0) || same(0, 1));
     // the ema's wood is there while she sits facing you
     assert!(fr.px.iter().any(|p| p[..3] == [222, 176, 116] && p[3] == 255));
-    // off: the classic pixel fox (no soft pixels)
+    // off: the classic pixel fox (no wooden ema)
     let mut g = Companion::new(Cfg::from(json!({"pet_needs": false, "random_events": false, "daily_checkin": false, "foxfire": false})), 1.0, 1000.0);
     let fr = g.frame(1001.0, (0, 0), (500, 500));
-    assert_eq!(fr.px.iter().filter(|p| p[3] > 0 && p[3] < 255).count(), 0);
+    assert!(!fr.px.iter().any(|p| p[..3] == [222, 176, 116] && p[3] == 255));
 }
