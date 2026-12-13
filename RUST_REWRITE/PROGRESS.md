@@ -423,6 +423,11 @@ The user tries ZenkoRust.exe on Windows and reports differences; then fix what t
   time.monotonic/random.random only inside `_final`, and ends with zk_fit (a panel rebuilt there misses its Map scaling).
 - Cross-compile with `cargo build --release --target x86_64-pc-windows-gnu`.
 
+## Handmade idle + classic fox (2026-12-13 evening, replaces the sheet fox)
+- User: keep only the handmade idle (zenko_idle_handmade.mp4); every other animation goes back to the classic pixel fox.
+- frames.bin now holds just idle/blink/flick from bd857d0. lib.rs sets ff_on only when frame_fox is on, she is not curled, mood is idle/focus and state is idle/focus/blink; otherwise the classic renderer draws her, so walk/run/sleep/moods/touch reactions are the classic ones. Foxfire uses the handmade anchors only while ff_on.
+- Tests: framefox.rs updated (clips are idle/blink/flick; a happy mood tick is classic). 76 test groups pass. Zip: rust_rewrite/ZenkoRust-2026-12-13-handmade-idle.zip.
+
 ## Final fox from the user's ChatGPT sheets (2026-12-13, replaces the handmade clips)
 - User rejected the redrawn run/groom/sleep and chose their final ChatGPT sheets, accepting small inconsistencies.
 - tools/framefox_sheets.py slices them (green keyed, spill removed, colours untouched, x0.8 box scale, aligned by alpha correlation) -> tools/framefox_pack.py -> assets/framefox/frames.bin.

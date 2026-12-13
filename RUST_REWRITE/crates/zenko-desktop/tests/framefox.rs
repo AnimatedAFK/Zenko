@@ -11,7 +11,7 @@ fn name(p: &(usize, usize, bool)) -> &'static str {
 #[test]
 fn clips_load() {
     let c = clips();
-    for (n, nf) in [("idle", 8), ("blink", 4), ("flick", 8), ("walk", 8), ("run", 8), ("groom", 8), ("happy", 8), ("hop", 8), ("sad", 8), ("liedown", 1), ("sleep", 1), ("wake", 1)] {
+    for (n, nf) in [("idle", 8), ("blink", 4), ("flick", 4)] {
         let k = c.iter().find(|x| x.name == n).unwrap_or_else(|| panic!("missing {n}"));
         assert_eq!(k.frames.len(), nf, "{n}");
         assert!(k.fps > 0.0);
@@ -29,28 +29,12 @@ fn states_pick_clips() {
     let a = p.pick(10.0, "idle", "idle", false, 0.5).unwrap();
     assert_eq!(name(&a), "idle");
     assert_eq!(name(&p.pick(10.05, "blink", "idle", false, 0.5).unwrap()), "blink");
-    let w = p.pick(10.1, "qwalkL3", "idle", false, 0.5).unwrap();
-    assert_eq!((name(&w), w.1, w.2), ("walk", 3, true));
-    let w = p.pick(10.2, "qwalkR5", "idle", false, 0.5).unwrap();
-    assert_eq!((name(&w), w.1, w.2), ("walk", 5, false));
-    assert_eq!(name(&p.pick(10.3, "lick", "idle", false, 0.5).unwrap()), "groom");
-    assert_eq!(name(&p.pick(10.4, "idle", "happy", false, 0.5).unwrap()), "happy");
-    // touch reactions and moods reach their own clips
-    assert_eq!(name(&p.pick(10.5, "giggle", "idle", false, 0.5).unwrap()), "happy");
-    assert_eq!(name(&p.pick(10.6, "hearts", "idle", false, 0.5).unwrap()), "hop");
-    assert_eq!(name(&p.pick(10.7, "sulk", "idle", false, 0.5).unwrap()), "sad");
-    assert_eq!(name(&p.pick(10.8, "sad", "sad", false, 0.5).unwrap()), "sad");
-    assert_eq!(name(&p.pick(10.9, "munch", "idle", false, 0.5).unwrap()), "groom");
-    // curling up: lie down plays through once, then the sleep loop; waking plays before sitting again
-    assert_eq!(name(&p.pick(20.0, "curl", "sleep", true, 0.5).unwrap()), "liedown");
-    assert_eq!(name(&p.pick(20.5, "curl", "sleep", true, 0.5).unwrap()), "liedown");
-    assert_eq!(name(&p.pick(22.0, "curl", "sleep", true, 0.5).unwrap()), "sleep");
-    assert_eq!(name(&p.pick(30.0, "idle", "idle", false, 0.5).unwrap()), "wake");
-    assert_eq!(name(&p.pick(30.5, "idle", "idle", false, 0.5).unwrap()), "wake");
-    assert_eq!(name(&p.pick(32.0, "idle", "idle", false, 0.5).unwrap()), "idle");
+    // only her sitting idle is handmade now; other poses fall back to the classic fox
+    assert!(clips().iter().all(|c| matches!(c.name.as_str(), "idle" | "blink" | "flick")));
+    assert_eq!(name(&p.pick(11.0, "idle", "idle", false, 0.5).unwrap()), "idle");
     // the dissolve from the last pose is over after FADE
     assert!(p.prev.is_some());
-    p.pick(32.5, "idle", "idle", false, 0.5);
+    p.pick(12.0, "idle", "idle", false, 0.5);
     assert!(p.prev.is_none());
 }
 
@@ -64,12 +48,16 @@ fn desktop_frame_draws_sheet_fox() {
     let solid = fr.px.iter().filter(|p| p[3] == 255).count();
     assert!(solid > 20000, "solid {solid}");
     // crisp pixel art: whole art pixels are z x z squares of one colour (z = 2 here)
-    let i = fr.px.iter().position(|p| p[3] == 255 && p[0] > 200 && p[1] > 200 && p[2] > 200).unwrap();
+    let i = fr.px.iter().position(|p| p[3] == 255 && p[..3] == [252, 252, 252]).unwrap();
     let (x, y) = (i % fr.w, i / fr.w);
     let same = |dx: usize, dy: usize| fr.px[(y + dy) * fr.w + x + dx] == fr.px[i];
     assert!(same(1, 0) || same(0, 1));
     // the ema's wood is there while she sits facing you
     assert!(fr.px.iter().any(|p| p[..3] == [222, 176, 116] && p[3] == 255));
+    // touch reaction: the classic fox plays it (no handmade frame this tick)
+    f.mood_override = Some(("happy".into(), 2000.0));
+    f.frame(1002.0, (0, 0), (500, 500));
+    assert!(!f.ff_on);
     // off: the classic pixel fox (no wooden ema)
     let mut g = Companion::new(Cfg::from(json!({"pet_needs": false, "random_events": false, "daily_checkin": false, "foxfire": false})), 1.0, 1000.0);
     let fr = g.frame(1001.0, (0, 0), (500, 500));

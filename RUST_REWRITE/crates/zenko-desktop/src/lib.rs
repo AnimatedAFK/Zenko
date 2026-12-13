@@ -613,6 +613,8 @@ pub struct Companion {
     pub glow_burst: Option<f64>,
     /// (Rust, cfg frame_fox) the sprite-sheet fox's clip player
     pub ff: framefox::Player,
+    /// (Rust, frame_fox) whether this tick shows the handmade idle (every other pose is the classic fox)
+    pub ff_on: bool,
 }
 
 impl Companion {
@@ -698,6 +700,7 @@ impl Companion {
             hub_page: None,
             glow_burst: None,
             ff: framefox::Player::default(),
+            ff_on: false,
         };
         c.compute_dims();
         c.apply_look();
@@ -1247,7 +1250,13 @@ impl Companion {
             self.visitor_draw(&mut out, now);
             return out;
         }
-        if self.cfg.b("frame_fox", false) {
+        // (Rust, frame_fox) the handmade frames are her sitting idle only (idle, blink, ear flick);
+        // walking, running, sleeping, touch reactions and moods use the classic pixel fox
+        self.ff_on = self.cfg.b("frame_fox", false)
+            && !curled
+            && matches!(mood.as_str(), "idle" | "focus")
+            && matches!(state.as_str(), "idle" | "focus" | "blink");
+        if self.ff_on {
             self.draw_frame_fox(&mut out, now, &state, &mood, curled, dx, dy);
             if !st.hide_fire {
                 self.draw_foxfire(&mut out, now, &mood, curled);
@@ -1459,9 +1468,9 @@ impl Companion {
             "sleep" => 0.35,
             _ => 1.0,
         } * if mood == "happy" { 1.8 } else { 1.0 };
-        let anchors: &[(f64, f64, f64)] = if !curled && self.cfg.b("frame_fox", false) {
-            // (Rust, frame_fox) around her three tails, clear of her face
-            &[(-12.0, 40.0, 0.0), (2.0, 10.0, 2.1), (40.0, -4.0, 4.2)]
+        let anchors: &[(f64, f64, f64)] = if !curled && self.ff_on {
+            // (Rust, frame_fox) round the handmade idle: above her tails, over her back, by her chest
+            &[(2.0, 18.0, 0.0), (34.0, -6.0, 2.1), (88.0, -12.0, 4.2)]
         } else if !curled {
             &[(2.0, 16.0, 0.0), (66.0, 2.0, 2.1), (98.0, 22.0, 4.2)]
         } else {
