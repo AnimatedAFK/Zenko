@@ -1460,8 +1460,8 @@ impl Companion {
             _ => 1.0,
         } * if mood == "happy" { 1.8 } else { 1.0 };
         let anchors: &[(f64, f64, f64)] = if !curled && self.cfg.b("frame_fox", false) {
-            // (Rust, frame_fox) round the handmade fox: above her tails, over her back, by her chest
-            &[(2.0, 18.0, 0.0), (34.0, -6.0, 2.1), (88.0, -12.0, 4.2)]
+            // (Rust, frame_fox) around her three tails, clear of her face
+            &[(-12.0, 40.0, 0.0), (2.0, 10.0, 2.1), (40.0, -4.0, 4.2)]
         } else if !curled {
             &[(2.0, 16.0, 0.0), (66.0, 2.0, 2.1), (98.0, 22.0, 4.2)]
         } else {

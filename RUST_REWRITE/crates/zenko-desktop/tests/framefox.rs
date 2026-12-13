@@ -11,7 +11,7 @@ fn name(p: &(usize, usize, bool)) -> &'static str {
 #[test]
 fn clips_load() {
     let c = clips();
-    for (n, nf) in [("idle", 8), ("blink", 4), ("flick", 4), ("walk", 8), ("run", 8), ("groom", 8), ("happy", 8), ("liedown", 8), ("sleep", 8), ("wake", 8)] {
+    for (n, nf) in [("idle", 8), ("blink", 4), ("flick", 8), ("walk", 8), ("run", 8), ("groom", 8), ("happy", 8), ("hop", 8), ("sad", 8), ("liedown", 1), ("sleep", 1), ("wake", 1)] {
         let k = c.iter().find(|x| x.name == n).unwrap_or_else(|| panic!("missing {n}"));
         assert_eq!(k.frames.len(), nf, "{n}");
         assert!(k.fps > 0.0);
@@ -35,6 +35,12 @@ fn states_pick_clips() {
     assert_eq!((name(&w), w.1, w.2), ("walk", 5, false));
     assert_eq!(name(&p.pick(10.3, "lick", "idle", false, 0.5).unwrap()), "groom");
     assert_eq!(name(&p.pick(10.4, "idle", "happy", false, 0.5).unwrap()), "happy");
+    // touch reactions and moods reach their own clips
+    assert_eq!(name(&p.pick(10.5, "giggle", "idle", false, 0.5).unwrap()), "happy");
+    assert_eq!(name(&p.pick(10.6, "hearts", "idle", false, 0.5).unwrap()), "hop");
+    assert_eq!(name(&p.pick(10.7, "sulk", "idle", false, 0.5).unwrap()), "sad");
+    assert_eq!(name(&p.pick(10.8, "sad", "sad", false, 0.5).unwrap()), "sad");
+    assert_eq!(name(&p.pick(10.9, "munch", "idle", false, 0.5).unwrap()), "groom");
     // curling up: lie down plays through once, then the sleep loop; waking plays before sitting again
     assert_eq!(name(&p.pick(20.0, "curl", "sleep", true, 0.5).unwrap()), "liedown");
     assert_eq!(name(&p.pick(20.5, "curl", "sleep", true, 0.5).unwrap()), "liedown");
@@ -58,7 +64,7 @@ fn desktop_frame_draws_sheet_fox() {
     let solid = fr.px.iter().filter(|p| p[3] == 255).count();
     assert!(solid > 20000, "solid {solid}");
     // crisp pixel art: whole art pixels are z x z squares of one colour (z = 2 here)
-    let i = fr.px.iter().position(|p| p[3] == 255 && p[..3] == [252, 252, 252]).unwrap();
+    let i = fr.px.iter().position(|p| p[3] == 255 && p[0] > 200 && p[1] > 200 && p[2] > 200).unwrap();
     let (x, y) = (i % fr.w, i / fr.w);
     let same = |dx: usize, dy: usize| fr.px[(y + dy) * fr.w + x + dx] == fr.px[i];
     assert!(same(1, 0) || same(0, 1));

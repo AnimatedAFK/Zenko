@@ -423,6 +423,13 @@ The user tries ZenkoRust.exe on Windows and reports differences; then fix what t
   time.monotonic/random.random only inside `_final`, and ends with zk_fit (a panel rebuilt there misses its Map scaling).
 - Cross-compile with `cargo build --release --target x86_64-pc-windows-gnu`.
 
+## Final fox from the user's ChatGPT sheets (2026-12-13, replaces the handmade clips)
+- User rejected the redrawn run/groom/sleep and chose their final ChatGPT sheets, accepting small inconsistencies.
+- tools/framefox_sheets.py slices them (green keyed, spill removed, colours untouched, x0.8 box scale, aligned by alpha correlation) -> tools/framefox_pack.py -> assets/framefox/frames.bin.
+- Clips: idle 8, blink 4, flick 8 (look-around), walk 8, run 8, hop 8, happy 8, sad 8 (turns her back), groom 8, liedown/sleep/wake 1 (one sleeping pose).
+- framefox::Player::pick: touch states now play: giggle/boop2/sing -> happy, hearts/highfive -> hop, sulk or mood sad -> sad (holds last frame), munch -> groom, boop/yawn -> blink.
+- Foxfire anchors moved round her tails. Tests: framefox.rs updated; all 76 test groups pass. Zip: rust_rewrite/ZenkoRust-2026-12-13-final-sheets.zip.
+
 ## Handmade pixel fox, frame by frame (2026-12-13, new feature beyond zenko.py, user's call)
 - History: painted SDF fox, tween rig, then ChatGPT sprite sheets were all REJECTED (the sheets were
   inconsistent frame to frame, "flickers like a fire", too dark). The user loved the handmade idle: every
