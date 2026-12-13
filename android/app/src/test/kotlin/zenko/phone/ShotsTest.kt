@@ -49,16 +49,20 @@ class ShotsTest {
         st.saveHealth(listOf(HealthDay(LocalDate.now(), steps = 6420, sleepMin = 431, sleepStart = now - 40000, sleepEnd = now - 14000,
             deep = 72, rem = 95, light = 240, awake = 24, rhr = 57, hrAvg = 71, hrMin = 52, hrMax = 138, kcal = 1980,
             workouts = listOf(Workout("Run", 32, 310, now - 30000)))))
+        // the laptop is focusing on the block that's on now
+        st.saveRemote(JSONObject().put("t", "status").put("at", now).put("today", 5820).put("brk", JSONObject.NULL).put("lock", JSONObject.NULL)
+            .put("s", JSONObject().put("task", "Bio HL: cell respiration").put("planned", 3000).put("elapsed", 1140).put("paused", false).put("dist", 0).put("ref", "a")))
     }
 
-    private fun shot(name: String, night: Boolean, page: Int = 0, home: Boolean = false, unpaired: Boolean = false, settings: Boolean = false) {
+    private fun shot(name: String, night: Boolean, page: Int = 0, home: Boolean = false, unpaired: Boolean = false, settings: Boolean = false, idle: Boolean = false) {
         val st = Store.get(ApplicationProvider.getApplicationContext())
         st.update { it.copy(nightRed = night, nightFrom = 0, nightTo = 1439) }
         if (unpaired) st.unpair()
+        if (idle) st.saveRemote(JSONObject().put("t", "status").put("at", System.currentTimeMillis() / 1000 + 1).put("today", 5820).put("s", JSONObject.NULL))
         val act = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
         act.setContent {
             CompositionLocalProvider(zenko.phone.ui.LocalStill provides true) {
-                if (home) zenko.phone.ui.App(openBedside = {}, startSettings = settings) else Bedside(startPage = page)
+                if (home) zenko.phone.ui.App(openBedside = {}, startSettings = settings, startTab = page) else Bedside(startPage = page)
             }
         }
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(3))
@@ -73,7 +77,10 @@ class ShotsTest {
     @Test @Config(qualifiers = "w892dp-h412dp-land-hdpi") fun bedside_night() = shot("bedside_night", true)
     @Test @Config(qualifiers = "w892dp-h412dp-land-hdpi") fun bedside_health() = shot("bedside_health", false, 1)
     @Test @Config(qualifiers = "w412dp-h892dp-port-hdpi") fun bedside_portrait() = shot("bedside_portrait", false)
-    @Test @Config(qualifiers = "w412dp-h892dp-port-hdpi") fun home_today() = shot("home_today", false, home = true)
+    @Test @Config(qualifiers = "w412dp-h892dp-port-hdpi") fun home_now() = shot("home_now", false, home = true)
+    @Test @Config(qualifiers = "w412dp-h892dp-port-hdpi") fun home_now_idle() = shot("home_now_idle", false, home = true, idle = true)
+    @Test @Config(qualifiers = "w412dp-h892dp-port-hdpi") fun home_plan() = shot("home_plan", false, 1, home = true)
+    @Test @Config(qualifiers = "w412dp-h892dp-port-hdpi") fun home_health() = shot("home_health", false, 2, home = true)
     @Test @Config(qualifiers = "w412dp-h892dp-port-hdpi") fun pair_screen() = shot("pair_screen", false, home = true, unpaired = true)
     @Test @Config(qualifiers = "w412dp-h892dp-port-hdpi") fun settings() = shot("settings", false, home = true, settings = true)
 }

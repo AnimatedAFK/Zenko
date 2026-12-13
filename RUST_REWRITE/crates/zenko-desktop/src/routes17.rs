@@ -517,6 +517,16 @@ impl Companion {
             cmd(self, "open_ptable");
             return Some("Here's the periodic table~ click an element for its details.".into());
         }
+        if self.cfg.b("shrine_look", false) {
+            if rx!(r"^(?:open |show )?(?:the |my )?(?:ib )?(?:chem(?:istry)? )?data ?booklet$").is_match(&lw) {
+                cmd(self, "open_chem_booklet");
+                return Some("Here's the Chemistry data booklet~ type to search it (pKa, bond enthalpy, NMR...).".into());
+            }
+            if rx!(r"^(?:open |show )?(?:the |my )?(?:ib )?(?:math(?:s)? )?(?:aa )?formula ?(?:booklet|sheet)$").is_match(&lw) {
+                cmd(self, "open_math_booklet");
+                return Some("Here's the Math AA formula booklet~ type to search it (sine rule, binomial...).".into());
+            }
+        }
         if rx!(r"^(?:open |show )?(?:the |my )?(?:graphing )?(?:calculator|calc|gdc|cg ?50|fx-?cg ?50|電卓)$").is_match(&lw) {
             cmd(self, "open_calc");
             return Some("Calculator's open! MENU for Graph, Equation, Statistics and Distribution~".into());

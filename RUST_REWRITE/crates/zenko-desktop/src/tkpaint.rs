@@ -269,7 +269,7 @@ pub unsafe fn paint(dc: HDC, ops: &[TkOp], fonts: &GdiFonts) {
                     let oa = SetTextAlign(dc, TA_LEFT | TA_BASELINE);
                     for (x, y, s) in runs {
                         let w: Vec<u16> = s.encode_utf16().collect();
-                        TextOutW(dc, *x, *y, w.as_ptr(), w.len() as i32);
+                        crate::gdi::text_out(dc, *x, *y, &w);
                     }
                     SetTextAlign(dc, oa);
                     SelectObject(dc, of);

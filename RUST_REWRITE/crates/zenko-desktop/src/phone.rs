@@ -274,12 +274,48 @@ pub fn seal_agenda(key: &[u8; 32], a: &Value) -> String {
     }
 }
 
+/// what the phone's remote can ask for
+pub const REMOTE_CMDS: [&str; 10] = ["ping", "start", "pause", "resume", "finish", "stop", "break", "endbreak", "lockin", "unlock"];
+
+/// the laptop's "now" for the phone's remote, from the session / break / lock-in state. Times are in whole seconds;
+/// the phone counts on from `at` itself, so this only has to be re-sent when something changes.
+pub fn status(sess: Option<(&str, f64, f64, bool, f64, Option<String>)>, brk: Option<(f64, f64)>, lock_until: Option<f64>,
+              today_secs: f64, now: f64) -> Value {
+    let s = match sess {
+        Some((task, planned, elapsed, paused, dist, r)) => {
+            let mut o = json!({"task": task, "planned": planned.round() as i64, "elapsed": elapsed.floor() as i64,
+                               "paused": paused, "dist": dist.floor() as i64});
+            if let Some(r) = r {
+                o["ref"] = json!(r);
+            }
+            o
+        }
+        None => Value::Null,
+    };
+    let b = brk.map(|(p, e)| json!({"planned": p.round() as i64, "elapsed": e.floor() as i64})).unwrap_or(Value::Null);
+    json!({"t": "status", "v": 1, "at": now.floor() as i64, "s": s, "brk": b,
+           "lock": lock_until.map(|u| json!(u.floor() as i64)).unwrap_or(Value::Null), "today": today_secs.floor() as i64})
+}
+
+/// what makes a status worth sending again: every change of state, and (while something runs) every 3 minutes so
+/// the phone's count never drifts far from the laptop's (sessions stop counting while you're away)
+pub fn status_hash(st: &Value) -> String {
+    let s = &st["s"];
+    let tick = |e: &Value| e.as_i64().map(|e| e / 180);
+    let key = json!([s["task"], s["planned"], s["paused"], s["ref"], tick(&s["elapsed"]), st["brk"]["planned"],
+                     tick(&st["brk"]["elapsed"]), st["lock"], st["today"].as_i64().map(|t| t / 600)]);
+    let k = serde_json::to_string(&key).unwrap_or_default();
+    format!("{:016x}", k.bytes().fold(0xcbf29ce484222325u64, |h, b| (h ^ b as u64).wrapping_mul(0x100000001b3)))
+}
+
 /// what came from the phone
 #[derive(Debug, PartialEq)]
 pub enum FromPhone {
     Health(Vec<Value>),
     Done(String),
     Hello(String),
+    /// the remote: start / pause / resume / finish / stop a focus session, breaks, lock-in, or just "ping"
+    Cmd(String, Value),
 }
 
 pub fn read_phone(v: &Value) -> Option<FromPhone> {
@@ -287,6 +323,10 @@ pub fn read_phone(v: &Value) -> Option<FromPhone> {
         "health" => Some(FromPhone::Health(v["days"].as_array()?.iter().filter(|d| d["d"].as_str().and_then(parse_iso).is_some()).cloned().collect())),
         "done" => Some(FromPhone::Done(v["ref"].as_str()?.to_string())),
         "hello" => Some(FromPhone::Hello(v["device"].as_str().unwrap_or("phone").to_string())),
+        "cmd" => {
+            let c = v["c"].as_str()?;
+            REMOTE_CMDS.contains(&c).then(|| FromPhone::Cmd(c.to_string(), v.clone()))
+        }
         _ => None,
     }
 }
@@ -485,6 +525,93 @@ impl Companion {
         }
     }
 
+    /// the remote's view of the laptop right now
+    pub fn phone_status(&self) -> Value {
+        let today = crate::today_iso();
+        let sess = self.session.as_ref().map(|s| {
+            let r = s.item.filter(|&i| i < self.tt.len()).map(|i| format!("tt:{}:{today}", tt_key(&self.tt[i], i)));
+            (s.task.as_str(), s.planned, s.elapsed, s.paused, s.dist, r)
+        });
+        let focused = read_json("stats.json").get(&today).and_then(|v| v.as_f64()).unwrap_or(0.0);
+        status(sess, self.brk.as_ref().map(|b| (b.planned, b.elapsed)), self.lockin.as_ref().map(|l| l.until), focused, unix_now())
+    }
+
+    /// one remote command from the phone (`now` = the app clock the session code runs on). True when it changed
+    /// something, so the new status goes straight back.
+    pub fn phone_command(&mut self, now: f64, c: &str, v: &Value) -> bool {
+        let mins = |d: i64| v["mins"].as_i64().unwrap_or(d).clamp(1, 600);
+        match c {
+            "start" => {
+                if self.session.is_some() {
+                    return false;
+                }
+                // a timetable block ("tt:<key>:<day>") starts as itself, so finishing it ticks the block off
+                let item = v["ref"].as_str().and_then(|r| {
+                    let mut it = r.splitn(3, ':');
+                    match (it.next(), it.next()) {
+                        (Some("tt"), Some(k)) => (0..self.tt.len()).find(|&i| tt_key(&self.tt[i], i) == k),
+                        _ => None,
+                    }
+                });
+                let task = v["task"].as_str().map(str::trim).filter(|t| !t.is_empty()).map(String::from)
+                    .or_else(|| item.and_then(|i| self.tt[i]["task"].as_str().map(String::from)))
+                    .unwrap_or_else(|| "Focus".into());
+                let m = mins(item.and_then(|i| self.tt[i]["mins"].as_i64()).unwrap_or(25));
+                if self.brk.is_some() {
+                    self.end_break(now, false);
+                }
+                self.start_session_item(now, &crate::session::clip(&task, 80), m.min(240) as f64, item);
+                true
+            }
+            "pause" | "resume" => {
+                let want = c == "pause";
+                match &self.session {
+                    Some(s) if s.paused != want => {
+                        self.toggle_pause();
+                        true
+                    }
+                    _ => false,
+                }
+            }
+            "finish" | "stop" => {
+                if self.session.is_none() {
+                    return false;
+                }
+                self.end_session(now, c == "finish");
+                true
+            }
+            "break" => {
+                if self.brk.is_some() {
+                    return false;
+                }
+                self.start_break(now, v["mins"].as_i64().map(|_| mins(5).min(60)));
+                true
+            }
+            "endbreak" => {
+                if self.brk.is_none() {
+                    return false;
+                }
+                self.end_break(now, false);
+                true
+            }
+            "lockin" => {
+                if self.lockin.is_some() {
+                    return false;
+                }
+                self.lockin_start(now, v["mins"].as_i64().map(|_| mins(50)), false).is_some()
+            }
+            "unlock" => {
+                if self.lockin.is_none() {
+                    return false;
+                }
+                self.lockin_stop(now, false, false);
+                true
+            }
+            "ping" => true,
+            _ => false,
+        }
+    }
+
     /// one sealed message from the phone, already opened
     pub fn phone_message(&mut self, v: &Value) -> Option<String> {
         match read_phone(v)? {
@@ -494,6 +621,8 @@ impl Companion {
                 let _ = std::fs::write(data_dir().join("phone_health.json"), crate::py_json_ascii(&st));
                 None
             }
+            // the remote's commands need the app clock: phonenet hands them to phone_command
+            FromPhone::Cmd(..) => None,
             FromPhone::Hello(dev) => {
                 state_set("phone", json!(dev));
                 Some("Kon! Your phone is linked with me now~ Your plans will show up there.".into())

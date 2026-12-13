@@ -275,6 +275,13 @@ pub(super) fn cmd(x: &mut HubW, c: &str) {
                 }
                 say("This preview leaves Start with Windows to your normal Zenko.", 4.0);
             }
+            "voice_on" => {
+                // Settings > Fox's voice: her chirps and spoken lines (the title bar's voice button is the same switch)
+                let muted = crate::win::with_fox(|fox, _| fox.cfg.b("voice_muted", false)).unwrap_or(false);
+                if muted == on {
+                    super::voice_toggle(x);
+                }
+            }
             "square_on" => {
                 cfg_set(key, json!(on));
                 crate::win::with_fox(|fox, _| if on { crate::sqnet::connect(&fox.cfg) } else { crate::sqnet::disconnect() });

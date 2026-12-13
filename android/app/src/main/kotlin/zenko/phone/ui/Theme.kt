@@ -59,6 +59,7 @@ object Z {
     val foxfire = Color(0xFF6FB8FF)
     val line = Color(0x47D4B16A)
     val line2 = Color(0x24D4B16A)
+    val hair = Color(0x17ECE7DA)
     val glass = Color(0x9E0C0E18)
     val nightRed = Color(0xFFB3262B)
 

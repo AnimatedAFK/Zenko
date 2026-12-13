@@ -587,6 +587,17 @@ impl SetPage {
     fn fox_voice(&mut self, b: &mut B, left: usize) {
         let th = b.th;
         let c = self.card(b, left, "Fox's voice", (12, 0));
+        if th.shrine {
+            // Dec 2026: one switch and one loudness for her voice alone (chirps and spoken lines); the background
+            // music has its own volume under Music
+            let on = !b.flag("voice_muted", false);
+            let cb = b.chk(c, "Zenko's voice (her chirps and spoken lines)", on, "set_chk:voice_on");
+            b.ui.pack(cb, Pack::default().fill(Fill::X).padx(14, 14));
+            b.label(c, "Voice volume (the background music keeps its own)");
+            let vv = match b.cfg.get("voice_volume") { Some(v) if truthy(v) => s_of(v), _ => "45".into() };
+            b.radios(c, &[("Whisper", "20"), ("Soft", "45"), ("Medium", "70"), ("Full", "100")], "voice_volume", &vv, 'i',
+                     &mut self.radios);
+        }
         b.label(c, "Fox talks back");
         let sm = b.get("speak_mode", "voice");
         b.radios(c, &[("Off", "off"), ("When I talk", "voice"), ("Always", "always")], "speak_mode", &sm, 's', &mut self.radios);

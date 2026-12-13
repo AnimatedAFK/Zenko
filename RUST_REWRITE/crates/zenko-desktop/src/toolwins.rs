@@ -8,6 +8,7 @@ use std::sync::Mutex;
 use serde_json::Value;
 use zenko_desktop::biblewin::{self, BibleFonts, BibleWin, OrigWant, Want};
 use zenko_desktop::casio::{self, Casio};
+use zenko_desktop::booklet::{self, Book, BookletWin};
 use zenko_desktop::frwin::{self, FrWin};
 use zenko_desktop::Companion;
 use zenko_desktop::ptwin::{self, PtWin};
@@ -34,6 +35,8 @@ fn send(d: Done) {
 struct Tools {
     pt: Option<PtWin>,
     fr: Option<FrWin>,
+    chem: Option<BookletWin>,
+    math: Option<BookletWin>,
     cg: Option<(Casio, Option<usize>)>,
     bible: Option<BibleWin>,
     /// the Bible's note window: (its text box, the verse key, the verse's ref)
@@ -56,6 +59,8 @@ const CG: &str = "casio";
 const BI: &str = "bible";
 const NOTE: &str = "bible_note";
 const STUDY: &str = "bible_study";
+const CHEM: &str = "chem_booklet";
+const MATH: &str = "math_booklet";
 
 fn screen() -> (i32, i32) {
     unsafe {
@@ -84,6 +89,8 @@ pub fn open(c: &str, fox: &mut Companion, th: &Theme, font_ui: &str, dpi: f64) -
         "open_french_dict" | "french_dict" | "french" => (FR, None),
         "open_calc" | "calc" => (CG, None),
         "open_bible" | "bible" => (BI, None),
+        _ if Book::of(c) == Some(Book::Chem) => (CHEM, None),
+        _ if Book::of(c) == Some(Book::Math) => (MATH, None),
         _ => match c.strip_prefix("open_bible:") {
             Some(r) => (BI, Some(r.to_string())),
             None => return false,
@@ -105,6 +112,8 @@ pub fn open(c: &str, fox: &mut Companion, th: &Theme, font_ui: &str, dpi: f64) -
         PT => (ptwin::SIZE, ptwin::TITLE),
         FR => (frwin::SIZE, frwin::TITLE),
         CG => (casio::SIZE, casio::TITLE),
+        CHEM => (booklet::SIZE, Book::Chem.title()),
+        MATH => (booklet::SIZE, Book::Math.title()),
         _ => (biblewin::SIZE, biblewin::TITLE),
     };
     let (w, h, x, y) = geometry(sz, sw, sh);
@@ -120,6 +129,8 @@ pub fn open(c: &str, fox: &mut Companion, th: &Theme, font_ui: &str, dpi: f64) -
                 t.fr = Some(FrWin::build(&mut ui, th, &f, &hist));
             }
             CG => t.cg = Some((Casio::build(&mut ui, th, &f, &life["cg"]), None)),
+            CHEM => t.chem = Some(BookletWin::build(&mut ui, th, &f, Book::Chem)),
+            MATH => t.math = Some(BookletWin::build(&mut ui, th, &f, Book::Math)),
             _ => {
                 let bf = BibleFonts {
                     heb: pick(&["SBL Hebrew", "Ezra SIL", "Taamey Frank CLM", "Times New Roman", "David", "Arial", "Segoe UI"], font_ui),
@@ -196,6 +207,11 @@ fn fit(name: &str, w: i32, h: i32) {
                     p.fit(ui, fo, w, h);
                 }
             }
+            CHEM | MATH => {
+                if let Some(p) = if name == CHEM { t.chem.as_mut() } else { t.math.as_mut() } {
+                    p.fit(ui, fo, w, h);
+                }
+            }
             STUDY => {
                 ui.layout_at(fo, w, h);
                 if let Some((_, tool)) = &t.study {
@@ -248,7 +264,7 @@ const NO_BRAIN: &str = "For this I need a brain: open Ollama (free, on this PC) 
 /// what a tool window sent: true when it was one of them
 pub fn out(o: &crate::uiwin::UiOut, fox: &mut Companion, t: f64) -> bool {
     let name = o.win.as_str();
-    if ![PT, FR, CG, BI, NOTE, STUDY].contains(&name) {
+    if ![PT, FR, CG, BI, NOTE, STUDY, CHEM, MATH].contains(&name) {
         return false;
     }
     let a: Vec<&str> = o.cmd.splitn(3, ':').collect();
@@ -271,6 +287,8 @@ pub fn out(o: &crate::uiwin::UiOut, fox: &mut Companion, t: f64) -> bool {
                     }
                     BI => t.bible = None,
                     NOTE => t.note = None,
+                    CHEM => t.chem = None,
+                    MATH => t.math = None,
                     _ => t.study = None,
                 }
             });
@@ -287,6 +305,7 @@ pub fn out(o: &crate::uiwin::UiOut, fox: &mut Companion, t: f64) -> bool {
         CG => cg_out(&a, fox),
         BI => bible_out(&a, fox),
         NOTE => note_out(&a, fox),
+        CHEM | MATH => booklet_out(if name == CHEM { CHEM } else { MATH }, &a),
         _ => {
             if a[0] == "key" && num(1) == 0x1b {
                 crate::uiwin::close(STUDY);
@@ -432,6 +451,35 @@ fn fr_out(o: &crate::uiwin::UiOut, a: &[&str], fox: &mut Companion) {
         return;
     }
     refit(FR);
+}
+
+/// the booklets: search as you type (Enter or Search too), All, a section chip, Esc closes
+fn booklet_out(name: &'static str, a: &[&str]) {
+    let num = |i: usize| a.get(i).and_then(|v| v.parse::<i32>().ok()).unwrap_or(0);
+    if a[0] == "key" && num(1) == 0x1b {
+        crate::uiwin::close(name);
+        T.with(|t| {
+            let mut t = t.borrow_mut();
+            if name == CHEM { t.chem = None } else { t.math = None }
+        });
+        return;
+    }
+    T.with(|t| {
+        let mut t = t.borrow_mut();
+        let Some(p) = (if name == CHEM { t.chem.as_mut() } else { t.math.as_mut() }) else { return };
+        crate::uiwin::with_ui(name, |ui, _| match a[0] {
+            "bk_find" => p.find(ui, true),
+            "bk_all" => p.show_all(ui),
+            "key" | "char" => p.find(ui, false),
+            "click" => {
+                if let Some(id) = ui.hit(num(1), num(2)) {
+                    p.click(ui, id);
+                }
+            }
+            _ => {}
+        });
+    });
+    refit(name);
 }
 
 /// a virtual key as Tk's keysym (the ones the calculator reads)

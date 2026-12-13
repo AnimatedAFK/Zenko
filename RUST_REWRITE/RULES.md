@@ -36,6 +36,10 @@ These are the user's standing rules for every session working in RUST_REWRITE/.
 6. Update the docs and the migration checklist (docs/MIGRATION_PLAN.md).
 7. Finish with a short report.
 
+## Website look
+- New looks go behind `Theme.shrine` / cfg `shrine_look` (off in Cfg::from) so goldens keep matching zenko.py.
+- Keep the wood border, sidebar scene and pixel icons: the user likes those details.
+
 ## Keeping track between sessions
 At the end of each task, update PROGRESS.md with:
 - what was finished

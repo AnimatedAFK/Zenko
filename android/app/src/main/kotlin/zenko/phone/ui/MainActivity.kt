@@ -40,6 +40,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -72,6 +73,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.layout.offset
+import androidx.compose.animation.core.tween
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
@@ -111,6 +118,7 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         Sync.now(this)
+        Sync.startLive(this)
         // opening Zenko while it charges goes straight to the bedside clock (not when you've just left it;
         // Settings can turn this off)
         val st = Store.get(this)
@@ -121,16 +129,17 @@ class MainActivity : ComponentActivity() {
 
     override fun onStop() {
         super.onStop()
+        Sync.stopLive()
         stoppedAt = System.currentTimeMillis()
     }
 
     private fun openBedside() = startActivity(Intent(this, BedsideActivity::class.java))
 }
 
-private enum class Tab(val label: String, val icon: String) { Today("Today", "shrine"), Health("Health", "flame"), Ask("Ask", "chat") }
+private enum class Tab(val label: String, val icon: String) { Now("Now", "torii"), Plan("Plan", "shrine"), Health("Health", "flame"), Ask("Ask", "chat") }
 
 @Composable
-internal fun App(openBedside: () -> Unit, startSettings: Boolean = false) {
+internal fun App(openBedside: () -> Unit, startSettings: Boolean = false, startTab: Int = 0) {
     val ctx = LocalContext.current
     val st = remember { Store.get(ctx) }
     val pairing by st.pairing.collectAsState()
@@ -140,11 +149,15 @@ internal fun App(openBedside: () -> Unit, startSettings: Boolean = false) {
             ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) notif.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
-    Box(Modifier.fillMaxSize().background(Z.ink)) {
+    Box(Modifier.fillMaxSize().background(Z.obsidian)) {
+        // the website's living night sky behind everything (drawn on its own frame clock, nothing recomposes)
+        Sky(Modifier.fillMaxSize(), remember { System.currentTimeMillis() }, moon = false)
         Canvas(Modifier.fillMaxSize()) {
-            drawRect(Brush.radialGradient(listOf(Color(0xFF1A2046), Z.ink, Z.obsidian), center = Offset(size.width * .5f, 0f), radius = size.maxDimension * .9f))
+            drawRect(Brush.radialGradient(listOf(Color.Transparent, Color(0xA6030408)), center = Offset(size.width * .5f, size.height * .4f), radius = size.maxDimension * .75f))
         }
-        if (pairing == null) PairScreen(st) else Home(st, openBedside, startSettings)
+        androidx.compose.animation.Crossfade(pairing == null, animationSpec = tween(Ease.D3, easing = Ease.out), label = "paired") { unpaired ->
+            if (unpaired) PairScreen(st) else Home(st, openBedside, startSettings, startTab)
+        }
     }
 }
 
@@ -245,38 +258,68 @@ private fun Field(value: String, onChange: (String) -> Unit, hint: String, modif
 // ------------------------------------------------------------------------------------------------ home
 
 @Composable
-private fun Home(st: Store, openBedside: () -> Unit, startSettings: Boolean = false) {
-    var tab by remember { mutableStateOf(Tab.Today) }
+private fun Home(st: Store, openBedside: () -> Unit, startSettings: Boolean = false, startTab: Int = 0) {
+    val pager = rememberPagerState(initialPage = startTab) { Tab.entries.size }
+    val scope = rememberCoroutineScope()
     var settings by remember { mutableStateOf(startSettings) }
-    Column(Modifier.fillMaxSize().statusBarsPadding()) {
-        TopBar(st, onSettings = { settings = true }, openBedside = openBedside)
-        Box(Modifier.weight(1f)) {
-            AnimatedContent(tab, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "tab") { t ->
-                when (t) {
-                    Tab.Today -> TodayTab(st)
-                    Tab.Health -> HealthTab(st)
-                    Tab.Ask -> AskTab(st)
+    fun go(t: Tab) = scope.launch { pager.animateScrollToPage(t.ordinal, animationSpec = tween(Ease.D3, easing = Ease.out)) }
+    Box(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().statusBarsPadding()) {
+            TopBar(st, onSettings = { settings = true }, openBedside = openBedside)
+            // swipe between the tabs, or tap them: the pages glide (no fades that stall), at the display's frame rate
+            HorizontalPager(pager, Modifier.weight(1f), beyondViewportPageCount = 1, key = { it }) { page ->
+                Box(Modifier.fillMaxSize().graphicsLayer {
+                    // the page you leave settles back a little, the website's depth
+                    val off = ((pager.currentPage - page) + pager.currentPageOffsetFraction).coerceIn(-1f, 1f)
+                    val k = 1f - kotlin.math.abs(off) * .06f
+                    scaleX = k; scaleY = k
+                    alpha = 1f - kotlin.math.abs(off) * .5f
+                }) {
+                    when (Tab.entries[page]) {
+                        Tab.Now -> RemoteTab(st, onPlan = { go(Tab.Plan) })
+                        Tab.Plan -> PlanTab(st)
+                        Tab.Health -> HealthTab(st)
+                        Tab.Ask -> AskTab(st)
+                    }
                 }
             }
+            TabBar(pager) { go(it) }
         }
-        Row(
-            Modifier.fillMaxWidth().background(Color(0xF20B0D15)).navigationBarsPadding().padding(vertical = 6.dp),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-        ) {
+        Toast(st, Modifier.align(Alignment.BottomCenter).padding(bottom = 86.dp))
+    }
+    androidx.compose.animation.AnimatedVisibility(settings, enter = fadeIn(tween(Ease.D2)) + androidx.compose.animation.slideInVertically(tween(Ease.D3, easing = Ease.out)) { it / 3 },
+        exit = fadeOut(tween(Ease.D2)) + androidx.compose.animation.slideOutVertically(tween(Ease.D2)) { it / 3 }) {
+        SettingsSheet(st) { settings = false }
+    }
+}
+
+/** the tab bar: a gold hairline glides under the tab as the pages move, tracking your finger */
+@Composable
+private fun TabBar(pager: androidx.compose.foundation.pager.PagerState, onTab: (Tab) -> Unit) {
+    Box(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color(0x000B0D15), Color(0xF20B0D15)))).navigationBarsPadding()) {
+        Row(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
             for (t in Tab.entries) {
-                val on = t == tab
+                val on = pager.targetPage == t.ordinal
+                val c by androidx.compose.animation.animateColorAsState(if (on) Z.goldHi else Z.silver2, tween(Ease.D2), label = "tab")
                 Column(
-                    Modifier.clickable { tab = t }.padding(horizontal = 22.dp, vertical = 8.dp),
+                    Modifier.weight(1f).press(haptic = false) { onTab(t) }.padding(vertical = 8.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Icon(t.icon, Modifier.size(22.dp), if (on) Z.gold else Z.silver2)
-                    Text(t.label.uppercase(), style = Z.label(if (on) Z.goldHi else Z.silver2).copy(fontSize = 10.sp))
-                    Box(Modifier.padding(top = 4.dp).size(width = 18.dp, height = 1.dp).background(if (on) Z.gold else Color.Transparent))
+                    Icon(t.icon, Modifier.size(22.dp), c)
+                    Spacer(Modifier.height(3.dp))
+                    Text(t.label.uppercase(), style = Z.label(c).copy(fontSize = 10.sp))
                 }
             }
         }
+        Canvas(Modifier.fillMaxWidth().height(2.dp).align(Alignment.BottomStart).padding(bottom = 0.dp)) {
+            val n = Tab.entries.size
+            val pos = (pager.currentPage + pager.currentPageOffsetFraction).coerceIn(0f, n - 1f)
+            val cw = size.width / n
+            val w = 22.dp.toPx()
+            val x = cw * pos + (cw - w) / 2
+            drawRect(Z.metal, topLeft = Offset(x, 0f), size = Size(w, size.height))
+        }
     }
-    if (settings) SettingsSheet(st) { settings = false }
 }
 
 @Composable
@@ -290,14 +333,12 @@ private fun TopBar(st: Store, onSettings: () -> Unit, openBedside: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(start = 22.dp, end = 12.dp, top = 12.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text("$hello${agenda.name.takeIf { it.isNotBlank() }?.let { ", ${it.split(" ").first()}" } ?: ""}", style = Z.title(Z.moon, 26))
-            val ago = now - synced
             Text(
                 when {
-                    err.isNotBlank() && synced == 0L -> "Can't reach the sync yet: $err"
-                    synced == 0L -> "Waiting for your laptop's first plan…"
+                    agenda.sentAt == 0L && err.isNotBlank() -> "Can't reach the sync yet: $err"
+                    agenda.sentAt == 0L && synced == 0L -> "Waiting for your laptop's first plan…"
                     agenda.sentAt == 0L -> "Paired. Open Zenko on the laptop to send your plan."
-                    else -> "Plan from your laptop, " + (if (now - agenda.sentAt < 120) "just now" else Fmt.until(now - agenda.sentAt).removePrefix("in ") + " ago") +
-                        (if (ago > 1800) " · offline" else "")
+                    else -> "Plan from your laptop, " + (if (now - agenda.sentAt < 120) "just now" else Fmt.until(now - agenda.sentAt).removePrefix("in ") + " ago")
                 },
                 style = Z.body(Z.silver).copy(fontSize = 12.sp), maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
@@ -310,49 +351,53 @@ private fun TopBar(st: Store, onSettings: () -> Unit, openBedside: () -> Unit) {
 // ------------------------------------------------------------------------------------------------ Today
 
 @Composable
-private fun TodayTab(st: Store) {
+private fun PlanTab(st: Store) {
     val ctx = LocalContext.current
     val agenda by st.agenda.collectAsState()
+    val r by st.remote.collectAsState()
     val s by st.settings.collectAsState()
-    val ms = rememberNow()
-    val now = ms / 1000
+    val now = rememberNow() / 1000
     val zone = ZoneId.systemDefault()
     val today = LocalDate.now(zone)
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        item {
-            Card(Modifier.fillMaxWidth(), accent = true) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        val cur = agenda.current(now)
-                        val nx = agenda.next(now)
-                        val f = cur ?: nx
-                        Text(if (f == null) "ALL CLEAR" else if (f === cur) "NOW  ·  UNTIL ${Fmt.time(f.end, zone, s.h24)}" else "NEXT  ·  ${Fmt.until(f.at - now).uppercase()}", style = Z.label())
-                        Spacer(Modifier.height(4.dp))
-                        Text(f?.title ?: "Nothing else today", style = Z.title(Z.moon, 26), maxLines = 2, overflow = TextOverflow.Ellipsis)
-                        if (f != null) Text(if (f === cur) "${Fmt.mins(f.mins)} block" else "at ${Fmt.time(f.at, zone, s.h24)}", style = Z.body(Z.silver))
-                    }
-                    Icon(if (agenda.current(now) != null) "flame" else "clock", Modifier.size(44.dp), Z.gold.copy(alpha = .8f))
-                }
+    val todays = agenda.on(today, zone)
+    val cur = agenda.current(now)
+    fun start(i: Item) = Remo.start(ctx, r, i.id, i.title,
+        (if (i === cur) ((i.end - now + 59) / 60).toInt() else i.mins).coerceIn(5, 240))
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 18.dp, end = 18.dp, top = 6.dp, bottom = 28.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        item(key = "head") {
+            Column(Modifier.reveal(0).padding(bottom = 12.dp)) {
+                Text(today.format(java.time.format.DateTimeFormatter.ofPattern("EEEE · d MMMM", java.util.Locale.ENGLISH)).uppercase(), style = Z.label())
+                Spacer(Modifier.height(4.dp))
+                Text(if (todays.isEmpty()) "A quiet day" else "${todays.count { it.done }} of ${todays.size} done", style = Z.title(Z.moon, 30))
+                Spacer(Modifier.height(8.dp))
+                val f = if (todays.isEmpty()) 0f else todays.count { it.done }.toFloat() / todays.size
+                val shown by androidx.compose.animation.core.animateFloatAsState(f, tween(Ease.D4, easing = Ease.out), label = "dayp")
+                Box(Modifier.fillMaxWidth().height(2.dp).background(Z.line2)) { Box(Modifier.fillMaxWidth(shown).height(2.dp).background(Z.metal)) }
             }
         }
-        val todays = agenda.on(today, zone)
-        item { Text("TODAY  ·  ${todays.count { it.done }}/${todays.size}", style = Z.label(Z.silver)) }
-        if (todays.isEmpty()) item { Text("Nothing planned. Add emas or blocks on the laptop and they appear here.", style = Z.body(Z.silver)) }
-        items(todays, key = { "t" + it.id }) { i -> ItemRow(i, now, zone, s.h24) { Sync.done(ctx, i.id) } }
+        if (todays.isEmpty()) item(key = "empty") {
+            Text("Nothing planned. Plan your day on the laptop and it shows up here within a minute.", style = Z.body(Z.silver), modifier = Modifier.reveal(1))
+        }
+        itemsIndexed(todays, key = { _, it -> "t" + it.id }) { ix, i ->
+            TimelineRow(i, now, zone, s.h24, live = i === cur, first = i === todays.first(), last = i === todays.last(),
+                onDone = { Sync.done(ctx, i.id) }, onFocus = if (i.kind == "block" && !i.done && !r.focusing && maxOf(i.end, i.at + 60) > now) ({ start(i) }) else null,
+                modifier = Modifier.animateItem().reveal(ix + 1, dy = 0f, dx = -10f))
+        }
         if (agenda.anytime.isNotEmpty()) {
-            item { Text("ANYTIME EMAS", style = Z.label(Z.silver), modifier = Modifier.padding(top = 8.dp)) }
-            items(agenda.anytime, key = { "a" + it.id }) { i -> ItemRow(i, now, zone, s.h24) { Sync.done(ctx, i.id) } }
+            item(key = "anyh") { Text("ANYTIME EMAS", style = Z.label(Z.silver), modifier = Modifier.padding(top = 22.dp, bottom = 8.dp)) }
+            items(agenda.anytime, key = { "a" + it.id }) { i -> ItemRow(i, now, zone, s.h24, Modifier.animateItem()) { Sync.done(ctx, i.id) } }
         }
         for (k in 1..6) {
             val day = today.plusDays(k.toLong())
             val l = agenda.on(day, zone).filter { !it.done }
             if (l.isEmpty()) continue
-            item { Text(Fmt.dayWord(day, today).uppercase(), style = Z.label(Z.silver), modifier = Modifier.padding(top = 8.dp)) }
-            items(l, key = { "d$k" + it.id }) { i -> ItemRow(i, now, zone, s.h24, null) }
+            item(key = "dh$k") { Text(Fmt.dayWord(day, today).uppercase(), style = Z.label(Z.silver), modifier = Modifier.padding(top = 22.dp, bottom = 8.dp)) }
+            items(l, key = { "d$k" + it.id }) { i -> ItemRow(i, now, zone, s.h24, Modifier.animateItem(), null) }
         }
         if (agenda.soon.isNotEmpty()) {
-            item { Text("FURTHER OUT", style = Z.label(Z.silver), modifier = Modifier.padding(top = 8.dp)) }
-            item {
+            item(key = "soonh") { Text("FURTHER OUT", style = Z.label(Z.silver), modifier = Modifier.padding(top = 22.dp, bottom = 8.dp)) }
+            item(key = "soon") {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     items(agenda.soon) { x ->
                         Card {
@@ -366,40 +411,112 @@ private fun TodayTab(st: Store) {
                 }
             }
         }
-        item { Spacer(Modifier.height(20.dp)) }
+    }
+}
+
+/** one stop on today's line: time, a diamond node on a hairline, the title, and the website's diamond tick */
+@Composable
+private fun TimelineRow(i: Item, now: Long, zone: ZoneId, h24: Boolean, live: Boolean, first: Boolean, last: Boolean,
+                        onDone: () -> Unit, onFocus: (() -> Unit)?, modifier: Modifier) {
+    val past = !i.allDay && i.at != 0L && maxOf(i.end, i.at + 60) < now
+    val fade by androidx.compose.animation.core.animateFloatAsState(if (i.done) .45f else if (past) .7f else 1f, tween(Ease.D3), label = "rowfade")
+    Row(modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min), verticalAlignment = Alignment.CenterVertically) {
+        Text(if (i.allDay) "all day" else Fmt.time(i.at, zone, h24), style = Z.body(if (live) Z.goldHi else Z.silver).copy(fontSize = 13.sp),
+            modifier = Modifier.width(58.dp).alpha(fade))
+        // the line and its node
+        Canvas(Modifier.width(22.dp).fillMaxHeight()) {
+            val cx = size.width / 2
+            val cy = size.height / 2
+            if (!first) drawLine(Z.line, Offset(cx, 0f), Offset(cx, cy - 7.dp.toPx()), density * .8f)
+            if (!last) drawLine(Z.line, Offset(cx, cy + 7.dp.toPx()), Offset(cx, size.height), density * .8f)
+            val rr = (if (live) 5.5f else 4f) * density
+            val node = androidx.compose.ui.graphics.Path().apply { moveTo(cx, cy - rr); lineTo(cx + rr, cy); lineTo(cx, cy + rr); lineTo(cx - rr, cy); close() }
+            if (live) drawCircle(Brush.radialGradient(listOf(Z.gold.copy(alpha = .45f), Color.Transparent), center = Offset(cx, cy), radius = rr * 3), radius = rr * 3, center = Offset(cx, cy))
+            if (i.done || live) drawPath(node, if (live) Z.gold else kindColor(i)) else drawPath(node, kindColor(i), style = Stroke(density * 1.1f))
+        }
+        Spacer(Modifier.width(10.dp))
+        Column(
+            Modifier.weight(1f).padding(vertical = 6.dp)
+                .background(if (live) Color(0xCC161C38) else Color(0x660D101C), CutCornerShape(8.dp))
+                .border(1.dp, if (live) Z.gold.copy(alpha = .45f) else Z.line2, CutCornerShape(8.dp))
+                .padding(horizontal = 14.dp, vertical = 11.dp).alpha(fade),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(i.title, style = Z.body(), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(sub(i, zone, h24), style = Z.body(Z.silver2).copy(fontSize = 12.sp))
+                }
+                if (onFocus != null) {
+                    Box(Modifier.press(onClick = onFocus).padding(6.dp)) {
+                        Box(Modifier.size(30.dp).border(1.dp, Z.line, CircleShape), contentAlignment = Alignment.Center) {
+                            Canvas(Modifier.size(11.dp).offset(x = 1.dp)) {
+                                val p = androidx.compose.ui.graphics.Path().apply { moveTo(0f, 0f); lineTo(size.width, size.height / 2); lineTo(0f, size.height); close() }
+                                drawPath(p, Z.goldHi)
+                            }
+                        }
+                    }
+                }
+                DiamondCheck(i.done, onDone)
+            }
+            if (live && i.mins > 0) {
+                Spacer(Modifier.height(8.dp))
+                val f = ((now - i.at).toFloat() / (i.mins * 60)).coerceIn(0f, 1f)
+                Box(Modifier.fillMaxWidth().height(2.dp).background(Z.line2)) { Box(Modifier.fillMaxWidth(f).height(2.dp).background(Z.metal)) }
+            }
+        }
+    }
+}
+
+private fun sub(i: Item, zone: ZoneId, h24: Boolean) = listOfNotNull(
+    when (i.kind) { "block" -> if (i.isStudy) "study" else "block"; "deadline" -> i.cat.ifBlank { "deadline" }; else -> "ema" },
+    if (i.kind == "block" && i.mins > 0) "${Fmt.mins(i.mins)} · until ${Fmt.time(i.end, zone, h24)}" else null,
+    if (i.late) "missed" else null,
+).joinToString(" · ")
+
+/** the website's tick: a hairline diamond that fills with jade and springs when you tap it */
+@Composable
+private fun DiamondCheck(done: Boolean, onDone: () -> Unit) {
+    val k by androidx.compose.animation.core.animateFloatAsState(if (done) 1f else 0f,
+        androidx.compose.animation.core.spring(dampingRatio = .5f, stiffness = 420f), label = "tick")
+    Box(Modifier.press(enabled = !done, onClick = onDone).padding(6.dp).size(30.dp), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.fillMaxSize()) {
+            val c = Offset(size.width / 2, size.height / 2)
+            val r = size.minDimension * .36f * (1f + .12f * k * (1 - k) * 4)
+            val d = androidx.compose.ui.graphics.Path().apply { moveTo(c.x, c.y - r); lineTo(c.x + r, c.y); lineTo(c.x, c.y + r); lineTo(c.x - r, c.y); close() }
+            if (k > 0f) drawPath(d, Z.jade.copy(alpha = .35f * k.coerceIn(0f, 1f)))
+            drawPath(d, lerp(Z.line, Z.jadeHi, k.coerceIn(0f, 1f)), style = Stroke(density * 1f))
+            if (k > .05f) {
+                val p = androidx.compose.ui.graphics.Path().apply {
+                    moveTo(c.x - r * .42f, c.y + r * .02f); lineTo(c.x - r * .08f, c.y + r * .34f); lineTo(c.x + r * .46f, c.y - r * .3f)
+                }
+                val m = androidx.compose.ui.graphics.PathMeasure().apply { setPath(p, false) }
+                val part = androidx.compose.ui.graphics.Path()
+                m.getSegment(0f, m.length * k.coerceIn(0f, 1f), part, true)
+                drawPath(part, Z.jadeHi, style = Stroke(density * 1.6f, cap = StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+            }
+        }
     }
 }
 
 @Composable
-private fun ItemRow(i: Item, now: Long, zone: ZoneId, h24: Boolean, onDone: (() -> Unit)?) {
+private fun ItemRow(i: Item, now: Long, zone: ZoneId, h24: Boolean, modifier: Modifier = Modifier, onDone: (() -> Unit)?) {
     val past = !i.allDay && i.at != 0L && maxOf(i.end, i.at + 60) < now
     Row(
-        Modifier.fillMaxWidth().background(Color(0x990D101C), CutCornerShape(8.dp)).border(1.dp, Z.line2, CutCornerShape(8.dp))
-            .padding(horizontal = 14.dp, vertical = 12.dp).alpha(if (i.done) .45f else 1f),
+        modifier.fillMaxWidth().padding(vertical = 3.dp).background(Color(0x660D101C), CutCornerShape(8.dp)).border(1.dp, Z.line2, CutCornerShape(8.dp))
+            .padding(horizontal = 14.dp, vertical = 10.dp).alpha(if (i.done) .45f else 1f),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             when { i.at == 0L -> "—"; i.allDay -> "all day"; else -> Fmt.time(i.at, zone, h24) },
-            style = Z.body(if (past && !i.done) Z.silver2 else Z.silver).copy(fontSize = 14.sp), modifier = Modifier.width(62.dp),
+            style = Z.body(if (past && !i.done) Z.silver2 else Z.silver).copy(fontSize = 13.sp), modifier = Modifier.width(62.dp),
         )
         Box(Modifier.size(6.dp).background(kindColor(i), CircleShape))
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(i.title, style = Z.body(), maxLines = 2, overflow = TextOverflow.Ellipsis)
-            val sub = listOfNotNull(
-                when (i.kind) { "block" -> if (i.isStudy) "study" else "block"; "deadline" -> i.cat.ifBlank { "deadline" }; else -> "ema" },
-                if (i.kind == "block" && i.mins > 0) Fmt.mins(i.mins) else null,
-                if (i.late) "missed" else null,
-            ).joinToString(" · ")
-            Text(sub, style = Z.body(Z.silver2).copy(fontSize = 12.sp))
+            Text(sub(i, zone, h24), style = Z.body(Z.silver2).copy(fontSize = 12.sp))
         }
-        if (onDone != null) {
-            Box(
-                Modifier.size(30.dp).border(1.dp, if (i.done) Z.jade else Z.line, CircleShape).background(if (i.done) Z.jade.copy(alpha = .25f) else Color.Transparent, CircleShape)
-                    .clickable(enabled = !i.done, onClick = onDone),
-                contentAlignment = Alignment.Center,
-            ) { if (i.done) Icon("check", Modifier.size(16.dp), Z.jadeHi) }
-        }
+        if (onDone != null) DiamondCheck(i.done, onDone)
     }
 }
 
@@ -430,7 +547,7 @@ private fun HealthTab(st: Store) {
     val night = health.firstOrNull { it.day == today && it.sleepMin > 0 } ?: health.lastOrNull { it.sleepMin > 0 }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         if (sdk != HealthConnectClient.SDK_AVAILABLE) item {
-            Card(Modifier.fillMaxWidth(), accent = true) {
+            Card(Modifier.fillMaxWidth().reveal(0), accent = true) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text("HEALTH CONNECT NEEDED", style = Z.label())
                     Text("Your Fitbit shares through Android's Health Connect. Install or update it, then come back.", style = Z.body())
@@ -440,7 +557,7 @@ private fun HealthTab(st: Store) {
                 }
             }
         } else if (granted != null && granted!!.intersect(HealthRepo.PERMS).isEmpty()) item {
-            Card(Modifier.fillMaxWidth(), accent = true) {
+            Card(Modifier.fillMaxWidth().reveal(0), accent = true) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text("CONNECT YOUR FITBIT", style = Z.label())
                     Text("1. In the Google Health app: Connections > Apps and services > Health Connect, turn sharing on.", style = Z.body())
@@ -450,7 +567,7 @@ private fun HealthTab(st: Store) {
             }
         }
         item {
-            Card(Modifier.fillMaxWidth()) {
+            Card(Modifier.fillMaxWidth().reveal(1)) {
                 Column {
                     Text("SLEEP  ·  ${night?.let { Fmt.dayWord(it.day, today).uppercase() } ?: "LAST NIGHT"}", style = Z.label())
                     Spacer(Modifier.height(6.dp))
@@ -465,7 +582,7 @@ private fun HealthTab(st: Store) {
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                Card(Modifier.weight(1f)) {
+                Card(Modifier.weight(1f).reveal(2)) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
                         Text("STEPS", style = Z.label())
                         Spacer(Modifier.height(8.dp))
@@ -480,7 +597,7 @@ private fun HealthTab(st: Store) {
                         Text(d?.distanceM?.takeIf { it > 0 }?.let { "%.1f km".format(it / 1000f) } ?: "goal ${Fmt.group(s.stepGoal.toLong())}", style = Z.body(Z.silver))
                     }
                 }
-                Card(Modifier.weight(1f)) {
+                Card(Modifier.weight(1f).reveal(2)) {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text("HEART", style = Z.label())
                         Text(d?.rhr?.takeIf { it > 0 }?.let { "$it" } ?: "—", style = Z.title(Z.moon, 36))
@@ -494,7 +611,7 @@ private fun HealthTab(st: Store) {
         }
         val works = health.flatMap { h -> h.workouts.map { h.day to it } }.sortedByDescending { it.second.start }.take(5)
         if (works.isNotEmpty()) item {
-            Card(Modifier.fillMaxWidth()) {
+            Card(Modifier.fillMaxWidth().reveal(1)) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("WORKOUTS", style = Z.label())
                     for ((day, w) in works) Row {
@@ -505,7 +622,7 @@ private fun HealthTab(st: Store) {
             }
         }
         if (health.size >= 2) item {
-            Card(Modifier.fillMaxWidth()) {
+            Card(Modifier.fillMaxWidth().reveal(1)) {
                 Column {
                     Text("THIS WEEK", style = Z.label())
                     Spacer(Modifier.height(10.dp))

@@ -111,6 +111,9 @@ pub mod squarepage;
 pub mod squarelink;
 pub mod shrine;
 pub mod phone;
+pub mod skin;
+pub mod dayscroll;
+pub mod booklet;
 pub use play::{Play, Pose, Prop};
 
 /// Things the desktop fox asks the window side to do (the bubble, sounds, menu commands).
@@ -331,7 +334,7 @@ impl Cfg {
             raw = serde_json::json!({});
         }
         // Rust-only defaults the golden tests (built with Cfg::from) keep off for zenko.py parity
-        for k in ["plan_smart", "smooth_anim", "peek_windows", "tt_popup", "frame_fox"] {
+        for k in ["plan_smart", "smooth_anim", "peek_windows", "tt_popup", "shrine_look", "frame_fox"] {
             if raw.get(k).is_none() {
                 raw[k] = serde_json::json!(true);
             }

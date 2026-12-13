@@ -53,6 +53,8 @@ pub struct HubAnim {
     grids: HashMap<String, Grid>,
     logo_key: String,
     seed: u64,
+    /// this frame's length in zenko.py's 45 ms frames (0 = 1: one whole frame); the 60 fps window sets it
+    pub step: f64,
 }
 
 /// what the logo shows this frame: the tails (None = hidden) and the body, with a key that names them
@@ -128,7 +130,8 @@ impl HubAnim {
             }
             for k in 0..self.flakes.len() {
                 let mut f = self.flakes[k].clone();
-                f.ph += 0.05;
+                let st = if self.step > 0.0 { self.step } else { 1.0 };
+                f.ph += 0.05 * st;
                 match style {
                     "stars" | "fireflies" => {
                         let a = (f.ph * if style == "stars" { 0.5 } else { 0.9 }).sin().abs();
@@ -136,16 +139,16 @@ impl HubAnim {
                             i.fill = mix(night, col, 0.15 + 0.85 * a);
                         }
                         if style == "fireflies" {
-                            f.x += 0.35 * (f.ph * 0.7).sin();
-                            f.y -= 0.18 * f.v;
+                            f.x += 0.35 * (f.ph * 0.7).sin() * st;
+                            f.y -= 0.18 * f.v * st;
                         }
                     }
-                    "rain" => f.y += 5.5 + 2.5 * f.v,
+                    "rain" => f.y += (5.5 + 2.5 * f.v) * st,
                     _ => {
                         let soft = matches!(style, "petals" | "leaves");
                         let down = if matches!(style, "snow" | "petals" | "leaves") { 1.0 } else { -1.0 };
-                        f.y += f.v * down * if soft { 0.55 } else { 0.9 };
-                        f.x += if soft { 0.45 } else { 0.2 } * f.ph.sin();
+                        f.y += f.v * down * if soft { 0.55 } else { 0.9 } * st;
+                        f.x += if soft { 0.45 } else { 0.2 } * f.ph.sin() * st;
                     }
                 }
                 if f.y > hh + 6.0 {

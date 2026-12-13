@@ -108,7 +108,10 @@ fn run(name: String, rate: i32, rx: std::sync::mpsc::Receiver<String>) {
         let set_rate: unsafe extern "system" fn(P, i32) -> i32 = std::mem::transmute(vt(v, 28));
         set_rate(v, rate.clamp(-10, 10));
         let speak: unsafe extern "system" fn(P, *const u16, u32, *mut u32) -> i32 = std::mem::transmute(vt(v, 20));
+        let set_volume: unsafe extern "system" fn(P, u16) -> i32 = std::mem::transmute(vt(v, 30));
         for item in rx {
+            // the voice volume (Dec 2026), checked before every line
+            set_volume(v, zenko_desktop::sound::VOICE_PCT.load(std::sync::atomic::Ordering::Relaxed).min(100) as u16);
             let w = wide(&item);
             let fl = 1 | 2 | if item.starts_with('<') { 8 } else { 0 }; // async + purge (+XML)
             speak(v, w.as_ptr(), fl, std::ptr::null_mut());

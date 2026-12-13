@@ -112,6 +112,8 @@ pub struct UpPage {
     pub paint: Option<bool>,
     /// dl_review_card's rows: (keep check, title, date, time entries, the item)
     pub rev: Vec<(usize, usize, usize, usize, Value)>,
+    /// the shrine look's Day Scroll beside the clock (Dec 2026)
+    pub scroll: Option<crate::dayscroll::DayScroll>,
 }
 
 fn lbl(ui: &mut Ui, parent: usize, text: &str, bg: &str, fg: &str, font: Font) -> usize {
@@ -210,7 +212,8 @@ impl UpPage {
         let mut p = UpPage { pg, title, sc, body, entry: 0, status: 0, status_text: DEFAULT_STATUS.into(), day: None, pm: false,
                              month: (y as i64, m as i64), dl_day: None, clock: 0, s, info: 0, m1: 0, m2: 0, cal: 0,
                              bars: vec![], clicks: vec![], ib_entries: vec![], cmds: vec![], made: (wide, s),
-                             wrap: WrapState::default(), drawn: vec![], seig: None, fox: None, paint: None, rev: vec![] };
+                             wrap: WrapState::default(), drawn: vec![], seig: None, fox: None, paint: None, rev: vec![],
+                             scroll: None };
         p.render(ui, th, f, cm10, d, wide, s);
         p
     }
@@ -332,6 +335,30 @@ impl UpPage {
         let g = |row: usize, col: usize, padx: (i32, i32), pady: (i32, i32), cspan: usize| Grid {
             row, col, sticky: "nsew", padx, pady, cspan, rspan: 1 };
         let (left, mid, right);
+        self.scroll = None;
+        if th.shrine {
+            // Dec 2026: the countdown and the plan side by side, then "Your day": the clock with all its tools on
+            // the left and the Day Scroll beside it
+            (ui.ws[row].gw_cols, ui.ws[row].gu_cols) = (vec![1, 1], vec!["up", "up"]);
+            left = hub_card(ui, row, Some("Exam countdown"), "ema", th, f);
+            ui.grid(left, g(0, 0, (0, 6), (0, 0), 1));
+            right = hub_card(ui, row, Some("Study plan"), "round", th, f);
+            ui.grid(right, g(0, 1, (6, 0), (0, 0), 1));
+            let day_card = hub_card(ui, row, Some("Your day"), "leaf", th, f);
+            ui.grid(day_card, g(1, 0, (0, 0), (12, 0), 2));
+            let inner = ui.frame(day_card, &th.card);
+            ui.pack(inner, Pack::default().fill(Fill::X).padx(8, 16).pady(0, 14));
+            let cl = ui.frame(inner, &th.card);
+            ui.pack(cl, Pack::default().side(Side::Left).anchor(Anchor::N));
+            let sh = s + 236;
+            let scv = ui.canvas(inner, &th.card, 420, sh);
+            ui.pack(scv, Pack::default().side(Side::Left).fill(Fill::X).expand().padx(14, 0));
+            self.scroll = Some(crate::dayscroll::DayScroll::new(scv, 420, sh));
+            self.countdown(ui, th, f, d, left);
+            self.clock_card(ui, th, f, cm10, d, cl, s);
+            self.plan(ui, th, f, d, right);
+            return;
+        }
         if wide {
             (ui.ws[row].gw_cols, ui.ws[row].gu_cols) = (vec![1, 0, 1], vec!["up", "", "up"]);
             left = hub_card(ui, row, Some("Exam countdown"), "ema", th, f);
@@ -374,12 +401,17 @@ impl UpPage {
             let cvw = ui.canvas(r, &bg, 58, 58);
             ui.pack(cvw, Pack::default().side(Side::Left));
             let cv = canvas_of(ui, cvw);
-            let (wood, edge) = if days <= 2 {
+            let (wood, edge) = if th.shrine {
+                // the website's lacquer plaque: crimson when it's close, else deep ink with a gold rim
+                if days <= 2 { ("#5c1b1e".to_string(), "#c4555a".to_string()) }
+                else { (mixhex(&bg, "#000000", 0.35), mixhex(&bg, &th.gold, 0.7)) }
+            } else if days <= 2 {
                 (mixhex(SHU, &bg, 0.15), mixhex(SHU, "#000000", 0.3))
             } else {
                 (mixhex("#c98a35", &bg, 0.25), mixhex("#7a4a1c", &bg, 0.1))
             };
-            cv.poly(vec![29.0, 2.0, 55.0, 14.0, 55.0, 56.0, 3.0, 56.0, 3.0, 14.0]).fill(&wood).outline(&edge).width(2.0);
+            cv.poly(vec![29.0, 2.0, 55.0, 14.0, 55.0, 56.0, 3.0, 56.0, 3.0, 14.0]).fill(&wood).outline(&edge)
+                .width(if th.shrine { 1.0 } else { 2.0 });
             cv.line(vec![20.0, 9.0, 38.0, 9.0]).fill(&edge).width(2.0);
             let big = if days == 0 { "\u{4eca}\u{65e5}".to_string() } else { days.to_string() };
             cv.text(29.0, 31.0, &big).fill("#fff6e0").font(Font::new(&jp, if days != 0 { 15 } else { 12 }, true));
@@ -628,6 +660,11 @@ impl UpPage {
 
     /// up_draw (Zenko21's 24 half-hour pieces over the 12) and up_hands
     pub fn draw_clock(&mut self, ui: &mut Ui, th: &Theme, f: &Faces, d: &UpData) {
+        if th.shrine {
+            self.draw_clock_shrine(ui, th, f, d);
+            self.draw_scroll(ui, th, f, d);
+            return;
+        }
         let mut cv = std::mem::take(canvas_of(ui, self.clock));
         cv.delete("face");
         let (cx, cy, r) = self.geom();
@@ -724,6 +761,28 @@ impl UpPage {
         cv.tag_raise("seglab");
         cv.tag_raise("hands");
         *canvas_of(ui, self.clock) = cv;
+        self.draw_scroll(ui, th, f, d);
+    }
+
+    /// the Day Scroll again for the clock's day (its width follows the card)
+    pub fn draw_scroll(&mut self, ui: &mut Ui, th: &Theme, f: &Faces, d: &UpData) {
+        let day = self.up_date(d);
+        let free = self.up_hours(d);
+        let Some(sc) = self.scroll.as_mut() else { return };
+        if sc.cv == 0 || ui.ws.get(sc.cv).is_none() {
+            return;
+        }
+        let w = ui.ws[sc.cv].w;
+        if w > 100 {
+            sc.w = w;
+        }
+        sc.font = f.ui.clone();
+        if sc.drag.is_none() {
+            sc.load(&d.tt, day, d.today, d.now_l, &free);
+        } else {
+            sc.now_m = d.now_l.rem_euclid(86400.0) / 60.0;
+        }
+        sc.draw(ui, th, f);
     }
 
     /// up_hands for the clock now (up_tick redraws them every second)
@@ -731,11 +790,166 @@ impl UpPage {
         if self.clock == 0 || ui.ws.get(self.clock).is_none() {
             return;
         }
+        // the Day Scroll's now line moves once a minute
+        if let Some(sc) = self.scroll.as_mut() {
+            let m = (d.now_l.rem_euclid(86400.0) / 60.0).floor();
+            if sc.today && m != sc.now_m.floor() && sc.drag.is_none() {
+                sc.now_m = m;
+                let f = Faces::of(&sc.font.clone(), th);
+                sc.draw(ui, th, &f);
+            }
+        }
         let (cx, cy, r) = self.geom();
         let cv = canvas_of(ui, self.clock);
         cv.delete("hands");
         let marker = self.up_date(d) == d.today && ((d.now_l.rem_euclid(86400.0) / 3600.0) as i64 >= 12) == self.pm;
-        Self::hands(cv, th, cx, cy, r, marker, d.now_l);
+        if th.shrine {
+            Self::hands_shrine(cv, th, cx, cy, r, marker, d.now_l);
+        } else {
+            Self::hands(cv, th, cx, cy, r, marker, d.now_l);
+        }
+    }
+
+    /// the clock in the website's style (Dec 2026): a lacquer face with gold hairlines, the 24 half-hour pieces as
+    /// quiet glass that turns gold when free, the timetable as a fine inner thread, Mincho numerals, slim hands.
+    /// Same geometry as the classic clock, so tapping and dragging the half hours works exactly as before.
+    fn draw_clock_shrine(&mut self, ui: &mut Ui, th: &Theme, f: &Faces, d: &UpData) {
+        let mut cv = std::mem::take(canvas_of(ui, self.clock));
+        cv.delete("face");
+        cv.delete("seg");
+        cv.delete("seglab");
+        let (cx, cy, r) = self.geom();
+        let bg = th.card.clone();
+        let free = self.up_hours(d);
+        let day = self.up_date(d);
+        let base = if self.pm { 12.0 } else { 0.0 };
+        let lacquer = mixhex(&bg, "#000000", 0.45);
+        // the outer disc and its two gold hairlines
+        cv.oval(cx - r, cy - r, cx + r, cy + r).fill(&lacquer).outline(&mixhex(&bg, &th.gold, 0.75)).width(1.0).tags(&["face"]);
+        cv.oval(cx - r + 4.0, cy - r + 4.0, cx + r - 4.0, cy + r - 4.0).outline(&mixhex(&bg, &th.gold, 0.22)).width(1.0)
+            .tags(&["face"]);
+        // the half-hour ring
+        let rm = r - 21.0;
+        for k in 0..24 {
+            let sl = k as f64 / 2.0 + base;
+            let on = free.contains(&sl);
+            let col = if on { mixhex(&th.gold, &bg, 0.12) } else { mixhex(&bg, &th.ink, 0.06) };
+            let gap = if k % 2 == 0 { 1.6 } else { 0.7 };
+            cv.arc(cx - rm, cy - rm, cx + rm, cy + rm, 90.0 - (k + 1) as f64 * 15.0 + 0.5, 15.0 - 0.5 - gap, "arc").outline(&col)
+                .width(22.0).tags(&["face", "seg"]);
+        }
+        for k in 0..12 {
+            let h = k as f64 + base;
+            let (a_, b_) = (free.contains(&h), free.contains(&(h + 0.5)));
+            let a = ((k * 30 + 15) as f64).to_radians();
+            let col = if a_ && b_ { "#1a1308".to_string() } else if a_ || b_ { th.ink.clone() } else { th.grey.clone() };
+            cv.text(cx + rm * a.sin(), cy - rm * a.cos(), &format!("{:02}", h as i64)).fill(&col).font(Font::new(&f.ui, 8, true))
+                .tags(&["face", "seglab"]);
+        }
+        // the timetable: a fine thread inside the ring
+        let rb = r - 40.0;
+        cv.oval(cx - rb, cy - rb, cx + rb, cy + rb).outline(&mixhex(&lacquer, &th.ink, 0.08)).width(3.0).tags(&["face"]);
+        let ds = crate::plan::iso(day);
+        for i in tt_today(&d.tt, &ds) {
+            let it = &d.tt[i];
+            let Some((h0, m0)) = it["start"].as_str().and_then(|s| s.split_once(':')) else { continue };
+            let a0 = h0.parse::<i64>().unwrap_or(0) * 60 + m0.parse::<i64>().unwrap_or(0);
+            let a1 = a0 + num(&it["mins"]) as i64;
+            let b = if self.pm { 720 } else { 0 };
+            let (s0, s1) = (a0.max(b), a1.min(b + 720));
+            if s1 <= s0 {
+                continue;
+            }
+            let st = (s0 - b) as f64 / 2.0;
+            let ext = (s1 - s0) as f64 / 2.0;
+            let col = if truthy(&it["plan"]) { th.gold.clone() } else { mixhex(&lacquer, &th.ink, 0.55) };
+            cv.arc(cx - rb, cy - rb, cx + rb, cy + rb, 90.0 - st - ext, 1.0f64.max(ext - 0.6), "arc").outline(&col).width(3.0)
+                .tags(&["face"]);
+        }
+        // the inner face: a soft lift towards the middle, a gold hairline, the minutes
+        let rf = r - 45.0;
+        for i in (1..=12).rev() {
+            let r_ = rf * i as f64 / 12.0;
+            let c = mixhex(&lacquer, &mixhex(&bg, &th.ink, 0.05), 1.0 - i as f64 / 12.0);
+            cv.oval(cx - r_, cy - r_, cx + r_, cy + r_).fill(&c).outline("").tags(&["face"]);
+        }
+        cv.oval(cx - rf, cy - rf, cx + rf, cy + rf).outline(&mixhex(&bg, &th.gold, 0.55)).width(1.0).tags(&["face"]);
+        for mnt in 0..60 {
+            let a = ((mnt * 6) as f64).to_radians();
+            let major = mnt % 5 == 0;
+            let r1 = rf - if major { 8.0 } else { 4.0 };
+            let col = if major { mixhex(&bg, &th.gold, 0.85) } else { mixhex(&lacquer, &th.ink, 0.22) };
+            cv.line(vec![cx + (rf - 2.5) * a.sin(), cy - (rf - 2.5) * a.cos(), cx + r1 * a.sin(), cy - r1 * a.cos()]).fill(&col)
+                .width(if major { 1.5 } else { 1.0 }).tags(&["face"]);
+        }
+        let rn = rf - 22.0;
+        let mincho = if d.mincho.is_empty() { "Zen Old Mincho".to_string() } else { d.mincho.clone() };
+        for k in 0..12 {
+            let a = ((k * 30) as f64).to_radians();
+            cv.text(cx + rn * a.sin(), cy - rn * a.cos(), KANJI_NUM[k as usize]).fill(&mixhex(&th.ink, &bg, 0.08))
+                .font(Font::new(&mincho, 10, true)).tags(&["face"]);
+        }
+        let wd = crate::lifechat::weekday(day);
+        let wk = ["月", "火", "水", "木", "金", "土", "日"][wd];
+        let ap = if self.pm { "\u{5348}\u{5f8c}" } else { "\u{5348}\u{524d}" };
+        cv.text(cx, cy - rf * 0.40, ap).fill(&th.gold).font(Font::new(&mincho, 12, true)).tags(&["face"]);
+        let (_, mo, dm) = crate::civil_from_days_pub(day);
+        cv.text(cx, cy - rf * 0.22, &format!("{mo}月{dm}日 ({wk})")).fill(&th.grey).font(Font::new(&mincho, 8, true)).tags(&["face"]);
+        cv.text(cx, cy + rf * 0.30, &a_d_b(day).to_uppercase()).fill(&mixhex(&bg, &th.gold, 0.7))
+            .font(Font::new(&f.ui, 7, false)).tags(&["face"]);
+        // a small vermilion seal
+        let (sx, sy) = (cx, cy + rf * 0.52);
+        cv.poly(crate::hubside::round_pts_flat(sx - 10.0, sy - 10.0, sx + 10.0, sy + 10.0, 3, 1, "round")).fill("#9b3034")
+            .outline("#c4555a").tags(&["face"]);
+        cv.text(sx, sy, "\u{72d0}").fill("#f4e4b4").font(Font::new(&mincho, 9, true)).tags(&["face"]);
+        cv.tag_lower("face", None);
+        cv.tag_raise("seg");
+        cv.tag_raise("seglab");
+        cv.delete("hands");
+        let marker = day == d.today && ((d.now_l.rem_euclid(86400.0) / 3600.0) as i64 >= 12) == self.pm;
+        Self::hands_shrine(&mut cv, th, cx, cy, r, marker, d.now_l);
+        *canvas_of(ui, self.clock) = cv;
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn hands_shrine(cv: &mut Canvas, th: &Theme, cx: f64, cy: f64, r: f64, marker: bool, now_l: f64) {
+        let rf = r - 45.0;
+        let t = now_l.rem_euclid(86400.0);
+        let (hour, minute) = ((t / 3600.0) as i64, ((t / 60.0) as i64) % 60);
+        let sec = t - (t / 60.0).floor() * 60.0;
+        let ah = (((hour % 12) as f64 + minute as f64 / 60.0 + sec / 3600.0) * 30.0).to_radians();
+        let am = ((minute as f64 + sec / 60.0) * 6.0).to_radians();
+        let asec = (sec * 6.0).to_radians();
+        // a slim leaf-shaped hand
+        let hand = |cv: &mut Canvas, a: f64, length: f64, w: f64, tail: f64, fill: &str| {
+            let (sx, sy) = (a.sin(), -a.cos());
+            let (px, py) = (-sy, sx);
+            let pts = vec![cx - sx * tail, cy - sy * tail,
+                           cx + px * w, cy + py * w,
+                           cx + sx * length * 0.7 + px * w * 0.7, cy + sy * length * 0.7 + py * w * 0.7,
+                           cx + sx * length, cy + sy * length,
+                           cx + sx * length * 0.7 - px * w * 0.7, cy + sy * length * 0.7 - py * w * 0.7,
+                           cx - px * w, cy - py * w];
+            cv.poly(pts).fill(fill).outline("").tags(&["hands"]);
+        };
+        if marker {
+            // today's hour on the rim: a small gold bead
+            let a = (((hour % 12) as f64 + minute as f64 / 60.0) * 30.0).to_radians();
+            let rr = r - 3.0;
+            let (x, y) = (cx + rr * a.sin(), cy - rr * a.cos());
+            cv.oval(x - 4.0, y - 4.0, x + 4.0, y + 4.0).fill("#f4e4b4").outline(&th.gold).width(1.0).tags(&["hands"]);
+        }
+        let shadow = mixhex(&th.card, "#000000", 0.55);
+        hand(cv, ah, rf * 0.56, 3.6, 10.0, &shadow);
+        hand(cv, ah, rf * 0.55, 3.0, 10.0, &th.gold);
+        hand(cv, am, rf * 0.86, 2.4, 12.0, &mixhex(&th.ink, &th.card, 0.05));
+        let (sx, sy) = (asec.sin(), -asec.cos());
+        let red = "#c4555a";
+        cv.line(vec![cx - sx * 18.0, cy - sy * 18.0, cx + sx * rf * 0.92, cy + sy * rf * 0.92]).fill(red).width(1.2).tags(&["hands"]);
+        let (fx, fy) = (cx - sx * 18.0, cy - sy * 18.0);
+        cv.oval(fx - 3.0, fy - 3.0, fx + 3.0, fy + 3.0).fill(red).outline("").tags(&["hands"]);
+        cv.oval(cx - 5.0, cy - 5.0, cx + 5.0, cy + 5.0).fill(&th.gold).outline(&mixhex(&th.gold, "#000000", 0.35)).tags(&["hands"]);
+        cv.oval(cx - 2.0, cy - 2.0, cx + 2.0, cy + 2.0).fill(red).outline("").tags(&["hands"]);
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -1111,6 +1325,12 @@ impl UpPage {
         if self.sc.sync(ui) {
             ui.layout_at(fonts, pw, ph);
             self.draw_bars(ui, th);
+        }
+        // the Day Scroll spans what the card gives it
+        if let Some(sc) = self.scroll.as_mut()
+            && ui.ws.get(sc.cv).is_some_and(|w| w.w > 100 && w.w != sc.w) {
+            sc.w = ui.ws[sc.cv].w;
+            sc.draw(ui, th, f);
         }
     }
 

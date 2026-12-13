@@ -587,6 +587,10 @@ impl BookPage {
         }
         // zenko17: the tool windows this book opens
         let tools: &[(&str, &str)] = match key.as_str() {
+            "chem" if th.shrine => &[("\u{5143}\u{7d20}  Periodic table \u{2197}", "ptable"),
+                                     ("\u{8cc7}\u{6599}  Data booklet \u{2197}", "open_chem_booklet")],
+            "math" if th.shrine => &[("\u{96fb}\u{5353}  Graphing calculator \u{2197}", "calc"),
+                                     ("\u{516c}\u{5f0f}  Formula booklet \u{2197}", "open_math_booklet")],
             "chem" => &[("\u{5143}\u{7d20}  Periodic table \u{2197}", "ptable")],
             "math" => &[("\u{96fb}\u{5353}  Graphing calculator \u{2197}", "calc")],
             "french" => &[("\u{8f9e}\u{66f8}  Dictionary & translator \u{2197}", "french")],
