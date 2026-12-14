@@ -150,15 +150,14 @@ impl Player {
             want = self.cur.clone();
         } else if matches!(state, "lick" | "lick2" | "munch" | "munch2") {
             want = "groom".into();
-        } else if state == "sulk" || mood == "sad" {
-            // she turns away and keeps her back to you while she sulks
-            want = "sad".into();
-        } else if matches!(state, "hearts" | "highfive") {
-            want = "hop".into();
-        } else if matches!(state, "giggle" | "boop2" | "sing" | "sing2") || mood == "happy" {
-            // touched / petted: a happy closed-eye wiggle
+        } else if matches!(state, "giggle" | "boop2") {
+            // petted: she settles down with a happy closed-eye smile
+            want = "pet".into();
+        } else if matches!(state, "hearts" | "highfive" | "sing" | "sing2") || mood == "happy" {
             want = "happy".into();
-        } else if matches!(state, "boop" | "yawn") {
+        } else if state == "yawn" {
+            want = "yawn".into();
+        } else if state == "boop" {
             want = "blink".into();
         } else if state == "blink" || state == "focus" && self.cur == "blink" {
             want = "blink".into();
@@ -183,7 +182,7 @@ impl Player {
         let t = ((now - self.t0) * c.fps) as usize;
         let f = match (ix, want.as_str()) {
             (Some(i), _) => i % n,
-            (_, "liedown" | "wake" | "blink" | "flick" | "sad") => t.min(n - 1),
+            (_, "liedown" | "wake" | "blink" | "flick" | "yawn") => t.min(n - 1),
             _ => t % n,
         };
         let sh = (ci, f, flip);

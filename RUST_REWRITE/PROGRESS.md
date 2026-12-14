@@ -423,6 +423,12 @@ The user tries ZenkoRust.exe on Windows and reports differences; then fix what t
   time.monotonic/random.random only inside `_final`, and ends with zk_fit (a panel rebuilt there misses its Map scaling).
 - Cross-compile with `cargo build --release --target x86_64-pc-windows-gnu`.
 
+## Sleep/happy sheet (2026-12-14)
+- User sent one more 8x8 sheet (lie down, sleep, wake, yawn/stretch, petted, happy). tools/framefox_sheet2.py slices it (x0.78) next to the handmade idle/blink/flick.
+- lib.rs ff_on now also covers curled (liedown -> sleep -> wake), happy mood, and touch states giggle/boop/boop2/hearts/highfive/sing/yawn; walks, runs, grooming and games stay classic. Leaving through a classic pose clears a pending wake.
+- pick: giggle/boop2 -> pet, hearts/highfive/sing or mood happy -> happy, yawn -> yawn (holds last frame), boop -> blink.
+- 76 test groups pass. Zip: rust_rewrite/ZenkoRust-2026-12-14-sleep-happy.zip.
+
 ## Handmade idle + classic fox (2026-12-13 evening, replaces the sheet fox)
 - User: keep only the handmade idle (zenko_idle_handmade.mp4); every other animation goes back to the classic pixel fox.
 - frames.bin now holds just idle/blink/flick from bd857d0. lib.rs sets ff_on only when frame_fox is on, she is not curled, mood is idle/focus and state is idle/focus/blink; otherwise the classic renderer draws her, so walk/run/sleep/moods/touch reactions are the classic ones. Foxfire uses the handmade anchors only while ff_on.

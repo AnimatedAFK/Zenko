@@ -613,7 +613,7 @@ pub struct Companion {
     pub glow_burst: Option<f64>,
     /// (Rust, cfg frame_fox) the sprite-sheet fox's clip player
     pub ff: framefox::Player,
-    /// (Rust, frame_fox) whether this tick shows the handmade idle (every other pose is the classic fox)
+    /// (Rust, frame_fox) whether this tick shows the frame fox (sitting idle, sleep, petting; walks etc. are the classic fox)
     pub ff_on: bool,
 }
 
@@ -1250,12 +1250,19 @@ impl Companion {
             self.visitor_draw(&mut out, now);
             return out;
         }
-        // (Rust, frame_fox) the handmade frames are her sitting idle only (idle, blink, ear flick);
-        // walking, running, sleeping, touch reactions and moods use the classic pixel fox
+        // (Rust, frame_fox) frames: handmade idle/blink/flick + the user's sheet (lie down, sleep, wake, yawn,
+        // happy, petted); walking, running, grooming and games use the classic pixel fox
+        let walking_now = state.starts_with("qwalk") || state.starts_with("rig");
         self.ff_on = self.cfg.b("frame_fox", false)
-            && !curled
-            && matches!(mood.as_str(), "idle" | "focus")
-            && matches!(state.as_str(), "idle" | "focus" | "blink");
+            && !walking_now
+            && (curled
+                || (matches!(mood.as_str(), "idle" | "focus") && matches!(state.as_str(), "idle" | "focus" | "blink"))
+                || matches!(state.as_str(), "giggle" | "boop" | "boop2" | "hearts" | "highfive" | "sing" | "sing2" | "yawn")
+                || mood == "happy");
+        if !self.ff_on && matches!(self.ff.cur.as_str(), "sleep" | "liedown") {
+            // she got up some other way (a walk, a game): no wake-up later
+            self.ff.cur.clear();
+        }
         if self.ff_on {
             self.draw_frame_fox(&mut out, now, &state, &mood, curled, dx, dy);
             if !st.hide_fire {
