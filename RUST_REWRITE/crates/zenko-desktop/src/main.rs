@@ -200,14 +200,15 @@ mod win {
             let sw = GetSystemMetrics(SM_CXSCREEN);
             let sh = GetSystemMetrics(SM_CYSCREEN);
             let v = &fox.cfg.raw;
+            let mut r = RECT { left: 0, top: 0, right: sw, bottom: sh };
+            SystemParametersInfoW(SPI_GETWORKAREA, 0, &mut r as *mut RECT as *mut _, 0);
             if let (Some(x), Some(y)) = (v.get("x").and_then(|x| x.as_f64()), v.get("y").and_then(|y| y.as_f64())) {
                 let (x, y) = (x as i32, y as i32);
-                if -fox.w < x && x < sw && 0 <= y && y < sh {
+                // (Rust) the whole fox has to be above the taskbar, not just her window's corner on screen
+                if r.left - fox.w / 2 < x && x + fox.w / 2 < r.right && r.top <= y && y + fox.h <= r.bottom + fox.h / 6 {
                     return (x, y);
                 }
             }
-            let mut r = RECT { left: 0, top: 0, right: sw, bottom: sh };
-            SystemParametersInfoW(SPI_GETWORKAREA, 0, &mut r as *mut RECT as *mut _, 0);
             (r.right - fox.w - (6.0 * fox.u) as i32, r.bottom - fox.h - (2.0 * fox.u) as i32)
         }
     }

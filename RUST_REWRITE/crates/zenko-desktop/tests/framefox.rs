@@ -70,3 +70,20 @@ fn desktop_frame_draws_sheet_fox() {
     let fr = g.frame(1001.0, (0, 0), (500, 500));
     assert!(!fr.px.iter().any(|p| p[..3] == [222, 176, 116] && p[3] == 255));
 }
+
+#[test]
+fn off_screen_fox_walks_home() {
+    let cfg = json!({"pet_needs": false, "random_events": false, "daily_checkin": false, "frame_fox": true, "foxfire": false});
+    let mut f = Companion::new(Cfg::from(cfg), 1.0, 1000.0);
+    f.env.work = (0, 0, 1920, 1040);
+    f.env.screen_w = 1920;
+    // a saved spot that left her behind the taskbar
+    f.frame(1001.0, (0, 0), (700, 1030));
+    assert_eq!(f.win_move, Some(f.roam_home()));
+    // at home she stays put
+    let mut g = Companion::new(Cfg::from(json!({"pet_needs": false, "random_events": false, "daily_checkin": false, "frame_fox": true})), 1.0, 1000.0);
+    g.env.work = (0, 0, 1920, 1040);
+    let h = g.roam_home();
+    g.frame(1001.0, (0, 0), h);
+    assert!(g.win_move.is_none());
+}

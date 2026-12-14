@@ -1193,6 +1193,19 @@ impl Companion {
         }
         self.life_pose(now, &mut st, win, pointer);
         self.peek_step(now, win, &mood);
+        // (Rust, frame_fox) she must never sit off-screen or behind the taskbar (a saved spot from another
+        // screen layout put her below it): when nothing is moving her on purpose, walk her back home
+        if self.cfg.b("frame_fox", false) && self.win_move.is_none() {
+            let (l, t, r, b) = self.env.work;
+            let quiet = self.peek.is_none() && self.life.roam.is_none() && !self.env.dragging && !self.env.held && self.env.full.is_none();
+            if quiet && r > l && b > t {
+                let (w, h) = (self.w, self.h);
+                let off = win.1 + h > b + h / 6 || win.1 < t - h / 2 || win.0 + w / 2 < l || win.0 + w / 2 > r;
+                if off {
+                    self.win_move = Some(self.roam_home());
+                }
+            }
+        }
         self.wx_step(now);
         self.pose = Some(st.clone());
         let Pose { state, hx, ear, look, frame, acc, tframe, .. } = st.clone();
