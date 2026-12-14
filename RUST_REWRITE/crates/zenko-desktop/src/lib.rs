@@ -1263,8 +1263,12 @@ impl Companion {
             // she got up some other way (a walk, a game): no wake-up later
             self.ff.cur.clear();
         }
+        // never leave her invisible: no frames loaded or no clip for this moment -> the classic fox draws
+        self.ff_on = self.ff_on && !framefox::clips().is_empty();
+        if self.ff_on && !self.draw_frame_fox(&mut out, now, &state, &mood, curled, dx, dy) {
+            self.ff_on = false;
+        }
         if self.ff_on {
-            self.draw_frame_fox(&mut out, now, &state, &mood, curled, dx, dy);
             if !st.hide_fire {
                 self.draw_foxfire(&mut out, now, &mood, curled);
             }
@@ -1409,12 +1413,12 @@ impl Companion {
     /// (Rust, cfg frame_fox) the sprite-sheet fox: one hand-drawn frame per tick (60 fps window,
     /// art at each clip's own pace), a short dissolve when the pose changes, and the ema clock or
     /// music tablet held in front of her while she sits facing you.
-    fn draw_frame_fox(&mut self, out: &mut Frame, now: f64, state: &str, mood: &str, curled: bool, dx: i32, dy: i32) {
+    fn draw_frame_fox(&mut self, out: &mut Frame, now: f64, state: &str, mood: &str, curled: bool, dx: i32, dy: i32) -> bool {
         let z = self.z;
         let walking = state.starts_with("qwalk") || state.starts_with("rig");
         self.batt_at = (dx, dy, walking || curled);
         let r = self.rand();
-        let Some((ci, f, flip)) = self.ff.pick(now, state, mood, curled, r) else { return };
+        let Some((ci, f, flip)) = self.ff.pick(now, state, mood, curled, r) else { return false };
         let (ax, ay) = (self.colw + dx + 50 * z, self.fox_y + dy + (H_ - 2) * z);
         let p = self.ff.pic(ci, f, z, flip);
         blit_over(out, p, ax + p.ox, ay + p.oy, 1.0);
@@ -1424,7 +1428,7 @@ impl Companion {
             blit_over(out, p, ax + p.ox, ay + p.oy, k);
         }
         if !matches!(framefox::clips()[ci].name.as_str(), "idle" | "blink" | "flick") {
-            return;
+            return true;
         }
         if self.tablet_shown(state) {
             let rows = self.tablet_rows(now);
@@ -1435,7 +1439,7 @@ impl Companion {
             let key = format!("tablet|{}", rows.join("/"));
             let im = self.img(key, |_| vec![Grid::from_rows(&rows)], Some(pal)).clone();
             blit(out, &im, ax + 26 * z - im.w as i32 / 2, ay - im.h as i32 - 6 * z);
-            return;
+            return true;
         }
         // a little wooden ema in her front paws, the clock/timer written on it
         let cell = (3 * z / 2).max(1);
@@ -1455,6 +1459,7 @@ impl Companion {
             }
         }
         self.draw_belly_at(out, now, px0 + 2 * cell, py0 + roof_h + cell + cell / 2, cell);
+        true
     }
 
     fn draw_foxfire(&mut self, out: &mut Frame, now: f64, mood: &str, curled: bool) {
