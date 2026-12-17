@@ -97,13 +97,35 @@ pub struct Player {
     pub prev: Option<(usize, usize, bool, f64)>,
     pub shown: Option<(usize, usize, bool)>,
     pub next_flick: f64,
+    /// where her eyes follow the mouse: (-1 left / 1 right, -1 up)
+    pub look: (i32, i32),
     cache: HashMap<(usize, usize, i32, bool), Pic>,
 }
 
 pub const FADE: f64 = 0.14;
 
 fn one_shot(name: &str) -> bool {
-    matches!(name, "liedown" | "wake" | "blink" | "flick")
+    matches!(name, "liedown" | "wake" | "blink" | "flick" | "yawn" | "boop" | "surprised" | "affection")
+}
+
+/// Every Zenko interaction and mood that the forest rig animates, and its clip. Anything not listed
+/// (walks, grooming, treats, games, outfits that need art she doesn't have yet) falls back to the
+/// classic fox; see docs/FOX_ANIMATIONS.md.
+pub const INTERACTIONS: &[(&str, &str)] = &[
+    // touch and play (pose state)
+    ("hearts", "pet"), ("giggle", "giggle"), ("boop", "boop"), ("boop2", "happy"), ("sing", "sing"),
+    ("sing2", "sing"), ("yawn", "yawn"), ("sulk", "sulk"), ("highfive", "excited"), ("munch", "happy"),
+    ("munch2", "happy"), ("surprised", "surprised"), ("curious", "curious"), ("affection", "affection"),
+    // moods (mood name)
+    ("mood:happy", "happy"), ("mood:alert", "alert"), ("mood:sad", "sad"), ("mood:sleep", "sleepy"),
+    ("mood:focus", "focus"),
+];
+
+/// The clip for a pose state or mood, if the rig has one.
+pub fn clip_for(state: &str, mood: &str) -> Option<&'static str> {
+    let st = INTERACTIONS.iter().find(|(k, _)| *k == state).map(|p| p.1);
+    let mo = || INTERACTIONS.iter().find(|(k, _)| k.strip_prefix("mood:") == Some(mood)).map(|p| p.1);
+    st.or_else(mo).filter(|c| clip_ix(c).is_some())
 }
 
 impl Player {
@@ -148,21 +170,21 @@ impl Player {
             want = "run".into();
         } else if busy {
             want = self.cur.clone();
-        } else if matches!(state, "lick" | "lick2" | "munch" | "munch2") {
-            want = "groom".into();
-        } else if matches!(state, "giggle" | "boop2") {
-            // petted: she settles down with a happy closed-eye smile
-            want = "pet".into();
-        } else if matches!(state, "hearts" | "highfive" | "sing" | "sing2") || mood == "happy" {
-            want = "happy".into();
-        } else if state == "yawn" {
-            want = "yawn".into();
-        } else if state == "boop" {
-            want = "blink".into();
+        } else if let Some(c) = clip_for(state, mood) {
+            want = c.into();
         } else if state == "blink" || state == "focus" && self.cur == "blink" {
             want = "blink".into();
         } else {
-            want = "idle".into();
+            want = match self.look {
+                (_, -1) => "lookU",
+                (-1, _) => "lookL",
+                (1, _) => "lookR",
+                _ => "idle",
+            }
+            .into();
+            if clip_ix(&want).is_none() {
+                want = "idle".into();
+            }
             // now and then her big ear gives a little flick
             if self.next_flick == 0.0 {
                 self.next_flick = now + 6.0 + 10.0 * rnd;
@@ -172,7 +194,7 @@ impl Player {
             }
         }
         self.flip = flip;
-        if matches!(want.as_str(), "idle" | "blink" | "flick") {
+        if !matches!(want.as_str(), "walk" | "run") {
             flip = false;
         }
         self.start(&want, now);
@@ -182,7 +204,7 @@ impl Player {
         let t = ((now - self.t0) * c.fps) as usize;
         let f = match (ix, want.as_str()) {
             (Some(i), _) => i % n,
-            (_, "liedown" | "wake" | "blink" | "flick" | "yawn") => t.min(n - 1),
+            (_, "liedown" | "wake" | "blink" | "flick" | "yawn" | "boop" | "surprised" | "affection") => t.min(n - 1),
             _ => t % n,
         };
         let sh = (ci, f, flip);

@@ -423,6 +423,11 @@ The user tries ZenkoRust.exe on Windows and reports differences; then fix what t
   time.monotonic/random.random only inside `_final`, and ends with zk_fit (a panel rebuilt there misses its Map scaling).
 - Cross-compile with `cargo build --release --target x86_64-pc-windows-gnu`.
 
+## Forest-fox rig (2026-12-17)
+- User chose the forest fox only (parts pack used just for effect icons). tools/fox_rig/ authors 21 clips from master.png with whole-pixel part moves + drawn faces; tools/framefox_pack2.py packs them on one shared anchor, plus the 14 Dec sheet liedown/sleep/wake.
+- framefox::INTERACTIONS + clip_for(): state/mood -> clip table; Player.look follows the mouse (lookL/R/U). lib.rs shows the frame fox for idle/focus/blink, any mapped state or mood, and curl; everything else is the classic fox.
+- examples/fox_gallery.rs = the test screen (every clip, or --list). Coverage + missing art: docs/FOX_ANIMATIONS.md.
+
 ## Sleep/happy sheet (2026-12-14)
 - User sent one more 8x8 sheet (lie down, sleep, wake, yawn/stretch, petted, happy). tools/framefox_sheet2.py slices it (x0.78) next to the handmade idle/blink/flick.
 - lib.rs ff_on now also covers curled (liedown -> sleep -> wake), happy mood, and touch states giggle/boop/boop2/hearts/highfive/sing/yawn; walks, runs, grooming and games stay classic. Leaving through a classic pose clears a pending wake.

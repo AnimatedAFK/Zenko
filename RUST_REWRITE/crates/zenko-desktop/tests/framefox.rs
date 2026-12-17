@@ -11,7 +11,7 @@ fn name(p: &(usize, usize, bool)) -> &'static str {
 #[test]
 fn clips_load() {
     let c = clips();
-    for (n, nf) in [("idle", 8), ("blink", 4), ("flick", 4), ("liedown", 8), ("sleep", 8), ("wake", 8), ("yawn", 6), ("happy", 8), ("pet", 8)] {
+    for (n, nf) in [("idle", 48), ("blink", 4), ("flick", 4), ("lookL", 48), ("lookR", 48), ("lookU", 48), ("focus", 48), ("sleepy", 48), ("sad", 48), ("happy", 24), ("alert", 24), ("curious", 36), ("excited", 24), ("surprised", 17), ("affection", 27), ("pet", 28), ("giggle", 24), ("boop", 21), ("sing", 24), ("sulk", 36), ("yawn", 27), ("liedown", 8), ("sleep", 8), ("wake", 8)] {
         let k = c.iter().find(|x| x.name == n).unwrap_or_else(|| panic!("missing {n}"));
         assert_eq!(k.frames.len(), nf, "{n}");
         assert!(k.fps > 0.0);
@@ -30,8 +30,18 @@ fn states_pick_clips() {
     assert_eq!(name(&a), "idle");
     assert_eq!(name(&p.pick(10.05, "blink", "idle", false, 0.5).unwrap()), "blink");
     assert_eq!(name(&p.pick(10.3, "idle", "happy", false, 0.5).unwrap()), "happy");
-    assert_eq!(name(&p.pick(10.4, "giggle", "idle", false, 0.5).unwrap()), "pet");
+    assert_eq!(name(&p.pick(10.4, "hearts", "idle", false, 0.5).unwrap()), "pet");
     assert_eq!(name(&p.pick(10.5, "yawn", "idle", false, 0.5).unwrap()), "yawn");
+    // every interaction in the table reaches a real clip
+    for (k, c) in zenko_desktop::framefox::INTERACTIONS {
+        assert!(clips().iter().any(|x| x.name == *c), "{k} -> {c}");
+    }
+    let mut q = Player::default();
+    assert_eq!(name(&q.pick(5.0, "sulk", "idle", false, 0.5).unwrap()), "sulk");
+    assert_eq!(name(&q.pick(5.1, "idle", "alert", false, 0.5).unwrap()), "alert");
+    assert_eq!(name(&q.pick(5.2, "idle", "sad", false, 0.5).unwrap()), "sad");
+    q.look = (-1, 0);
+    assert_eq!(name(&q.pick(6.0, "idle", "idle", false, 0.5).unwrap()), "lookL");
     // curling up: lie down plays through once, then the sleep loop; waking plays before sitting again
     assert_eq!(name(&p.pick(20.0, "curl", "sleep", true, 0.5).unwrap()), "liedown");
     assert_eq!(name(&p.pick(20.5, "curl", "sleep", true, 0.5).unwrap()), "liedown");

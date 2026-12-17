@@ -1266,12 +1266,12 @@ impl Companion {
         // (Rust, frame_fox) frames: handmade idle/blink/flick + the user's sheet (lie down, sleep, wake, yawn,
         // happy, petted); walking, running, grooming and games use the classic pixel fox
         let walking_now = state.starts_with("qwalk") || state.starts_with("rig");
+        self.ff.look = (look.0, look.1.min(0));
         self.ff_on = self.cfg.b("frame_fox", false)
             && !walking_now
             && (curled
-                || (matches!(mood.as_str(), "idle" | "focus") && matches!(state.as_str(), "idle" | "focus" | "blink"))
-                || matches!(state.as_str(), "giggle" | "boop" | "boop2" | "hearts" | "highfive" | "sing" | "sing2" | "yawn")
-                || mood == "happy");
+                || matches!(state.as_str(), "idle" | "focus" | "blink")
+                || framefox::clip_for(&state, &mood).is_some());
         if !self.ff_on && matches!(self.ff.cur.as_str(), "sleep" | "liedown") {
             // she got up some other way (a walk, a game): no wake-up later
             self.ff.cur.clear();
@@ -1440,7 +1440,7 @@ impl Companion {
             let p = self.ff.pic(pc, pf, z, pfl);
             blit_over(out, p, ax + p.ox, ay + p.oy, k);
         }
-        if !matches!(framefox::clips()[ci].name.as_str(), "idle" | "blink" | "flick") {
+        if !matches!(framefox::clips()[ci].name.as_str(), "idle" | "blink" | "flick" | "lookL" | "lookR" | "lookU" | "focus" | "sad" | "sleepy" | "curious") {
             return true;
         }
         if self.tablet_shown(state) {
