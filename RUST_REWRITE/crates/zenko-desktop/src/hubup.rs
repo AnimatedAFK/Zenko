@@ -138,6 +138,14 @@ fn set_hour(x: &HubW, h: f64, on: bool) {
     cur.sort_by(|a, b| a.partial_cmp(b).unwrap());
     let key = up.day.unwrap_or(0).to_string();
     let date = zenko_desktop::plan::iso(up.up_date(&x.up_d));
+    if up.date_mode(&x.up_d).is_some() {
+        // (Rust) a picked date: only that day changes (it starts from its weekly hours)
+        crate::win::with_fox(move |fox, _| fox.life_do(|l| {
+            l["free_dates"][&date] = serde_json::json!(cur);
+            l["free_set"] = serde_json::json!(true);
+        }));
+        return;
+    }
     crate::win::with_fox(move |fox, _| fox.life_do(|l| {
         l["free"][&key] = serde_json::json!(cur);
         if let Some(o) = l["free_dates"].as_object_mut() {
@@ -276,6 +284,16 @@ pub(super) fn cmd(x: &mut HubW, cmd: &str) {
                 if let Some(up) = x.up.as_mut() {
                     up.set_status(&mut x.hub.ui, &format!("Copied {} to Monday-Friday.", zenko_desktop::uppage::slots_text(&hrs)));
                 }
+            } else if up.date_mode(&x.up_d).is_some() {
+                // (Rust) "Not free": nothing that date, whatever the week says
+                let date = zenko_desktop::plan::iso(up.up_date(&x.up_d));
+                crate::win::with_fox(move |fox, _| {
+                    fox.life_do(|l| {
+                        l["free_dates"][&date] = serde_json::json!([]);
+                        l["free_set"] = serde_json::json!(true);
+                    });
+                    fox.replan();
+                });
             } else {
                 let key = up.day.unwrap_or(0).to_string();
                 let date = zenko_desktop::plan::iso(up.up_date(&x.up_d));
@@ -293,10 +311,27 @@ pub(super) fn cmd(x: &mut HubW, cmd: &str) {
             render(x);
             redraw_clock(x);
         }
+        "up_weekly" => {
+            // (Rust) the picked date goes back to its weekday's hours
+            let date = zenko_desktop::plan::iso(up.up_date(&x.up_d));
+            crate::win::with_fox(move |fox, _| {
+                fox.life_do(|l| {
+                    if let Some(o) = l["free_dates"].as_object_mut() {
+                        o.remove(&date);
+                    }
+                });
+                fox.replan();
+            });
+            render(x);
+            redraw_clock(x);
+        }
         _ => {
             if let Some(i) = cmd.strip_prefix("up_day:").and_then(|k| k.parse::<usize>().ok()) {
                 if let Some(up) = x.up.as_mut() {
                     up.day = Some(i);
+                    if up.date_mode(&x.up_d).is_some() {
+                        up.dl_day = None;
+                    }
                 }
             } else if let Some(k) = cmd.strip_prefix("up_month:").and_then(|k| k.parse::<i64>().ok()) {
                 if let Some(up) = x.up.as_mut() {
@@ -383,6 +418,11 @@ fn quick(x: &mut HubW, on: bool) {
         relayout(x);
         return;
     }
+    let pick = if up.m3 != 0 { x.hub.ui.text_of(up.m3) } else { String::new() };
+    if let Some((title, id)) = up.for_opts.iter().find(|(t, id)| *t == pick && !id.is_empty()).cloned() {
+        chosen_time(x, &id, &title, a, b, on);
+        return;
+    }
     let mut s = a;
     while s < b - 1e-6 {
         set_hour(x, s, on);
@@ -393,6 +433,48 @@ fn quick(x: &mut HubW, on: bool) {
         up.pm = a >= 12.0;
     }
     replan();
+    render(x);
+    redraw_clock(x);
+}
+
+/// (Rust) the quick add "for" one exam / deadline: that time is kept for it (on the picked date, else every week on
+/// the clock's weekday), or taken away from it
+fn chosen_time(x: &mut HubW, id: &str, title: &str, a: f64, b: f64, on: bool) {
+    let Some(up) = x.up.as_ref() else { return };
+    let dm = up.date_mode(&x.up_d);
+    let w = zenko_desktop::plan::When { date: dm, wd: if dm.is_some() { None } else { Some(up.day.unwrap_or(0) as i64) }, from: a, to: b };
+    let what = zenko_desktop::uppage::when_text(&w, x.up_d.today);
+    let id = id.to_string();
+    crate::win::with_fox(move |fox, _| {
+        fox.life_do(|l| {
+            let mut v = l["plan_when"][&id].as_array().cloned().unwrap_or_default();
+            if on {
+                v.push(w.to_json());
+            } else {
+                // cut a..b out of the chosen times on that same date / weekday
+                let mut out = vec![];
+                for j in v {
+                    match zenko_desktop::plan::When::from_json(&j) {
+                        Some(c) if c.date == w.date && c.wd == w.wd && c.from < w.to && w.from < c.to => {
+                            for (f0, t0) in [(c.from, w.from.min(c.to)), (w.to.max(c.from), c.to)] {
+                                if t0 - f0 >= 0.5 {
+                                    out.push(zenko_desktop::plan::When { from: f0, to: t0, ..c.clone() }.to_json());
+                                }
+                            }
+                        }
+                        _ => out.push(j),
+                    }
+                }
+                v = out;
+            }
+            l["plan_when"][&id] = serde_json::Value::Array(v);
+        });
+        fox.replan();
+    });
+    if let Some(up) = x.up.as_mut() {
+        let msg = if on { format!("{what} is kept for {title}. I'll only plan it then.") } else { format!("{what} is no longer kept for {title}.") };
+        up.set_status(&mut x.hub.ui, &msg);
+    }
     render(x);
     redraw_clock(x);
 }
@@ -484,16 +566,22 @@ pub(super) fn press(x: &mut HubW, mx: i32, my: i32, dbl: bool) -> bool {
     if up.cal != 0 && inside(up.cal) {
         let (ax, ay) = x.hub.ui.abs(up.cal);
         if let Some(day) = up.cal_day(&x.up_d, (mx - ax) as f64, (my - ay) as f64) {
+            let am = zenko_desktop::Companion::free_for(&x.up_d.life, day).iter().any(|h| *h < 12.0);
+            let pm_now = (x.up_d.now_l.rem_euclid(86400.0) / 3600.0) >= 12.0;
             if let Some(up) = x.up.as_mut() {
                 up.dl_day = if up.dl_day == Some(day) { None } else { Some(day) };
+                // (Rust) the clock turns to that date's half of the day
+                if up.shrine && up.dl_day.is_some_and(|d| d >= x.up_d.today) {
+                    up.pm = if day == x.up_d.today { pm_now } else { !am };
+                }
             }
             render(x);
             redraw_clock(x);
         }
         return true;
     }
-    for (m, which) in [(up.m1, 1), (up.m2, 2)] {
-        if inside(m) {
+    for (m, which) in [(up.m1, 1), (up.m2, 2), (up.m3, 3)] {
+        if m != 0 && inside(m) {
             let _ = which;
             x.up_menu = Some(m);
             return true;
@@ -501,7 +589,19 @@ pub(super) fn press(x: &mut HubW, mx: i32, my: i32, dbl: bool) -> bool {
     }
     if let Some((_, what)) = up.clicks.iter().find(|(l, _)| inside(*l)).cloned() {
         let tasks = x.up_d.life["ibtasks"].as_array().cloned().unwrap_or_default();
-        if let Some(tid) = what.strip_prefix("ib_del:") {
+        if let Some((id, k)) = what.strip_prefix("when_del:").and_then(|r| r.rsplit_once(':')) {
+            let (id, k) = (id.to_string(), k.parse::<usize>().unwrap_or(usize::MAX));
+            crate::win::with_fox(move |fox, _| {
+                fox.life_do(|l| {
+                    if let Some(a) = l["plan_when"][&id].as_array_mut()
+                        && k < a.len() {
+                        a.remove(k);
+                    }
+                });
+                fox.replan();
+            });
+            out("sound:toggle");
+        } else if let Some(tid) = what.strip_prefix("ib_del:") {
             if let Some(ti) = tasks.iter().position(|t| t["id"].as_str() == Some(tid)) {
                 crate::win::with_fox(move |fox, _| fox.life_do(|l| {
                     if let Some(a) = l["ibtasks"].as_array_mut()
@@ -635,11 +735,15 @@ pub(super) fn release(x: &mut HubW) {
 /// the OptionMenu's menu (run after the click is handled, outside the window state: TrackPopupMenu's loop sends
 /// messages of its own): the 49 half-hour times, the chosen one becomes the button's text
 pub(super) unsafe fn popup(hwnd: HWND, m: usize) {
-    let Some((ax, ay, h, cur)) = with(|x| {
+    let Some((ax, ay, h, cur, times)) = with(|x| {
         let (ax, ay) = x.hub.ui.abs(m);
-        (ax, ay, x.hub.ui.ws[m].h, x.hub.ui.text_of(m))
+        // (Rust) the "for" menu lists free time and each exam / deadline
+        let times = match x.up.as_ref() {
+            Some(up) if up.m3 != 0 && up.m3 == m => up.for_opts.iter().map(|o| o.0.clone()).collect(),
+            _ => quick_times(),
+        };
+        (ax, ay, x.hub.ui.ws[m].h, x.hub.ui.text_of(m), times)
     }) else { return };
-    let times = quick_times();
     let mut p = POINT { x: ax, y: ay + h };
     let r = unsafe {
         ClientToScreen(hwnd, &mut p);

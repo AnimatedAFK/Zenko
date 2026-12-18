@@ -400,6 +400,17 @@ still compares against zenko.py unchanged.
 - Tests: full suite 75 binaries pass (new: dayscroll x2, booklet, sound wav gain). Windows cross-build clean.
 - Open: nothing ran on real Windows yet (ClearType text over the tiny-skia layer, the slide blend, SAPI volume).
 
+## 2026-12-18: chosen study dates and times for the planner
+- plan.rs: `When` (one date or a weekday, from..to hours), `when_list` (life["plan_when"][id], past dates dropped),
+  `Target.when`. `day_runs` splits open time into runs of one kind (general free / chosen by which targets); a target
+  with chosen times only uses those (they count as free even when not marked), others only general free time. With
+  nothing chosen the runs are exactly the old ones (goldens unchanged). Both planners (even blocks and plan_smart).
+  plan_sig includes plan_when.
+- Upcoming page (uppage.rs/hubup.rs): a calendar day (today or later) puts the clock in date mode ("Only Sun 20 Dec",
+  Back to weekly / Use weekly hours / Not free) writing free_dates[date]; quick add has a "for" menu (free time or one
+  exam/deadline) that adds/cuts chosen times; "Chosen times" list with ✕. hubshot: UP_PICK=n picks a day.
+- Tests: tests/plan_when.rs (4). Full suite + Windows cross-build.
+
 ## Next recommended task
 The user tries ZenkoRust.exe on Windows and reports differences; then fix what they find. The user should try ZenkoRust.exe on Windows: every Win32 part (bubble, menus, mic, VOICEVOX, Spotify login, installer, updater) is untested there.
 
