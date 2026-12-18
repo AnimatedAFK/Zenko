@@ -1,5 +1,8 @@
 # Zenko phone
 
+## 1.1.1
+- Signed with Zenko's own fixed key from now on, so every later version installs straight over this one. (Install this one after uninstalling the old app; that's needed just this once.)
+
 ## 1.1.0
 - The phone is now a remote for Zenko on your laptop. The new **Now** tab has a focus dial (time left as a gliding gold sweep with a jewel at its tip), one big button to start, pause or resume a focus session on the laptop, Done and Stop, breaks, and lock-in. One tap starts the block that's on now (or about to start) as itself, so finishing it ticks it off.
 - Taps reach the laptop in about a second (a live link while the app is open), and the screen changes at once; if the laptop doesn't answer, it says so and goes back.
