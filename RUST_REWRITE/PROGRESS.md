@@ -423,6 +423,27 @@ The user tries ZenkoRust.exe on Windows and reports differences; then fix what t
   time.monotonic/random.random only inside `_final`, and ends with zk_fit (a panel rebuilt there misses its Map scaling).
 - Cross-compile with `cargo build --release --target x86_64-pc-windows-gnu`.
 
+## Full animation set from the 18 Dec asset sheet (2026-12-18)
+- Done:
+  - The user's rig asset sheet, drawn from the forest Zenko, is checked and converted: x0.42 to her pixel size, snapped to the master palette, 1px outline.
+  - 22 new clips: walk, run, stand, sniff, shake, crouch, rear, leap, dive, land, playbow, stretch, stretchb, lie, doze, liedown, sleep, wake, groom, highfive, munch, sulk (back view).
+  - The forest rig idle, moods and touch clips are kept as they were.
+- Hitbox: touch zones (nose, head, tails, belly) and the ema/tablet buttons are measured on the picture actually drawn (`ff_rect`, `ff_tab`, `play::ff_zone_at`). The forest fox faces right, so the old classic zones were mirrored.
+- Wiring:
+  - qwalk plays walk (run while chasing, `Player::fast`).
+  - `rig*:pose:*` life routines play `rig_clip(pose)`.
+  - lick/lick2 play groom, munch plays munch, highfive plays highfive.
+  - A break plays lie (`Player::rest`).
+  - Curling up plays liedown, then sleep, then wake.
+- Files:
+  - tools/fox_rig/sheet/ (README, slice, conv, srig, walk, clips)
+  - tools/framefox_pack2.py (`DIR:*` and `_anchor`)
+  - assets/framefox/rig_sheet_2026-12-18.png
+  - frames.bin (42 clips)
+  - fox_gallery is now 480x280
+- Tests: tests/framefox.rs has 6 tests (new: walks_routines_and_paws, touch_zones_follow_the_forest_fox).
+- Limits: listed in docs/FOX_ANIMATIONS.md (curled ball, true leap pose, props, outfits). The sheet heads are slightly rounder and more front-facing than the master head.
+
 ## Forest-fox rig (2026-12-17)
 - User chose the forest fox only (parts pack used just for effect icons). tools/fox_rig/ authors 21 clips from master.png with whole-pixel part moves + drawn faces; tools/framefox_pack2.py packs them on one shared anchor, plus the 14 Dec sheet liedown/sleep/wake.
 - framefox::INTERACTIONS + clip_for(): state/mood -> clip table; Player.look follows the mouse (lookL/R/U). lib.rs shows the frame fox for idle/focus/blink, any mapped state or mood, and curl; everything else is the classic fox.

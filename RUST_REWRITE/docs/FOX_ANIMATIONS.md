@@ -15,13 +15,22 @@ framefox::INTERACTIONS maps each pose state or mood to a clip. Anything unmapped
 | yawn | yawn | forest rig (no stretch: needs leg art) |
 | high five | excited | forest rig face only (raised paw needs art) |
 | treat (munch) | happy | face only (food props need art) |
-| curled sleep, wake | liedown, sleep, wake | sheet frames from 14 Dec (no forest lying body exists) |
+| walk / chase | walk / run | 18 Dec sheet: standing pose, four legs swinging from fixed hips |
+| life routines: stand, stretch (front/back), play bow, crouch, rear, leap, dive, land, shake, lie, doze, sniff | stand, stretch, stretchb, playbow, crouch, rear, leap, dive, land, shake, lie, doze, sniff | 18 Dec sheet |
+| curled sleep when away: lie down, sleep loop (breathing), wake (lie, open eyes, play-bow stretch, stand, sit) | liedown, sleep, wake | 18 Dec sheet |
+| on a break (resting) | lie | 18 Dec sheet |
+| paw lick / grooming (raise paw, lick, wipe face, lower) | groom | sheet sitting pose + sheet paw piece |
+| high five | highfive | sheet sitting pose + sheet paw piece |
+| treat (munch) | munch | sheet sitting pose |
+| sulk | sulk | sheet back view (she turns away) |
 
-## Needs matching forest-style art (still the classic fox)
-- Walk, run, chase, hop, stretch, play bow, pounce, rest, sniff, shake, stand: need standing body and four legs.
-- Paw lick / groom, high five paw: need a raised front paw.
-- Lock-in pounce, scruff carry, fullscreen ledge: need crouch, leap, dangling and squashed poses.
+## Still missing (classic fox or a nearby clip stands in)
+- Curled-up sleeping ball with all three tails wrapped round her. The sheet's sleeping pose lies stretched out with her head on her paws.
+- A real leap pose with all four legs stretched out. The standing pose with its legs swung out and the app's jump height stands in.
+- Turning her head to look at the ground. Sniff lowers the standing head by 2-3 px.
 - Props: treats, yarn, gift box, books, dumbbells.
-- Outfits: glasses, headphones, scarf, bow, crown, flower, headband, mask, kimono, yukata, uniform.
-- Turning her head away (sulk), more than 3 tails, and the friend fox visit (needs the recolour hooked into the visitor).
-- The parts pack's effect files are misnamed: fx_extra is the heart, fx_exclamation is the pink marks, and fx_heart and fx_surprise are paws.
+- Outfits: headphones for music, exercise wear, glasses, scarf, bow, crown, flower, headband, mask, kimono, yukata, uniform.
+- More than 3 tails, and the friend fox visit.
+- The sheet's separate legs, tails, ears and heads are kept for later.
+  - The legs on the standing pose already sit right, so they are swung instead.
+  - Swapping in the separate heads showed a visible size and angle difference.

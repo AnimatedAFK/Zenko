@@ -1,6 +1,8 @@
 # Pack the forest rig clips (one shared anchor: idle frame 0's centre x and feet) plus extra clips
 # from other folders (each anchored on its own frame 0) into ZFF1 frames.bin.
-# usage: framefox_pack2.py RIG_DIR OUT [EXTRA_DIR:clip,clip ...]
+# usage: framefox_pack2.py RIG_DIR OUT [EXTRA_DIR:clip,clip ... | EXTRA_DIR:*]
+# An extra dir whose meta.json has "_anchor": [x, y] uses that one anchor for all its clips (so
+# its poses line up with each other and with the rig); a clip there replaces a rig clip of that name.
 import sys, json, struct, zlib, numpy as np
 from PIL import Image
 rig,OUT=sys.argv[1],sys.argv[2]
@@ -12,7 +14,11 @@ m=json.load(open(rig+'/meta.json')); ra=anchor(load(rig,'idle',0))
 for n,v in m.items(): jobs.append((rig,n,v,ra))
 for arg in sys.argv[3:]:
     D,names=arg.split(':'); mm=json.load(open(D+'/meta.json'))
-    for n in names.split(','): jobs.append((D,n,mm[n],anchor(load(D,n,0))))
+    fixed=tuple(mm['_anchor']) if '_anchor' in mm else None
+    names=[k for k in mm if not k.startswith('_')] if names=='*' else names.split(',')
+    for n in names:
+        jobs=[j for j in jobs if j[1]!=n]
+        jobs.append((D,n,mm[n],fixed or anchor(load(D,n,0))))
 blob=b'ZFF1'+struct.pack('<H',len(jobs))
 for D,name,v,(ax,ay) in jobs:
     blob+=struct.pack('<B',len(name))+name.encode()+struct.pack('<BB',v['fps'],v['n'])

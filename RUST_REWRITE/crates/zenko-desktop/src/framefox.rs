@@ -66,7 +66,7 @@ pub fn clips() -> &'static [Clip] {
     C.get_or_init(|| parse(BIN).unwrap_or_default())
 }
 
-fn clip_ix(name: &str) -> Option<usize> {
+pub fn clip_ix(name: &str) -> Option<usize> {
     clips().iter().position(|c| c.name == name)
 }
 
@@ -99,13 +99,17 @@ pub struct Player {
     pub next_flick: f64,
     /// where her eyes follow the mouse: (-1 left / 1 right, -1 up)
     pub look: (i32, i32),
+    /// running (a chase) rather than walking, and resting on a break
+    pub fast: bool,
+    pub rest: bool,
     cache: HashMap<(usize, usize, i32, bool), Pic>,
 }
 
 pub const FADE: f64 = 0.14;
 
 fn one_shot(name: &str) -> bool {
-    matches!(name, "liedown" | "wake" | "blink" | "flick" | "yawn" | "boop" | "surprised" | "affection")
+    matches!(name, "liedown" | "wake" | "blink" | "flick" | "yawn" | "boop" | "surprised" | "affection" | "highfive"
+        | "rear" | "leap" | "dive")
 }
 
 /// Every Zenko interaction and mood that the forest rig animates, and its clip. Anything not listed
@@ -114,12 +118,33 @@ fn one_shot(name: &str) -> bool {
 pub const INTERACTIONS: &[(&str, &str)] = &[
     // touch and play (pose state)
     ("hearts", "pet"), ("giggle", "giggle"), ("boop", "boop"), ("boop2", "happy"), ("sing", "sing"),
-    ("sing2", "sing"), ("yawn", "yawn"), ("sulk", "sulk"), ("highfive", "excited"), ("munch", "happy"),
-    ("munch2", "happy"), ("surprised", "surprised"), ("curious", "curious"), ("affection", "affection"),
+    ("sing2", "sing"), ("yawn", "yawn"), ("sulk", "sulk"), ("highfive", "highfive"), ("munch", "munch"),
+    ("munch2", "munch"), ("lick", "groom"), ("lick2", "groom"), ("surprised", "surprised"), ("curious", "curious"), ("affection", "affection"),
     // moods (mood name)
     ("mood:happy", "happy"), ("mood:alert", "alert"), ("mood:sad", "sad"), ("mood:sleep", "sleepy"),
     ("mood:focus", "focus"),
 ];
+
+/// The clip for a life-routine pose (stand, stretch, play bow, pounce steps, rest, sniff, shake).
+pub fn rig_clip(pose: &str) -> &'static str {
+    let c = match pose {
+        "stand" => "stand",
+        "stretch_front" => "stretch",
+        "stretch_back" => "stretchb",
+        "playbow" => "playbow",
+        "crouch" => "crouch",
+        "rear" => "rear",
+        "leap" => "leap",
+        "dive" => "dive",
+        "land" => "land",
+        "shake" => "shake",
+        "lie" => "lie",
+        "doze" => "doze",
+        "sniff" => "sniff",
+        _ => "stand",
+    };
+    if clip_ix(c).is_some() { c } else { "run" }
+}
 
 /// The clip for a pose state or mood, if the rig has one.
 pub fn clip_for(state: &str, mood: &str) -> Option<&'static str> {
@@ -163,13 +188,18 @@ impl Player {
             want = "wake".into();
         } else if let Some(rest) = state.strip_prefix("qwalk") {
             flip = rest.starts_with('L');
-            want = "walk".into();
-            ix = rest[1..].parse::<usize>().ok();
+            want = if self.fast && clip_ix("run").is_some() { "run" } else { "walk" }.into();
+            if want == "walk" {
+                ix = rest[1..].parse::<usize>().ok();
+            }
         } else if let Some(rest) = state.strip_prefix("rig") {
+            // a life routine pose: "rigL:crouch:3"
             flip = rest.starts_with('L');
-            want = "run".into();
+            want = rig_clip(rest.split(':').nth(1).unwrap_or("")).into();
         } else if busy {
             want = self.cur.clone();
+        } else if self.rest && matches!(state, "idle" | "blink" | "focus") && clip_ix("lie").is_some() {
+            want = "lie".into();
         } else if let Some(c) = clip_for(state, mood) {
             want = c.into();
         } else if state == "blink" || state == "focus" && self.cur == "blink" {
@@ -194,7 +224,7 @@ impl Player {
             }
         }
         self.flip = flip;
-        if !matches!(want.as_str(), "walk" | "run") {
+        if !(matches!(want.as_str(), "walk" | "run") || state.starts_with("rig")) {
             flip = false;
         }
         self.start(&want, now);
@@ -204,7 +234,7 @@ impl Player {
         let t = ((now - self.t0) * c.fps) as usize;
         let f = match (ix, want.as_str()) {
             (Some(i), _) => i % n,
-            (_, "liedown" | "wake" | "blink" | "flick" | "yawn" | "boop" | "surprised" | "affection") => t.min(n - 1),
+            (_, w) if one_shot(w) => t.min(n - 1),
             _ => t % n,
         };
         let sh = (ci, f, flip);

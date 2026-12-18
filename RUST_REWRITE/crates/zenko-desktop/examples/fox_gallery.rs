@@ -1,6 +1,6 @@
 //! (Rust, frame_fox) the fox animation test screen: plays every clip (or the ones named) through the
 //! real clip data at 60 fps, 2x, one after another, as raw RGB frames for ffmpeg:
-//! cargo run --release --example fox_gallery [clip ...] | ffmpeg -f rawvideo -pix_fmt rgb24 -s 360x260 -r 60 -i - out.mp4
+//! cargo run --release --example fox_gallery [clip ...] | ffmpeg -f rawvideo -pix_fmt rgb24 -s 480x280 -r 60 -i - out.mp4
 //! `--list` prints every clip and the interactions mapped to it.
 use std::io::Write;
 use zenko_desktop::framefox::{clips, scaled, INTERACTIONS};
@@ -14,7 +14,7 @@ fn main() {
         }
         return;
     }
-    let (w, h, z) = (360usize, 260usize, 2);
+    let (w, h, z) = (480usize, 280usize, 2);
     let mut o = std::io::stdout().lock();
     for c in clips().iter().filter(|c| args.is_empty() || args.contains(&c.name)) {
         let n = c.frames.len();
@@ -23,7 +23,7 @@ fn main() {
             let f = ((i as f64 / 60.0) * c.fps) as usize % n;
             let p = scaled(&c.frames[f], z, false);
             let mut buf = vec![[34u8, 38, 58]; w * h];
-            let (ax, ay) = (w as i32 / 2, h as i32 - 20);
+            let (ax, ay) = (w as i32 / 2 + 40, h as i32 - 20);
             for y in 0..p.h {
                 for x in 0..p.w {
                     let px = p.px[y * p.w + x];

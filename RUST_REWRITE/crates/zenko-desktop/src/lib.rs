@@ -615,6 +615,9 @@ pub struct Companion {
     pub ff: framefox::Player,
     /// (Rust, frame_fox) whether this tick shows the frame fox (sitting idle, sleep, petting; walks etc. are the classic fox)
     pub ff_on: bool,
+    /// where the frame fox was last drawn (x, y, w, h, flipped) and her ema/tablet (x, y), window pixels
+    pub ff_rect: Option<(i32, i32, i32, i32, bool)>,
+    pub ff_tab: Option<(i32, i32)>,
 }
 
 impl Companion {
@@ -701,6 +704,8 @@ impl Companion {
             glow_burst: None,
             ff: framefox::Player::default(),
             ff_on: false,
+            ff_rect: None,
+            ff_tab: None,
         };
         c.compute_dims();
         c.apply_look();
@@ -1263,13 +1268,17 @@ impl Companion {
             self.visitor_draw(&mut out, now);
             return out;
         }
-        // (Rust, frame_fox) frames: handmade idle/blink/flick + the user's sheet (lie down, sleep, wake, yawn,
-        // happy, petted); walking, running, grooming and games use the classic pixel fox
+        // (Rust, frame_fox) the forest fox: rig clips on her master (idle, moods, touch) + poses from the
+        // user's 18 Dec asset sheet (walk, run, routines, sleep, groom, high five, treats, sulk); anything
+        // without a clip still draws the classic pixel fox
         let walking_now = state.starts_with("qwalk") || state.starts_with("rig");
         self.ff.look = (look.0, look.1.min(0));
+        self.ff.fast = self.life.roam.as_ref().is_some_and(|r| r.mode == "chase");
+        self.ff.rest = self.brk.is_some() && !curled;
         self.ff_on = self.cfg.b("frame_fox", false)
-            && !walking_now
+            && (!walking_now || framefox::clip_ix("walk").is_some())
             && (curled
+                || walking_now
                 || matches!(state.as_str(), "idle" | "focus" | "blink")
                 || framefox::clip_for(&state, &mood).is_some());
         if !self.ff_on && matches!(self.ff.cur.as_str(), "sleep" | "liedown") {
@@ -1435,6 +1444,8 @@ impl Companion {
         let (ax, ay) = (self.colw + dx + 50 * z, self.fox_y + dy + (H_ - 2) * z);
         let p = self.ff.pic(ci, f, z, flip);
         blit_over(out, p, ax + p.ox, ay + p.oy, 1.0);
+        self.ff_rect = Some((ax + p.ox, ay + p.oy, p.w as i32, p.h as i32, flip));
+        self.ff_tab = None;
         if let Some((pc, pf, pfl, t)) = self.ff.prev {
             let k = 1.0 - ((now - t) / framefox::FADE).clamp(0.0, 1.0);
             let p = self.ff.pic(pc, pf, z, pfl);
@@ -1451,7 +1462,9 @@ impl Companion {
             }
             let key = format!("tablet|{}", rows.join("/"));
             let im = self.img(key, |_| vec![Grid::from_rows(&rows)], Some(pal)).clone();
-            blit(out, &im, ax + 26 * z - im.w as i32 / 2, ay - im.h as i32 - 6 * z);
+            let (tx, ty) = (ax + 26 * z - im.w as i32 / 2, ay - im.h as i32 - 6 * z);
+            blit(out, &im, tx, ty);
+            self.ff_tab = Some((tx, ty));
             return true;
         }
         // a little wooden ema in her front paws, the clock/timer written on it
