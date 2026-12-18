@@ -2,7 +2,7 @@
 use zenko_desktop::plan::{Target, plan_study_slots, prio_block};
 
 fn t(id: &str, due_day: i64, mins: i64, prio: i64) -> Target {
-    Target { id: id.into(), title: id.into(), due: (due_day * 86400 + 9 * 3600) as f64, need: mins, hours: mins as f64 / 60.0, prio }
+    Target { id: id.into(), title: id.into(), due: (due_day * 86400 + 9 * 3600) as f64, need: mins, hours: mins as f64 / 60.0, prio, when: vec![] }
 }
 
 #[test]

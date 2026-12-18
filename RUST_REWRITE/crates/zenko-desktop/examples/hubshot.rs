@@ -202,6 +202,11 @@ fn main() {
             let wide = main >= 1000;
             let s = if wide { if w >= 1180 { 340 } else { 290 } } else { 300 };
             let mut up = zenko_desktop::uppage::UpPage::build(&mut hub.ui, pg, &t, &f, cm10, &d, wide, s);
+            // UP_PICK=n: a calendar day n days from today is picked (the clock edits that date)
+            if let Some(n) = std::env::var("UP_PICK").ok().and_then(|v| v.parse::<i64>().ok()) {
+                up.dl_day = Some(d.today + n);
+                up.render(&mut hub.ui, &t, &f, cm10, &d, wide, s);
+            }
             let im = fox.small_fox(now);
             up.set_fox(std::rc::Rc::new(zenko_desktop::tkcanvas::Photo { w: im.w, h: im.h, px: im.px }));
             up.draw_clock(&mut hub.ui, &t, &f, &d);
