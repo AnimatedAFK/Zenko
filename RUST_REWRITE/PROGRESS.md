@@ -400,6 +400,20 @@ still compares against zenko.py unchanged.
 - Tests: full suite 75 binaries pass (new: dayscroll x2, booklet, sound wav gain). Windows cross-build clean.
 - Open: nothing ran on real Windows yet (ClearType text over the tiny-skia layer, the slide blend, SAPI volume).
 
+## 2026-12-18: booklet scrolling, bigger ema, general check
+- Booklets "didn't work": their text box never scrolled (no wheel/scrollbar handling), so only the first screen
+  showed. `toolwin::{text_at, wheel_text, key_scroll, bar_to}` + `toolwins::scroll_out` now give every study-tool
+  window (booklets, periodic table, French, calculator, Bible notes/study) wheel, PageUp/PageDown and a draggable
+  slim scrollbar; the reMarkable/distractions/brain/ttnow windows scroll with the wheel (main.rs OUT loop).
+- Frame fox's ema: dot size 3z/2 -> 2z (the classic ema's size; at 1x it was half size). `examples/ema_shot`.
+- General check (things that silently did nothing): palette "Talk" (now conv_start), palette "Export timetable as
+  PDF", Notes "reMarkable" (hub_run now forwards conv_start/export_pdf/rm_window/open_*/music_preset:* to
+  run_command); palette books and chat "open my grades/French book/shelf" (hubw::book_open + hubbook::want);
+  Settings music presets Play (music_preset:i) and Use now (now-playing song saved as a Song preset); presets were
+  not saved before the first save (cfg had none, so the 3 rows were skipped).
+- Tests: new tests/booklet_win.rs (3: search letter by letter, chips, sizes, scrolling). Full suite: 76 zenko-desktop
+  binaries + workspace pass; Windows cross-build clean, no warnings.
+
 ## Next recommended task
 The user tries ZenkoRust.exe on Windows and reports differences; then fix what they find. The user should try ZenkoRust.exe on Windows: every Win32 part (bubble, menus, mic, VOICEVOX, Spotify login, installer, updater) is untested there.
 

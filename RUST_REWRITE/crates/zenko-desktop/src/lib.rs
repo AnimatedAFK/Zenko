@@ -1468,7 +1468,8 @@ impl Companion {
             return true;
         }
         // a little wooden ema in her front paws, the clock/timer written on it
-        let cell = (3 * z / 2).max(1);
+        // (two fine pixels a dot, like the classic fox's ema: 3z/2 made it half size at 1x and looked too small)
+        let cell = 2 * z;
         let (tw, th) = (17 * cell, 5 * cell);
         let (pw, ph) = (tw + 4 * cell, th + 5 * cell);
         // centred on her chest (the clip anchor is the middle of fox + tails, so her body is right of it)

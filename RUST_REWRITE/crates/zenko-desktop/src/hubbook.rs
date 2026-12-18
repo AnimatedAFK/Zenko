@@ -73,6 +73,11 @@ fn set_sid(k: &str) {
     SID.with(|s| *s.borrow_mut() = Some(k.to_string()));
 }
 
+/// (Rust) the book that opens next on the Study books page (chat's "open my French book", the palette's books)
+pub(super) fn want(k: &str) {
+    set_sid(k);
+}
+
 fn shown(x: &HubW) -> bool {
     x.hub.side.page.as_deref() == Some("notebook") && x.nb.is_some()
 }
