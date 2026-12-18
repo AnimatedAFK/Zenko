@@ -411,6 +411,20 @@ still compares against zenko.py unchanged.
   exam/deadline) that adds/cuts chosen times; "Chosen times" list with ✕. hubshot: UP_PICK=n picks a day.
 - Tests: tests/plan_when.rs (4). Full suite + Windows cross-build.
 
+## 2026-12-18: booklet scrolling, bigger ema, general check
+- Booklets "didn't work": their text box never scrolled (no wheel/scrollbar handling), so only the first screen
+  showed. `toolwin::{text_at, wheel_text, key_scroll, bar_to}` + `toolwins::scroll_out` now give every study-tool
+  window (booklets, periodic table, French, calculator, Bible notes/study) wheel, PageUp/PageDown and a draggable
+  slim scrollbar; the reMarkable/distractions/brain/ttnow windows scroll with the wheel (main.rs OUT loop).
+- Frame fox's ema: dot size 3z/2 -> 2z (the classic ema's size; at 1x it was half size). `examples/ema_shot`.
+- General check (things that silently did nothing): palette "Talk" (now conv_start), palette "Export timetable as
+  PDF", Notes "reMarkable" (hub_run now forwards conv_start/export_pdf/rm_window/open_*/music_preset:* to
+  run_command); palette books and chat "open my grades/French book/shelf" (hubw::book_open + hubbook::want);
+  Settings music presets Play (music_preset:i) and Use now (now-playing song saved as a Song preset); presets were
+  not saved before the first save (cfg had none, so the 3 rows were skipped).
+- Tests: new tests/booklet_win.rs (3: search letter by letter, chips, sizes, scrolling). Full suite: 76 zenko-desktop
+  binaries + workspace pass; Windows cross-build clean, no warnings.
+
 ## Next recommended task
 The user tries ZenkoRust.exe on Windows and reports differences; then fix what they find. The user should try ZenkoRust.exe on Windows: every Win32 part (bubble, menus, mic, VOICEVOX, Spotify login, installer, updater) is untested there.
 
@@ -433,3 +447,63 @@ The user tries ZenkoRust.exe on Windows and reports differences; then fix what t
 - make_golden_page.py garden drops after(50) frames, the 230 ms foxfire flicker and breath_start's second panel, pins
   time.monotonic/random.random only inside `_final`, and ends with zk_fit (a panel rebuilt there misses its Map scaling).
 - Cross-compile with `cargo build --release --target x86_64-pc-windows-gnu`.
+
+## Full animation set from the 18 Dec asset sheet (2026-12-18)
+- Done:
+  - The user's rig asset sheet, drawn from the forest Zenko, is checked and converted: x0.42 to her pixel size, snapped to the master palette, 1px outline.
+  - 22 new clips: walk, run, stand, sniff, shake, crouch, rear, leap, dive, land, playbow, stretch, stretchb, lie, doze, liedown, sleep, wake, groom, highfive, munch, sulk (back view).
+  - The forest rig idle, moods and touch clips are kept as they were.
+- Hitbox: touch zones (nose, head, tails, belly) and the ema/tablet buttons are measured on the picture actually drawn (`ff_rect`, `ff_tab`, `play::ff_zone_at`). The forest fox faces right, so the old classic zones were mirrored.
+- Wiring:
+  - qwalk plays walk (run while chasing, `Player::fast`).
+  - `rig*:pose:*` life routines play `rig_clip(pose)`.
+  - lick/lick2 play groom, munch plays munch, highfive plays highfive.
+  - A break plays lie (`Player::rest`).
+  - Curling up plays liedown, then sleep, then wake.
+- Files:
+  - tools/fox_rig/sheet/ (README, slice, conv, srig, walk, clips)
+  - tools/framefox_pack2.py (`DIR:*` and `_anchor`)
+  - assets/framefox/rig_sheet_2026-12-18.png
+  - frames.bin (42 clips)
+  - fox_gallery is now 480x280
+- Tests: tests/framefox.rs has 6 tests (new: walks_routines_and_paws, touch_zones_follow_the_forest_fox).
+- Limits: listed in docs/FOX_ANIMATIONS.md (curled ball, true leap pose, props, outfits). The sheet heads are slightly rounder and more front-facing than the master head.
+
+## Forest-fox rig (2026-12-17)
+- User chose the forest fox only (parts pack used just for effect icons). tools/fox_rig/ authors 21 clips from master.png with whole-pixel part moves + drawn faces; tools/framefox_pack2.py packs them on one shared anchor, plus the 14 Dec sheet liedown/sleep/wake.
+- framefox::INTERACTIONS + clip_for(): state/mood -> clip table; Player.look follows the mouse (lookL/R/U). lib.rs shows the frame fox for idle/focus/blink, any mapped state or mood, and curl; everything else is the classic fox.
+- examples/fox_gallery.rs = the test screen (every clip, or --list). Coverage + missing art: docs/FOX_ANIMATIONS.md.
+
+## Sleep/happy sheet (2026-12-14)
+- User sent one more 8x8 sheet (lie down, sleep, wake, yawn/stretch, petted, happy). tools/framefox_sheet2.py slices it (x0.78) next to the handmade idle/blink/flick.
+- lib.rs ff_on now also covers curled (liedown -> sleep -> wake), happy mood, and touch states giggle/boop/boop2/hearts/highfive/sing/yawn; walks, runs, grooming and games stay classic. Leaving through a classic pose clears a pending wake.
+- pick: giggle/boop2 -> pet, hearts/highfive/sing or mood happy -> happy, yawn -> yawn (holds last frame), boop -> blink.
+- 76 test groups pass. Zip: rust_rewrite/ZenkoRust-2026-12-14-sleep-happy.zip.
+
+## Handmade idle + classic fox (2026-12-13 evening, replaces the sheet fox)
+- User: keep only the handmade idle (zenko_idle_handmade.mp4); every other animation goes back to the classic pixel fox.
+- frames.bin now holds just idle/blink/flick from bd857d0. lib.rs sets ff_on only when frame_fox is on, she is not curled, mood is idle/focus and state is idle/focus/blink; otherwise the classic renderer draws her, so walk/run/sleep/moods/touch reactions are the classic ones. Foxfire uses the handmade anchors only while ff_on.
+- Tests: framefox.rs updated (clips are idle/blink/flick; a happy mood tick is classic). 76 test groups pass. Zip: rust_rewrite/ZenkoRust-2026-12-13-handmade-idle.zip.
+
+## Final fox from the user's ChatGPT sheets (2026-12-13, replaces the handmade clips)
+- User rejected the redrawn run/groom/sleep and chose their final ChatGPT sheets, accepting small inconsistencies.
+- tools/framefox_sheets.py slices them (green keyed, spill removed, colours untouched, x0.8 box scale, aligned by alpha correlation) -> tools/framefox_pack.py -> assets/framefox/frames.bin.
+- Clips: idle 8, blink 4, flick 8 (look-around), walk 8, run 8, hop 8, happy 8, sad 8 (turns her back), groom 8, liedown/sleep/wake 1 (one sleeping pose).
+- framefox::Player::pick: touch states now play: giggle/boop2/sing -> happy, hearts/highfive -> hop, sulk or mood sad -> sad (holds last frame), munch -> groom, boop/yawn -> blink.
+- Foxfire anchors moved round her tails. Tests: framefox.rs updated; all 76 test groups pass. Zip: rust_rewrite/ZenkoRust-2026-12-13-final-sheets.zip.
+
+## Handmade pixel fox, frame by frame (2026-12-13, new feature beyond zenko.py, user's call)
+- History: painted SDF fox, tween rig, then ChatGPT sprite sheets were all REJECTED (the sheets were
+  inconsistent frame to frame, "flickers like a fire", too dark). The user loved the handmade idle: every
+  frame built by Claude from ONE master drawing (assets/framefox/master.png, 114x96, from their forest
+  reference) with whole-pixel edits only. Keep that method for any new pose.
+- cfg `frame_fox` (off in the lib, on in Cfg::load). `src/framefox.rs`: assets/framefox/frames.bin (ZFF1,
+  230 KB) clips idle 8 (tail sway + breath), blink 4, flick 4 (ear), walk 8, run 8, happy 8, groom 8,
+  liedown 8, sleep 8, wake 8. Player: idle/focus/alert -> idle (+ ear flick every 7-21 s), blink state ->
+  blink, qwalk{L,R}N -> walk frame N (mirrored for L), rig* -> run, lick -> groom, mood happy -> happy, curl
+  -> liedown once then sleep, un-curl -> wake once; 0.14 s dissolve between clips. Frames shown at z x with
+  nearest neighbour (crisp). lib.rs draw_frame_fox: anchor (colw+50z, fox_y+76z), wooden ema + clock
+  (draw_belly_at) or music tablet at her chest while she sits; foxfire anchors moved off her face;
+  carry/peek/ledge still use the old sprite.
+- Tools: tools/framefox_build/ (README), tools/framefox_pack.py. Tests: tests/framefox.rs.
+- Next: user's look check on Windows; carry/peek/ledge and hub sidebar poses in the new art; outfits.

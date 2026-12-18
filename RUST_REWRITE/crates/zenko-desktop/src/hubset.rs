@@ -177,6 +177,10 @@ fn save_entry(x: &mut HubW, key: &str) {
 /// save_p(): the music presets from their rows
 fn save_presets(x: &mut HubW) {
     let mut ps = cfg_get("music_presets").as_array().cloned().unwrap_or_default();
+    // (the page shows three rows even before any were saved: keep all three, not only the saved ones)
+    while ps.len() < 3 {
+        ps.push(json!({"name": format!("Preset {}", ps.len() + 1), "kind": "playlist", "value": ""}));
+    }
     let kinds = [("Playlist", "playlist"), ("Song", "track"), ("Album", "album"), ("Artist", "artist")];
     for (i, p) in ps.iter_mut().enumerate() {
         let name = entry_text(x, &format!("preset_name:{i}"));
@@ -523,9 +527,29 @@ fn button(x: &mut HubW, b: &str) {
         "export_pdf" => {
             crate::win::with_fox(|fox, _| fox.events.push(zenko_desktop::Ev::Command("export_pdf".into())));
         }
-        _ if b.starts_with("preset_use:") || b.starts_with("preset_play:") => {
+        _ if b.starts_with("preset_play:") => {
+            // Play: save, then play_preset(presets[i]) (this used to stop at the app and do nothing)
             save_presets(x);
-            out(&format!("run:{b}"));
+            out(&format!("run:music_preset:{}", &b["preset_play:".len()..]));
+        }
+        _ if b.starts_with("preset_use:") => {
+            // use_now: the song Spotify plays now goes into this preset (as a Song)
+            let i: usize = b["preset_use:".len()..].parse().unwrap_or(0);
+            let now = crate::win::with_fox(|fox, _| fox.music.now.clone()).flatten();
+            match now.filter(|n| !n.uri.is_empty()) {
+                None => set_label(x, "presets", "Play something on Spotify first.", None),
+                Some(n) => {
+                    entry_put(x, &format!("preset_value:{i}"), &n.uri);
+                    for w in x.hub.ui.ws.iter_mut() {
+                        if let Kind::Menu { text, cmd, .. } = &mut w.kind
+                            && *cmd == format!("set_menu:preset_kind:{i}") {
+                            *text = "Song".into();
+                        }
+                    }
+                    save_presets(x);
+                    set_label(x, "presets", &format!("Saved \u{201c}{}\u{201d} to this preset.", n.title), None);
+                }
+            }
         }
         _ => {
             // (the installers, downloads, sign-ups and dialogs aren't ported yet: the app is asked for them)

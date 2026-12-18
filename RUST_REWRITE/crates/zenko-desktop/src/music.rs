@@ -253,8 +253,11 @@ impl Companion {
             return None;
         }
         let z = self.z as f64;
-        let sx = (x - self.colw) as f64 / z - TAB_X as f64;
-        let sy = (y - self.fox_y) as f64 / z - TAB_Y as f64;
+        let (sx, sy) = match (self.ff_on, self.ff_tab) {
+            (true, Some((tx, ty))) => ((x - tx) as f64 / z, (y - ty) as f64 / z - 3.0), // 3 paw rows above the screen
+            (true, None) => return None,
+            _ => ((x - self.colw) as f64 / z - TAB_X as f64, (y - self.fox_y) as f64 / z - TAB_Y as f64),
+        };
         if !(0.0 <= sx && sx < TAB_W as f64 && 0.0 <= sy && sy < TAB_H as f64) {
             return None;
         }

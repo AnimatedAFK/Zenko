@@ -184,3 +184,58 @@ pub fn entry_text(ui: &Ui, e: usize) -> String {
         _ => String::new(),
     }
 }
+
+/// (Rust) the Text box a window point is over (or whose scrollbar it's over), else the window's tallest mapped Text:
+/// what a wheel turn or a scrollbar drag in a tool window scrolls. `on_bar` says the point is on the slim scrollbar.
+pub fn text_at(ui: &Ui, x: i32, y: i32) -> Option<(usize, bool)> {
+    let mut id = ui.hit(x, y);
+    let mut on_bar = false;
+    while let Some(i) = id {
+        if matches!(ui.ws[i].kind, Kind::Text { .. }) {
+            return Some((i, on_bar));
+        }
+        if matches!(ui.ws[i].kind, Kind::Canvas { .. }) && ui.ws[i].parent.is_some_and(|p| matches!(ui.ws[p].kind, Kind::Text { .. })) {
+            on_bar = true;
+        }
+        id = ui.ws[i].parent;
+    }
+    (0..ui.ws.len())
+        .filter(|&i| ui.ws[i].mapped && matches!(ui.ws[i].kind, Kind::Text { .. }))
+        .max_by_key(|&i| (ui.ws[i].h, std::cmp::Reverse(i)))
+        .map(|i| (i, false))
+}
+
+/// (Rust) a wheel turn of `delta` (120 a notch) at a window point: the Text there scrolls 3 lines a notch
+pub fn wheel_text(ui: &mut Ui, fonts: &dyn Fonts, x: i32, y: i32, delta: i32) -> bool {
+    let Some((t, _)) = text_at(ui, x, y) else { return false };
+    let n = if delta.abs() < 120 { -delta.signum() } else { -(delta / 120) };
+    ui.text_mut(t).scroll_units(fonts, n.clamp(-10, 10) * 3);
+    true
+}
+
+/// (Rust) PageUp/PageDown from a tool window's keys: its main Text scrolls (the search box keeps focus)
+pub fn key_scroll(ui: &mut Ui, fonts: &dyn Fonts, vk: i32) -> bool {
+    let Some(t) = (0..ui.ws.len())
+        .filter(|&i| ui.ws[i].mapped && matches!(ui.ws[i].kind, Kind::Text { .. }))
+        .max_by_key(|&i| (ui.ws[i].h, std::cmp::Reverse(i))) else { return false };
+    let tx = ui.text_mut(t);
+    match vk {
+        0x21 => tx.scroll_pages(fonts, -1),
+        0x22 => tx.scroll_pages(fonts, 1),
+        _ => return false,
+    }
+    true
+}
+
+/// (Rust) the slim scrollbar pressed or dragged at window y: the Text's view moves so the thumb's middle is there
+pub fn bar_to(ui: &mut Ui, fonts: &dyn Fonts, text: usize, y: i32) {
+    let (_, ty) = ui.abs(text);
+    let h = ui.ws[text].h.max(1);
+    let (lo, hi) = match &ui.ws[text].kind {
+        Kind::Text { t, .. } => t.yview(fonts),
+        _ => return,
+    };
+    let span = (hi - lo).clamp(0.0, 1.0);
+    let f = (y - ty) as f64 / h as f64 - span / 2.0;
+    ui.text_mut(text).moveto(fonts, f.clamp(0.0, 1.0 - span));
+}
