@@ -47,6 +47,8 @@ struct Tools {
     th: Option<Theme>,
     dpi: f64,
     mouse: (i32, i32),
+    /// (Rust) a slim scrollbar being dragged: (window, its Text)
+    drag: Option<(&'static str, usize)>,
 }
 
 thread_local! {
@@ -299,6 +301,11 @@ pub fn out(o: &crate::uiwin::UiOut, fox: &mut Companion, t: f64) -> bool {
         }
         _ => {}
     }
+    // (Rust) every tool window's text boxes scroll: the wheel, PageUp/PageDown, and dragging the slim scrollbar
+    // (the Bible window answers its own wheel)
+    if name != BI && scroll_out(name, &a) {
+        return true;
+    }
     match name {
         PT => pt_out(o, &a, fox),
         FR => fr_out(o, &a, fox),
@@ -451,6 +458,56 @@ fn fr_out(o: &crate::uiwin::UiOut, a: &[&str], fox: &mut Companion) {
         return;
     }
     refit(FR);
+}
+
+/// (Rust) the scrolling every tool window gets: true when the event was used up by it
+fn scroll_out(name: &str, a: &[&str]) -> bool {
+    let num = |i: usize| a.get(i).and_then(|v| v.parse::<i32>().ok()).unwrap_or(0);
+    let win: &'static str = match [PT, FR, CG, BI, NOTE, STUDY, CHEM, MATH].iter().find(|w| **w == name) {
+        Some(w) => w,
+        None => return false,
+    };
+    let used = match a[0] {
+        "wheel" => {
+            let (mx, my) = T.with(|t| t.borrow().mouse);
+            crate::uiwin::with_ui(win, |ui, fo| zenko_desktop::toolwin::wheel_text(ui, fo, mx, my, num(1))).unwrap_or(false)
+        }
+        "key" if matches!(num(1), 0x21 | 0x22) => {
+            crate::uiwin::with_ui(win, |ui, fo| zenko_desktop::toolwin::key_scroll(ui, fo, num(1))).unwrap_or(false)
+        }
+        "down" => {
+            let (x, y) = (num(1), num(2));
+            let hit = crate::uiwin::with_ui(win, |ui, fo| match zenko_desktop::toolwin::text_at(ui, x, y) {
+                Some((t, true)) => {
+                    zenko_desktop::toolwin::bar_to(ui, fo, t, y);
+                    Some(t)
+                }
+                _ => None,
+            }).flatten();
+            T.with(|t| t.borrow_mut().drag = hit.map(|h| (win, h)));
+            hit.is_some()
+        }
+        "motion" => {
+            let d = T.with(|t| t.borrow().drag);
+            match d {
+                Some((w, text)) if w == win => {
+                    let y = num(2);
+                    crate::uiwin::with_ui(win, |ui, fo| zenko_desktop::toolwin::bar_to(ui, fo, text, y));
+                    true
+                }
+                _ => false,
+            }
+        }
+        "click" | "leave" => {
+            let d = T.with(|t| t.borrow_mut().drag.take());
+            d.is_some() && a[0] == "click"
+        }
+        _ => false,
+    };
+    if used {
+        refit(win);
+    }
+    used
 }
 
 /// the booklets: search as you type (Enter or Search too), All, a section chip, Esc closes
