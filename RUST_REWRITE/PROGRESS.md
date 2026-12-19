@@ -448,6 +448,28 @@ The user tries ZenkoRust.exe on Windows and reports differences; then fix what t
   time.monotonic/random.random only inside `_final`, and ends with zk_fit (a panel rebuilt there misses its Map scaling).
 - Cross-compile with `cargo build --release --target x86_64-pc-windows-gnu`.
 
+## Exam prep: syllabus window + paste a plan (2026-12-19, new beyond zenko.py)
+- Done:
+  - `src/syllabus.rs` + `data/syllabus/{bio,chem,math,psych,english,french}.txt`: one tool window ("syllabus") for the
+    user's six IB subjects. 149 topics, 688 flashcards, Zenko's own short notes (no third-party notes copied: the
+    app is public), "read more" buttons that open a site search (BioNinja, MSJChem, Chemguide, AccelerateMyEdu,
+    IB Psych Hub, Themantic, IB English Guys, Français Facile, TV5MONDE).
+  - Per-topic 1-5 confidence scale (Lost..Nailed) in life["syllabus"][subject][code]; pressing the same level clears
+    it. Colour pips in the list, ratings bar, "Weakest next". Card run: Show answer / Got it / Missed it (keys Space,
+    Right, Left); missed cards are copied (once) into the review deck life["cards"].
+  - `src/planpaste.rs`: "Paste a plan" window. Lines `exam|deadline|block|every`, strict dates, duplicate-free apply
+    into deadlines.json + timetable.json. Pasted exams/deadlines get `noplan` (plan_targets now skips noplan) unless
+    the line ends with `| plan`. uiwin paste keeps newlines when an editable Text has focus (Ui::text_edit is pub).
+  - Entry points: subject book tool bar (shrine look only, goldens unchanged), Ctrl+K rows, chat ("bio syllabus",
+    "syllabus", "paste plan"), hub_run passes open_syllabus:* / plan_paste.
+  - Text boxes re-run `update` in fit: new content at the same size wasn't laid out again (stale text).
+- Files: src/{syllabus,planpaste}.rs, toolwins.rs, bookpage.rs, hubw.rs, routes17.rs, main.rs, uiwin.rs, ui.rs,
+  plan.rs, lib.rs, examples/hubshot.rs (syl_<key> / plan_paste pages), tests/{syllabus,plan_paste}.rs.
+- Tests: full suite 80 groups / 141 tests pass; Windows gnu build clean. Zip: rust_rewrite/ZenkoRust-2026-12-19-exam-prep.zip.
+- Open: not run on real Windows yet (list wheel scroll, clipboard paste). Psych content follows the 2027 guide as
+  the earlier notes describe it; the user should check studies against their teacher's.
+- Next: user feedback on the windows; maybe show syllabus ratings on the Upcoming planner.
+
 ## Full animation set from the 18 Dec asset sheet (2026-12-18)
 - Done:
   - The user's rig asset sheet, drawn from the forest Zenko, is checked and converted: x0.42 to her pixel size, snapped to the master palette, 1px outline.

@@ -114,6 +114,8 @@ pub mod phone;
 pub mod skin;
 pub mod dayscroll;
 pub mod booklet;
+pub mod syllabus;
+pub mod planpaste;
 pub use play::{Play, Pose, Prop};
 
 /// Things the desktop fox asks the window side to do (the bubble, sounds, menu commands).

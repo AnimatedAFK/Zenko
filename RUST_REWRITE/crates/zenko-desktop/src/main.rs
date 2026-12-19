@@ -824,7 +824,7 @@ mod win {
     /// what the hub's Settings page asks of the app: the fox's size and colours (as the menu does), the font (the hub
     /// opens again with it), a voice test
     fn hub_run(app: &mut App, c: &str) {
-        if c.starts_with("size:") || c.starts_with("ema_edit\t") || matches!(c, "ptable" | "calc" | "open_bible" | "french_dict" | "open_ptable" | "open_calc"
+        if c.starts_with("size:") || c.starts_with("ema_edit\t") || c.starts_with("open_syllabus") || matches!(c, "plan_paste" | "paste_plan" | "ptable" | "calc" | "open_bible" | "french_dict" | "open_ptable" | "open_calc"
                                                    | "open_french_dict" | "french" | "bible" | "open_chem_booklet" | "open_math_booklet") {
             run_command(app, c);
         } else if c.starts_with("theme:") {

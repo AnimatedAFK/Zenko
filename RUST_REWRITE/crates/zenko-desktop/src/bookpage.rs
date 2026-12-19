@@ -596,13 +596,18 @@ impl BookPage {
             "french" => &[("\u{8f9e}\u{66f8}  Dictionary & translator \u{2197}", "french")],
             _ => &[],
         };
+        // (Rust) every subject book opens its syllabus window: topics, confidence scale, notes and flashcards
+        let mut tools: Vec<(String, String)> = tools.iter().map(|(a, b)| (a.to_string(), b.to_string())).collect();
+        if th.shrine && is_subject(&key) && zenko_desktop_syl(&key) {
+            tools.insert(0, ("\u{7db1}  Syllabus & flashcards \u{2197}".into(), format!("open_syllabus:{key}")));
+        }
         if !tools.is_empty() {
             let bar = ui.frame(host, &paper);
             ui.pack_before(bar, rule, Pack::default().fill(Fill::X).padx(28, 28).pady(0, 6));
             let f = p.ui_font.clone();
             let l = p.lbl(ui, bar, "Opens in its own window:", &grey, &f, 8, false, true);
             ui.pack(l, Pack::default().side(Side::Left));
-            for (lab, cmd) in tools {
+            for (lab, cmd) in &tools {
                 let st = th.start.clone();
                 let bt = p.btn(ui, bar, lab, &format!("bk:tool:{cmd}"), &st, &ink, 9, 10, 1, true);
                 ui.pack(bt, Pack::default().side(Side::Left).padx(8, 0));
@@ -2565,4 +2570,9 @@ impl BookPage {
         }
         changed
     }
+}
+
+/// (Rust) the books that have a syllabus window
+fn zenko_desktop_syl(key: &str) -> bool {
+    crate::syllabus::subject(key).is_some()
 }
