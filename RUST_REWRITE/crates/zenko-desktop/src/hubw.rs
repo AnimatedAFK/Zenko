@@ -2492,6 +2492,16 @@ fn palette_open(x: &mut HubW) {
     let (fox, session) = crate::win::with_fox(|f, _| (f.fox_name(), f.session.is_some()))
         .unwrap_or_else(|| ("Zenko".into(), false));
     let mut its = items(&ItemsIn { nav_all: &nav, visible: &visible, cards: &cards, session, fox: &fox });
+    // (Rust) the syllabus windows and the plan paster
+    for k in zenko_desktop::syllabus::KEYS {
+        if let Some(sj) = zenko_desktop::syllabus::subject(k) {
+            its.push(zenko_desktop::palette::PItem { title: format!("{} syllabus & flashcards", sj.title), kind: "Tool window".into(),
+                                                    sub: String::new(), words: format!("{k} {} syllabus topics flashcards cards notes confidence checklist revise", sj.title.to_lowercase()),
+                                                    boost: 0.0, run: format!("do:open_syllabus:{k}") });
+        }
+    }
+    its.push(zenko_desktop::palette::PItem { title: "Paste a plan".into(), kind: "Tool window".into(), sub: String::new(),
+                                            words: "paste plan import schedule timetable exams deadlines claude text".into(), boost: 0.0, run: "do:plan_paste".into() });
     if x.hub.t.shrine {
         for (title, run, w) in [("Chemistry data booklet", "do:open_chem_booklet", "chemistry chem data booklet pka nmr ir bond enthalpy electrode"),
                                 ("Math AA formula booklet", "do:open_math_booklet", "math maths formula booklet sheet sine cosine binomial calculus")] {

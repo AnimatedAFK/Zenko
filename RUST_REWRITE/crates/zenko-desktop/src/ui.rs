@@ -1892,7 +1892,7 @@ impl Ui {
     }
 
     /// the focused editable Text box: its plain text and cursor
-    fn text_edit(&mut self) -> Option<&mut crate::tktext::Text> {
+    pub fn text_edit(&mut self) -> Option<&mut crate::tktext::Text> {
         let f = self.focus?;
         match &mut self.ws[f].kind {
             Kind::Text { t, .. } if t.edit.is_some() => Some(t),

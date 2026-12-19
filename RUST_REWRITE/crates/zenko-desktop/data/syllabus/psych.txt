@@ -1,0 +1,309 @@
+@subject psych | Psychology SL | 心理 | New IB Psychology guide (first exams 2027): six concepts, three approaches, four contexts, research methods and class practicals. The studies here are well-known classics: use the ones your teacher taught you, and always link them to a concept.
+@more IB Psych Hub | https://www.google.com/search?q=site%3Aibpsychhub.com+{t}
+@more Themantic | https://www.google.com/search?q=site%3Athemantic-education.com+{t}
+
+# C | The six concepts
+
+## C1 | Bias | SL
+- Systematic distortion in **thinking** (cognitive biases), **research** (researcher, participant, sampling bias) or **theories** (cultural, gender bias).
+- Cognitive biases: confirmation bias, anchoring, framing (Tversky & Kahneman 1981).
+- Research bias reduced by double-blind designs, random sampling, standardised procedures.
+- Exam move: say *what* is biased, *how* it distorts the conclusion, and *how* it could be reduced.
+Q: Name three kinds of bias in psychology.
+A: Cognitive bias (in thinking), researcher/participant bias (in studies), sampling/cultural bias (in theories and samples).
+Q: How does a double-blind design reduce bias?
+A: Neither participants nor the researcher collecting data know the condition, so expectations can't shape results.
+Q: Give an example of a cognitive bias and a study.
+A: The framing effect: Tversky & Kahneman (1981), the 'Asian disease' problem.
+Q: What is sampling bias?
+A: The sample doesn't represent the target population, so results can't be generalised.
+
+## C2 | Causality | SL
+- Only **true experiments** (IV manipulated, controls, random allocation) can show cause and effect.
+- Correlations, observations and case studies show relationships, not causes (third variables, bidirectionality).
+- Biological links (e.g. genes, hormones) are often correlational in humans.
+- Exam move: ask "can we conclude X causes Y?" and explain why or why not from the method.
+Q: Which research method can establish causation?
+A: A true experiment with a manipulated IV, controlled variables and random allocation.
+Q: Why can't correlations show causation?
+A: A third variable could cause both, or the direction could be reversed.
+Q: What is bidirectional ambiguity?
+A: We don't know if X causes Y or Y causes X.
+Q: Why are quasi-experiments weaker for causation?
+A: The IV is a naturally occurring characteristic, so participants aren't randomly allocated.
+
+## C3 | Change | SL
+- Behaviour, brains and cultures change over time: development, **neuroplasticity**, learning, acculturation, recovery and treatment.
+- Change can be measured with longitudinal studies or pre/post designs.
+- Examples: Maguire et al. (2000) taxi drivers' hippocampus; Draganski et al. (2004) jugglers.
+Q: Give a study showing the brain changes with experience.
+A: Maguire et al. (2000): London taxi drivers had larger posterior hippocampi; or Draganski et al. (2004) jugglers.
+Q: Which design best shows change over time?
+A: A longitudinal study (same participants measured repeatedly).
+Q: Name three kinds of change psychologists study.
+A: Developmental change, neuroplasticity, and change through treatment or culture (acculturation).
+
+## C4 | Measurement | SL
+- Psychologists measure what they can't see: memory, stress, attachment.
+- **Operationalisation** turns a concept into something measurable (stress = cortisol, self-report scale).
+- Quality: **validity** (measures what it claims), **reliability** (consistent results).
+- Quantitative vs qualitative data; self-report, observation, physiological measures, brain scans (fMRI, PET).
+Q: What is operationalisation?
+A: Defining a variable so it can be measured precisely, e.g. stress as cortisol level.
+Q: Difference between validity and reliability?
+A: Validity: measuring what you intend. Reliability: getting consistent results when repeated.
+Q: Give a strength and a limitation of fMRI.
+A: Strength: shows active brain areas non-invasively. Limitation: correlational and in an artificial setting.
+Q: Why can self-reports be problematic?
+A: Social desirability bias and poor memory can make answers inaccurate.
+
+## C5 | Perspective | SL
+- The same behaviour seen through different **approaches** (biological, cognitive, sociocultural), cultures and individuals.
+- Researchers' and participants' perspectives shape findings (emic vs etic).
+- Strong answers compare at least two perspectives on one behaviour.
+Q: What does 'perspective' mean as an IB psych concept?
+A: Behaviour can be explained in different ways by different approaches, cultures or people.
+Q: Emic vs etic approach?
+A: Emic studies a culture from the inside on its own terms; etic compares cultures using outside, universal categories.
+Q: Explain depression from two perspectives.
+A: Biological: serotonin/genes (e.g. Caspi 2003). Cognitive: negative thinking patterns (Beck's cognitive triad).
+
+## C6 | Responsibility | SL
+- Ethics towards participants: **informed consent**, right to withdraw, protection from harm, confidentiality, debriefing, deception only if justified.
+- Responsibility in how findings are used (labels, policies, treatment) and to society.
+- Classic ethical debates: Milgram (1963), Zimbardo (1971).
+Q: List five ethical guidelines.
+A: Informed consent, right to withdraw, protection from harm, confidentiality/anonymity, debriefing.
+Q: When is deception acceptable?
+A: When needed for valid results, no significant harm results, and a full debrief follows (approved by an ethics committee).
+Q: What responsibility do psychologists have after research?
+A: To report honestly and consider how findings may be used or misused in society.
+
+# A | The three approaches
+
+## A1 | Biological approach | SL
+- Behaviour explained by the brain, neurotransmitters, hormones, genes, evolution.
+- Localisation of function; neuroplasticity; neurotransmitters (serotonin, dopamine); hormones (cortisol, oxytocin).
+- Genes and behaviour: twin and adoption studies; gene-environment interaction (Caspi et al. 2003).
+- Animal research is common: ethics and generalisability.
+Q: What does the biological approach say causes behaviour?
+A: Physical factors: brain structure, neurotransmitters, hormones and genes.
+Q: What did Caspi et al. (2003) find?
+A: People with short 5-HTT alleles who had stressful life events were more likely to become depressed: gene-environment interaction.
+Q: Why use twin studies?
+A: Comparing MZ and DZ concordance estimates the genetic contribution to a behaviour.
+Q: One limitation of animal research?
+A: Findings may not generalise to humans (and raises ethical issues).
+
+## A2 | Cognitive approach | SL
+- Behaviour explained by mental processes: memory, perception, thinking, decision-making.
+- Models: multi-store model, working memory model, schema theory.
+- Reconstructive memory: Loftus & Palmer (1974); schemas: Bartlett (1932).
+- Dual-process thinking (System 1 fast, System 2 slow).
+Q: What does the cognitive approach study?
+A: Mental processes such as memory, perception and decision-making.
+Q: What is a schema?
+A: A mental framework from past experience that guides how we process information.
+Q: Describe Loftus & Palmer (1974).
+A: The verb used ('smashed' vs 'contacted') changed speed estimates and false memories of broken glass.
+Q: What are System 1 and System 2 thinking?
+A: System 1 is fast, automatic and intuitive; System 2 is slow, effortful and logical.
+
+## A3 | Sociocultural approach | SL
+- Behaviour shaped by other people, groups and culture.
+- Social identity theory (Tajfel & Turner); social learning (Bandura 1961); conformity (Asch 1951).
+- Cultural dimensions (Hofstede): individualism vs collectivism; enculturation and acculturation.
+Q: What does the sociocultural approach focus on?
+A: How groups, social roles and culture shape behaviour.
+Q: Describe social identity theory.
+A: Self-esteem comes partly from group membership, leading to in-group favouritism and out-group bias.
+Q: What did Bandura (1961) show?
+A: Children who watched an adult hit a Bobo doll imitated the aggression: social learning.
+Q: Individualism vs collectivism?
+A: Individualist cultures value personal goals; collectivist cultures value group harmony and duty.
+
+# X | Contexts
+
+## X1 | Health and well-being: stress | SL
+- Stress response: HPA axis → cortisol; sympathetic nervous system (fight or flight).
+- Long-term stress weakens immunity: Kiecolt-Glaser et al. (1995) wounds healed slower in stressed caregivers.
+- Coping and protective factors: social support, exercise, mindfulness.
+Q: What hormone does the HPA axis release under stress?
+A: Cortisol.
+Q: What did Kiecolt-Glaser et al. (1995) find?
+A: Wounds healed about 24% slower in stressed carers of dementia patients than in controls.
+Q: Name two ways to reduce stress.
+A: Social support and mindfulness (also exercise or CBT).
+
+## X2 | Health and well-being: depression and its treatment | SL
+- Biological explanations: serotonin, genes (Caspi 2003); cognitive: Beck's negative triad; sociocultural: social stressors (Brown & Harris 1978).
+- Treatments: SSRIs, CBT; combined treatment often best (March et al. 2007 TADS).
+- Diagnosis issues: cultural differences in symptoms, validity and reliability of diagnosis.
+Q: What is Beck's cognitive triad?
+A: Negative thoughts about the self, the world and the future.
+Q: How do SSRIs work?
+A: They block serotonin reuptake, increasing serotonin in the synapse.
+Q: Why might diagnosis differ across cultures?
+A: Symptoms are expressed differently (e.g. more physical complaints in some cultures), affecting validity.
+Q: What did Brown & Harris (1978) find?
+A: Working-class women with stressful life events and few supports were more likely to become depressed.
+
+## X3 | Health and well-being: addiction and social support | SL
+- Addiction: dopamine reward system, genetic vulnerability, social learning and peer influence.
+- Social support protects health (buffer against stress).
+- Prevention campaigns and treatment approaches.
+Q: Which neurotransmitter is linked to the reward system in addiction?
+A: Dopamine.
+Q: How does social support affect health?
+A: It buffers stress, lowering cortisol and supporting immune function.
+Q: Give a sociocultural factor in addiction.
+A: Peer influence/social learning (seeing others use drugs or smoke).
+
+## X4 | Human development: attachment | SL
+- Bowlby: attachment is innate, a secure base; critical period.
+- Ainsworth's **Strange Situation**: secure, insecure-avoidant, insecure-resistant.
+- Cross-cultural differences: Van IJzendoorn & Kroonenberg (1988).
+- Harlow's monkeys: comfort over food.
+Q: What did the Strange Situation measure?
+A: Infant attachment type from reactions to separation and reunion with the caregiver.
+Q: Name Ainsworth's three attachment types.
+A: Secure, insecure-avoidant and insecure-resistant (ambivalent).
+Q: What did Harlow show?
+A: Infant monkeys preferred a soft cloth 'mother' to a wire one with food: attachment is about comfort.
+Q: What did Van IJzendoorn & Kroonenberg find?
+A: Secure attachment was most common everywhere, but avoidant/resistant rates varied by culture.
+
+## X5 | Human development: cognitive development and identity | SL
+- Piaget's stages: sensorimotor, preoperational, concrete operational, formal operational; conservation tasks.
+- Vygotsky: zone of proximal development, scaffolding, culture.
+- Identity in adolescence: Erikson (identity vs role confusion), Marcia's identity statuses.
+- Empathy develops with theory of mind (Sally-Anne test, Baron-Cohen et al. 1985).
+Q: Name Piaget's four stages.
+A: Sensorimotor, preoperational, concrete operational, formal operational.
+Q: What is the zone of proximal development?
+A: The gap between what a child can do alone and with help (scaffolding).
+Q: What does the Sally-Anne test measure?
+A: Theory of mind: understanding that others can hold false beliefs.
+Q: What is Erikson's adolescent stage?
+A: Identity vs role confusion.
+
+## X6 | Human relationships: conformity and group behaviour | SL
+- **Asch (1951)**: line judgement; about a third conformed on critical trials.
+- Normative vs informational influence; culture affects conformity (Bond & Smith 1996).
+- Group conflict: Sherif's Robbers Cave (1954), realistic conflict theory; superordinate goals reduce conflict.
+Q: What did Asch (1951) show?
+A: People often conformed to a clearly wrong group answer (about 37% of critical trials).
+Q: Normative vs informational influence?
+A: Normative: to fit in. Informational: because we think others know better.
+Q: What did Bond & Smith (1996) find?
+A: Conformity was higher in collectivist cultures.
+Q: How was conflict reduced in Robbers Cave?
+A: Superordinate goals that both groups had to work on together.
+
+## X7 | Human relationships: prejudice, prosocial behaviour, romance | SL
+- Prejudice: social identity theory, **minimal groups** (Tajfel 1971); contact hypothesis.
+- Prosocial behaviour: bystander effect (Darley & Latané 1968), Piliavin et al. (1969) subway study; empathy-altruism.
+- Romantic relationships: evolutionary mate preferences (Buss 1989), communication and relationship maintenance.
+Q: What did Tajfel's minimal group study show?
+A: Boys favoured their own arbitrary group: in-group favouritism needs very little.
+Q: What is the bystander effect?
+A: People are less likely to help when others are present (diffusion of responsibility).
+Q: What did Buss (1989) find?
+A: Across 37 cultures, men valued youth/attractiveness and women valued resources/status more.
+Q: What is the contact hypothesis?
+A: Equal-status, cooperative contact between groups reduces prejudice.
+
+## X8 | Learning and cognition: memory | SL
+- Multi-store model (Atkinson & Shiffrin); working memory model (Baddeley & Hitch).
+- **Reconstructive memory**: Loftus & Palmer (1974); Bartlett's War of the Ghosts (1932).
+- Emotion and memory: flashbulb memories (Brown & Kulik 1977), amygdala's role.
+- Case study HM (Milner): hippocampus and forming new long-term memories.
+Q: Name the stores in the multi-store model.
+A: Sensory memory, short-term memory, long-term memory.
+Q: What did HM's case show?
+A: Removing the hippocampus stopped new long-term (explicit) memories forming.
+Q: What is a flashbulb memory?
+A: A vivid, detailed memory of an emotional event, though not always accurate.
+Q: What did Bartlett's War of the Ghosts show?
+A: People changed the story to fit their cultural schemas: memory is reconstructive.
+
+## X9 | Learning and cognition: decision-making, social learning, neuroplasticity | SL
+- Heuristics and biases: framing, anchoring, availability; Tversky & Kahneman (1981).
+- Social learning: attention, retention, reproduction, motivation (Bandura).
+- Neuroplasticity: Maguire (2000), Draganski (2004), synaptic pruning.
+Q: What is the framing effect?
+A: Choices change depending on whether options are presented as gains or losses.
+Q: Bandura's four conditions for social learning?
+A: Attention, retention, reproduction and motivation.
+Q: What did Draganski et al. (2004) find?
+A: Learning to juggle increased grey matter in motion areas, which shrank after stopping.
+Q: What is synaptic pruning?
+A: Unused connections are removed, strengthening frequently used ones.
+
+# R | Research methods
+
+## R1 | Research methods overview | SL
+- Experiments (lab, field, natural, quasi): IV, DV, control.
+- Correlational studies, observations (naturalistic, controlled, overt/covert, participant), interviews (structured, semi-structured, focus group), surveys, case studies.
+- Quantitative vs qualitative; each method's strength and limitation.
+Q: What is the IV and DV?
+A: IV: the variable the researcher manipulates. DV: the variable measured.
+Q: Lab vs field experiment?
+A: Lab: controlled setting, high control, low ecological validity. Field: real setting, more natural, less control.
+Q: Strength of a case study?
+A: Rich, in-depth data on rare cases.
+Q: What is a semi-structured interview?
+A: Some set questions with freedom to follow up answers.
+
+## R2 | Sampling and design | SL
+- Random, stratified, opportunity (convenience), volunteer (self-selected), snowball, purposive.
+- Experimental designs: independent samples, repeated measures (order effects → counterbalancing), matched pairs.
+- Generalisability depends on the sample.
+Q: Describe opportunity sampling and one limitation.
+A: Using whoever is available; may not represent the population.
+Q: What is counterbalancing?
+A: Half do condition A then B, half B then A, to cancel order effects.
+Q: Strength of matched pairs?
+A: Controls participant variables without order effects.
+Q: Purposive vs snowball sampling?
+A: Purposive picks people with certain traits; snowball uses participants to recruit others.
+
+## R3 | Validity, reliability and credibility | SL
+- Internal validity (no confounds), external/ecological validity, population validity.
+- Reliability: test-retest, inter-rater.
+- Qualitative: credibility, triangulation (method, researcher, data), reflexivity.
+- Demand characteristics, researcher bias.
+Q: What are demand characteristics?
+A: Cues that let participants guess the aim, so they change their behaviour.
+Q: What is ecological validity?
+A: How well findings apply to real-life settings.
+Q: What is triangulation?
+A: Using several methods, researchers or data sources to check findings agree.
+Q: What is inter-rater reliability?
+A: Agreement between different observers rating the same behaviour.
+
+## R4 | Data and interpretation | SL
+- Descriptive statistics: mean, median, mode, standard deviation.
+- Graphs: bar charts for means, scatter graphs for correlations.
+- Inferential tests decide significance (p < 0.05).
+- Qualitative data: thematic analysis.
+- Interpreting a study you haven't seen: method, sample, findings, what can be concluded, limitations.
+Q: What does p < 0.05 mean?
+A: Less than a 5% probability the result is due to chance: statistically significant.
+Q: Which graph for a correlation?
+A: A scatter graph.
+Q: What is thematic analysis?
+A: Coding qualitative data to identify recurring themes.
+Q: What does a standard deviation tell you?
+A: How spread out the data are around the mean.
+
+## R5 | Class practicals | SL
+- One of each method linked to a context: experiment (learning and cognition), interview (health and well-being), observation (human development), survey (human relationships).
+- Know your aim, method, sample, ethics, results, and evaluation.
+- Exam may ask you to apply your practical to a concept.
+Q: Which method goes with the learning and cognition practical?
+A: An experiment (true or quasi, at least 5 participants).
+Q: Which method goes with the human development practical?
+A: An observation.
+Q: What should you remember about each practical?
+A: Aim, method and sample, ethics, results, and evaluation (strengths and limitations).
