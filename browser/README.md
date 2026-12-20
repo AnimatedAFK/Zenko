@@ -7,7 +7,14 @@ A fast everyday browser in Zenko's night-shrine style that talks to Zenko.
   Chromium's GPU compositor, so animations run at your screen's full refresh rate.
 - **Built by GitHub Actions** (`.github/workflows/browser.yml`): nothing to install on your PC.
 
-## 0.5.2 (this version)
+## 0.5.3 (this version)
+
+- A brand-new, detailed icon: Zenko (the same handmade fox as in the app) sitting on top of a blue and green
+  globe with a vermilion orbit ribbon, under a bright day sky with clouds, in a gold-rimmed tile. It says "the
+  web" at a glance and sits next to the Zenko app icon (Zenko on her books under the moon). Small sizes in the
+  taskbar have their own bigger, simpler drawing.
+
+## 0.5.2
 
 - The icon finally shows everywhere: on the exe, its shortcuts, the taskbar, Alt+Tab and the title bar. Builds
   made outside Windows had no icon inside the exe at all, so Windows showed a blank one.
