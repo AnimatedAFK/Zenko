@@ -517,6 +517,20 @@ impl Companion {
             cmd(self, "open_ptable");
             return Some("Here's the periodic table~ click an element for its details.".into());
         }
+        // (Rust) the syllabus window: "bio syllabus", "open my chemistry flashcards", "syllabus"
+        if let Some(m) = rx!(r"^(?:open |show )?(?:the |my )?(?:(\w+(?: aa)?) )?(?:syllabus|syllabi|topic list|topics|flashcards|topic flashcards)$").captures(&lw) {
+            let k = m.get(1).and_then(|w| crate::syllabus::key_of(w.as_str()));
+            let flash_only = lw.contains("flashcards") && k.is_none();
+            if !flash_only && (m.get(1).is_none() || k.is_some()) {
+                let k = k.unwrap_or("bio");
+                cmd(self, &format!("open_syllabus:{k}"));
+                return Some("Here's your syllabus~ rate each topic 1 to 5, read the notes, and drill the flashcards. Missed cards go to your review deck.".into());
+            }
+        }
+        if rx!(r"^(?:open |show )?(?:paste|import|add) (?:a |my |the )?(?:study )?(?:plan|schedule)$").is_match(&lw) {
+            cmd(self, "plan_paste");
+            return Some("Paste the plan text in the box, press Check, then Add to Zenko~".into());
+        }
         if self.cfg.b("shrine_look", false) {
             if rx!(r"^(?:open |show )?(?:the |my )?(?:ib )?(?:chem(?:istry)? )?data ?booklet$").is_match(&lw) {
                 cmd(self, "open_chem_booklet");

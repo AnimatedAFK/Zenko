@@ -9,6 +9,8 @@ use serde_json::Value;
 use zenko_desktop::biblewin::{self, BibleFonts, BibleWin, OrigWant, Want};
 use zenko_desktop::casio::{self, Casio};
 use zenko_desktop::booklet::{self, Book, BookletWin};
+use zenko_desktop::planpaste::{self, PlanWin};
+use zenko_desktop::syllabus::{self, SylWin, Want as SylWant};
 use zenko_desktop::frwin::{self, FrWin};
 use zenko_desktop::Companion;
 use zenko_desktop::ptwin::{self, PtWin};
@@ -37,6 +39,8 @@ struct Tools {
     fr: Option<FrWin>,
     chem: Option<BookletWin>,
     math: Option<BookletWin>,
+    syl: Option<SylWin>,
+    plan: Option<PlanWin>,
     cg: Option<(Casio, Option<usize>)>,
     bible: Option<BibleWin>,
     /// the Bible's note window: (its text box, the verse key, the verse's ref)
@@ -63,6 +67,8 @@ const NOTE: &str = "bible_note";
 const STUDY: &str = "bible_study";
 const CHEM: &str = "chem_booklet";
 const MATH: &str = "math_booklet";
+const SYL: &str = "syllabus";
+const PLAN: &str = "plan_paste";
 
 fn screen() -> (i32, i32) {
     unsafe {
@@ -93,6 +99,9 @@ pub fn open(c: &str, fox: &mut Companion, th: &Theme, font_ui: &str, dpi: f64) -
         "open_bible" | "bible" => (BI, None),
         _ if Book::of(c) == Some(Book::Chem) => (CHEM, None),
         _ if Book::of(c) == Some(Book::Math) => (MATH, None),
+        "open_syllabus" | "syllabus" => (SYL, None),
+        "plan_paste" | "paste_plan" | "open_plan_paste" => (PLAN, None),
+        _ if c.starts_with("open_syllabus:") => (SYL, c.strip_prefix("open_syllabus:").map(String::from)),
         _ => match c.strip_prefix("open_bible:") {
             Some(r) => (BI, Some(r.to_string())),
             None => return false,
@@ -100,8 +109,22 @@ pub fn open(c: &str, fox: &mut Companion, th: &Theme, font_ui: &str, dpi: f64) -
     };
     if crate::uiwin::is_open(kind) {
         crate::uiwin::raise(kind);
-        if let (BI, Some(r)) = (kind, arg) {
+        if let (BI, Some(r)) = (kind, arg.clone()) {
             goto(&r);
+        }
+        if let (SYL, Some(k)) = (kind, arg) {
+            let life = fox.life_now();
+            T.with(|t| {
+                if let Some(p) = t.borrow_mut().syl.as_mut() {
+                    crate::uiwin::with_ui(SYL, |ui, _| {
+                        if p.key != k && syllabus::subject(&k).is_some() {
+                            p.key = k.clone();
+                            p.load(ui, &life);
+                        }
+                    });
+                }
+            });
+            refit(SYL);
         }
         return true;
     }
@@ -116,6 +139,8 @@ pub fn open(c: &str, fox: &mut Companion, th: &Theme, font_ui: &str, dpi: f64) -
         CG => (casio::SIZE, casio::TITLE),
         CHEM => (booklet::SIZE, Book::Chem.title()),
         MATH => (booklet::SIZE, Book::Math.title()),
+        SYL => (syllabus::SIZE, syllabus::TITLE),
+        PLAN => (planpaste::SIZE, planpaste::TITLE),
         _ => (biblewin::SIZE, biblewin::TITLE),
     };
     let (w, h, x, y) = geometry(sz, sw, sh);
@@ -133,6 +158,8 @@ pub fn open(c: &str, fox: &mut Companion, th: &Theme, font_ui: &str, dpi: f64) -
             CG => t.cg = Some((Casio::build(&mut ui, th, &f, &life["cg"]), None)),
             CHEM => t.chem = Some(BookletWin::build(&mut ui, th, &f, Book::Chem)),
             MATH => t.math = Some(BookletWin::build(&mut ui, th, &f, Book::Math)),
+            SYL => t.syl = Some(SylWin::build(&mut ui, th, &f, arg.as_deref().unwrap_or("bio"), &life)),
+            PLAN => t.plan = Some(PlanWin::build(&mut ui, th, &f)),
             _ => {
                 let bf = BibleFonts {
                     heb: pick(&["SBL Hebrew", "Ezra SIL", "Taamey Frank CLM", "Times New Roman", "David", "Arial", "Segoe UI"], font_ui),
@@ -155,6 +182,104 @@ pub fn open(c: &str, fox: &mut Companion, th: &Theme, font_ui: &str, dpi: f64) -
         goto(&r);
     }
     true
+}
+
+fn syl_apply(wants: Vec<SylWant>, fox: &mut Companion) {
+    for w in wants {
+        match w {
+            SylWant::Rate(k, code, v) => fox.life_do(|l| syllabus::set_rating(l, &k, &code, v)),
+            SylWant::Deck(q, a) => {
+                let have = fox.life_now()["cards"].as_array().is_some_and(|c| c.iter().any(|x| x["q"].as_str() == Some(q.as_str())));
+                if !have {
+                    let _ = fox.card_add(&q, &a);
+                }
+            }
+            SylWant::Url(u) => open_url(&u),
+        }
+    }
+}
+
+fn syl_out(o: &crate::uiwin::UiOut, a: &[&str], fox: &mut Companion) {
+    let num = |i: usize| a.get(i).and_then(|v| v.parse::<i32>().ok()).unwrap_or(0);
+    if a[0] == "key" && num(1) == 0x1b {
+        crate::uiwin::close(SYL);
+        T.with(|t| t.borrow_mut().syl = None);
+        return;
+    }
+    let life = fox.life_now();
+    let mut wants = vec![];
+    T.with(|t| {
+        let mut t = t.borrow_mut();
+        let mouse = t.mouse;
+        let Some(p) = t.syl.as_mut() else { return };
+        crate::uiwin::with_ui(SYL, |ui, fo| match a[0] {
+            "key" => wants = p.key(ui, num(1), &life),
+            "click" => {
+                if let Some(id) = ui.hit(num(1), num(2)) {
+                    p.click(ui, id, &life);
+                }
+            }
+            "wheel" => {
+                let n = num(1);
+                let n = if n.abs() < 120 { -n.signum() } else { -(n / 120) };
+                let over_list = ui.hit(mouse.0, mouse.1) == Some(p.list);
+                if over_list {
+                    ui.list_scroll(fo, p.list, n * 3);
+                } else {
+                    zenko_desktop::toolwin::wheel_text(ui, fo, mouse.0, mouse.1, num(1));
+                }
+            }
+            c if c.starts_with("syl_") => wants = p.cmd(ui, &o.cmd.replace("syl_row_open:", "syl_row:"), &life),
+            _ => {}
+        });
+    });
+    syl_apply(wants, fox);
+    refit(SYL);
+}
+
+fn plan_out(a: &[&str], fox: &mut Companion) {
+    let num = |i: usize| a.get(i).and_then(|v| v.parse::<i32>().ok()).unwrap_or(0);
+    if a[0] == "key" && num(1) == 0x1b {
+        crate::uiwin::close(PLAN);
+        T.with(|t| t.borrow_mut().plan = None);
+        return;
+    }
+    let mut ops = None;
+    T.with(|t| {
+        let mut t = t.borrow_mut();
+        let Some(p) = t.plan.as_mut() else { return };
+        crate::uiwin::with_ui(PLAN, |ui, fo| match a[0] {
+            "pp_paste" => {
+                if let Some(s) = crate::dialog::clipboard_get() {
+                    p.set_input(ui, fo, &String::from_utf16_lossy(&s));
+                    p.check(ui);
+                }
+            }
+            "pp_clear" => {
+                p.set_input(ui, fo, "");
+                p.check(ui);
+            }
+            "pp_check" => {
+                p.check(ui);
+            }
+            "pp_add" => {
+                let o = p.check(ui);
+                if !o.is_empty() {
+                    ops = Some(o);
+                }
+            }
+            _ => {}
+        });
+    });
+    if let Some(ops) = ops {
+        let (added, dupes) = planpaste::apply(&ops, &mut fox.tt);
+        T.with(|t| {
+            if let Some(p) = t.borrow_mut().plan.as_mut() {
+                crate::uiwin::with_ui(PLAN, |ui, _| p.done(ui, added, dupes));
+            }
+        });
+    }
+    refit(PLAN);
 }
 
 /// open_bible(ref): the window goes to the reference
@@ -214,6 +339,16 @@ fn fit(name: &str, w: i32, h: i32) {
                     p.fit(ui, fo, w, h);
                 }
             }
+            SYL => {
+                if let Some(p) = t.syl.as_mut() {
+                    p.fit(ui, fo, w, h);
+                }
+            }
+            PLAN => {
+                if let Some(p) = t.plan.as_mut() {
+                    p.fit(ui, fo, w, h);
+                }
+            }
             STUDY => {
                 ui.layout_at(fo, w, h);
                 if let Some((_, tool)) = &t.study {
@@ -266,7 +401,7 @@ const NO_BRAIN: &str = "For this I need a brain: open Ollama (free, on this PC) 
 /// what a tool window sent: true when it was one of them
 pub fn out(o: &crate::uiwin::UiOut, fox: &mut Companion, t: f64) -> bool {
     let name = o.win.as_str();
-    if ![PT, FR, CG, BI, NOTE, STUDY, CHEM, MATH].contains(&name) {
+    if ![PT, FR, CG, BI, NOTE, STUDY, CHEM, MATH, SYL, PLAN].contains(&name) {
         return false;
     }
     let a: Vec<&str> = o.cmd.splitn(3, ':').collect();
@@ -291,6 +426,8 @@ pub fn out(o: &crate::uiwin::UiOut, fox: &mut Companion, t: f64) -> bool {
                     NOTE => t.note = None,
                     CHEM => t.chem = None,
                     MATH => t.math = None,
+                    SYL => t.syl = None,
+                    PLAN => t.plan = None,
                     _ => t.study = None,
                 }
             });
@@ -303,7 +440,7 @@ pub fn out(o: &crate::uiwin::UiOut, fox: &mut Companion, t: f64) -> bool {
     }
     // (Rust) every tool window's text boxes scroll: the wheel, PageUp/PageDown, and dragging the slim scrollbar
     // (the Bible window answers its own wheel)
-    if name != BI && scroll_out(name, &a) {
+    if name != BI && !(name == SYL && a[0] == "wheel") && scroll_out(name, &a) {
         return true;
     }
     match name {
@@ -313,6 +450,8 @@ pub fn out(o: &crate::uiwin::UiOut, fox: &mut Companion, t: f64) -> bool {
         BI => bible_out(&a, fox),
         NOTE => note_out(&a, fox),
         CHEM | MATH => booklet_out(if name == CHEM { CHEM } else { MATH }, &a),
+        SYL => syl_out(o, &a, fox),
+        PLAN => plan_out(&a, fox),
         _ => {
             if a[0] == "key" && num(1) == 0x1b {
                 crate::uiwin::close(STUDY);
@@ -463,7 +602,7 @@ fn fr_out(o: &crate::uiwin::UiOut, a: &[&str], fox: &mut Companion) {
 /// (Rust) the scrolling every tool window gets: true when the event was used up by it
 fn scroll_out(name: &str, a: &[&str]) -> bool {
     let num = |i: usize| a.get(i).and_then(|v| v.parse::<i32>().ok()).unwrap_or(0);
-    let win: &'static str = match [PT, FR, CG, BI, NOTE, STUDY, CHEM, MATH].iter().find(|w| **w == name) {
+    let win: &'static str = match [PT, FR, CG, BI, NOTE, STUDY, CHEM, MATH, SYL, PLAN].iter().find(|w| **w == name) {
         Some(w) => w,
         None => return false,
     };

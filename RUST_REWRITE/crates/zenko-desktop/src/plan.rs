@@ -622,7 +622,7 @@ impl Companion {
                 changed = true;
             }
             let kind = d["kind"].as_str().unwrap_or("Deadline").to_string();
-            if truthy(&d["done"]) || !PLAN_KINDS.contains(&kind.as_str()) {
+            if truthy(&d["done"]) || truthy(&d["noplan"]) || !PLAN_KINDS.contains(&kind.as_str()) {
                 continue;
             }
             let Some(due) = deadline_due(d) else { continue };

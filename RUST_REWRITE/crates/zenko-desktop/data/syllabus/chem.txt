@@ -1,0 +1,371 @@
+@subject chem | Chemistry HL | 化学 | IB Chemistry guide for first exams 2025 (your May 2027 papers): Structure 1-3 and Reactivity 1-3. HL extras are listed inside each topic. Your data booklet is one click away in the Chemistry book.
+@more MSJChem | https://www.youtube.com/results?search_query=MSJChem+{q}
+@more Chemguide | https://www.google.com/search?q=site%3Achemguide.co.uk+{t}
+
+# S1 | Models of the particulate nature of matter
+
+## S1.1 | Introduction to the particulate nature of matter | SL
+- Elements, compounds, mixtures (homogeneous, heterogeneous); separation: filtration, crystallisation, distillation, chromatography.
+- States: solid, liquid, gas; changes of state are physical; kinetic energy rises with temperature.
+- Temperature in kelvin: K = °C + 273; absolute zero.
+- Kinetic molecular theory explains state changes; heating curves have plateaus at melting/boiling.
+Q: Convert 25 °C to kelvin.
+A: 298 K (add 273).
+Q: Why is the temperature constant during melting?
+A: Energy goes into breaking intermolecular forces, not raising kinetic energy.
+Q: Difference between a compound and a mixture?
+A: A compound has elements chemically bonded in a fixed ratio; a mixture's parts are not bonded and can be separated physically.
+Q: Which separation method for a solvent from a solution?
+A: Distillation.
+Q: What does temperature measure?
+A: The average kinetic energy of the particles.
+
+## S1.2 | The nuclear atom | SL
+- Protons (+1, mass 1), neutrons (0, 1), electrons (-1, ~0); nucleus holds almost all mass.
+- Atomic number Z = protons; mass number A = protons + neutrons; isotopes differ in neutrons.
+- Relative atomic mass = weighted average of isotopes.
+- HL: **mass spectrometry**: peaks give isotope abundances and Ar; fragmentation patterns.
+Q: What are isotopes?
+A: Atoms of the same element with different numbers of neutrons.
+Q: How many neutrons in chlorine-37?
+A: 20 (37 - 17).
+Q: How is relative atomic mass calculated from isotopes?
+A: Sum of (isotope mass × abundance) divided by 100.
+Q: Why do isotopes have the same chemical properties?
+A: They have the same electron configuration.
+Q: What does a mass spectrum show? (HL)
+A: Peaks at each isotope's m/z with heights showing relative abundance.
+
+## S1.3 | Electron configurations | SL
+- Emission spectra: electrons fall between levels, emitting photons; line spectra; hydrogen series converge at higher energy.
+- Sublevels s, p, d, f; orbitals hold 2 electrons with opposite spins; Aufbau, Pauli, Hund's rule.
+- Exceptions: Cr [Ar]3d5 4s1, Cu [Ar]3d10 4s1.
+- HL: **ionisation energy** trends; successive IEs show groups/shells; IE from convergence limit (E = hν).
+Q: Why do emission spectra show lines?
+A: Electrons fall between fixed energy levels, emitting photons of specific energies (frequencies).
+Q: Full configuration of Fe?
+A: 1s2 2s2 2p6 3s2 3p6 3d6 4s2 ([Ar] 3d6 4s2).
+Q: State Hund's rule.
+A: Electrons fill orbitals of a sublevel singly with parallel spins before pairing.
+Q: Why are Cr and Cu exceptions?
+A: A half-full or full 3d sublevel is more stable: Cr 3d5 4s1, Cu 3d10 4s1.
+Q: Why does first IE generally increase across a period? (HL)
+A: Nuclear charge increases while shielding stays similar, so electrons are held more tightly.
+Q: Why is there a big jump in successive ionisation energies? (HL)
+A: The next electron is removed from a shell closer to the nucleus.
+
+## S1.4 | Counting particles by mass: the mole | SL
+- 1 mol = 6.02 × 10^23 particles (Avogadro constant).
+- n = m / M; concentration c = n / V (mol dm^-3); molar mass from formula.
+- Empirical vs molecular formula; percentage composition.
+- Dilutions: c1V1 = c2V2.
+Q: Moles in 9.0 g of water (M = 18.0)?
+A: 0.50 mol.
+Q: How do you find concentration in mol dm^-3?
+A: c = n / V, with V in dm³.
+Q: Empirical vs molecular formula?
+A: Empirical is the simplest whole-number ratio; molecular is the actual number of atoms.
+Q: Equation for dilution?
+A: c1V1 = c2V2.
+Q: How many atoms in 2 mol of CO2?
+A: 6 × 6.02 × 10^23 = 3.61 × 10^24 atoms.
+
+## S1.5 | Ideal gases | SL
+- Ideal gas: no intermolecular forces, particles have negligible volume, elastic collisions.
+- Real gases deviate at high pressure and low temperature.
+- PV = nRT (P in Pa, V in m³, T in K); molar volume 22.7 dm³ at STP.
+- Combined gas law P1V1/T1 = P2V2/T2.
+Q: State the ideal gas equation and units.
+A: PV = nRT with P in Pa, V in m³, T in K, R = 8.31 J K^-1 mol^-1.
+Q: When do real gases deviate most from ideal?
+A: At high pressure and low temperature, when forces and particle volume matter.
+Q: Molar volume of a gas at STP?
+A: 22.7 dm³ mol^-1 (273 K, 100 kPa).
+Q: Convert 250 cm³ to m³.
+A: 2.50 × 10^-4 m³.
+
+# S2 | Models of bonding and structure
+
+## S2.1 | The ionic model | SL
+- Ions form by electron transfer; metals lose electrons (cations), non-metals gain (anions).
+- Ionic lattice: strong electrostatic attraction in all directions.
+- High melting points, conduct when molten or dissolved, brittle.
+- Lattice enthalpy depends on ion charge and size.
+Q: Why do ionic compounds have high melting points?
+A: Strong electrostatic attraction between oppositely charged ions in a giant lattice needs a lot of energy to break.
+Q: When do ionic compounds conduct electricity?
+A: When molten or dissolved, because ions are free to move.
+Q: Formula of aluminium oxide?
+A: Al2O3.
+Q: Which has a larger lattice enthalpy, NaCl or MgO?
+A: MgO: higher charges (2+, 2-) and smaller ions.
+
+## S2.2 | The covalent model | SL
+- Covalent bond = shared pair; single, double, triple; coordination (dative) bonds.
+- Lewis structures; **VSEPR** shapes: linear, trigonal planar, tetrahedral (bent, pyramidal).
+- Bond polarity from electronegativity difference; molecular polarity depends on shape.
+- Intermolecular forces: London (dispersion), dipole-dipole, hydrogen bonding.
+- Giant covalent: diamond, graphite, graphene, SiO2; chromatography (Rf).
+- HL: expanded octets, shapes with 5 and 6 electron domains, **formal charge**, **sigma and pi bonds**, **hybridisation** (sp, sp2, sp3), resonance and delocalisation (benzene).
+Q: Shape and bond angle of NH3?
+A: Trigonal pyramidal, about 107°.
+Q: Why is CO2 non-polar though its bonds are polar?
+A: It is linear, so the bond dipoles cancel.
+Q: Which intermolecular force explains water's high boiling point?
+A: Hydrogen bonding.
+Q: Why does graphite conduct electricity?
+A: Each carbon has one delocalised electron that can move between layers.
+Q: What hybridisation does carbon have in ethene? (HL)
+A: sp2, with one pi bond formed by unhybridised p orbitals.
+Q: Shape of SF6 and XeF4? (HL)
+A: SF6 octahedral (90°); XeF4 square planar.
+
+## S2.3 | The metallic model | SL
+- Metallic bonding: lattice of cations in a sea of delocalised electrons.
+- Conduct, malleable, ductile; strength depends on charge and ion size.
+- Alloys are harder because different-sized atoms disrupt layers.
+- HL: transition elements: variable oxidation states, coloured complexes (d-d splitting), catalysts.
+Q: Describe metallic bonding.
+A: Electrostatic attraction between a lattice of positive ions and delocalised electrons.
+Q: Why are metals malleable?
+A: Layers of ions can slide without breaking the metallic bonding.
+Q: Why is magnesium's melting point higher than sodium's?
+A: Mg2+ has a higher charge and more delocalised electrons, so stronger attraction.
+Q: Why are alloys harder than pure metals?
+A: Different-sized atoms disrupt the layers so they can't slide easily.
+Q: Why are transition metal complexes coloured? (HL)
+A: Ligands split the d orbitals; electrons absorb visible light to jump between them; the complementary colour is seen.
+
+## S2.4 | From models to materials | SL
+- Bonding triangle: ionic, covalent, metallic character from electronegativity.
+- Polymers: addition polymers from alkenes; condensation polymers (polyesters, polyamides) release small molecules.
+- HL: plastics, biodegradability, recycling.
+Q: What is an addition polymer?
+A: A long chain made by joining alkene monomers by breaking their C=C bonds.
+Q: What forms in condensation polymerisation besides the polymer?
+A: A small molecule such as water or HCl.
+Q: What does the bonding triangle show?
+A: How ionic, covalent or metallic a substance is, from average electronegativity and electronegativity difference.
+Q: Draw the repeating unit idea for poly(ethene).
+A: -[CH2-CH2]- repeated n times.
+
+# S3 | Classification of matter
+
+## S3.1 | The periodic table: classification of elements | SL
+- Periods (shells) and groups (outer electrons); s, p, d, f blocks.
+- Trends: atomic radius decreases across, increases down; ionisation energy and electronegativity increase across.
+- Group 1 reactivity increases down; halogens decrease down.
+- Oxides: metal oxides basic, non-metal oxides acidic; acid rain from SO2/NO2.
+- HL: discontinuities in IE; oxidation states of transition metals; magnetic properties.
+Q: Why does atomic radius decrease across a period?
+A: Nuclear charge increases with similar shielding, pulling electrons closer.
+Q: Why does group 1 reactivity increase down the group?
+A: The outer electron is further from the nucleus and more shielded, so it's lost more easily.
+Q: What is the acid-base nature of Na2O and SO3?
+A: Na2O basic; SO3 acidic.
+Q: Define electronegativity.
+A: The ability of an atom to attract a shared pair of electrons in a covalent bond.
+Q: How does acid rain form from SO2?
+A: SO2 reacts with water and oxygen to form sulfurous/sulfuric acid.
+
+## S3.2 | Functional groups: classification of organic compounds | SL
+- Homologous series: same functional group, general formula, gradual trend in boiling point.
+- Functional groups: alkane, alkene, alcohol, halogenoalkane, aldehyde, ketone, carboxylic acid, ester, ether, amine, amide.
+- IUPAC naming; structural isomers; primary, secondary, tertiary.
+- HL: stereoisomers (cis/trans, E/Z, optical isomers with chiral centres), spectroscopy: IR (bonds), ¹H NMR (environments, splitting n+1), mass spec fragments; index of hydrogen deficiency.
+Q: What is a homologous series?
+A: A family of compounds with the same functional group and general formula, differing by CH2.
+Q: Name CH3CH2CHO.
+A: Propanal.
+Q: What do IR spectra show?
+A: The bonds present, from absorption wavenumbers (e.g. broad O-H, sharp C=O ~1700 cm^-1).
+Q: What does the n+1 rule tell you in ¹H NMR? (HL)
+A: A peak splits into n+1 lines where n is the number of H on neighbouring carbons.
+Q: What makes a molecule optically active? (HL)
+A: A chiral carbon with four different groups, giving non-superimposable mirror images.
+Q: Why does boiling point rise along a homologous series?
+A: Bigger molecules have stronger London forces.
+
+# R1 | What drives chemical reactions?
+
+## R1.1 | Measuring enthalpy changes | SL
+- Exothermic (ΔH negative) and endothermic (ΔH positive); energy profiles.
+- Calorimetry: Q = mcΔT; ΔH = -Q / n.
+- Sources of error: heat loss, assume solution is water.
+- Standard enthalpy change conditions: 100 kPa, 298 K.
+Q: Is ΔH negative or positive for an exothermic reaction?
+A: Negative.
+Q: State the calorimetry equation.
+A: Q = mcΔT (then ΔH = -Q/n).
+Q: Main error in coffee-cup calorimetry?
+A: Heat lost to the surroundings, giving a smaller measured ΔH.
+Q: What are standard conditions?
+A: 100 kPa and 298 K (and 1 mol dm^-3 for solutions).
+
+## R1.2 | Energy cycles in reactions | SL
+- Bond breaking needs energy, bond making releases it; ΔH = Σ(broken) - Σ(formed) using average bond enthalpies.
+- **Hess's law**: total ΔH is independent of route; energy cycles.
+- HL: standard enthalpies of formation and combustion; **Born-Haber cycles** (lattice enthalpy); ΔHf of elements is zero.
+Q: State Hess's law.
+A: The enthalpy change of a reaction is the same whatever route is taken.
+Q: Why are bond-enthalpy calculations approximate?
+A: They use average bond enthalpies from many compounds, and only apply to gases.
+Q: Formula using bond enthalpies?
+A: ΔH = Σ(bonds broken) - Σ(bonds formed).
+Q: What is the enthalpy of formation of an element in its standard state? (HL)
+A: Zero.
+Q: What does a Born-Haber cycle calculate? (HL)
+A: Lattice enthalpy, from atomisation, ionisation, electron affinity and formation enthalpies.
+
+## R1.3 | Energy from fuels | SL
+- Complete combustion gives CO2 + H2O; incomplete gives CO or C (soot).
+- Fossil fuels vs biofuels; specific energy and energy density.
+- Fuel cells (hydrogen, methanol) convert chemical energy to electricity.
+- Climate impact of CO2.
+Q: Products of complete combustion of a hydrocarbon?
+A: Carbon dioxide and water.
+Q: Why is incomplete combustion dangerous?
+A: It produces toxic carbon monoxide and soot.
+Q: What is a biofuel?
+A: A fuel made from recently living material, e.g. ethanol from sugar cane.
+Q: Advantage of a hydrogen fuel cell?
+A: The only product is water and it converts energy efficiently.
+
+## R1.4 | Entropy and spontaneity | HL
+- Entropy S = measure of disorder/dispersal; gases > liquids > solids.
+- ΔS° = ΣS°(products) - ΣS°(reactants).
+- **Gibbs energy**: ΔG° = ΔH° - TΔS°; spontaneous if ΔG < 0.
+- Temperature decides spontaneity when ΔH and ΔS have the same sign.
+- ΔG° = -RT ln K links to equilibrium.
+Q: State the Gibbs equation.
+A: ΔG° = ΔH° - TΔS° (ΔS in kJ K^-1 mol^-1 when ΔH is in kJ).
+Q: When is a reaction spontaneous?
+A: When ΔG is negative.
+Q: Exothermic with decreasing entropy: when spontaneous?
+A: At low temperatures.
+Q: What does ΔG° = -RT ln K tell you?
+A: Negative ΔG° means K > 1, so products are favoured.
+Q: Which has higher entropy: H2O(l) or H2O(g)?
+A: H2O(g).
+
+# R2 | How much, how fast and how far?
+
+## R2.1 | How much? The amount of chemical change | SL
+- Balanced equations; mole ratios; limiting and excess reactants.
+- Theoretical vs experimental yield; percentage yield; atom economy.
+- Titration calculations; back titration.
+Q: How do you find the limiting reactant?
+A: Divide each reactant's moles by its coefficient; the smallest value is limiting.
+Q: Formula for percentage yield?
+A: (experimental yield / theoretical yield) × 100.
+Q: What is atom economy?
+A: (M of desired product / total M of reactants) × 100.
+Q: 25.0 cm³ of 0.100 mol dm^-3 NaOH neutralises HCl. Moles of HCl?
+A: 2.50 × 10^-3 mol.
+
+## R2.2 | How fast? The rate of chemical change | SL
+- Rate = change in concentration / time; measure by gas volume, mass loss, colour.
+- **Collision theory**: collisions need enough energy (≥ Ea) and correct orientation.
+- Factors: temperature, concentration/pressure, surface area, catalysts.
+- **Maxwell-Boltzmann** distribution explains temperature and catalyst effects.
+- HL: **rate equations** (rate = k[A]^m[B]^n), orders from data, half-life of first-order, **rate-determining step**, mechanisms, **Arrhenius equation** (ln k vs 1/T gives -Ea/R).
+Q: State two conditions for a successful collision.
+A: Energy at least equal to the activation energy, and the correct orientation.
+Q: How does a catalyst increase rate?
+A: It provides an alternative pathway with lower activation energy.
+Q: Why does a small temperature rise greatly increase rate?
+A: Many more particles have energy above Ea (Maxwell-Boltzmann shift).
+Q: Doubling [A] doubles the rate. Order with respect to A? (HL)
+A: First order.
+Q: What does an Arrhenius plot give? (HL)
+A: ln k against 1/T is a straight line with gradient -Ea/R.
+Q: What is the rate-determining step? (HL)
+A: The slowest step in a mechanism; species in it appear in the rate equation.
+
+## R2.3 | How far? The extent of chemical change | SL
+- Dynamic equilibrium: forward and reverse rates equal, concentrations constant, closed system.
+- Kc expression; large K favours products.
+- **Le Chatelier's principle**: changes in concentration, pressure, temperature shift position; catalysts don't.
+- Only temperature changes K.
+- HL: reaction quotient Q, calculations with ICE tables, ΔG° = -RT ln K.
+Q: What is dynamic equilibrium?
+A: Forward and reverse reactions happen at the same rate, so concentrations stay constant.
+Q: Effect of increasing pressure on N2 + 3H2 ⇌ 2NH3?
+A: Shifts right, to fewer gas moles, making more NH3.
+Q: Does a catalyst change equilibrium position?
+A: No, it only helps equilibrium form faster.
+Q: Which change alters the value of Kc?
+A: Temperature.
+Q: If Q < K, which way does the reaction go? (HL)
+A: Forward, towards products.
+
+# R3 | What are the mechanisms of chemical change?
+
+## R3.1 | Proton transfer reactions | SL
+- Brønsted-Lowry: acid = proton donor, base = proton acceptor; conjugate pairs.
+- pH = -log[H+]; Kw = 1.0 × 10^-14 at 298 K.
+- Strong vs weak acids (full vs partial dissociation); neutralisation; titration curves.
+- HL: Ka, Kb, pKa, **buffers** (weak acid + conjugate base), pH of salts, indicators' pKa, Lewis acids/bases (electron pair acceptor/donor).
+Q: Define a Brønsted-Lowry acid.
+A: A proton (H+) donor.
+Q: pH of 0.010 mol dm^-3 HCl?
+A: 2.
+Q: Strong vs weak acid?
+A: Strong acids dissociate completely in water; weak acids only partially.
+Q: Conjugate base of NH4+?
+A: NH3.
+Q: What is a buffer? (HL)
+A: A solution that resists pH change when small amounts of acid or base are added (weak acid + its conjugate base).
+Q: What is a Lewis base? (HL)
+A: An electron-pair donor.
+
+## R3.2 | Electron transfer reactions | SL
+- Oxidation = loss of electrons / increase in oxidation state; reduction = gain.
+- Oxidising and reducing agents; half-equations; activity series.
+- Primary cells (voltaic): anode oxidation (negative), cathode reduction (positive); secondary (rechargeable) cells.
+- Electrolysis of molten salts.
+- HL: **standard electrode potentials**, E°cell = E°cathode - E°anode, ΔG° = -nFE°, electrolysis of aqueous solutions and electroplating.
+Q: Define oxidation in terms of electrons.
+A: Loss of electrons.
+Q: Oxidation state of Mn in MnO4-?
+A: +7.
+Q: In a voltaic cell, where does oxidation happen?
+A: At the anode (negative electrode).
+Q: What is an oxidising agent?
+A: A substance that gains electrons and gets reduced, oxidising something else.
+Q: How do you calculate E°cell? (HL)
+A: E°cell = E°(reduction, cathode) - E°(anode); positive means spontaneous.
+Q: What happens at the cathode in electrolysis of molten NaCl?
+A: Na+ ions gain electrons to form sodium metal.
+
+## R3.3 | Electron sharing reactions | SL
+- **Radicals** have an unpaired electron; formed by homolytic fission (UV light).
+- Free-radical substitution of alkanes with halogens: initiation, propagation, termination.
+- Ozone depletion by CFC radicals.
+Q: What is a radical?
+A: A species with an unpaired electron.
+Q: What is homolytic fission?
+A: A bond breaks evenly, each atom taking one electron.
+Q: Write the initiation step for methane + chlorine.
+A: Cl2 → 2Cl• (in UV light).
+Q: Give a termination step.
+A: Cl• + •CH3 → CH3Cl (or two radicals joining).
+
+## R3.4 | Electron-pair sharing reactions | SL
+- **Nucleophile**: electron-pair donor; **electrophile**: electron-pair acceptor.
+- Nucleophilic substitution of halogenoalkanes (e.g. OH- → alcohol).
+- Electrophilic addition to alkenes (Br2 decolourisation test).
+- Heterolytic fission; curly arrows.
+- HL: **SN1** (tertiary, carbocation, rate = k[RX]) vs **SN2** (primary, one step, inversion); electrophilic substitution of benzene (nitration); Markovnikov's rule; reduction of carbonyls (NaBH4).
+Q: Define a nucleophile.
+A: An electron-pair donor attracted to a positive centre.
+Q: Test for an alkene?
+A: Bromine water decolourises (orange to colourless).
+Q: What forms when bromoethane reacts with NaOH(aq)?
+A: Ethanol (nucleophilic substitution).
+Q: Compare SN1 and SN2. (HL)
+A: SN1: two steps via a carbocation, tertiary, first order. SN2: one step, primary, second order with inversion.
+Q: State Markovnikov's rule. (HL)
+A: In HX addition, H adds to the carbon with more H atoms, via the more stable carbocation.
+Q: What is the electrophile in the nitration of benzene? (HL)
+A: The nitronium ion NO2+.
