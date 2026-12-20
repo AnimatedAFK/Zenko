@@ -1,0 +1,60 @@
+ZENKO PLAN
+# Winter break routine (19-30 Dec). Sundays are backup days, Christmas is off.
+every | 2026-12-19..2026-12-30 | 09:30-10:30 | Psych: flashcards + blurt key studies | skip sun, 2026-12-25
+every | 2026-12-19..2026-12-30 | 10:30-11:30 | Tuition: Chem / Math | skip sun, 2026-12-25
+every | 2026-12-19..2026-12-30 | 12:00-12:30 | French vocab + verbs | skip sun, 2026-12-25
+every | 2026-12-19..2026-12-30 | 22:00-23:00 | Bio flashcards, then Psych flashcards | skip sun, 2026-12-25
+
+# Big blocks
+block | 2026-12-19 | 12:30-14:30 | Bio past-paper questions (ExamMate)
+block | 2026-12-19 | 14:45-16:30 | French: writing + listening
+block | 2026-12-20 | 12:30-16:30 | Backup: English HL essay if behind
+block | 2026-12-21 | 12:30-14:30 | English HL essay
+block | 2026-12-21 | 14:45-16:30 | Math IA
+block | 2026-12-22 | 12:30-14:30 | Chem past-paper questions
+block | 2026-12-22 | 14:45-16:30 | English HL essay
+block | 2026-12-23 | 12:30-14:30 | English HL essay: finish the draft
+block | 2026-12-23 | 14:45-16:30 | Bio past-paper questions
+block | 2026-12-24 | 12:30-14:30 | Math IA
+block | 2026-12-24 | 14:45-16:30 | French: speaking (describe a picture)
+block | 2026-12-26 | 12:30-14:30 | Bio past-paper questions
+block | 2026-12-26 | 14:45-16:30 | Math IA: finish the final draft
+block | 2026-12-27 | 12:30-16:30 | Backup / catch-up
+block | 2026-12-28 | 12:30-14:30 | Bio past-paper questions
+block | 2026-12-28 | 14:45-16:30 | Chem past-paper questions
+block | 2026-12-29 | 12:30-14:45 | English: timed Paper 1
+block | 2026-12-29 | 15:00-16:30 | French: reading + speaking
+block | 2026-12-30 | 12:30-14:30 | Bio past-paper questions
+block | 2026-12-30 | 14:45-16:30 | Redo mistake list + rate syllabus topics
+
+# Submit-by dates
+deadline | 2026-12-21 | TOK essay: MYA draft
+deadline | 2026-12-24 | English HL essay: first draft
+deadline | 2027-01-04 | Math IA final draft
+deadline | 2027-01-14 | English HL essay final
+deadline | 2027-01-15 | Chem IA final draft
+deadline | 2027-01-16 | EE final draft to Turnitin
+deadline | 2027-01-18 | Bio IA final draft
+deadline | 2027-01-21 | TOK full draft
+deadline | 2027-01-27 | EE final upload (27-30 Jan)
+deadline | 2027-01-29 | CAS complete portfolio
+deadline | 2027-02-08 | French mock oral (8-10 Feb)
+deadline | 2027-02-08 | TOK final essay to Turnitin
+deadline | 2027-02-12 | EE reflection form (RPF)
+deadline | 2027-03-01 | French final oral (1-3 Mar)
+
+# Final Internal Exams (mocks)
+exam | 2027-03-10 | FIE mocks begin (10-25 Mar)
+
+# May 2027 IB finals (AM ~ 9:00, PM ~ 13:00; check your school's exact start times)
+exam | 2027-04-29 | 13:00 | Psych P1 + P2
+exam | 2027-05-05 | 13:00 | Chem HL P1
+exam | 2027-05-06 | 09:00 | Chem HL P2
+exam | 2027-05-06 | 13:00 | English HL P1
+exam | 2027-05-07 | 09:00 | English P2
+exam | 2027-05-10 | 13:00 | Bio HL P1
+exam | 2027-05-11 | 09:00 | Bio HL P2
+exam | 2027-05-13 | 13:00 | Math AA P1
+exam | 2027-05-14 | 09:00 | Math AA P2
+exam | 2027-05-17 | 13:00 | French P1 + reading
+exam | 2027-05-18 | 09:00 | French listening

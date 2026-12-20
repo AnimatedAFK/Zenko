@@ -1,0 +1,782 @@
+@subject bio | Biology HL | 生物 | IB Biology guide for first exams 2025 (your May 2027 papers). Themes A-D, each at the molecule, cell, organism and ecosystem level. HL-only topics are marked HL. Zenko's own study notes: check anything odd against your textbook.
+@more BioNinja | https://www.google.com/search?q=site%3Aib.bioninja.com.au+{t}
+@more Videos | https://www.youtube.com/results?search_query=IB+Biology+{q}
+
+# A | Unity and diversity
+
+## A1.1 | Water | SL
+- Water is **polar**: O is slightly negative, H slightly positive, so molecules form **hydrogen bonds**.
+- **Cohesion** (water to water) lets xylem pull water up as a column; gives surface tension.
+- **Adhesion** (water to other polar surfaces) helps capillary action in xylem and soil.
+- **Solvent**: dissolves polar and charged substances, so it is the medium for metabolism and transport.
+- High **specific heat capacity** and **latent heat of vaporisation**: stable habitats, cooling by sweating.
+- Ice is less dense than liquid water, so it floats and insulates water below it.
+- Origin of Earth's water: likely asteroids/comets; water's presence is used to judge if planets could support life.
+Q: Why is water described as polar?
+A: Oxygen pulls the shared electrons more strongly, so O is slightly negative and the H atoms slightly positive.
+Q: What is cohesion and why does it matter in plants?
+A: Hydrogen bonding between water molecules; it lets transpiration pull an unbroken column of water up the xylem.
+Q: What is adhesion?
+A: Hydrogen bonding between water and other polar surfaces, e.g. xylem walls (capillary action).
+Q: Why does water's high specific heat capacity matter to organisms?
+A: Large amounts of energy change its temperature only a little, so aquatic habitats and body temperature stay stable.
+Q: How does sweating cool the body?
+A: Evaporating water absorbs a lot of heat (high latent heat of vaporisation) from the skin.
+Q: Which substances dissolve in water and which do not?
+A: Polar and ionic (hydrophilic) substances dissolve; non-polar (hydrophobic) ones like lipids do not.
+
+## A1.2 | Nucleic acids | SL
+- Nucleotide = **phosphate + pentose sugar + nitrogenous base**; joined into a sugar-phosphate backbone by covalent bonds.
+- DNA: deoxyribose, bases A T C G, **double helix**, two **antiparallel** strands, complementary pairing **A-T, C-G** by hydrogen bonds.
+- RNA: ribose, uracil instead of thymine, usually single-stranded.
+- Purines (A, G) pair with pyrimidines (C, T/U), keeping the helix width constant.
+- The base sequence stores genetic information; complementary pairing allows replication and transcription.
+- HL: **Hershey-Chase** showed DNA (not protein) is the genetic material; **Chargaff's** rule A = T, C = G.
+- HL: DNA is wound round **histones** into nucleosomes; directionality 5' to 3'.
+Q: What are the three parts of a nucleotide?
+A: A phosphate group, a pentose sugar and a nitrogenous base.
+Q: Give three differences between DNA and RNA.
+A: DNA has deoxyribose, thymine and two strands; RNA has ribose, uracil and one strand.
+Q: What does antiparallel mean?
+A: The two strands run in opposite directions: one 5' to 3', the other 3' to 5'.
+Q: Which bases pair in DNA and what holds them?
+A: A with T and C with G, held by hydrogen bonds.
+Q: What did the Hershey-Chase experiment show? (HL)
+A: Radioactive DNA (32P), not protein (35S), entered bacteria, so DNA is the genetic material.
+Q: What is Chargaff's rule? (HL)
+A: In DNA the amount of A equals T and C equals G.
+
+## A2.1 | Origins of cells | HL
+- Cells are the smallest units of life: they carry out metabolism, growth, reproduction, response, excretion, homeostasis, nutrition.
+- Early Earth: reducing atmosphere, lightning, UV, high temperature.
+- **Miller-Urey**: simulated early Earth and made amino acids from simple inorganic molecules.
+- **RNA world** hypothesis: RNA could both store information and catalyse reactions (ribozymes).
+- Fatty acids can self-assemble into **vesicles**, giving a membrane boundary.
+- **LUCA** = last universal common ancestor; evidence: universal genetic code, shared genes; probably lived near hydrothermal vents.
+Q: What did Miller and Urey show?
+A: Amino acids can form from simple inorganic molecules (methane, ammonia, hydrogen, water) given energy like sparks.
+Q: Why is RNA thought to be the first genetic material?
+A: It can store information and act as a catalyst (ribozyme), so it could self-replicate.
+Q: How could the first membranes have formed?
+A: Fatty acids spontaneously assemble into vesicles in water.
+Q: What is LUCA?
+A: The last universal common ancestor of all life on Earth.
+Q: What evidence suggests all life shares a common ancestor?
+A: The universal genetic code and genes shared by all organisms.
+
+## A2.2 | Cell structure | SL
+- **Cell theory**: all organisms are cells, cells are the basic unit, cells come from pre-existing cells.
+- Prokaryotes: no nucleus, **nucleoid**, circular naked DNA, plasmids, **70S ribosomes**, cell wall (peptidoglycan in bacteria).
+- Eukaryotes: nucleus, membrane-bound organelles, 80S ribosomes; animal, plant and fungal cells differ (walls, chloroplasts, vacuoles, centrioles).
+- Magnification = image size / actual size; light vs electron microscopes (resolution, freeze fracture, cryogenic EM, fluorescent stains).
+- Atypical cells: red blood cells (no nucleus), skeletal muscle fibres (many nuclei), phloem sieve tubes, aseptate fungal hyphae.
+- **Endosymbiosis**: mitochondria and chloroplasts came from engulfed prokaryotes (double membrane, own circular DNA, 70S ribosomes, binary fission).
+- Unicellular organisms carry out all functions of life in one cell (e.g. Paramecium, Chlamydomonas).
+Q: State the three parts of cell theory.
+A: All living things are made of cells; the cell is the smallest unit of life; cells come from pre-existing cells.
+Q: Name three features of prokaryotic cells.
+A: Nucleoid with circular naked DNA, 70S ribosomes, no membrane-bound organelles (also cell wall, plasmids).
+Q: How do you calculate magnification?
+A: Magnification = image size / actual size (same units).
+Q: Give three pieces of evidence for endosymbiosis.
+A: Mitochondria and chloroplasts have a double membrane, their own circular DNA and 70S ribosomes, and divide by binary fission.
+Q: Name two structures in plant cells but not animal cells.
+A: Cellulose cell wall and chloroplasts (plus a large permanent vacuole).
+Q: Why are red blood cells atypical?
+A: They have no nucleus, giving more room for haemoglobin.
+
+## A2.3 | Viruses | HL
+- Viruses are not cells: no metabolism, no cytoplasm; they replicate only inside host cells.
+- Shared features: small size, genetic material (DNA or RNA), protein **capsid**, no cytoplasm; some have an envelope.
+- **Lytic cycle**: virus replicates and bursts the host cell (e.g. bacteriophage lambda).
+- **Lysogenic cycle**: viral DNA joins the host genome (prophage) and is copied with it, later turning lytic.
+- Viruses probably evolved several times (convergent features); may come from escaped genes or reduced cells.
+- Rapid evolution (e.g. influenza, HIV) because of high mutation rates and short generation times.
+Q: Why are viruses not considered living cells?
+A: They have no metabolism or cytoplasm and can only replicate inside a host cell.
+Q: What features do all viruses share?
+A: Small size, genetic material (DNA or RNA), a protein capsid, no cytoplasm and few or no enzymes.
+Q: Describe the lytic cycle.
+A: The virus injects its genome, the host makes new virus parts, they assemble and the cell bursts (lysis), releasing them.
+Q: Describe the lysogenic cycle.
+A: Viral DNA integrates into the host chromosome as a prophage and is copied with it until it switches to the lytic cycle.
+Q: Why do viruses like influenza evolve quickly?
+A: High mutation rates (especially RNA viruses) and very short generation times.
+
+## A3.1 | Diversity of organisms | SL
+- **Species**: a group that can interbreed to produce fertile offspring (biological species concept); has limits (asexual organisms, hybrids, fossils).
+- Linnaeus' **binomial naming**: Genus species, italics, genus capitalised.
+- **Karyotype**: chromosomes arranged by size and banding; used to find sex and chromosome abnormalities (e.g. Down syndrome).
+- **Genome** = all the genetic information of an organism; genome size does not track complexity.
+- Variation between members of a species; species differ in chromosome number.
+- Speciation is gradual, so where to draw species lines can be unclear.
+- Dichotomous keys identify organisms; DNA barcoding/environmental DNA identifies species from samples.
+Q: Define a species (biological species concept).
+A: A group of organisms that can interbreed to produce fertile offspring.
+Q: Give one weakness of the biological species concept.
+A: It can't be used for asexually reproducing organisms or extinct (fossil) species.
+Q: What is a karyotype used for?
+A: To see chromosome number and structure, e.g. to diagnose Down syndrome (trisomy 21) or find sex.
+Q: How is a binomial name written?
+A: Genus (capital) then species (lower case), both italic, e.g. Homo sapiens.
+Q: What is a genome?
+A: All the genetic information (DNA) of an organism.
+
+## A3.2 | Classification and cladistics | HL
+- Classification hierarchy: domain, kingdom, phylum, class, order, family, genus, species.
+- Three **domains**: Archaea, Bacteria, Eukarya (based on rRNA base sequences).
+- A **clade** = a common ancestor and all its descendants.
+- **Cladograms** are built from base or amino acid sequences; more differences = longer since divergence.
+- **Molecular clock**: mutations build up at a roughly steady rate, so differences estimate time of divergence.
+- **Analogous** traits (similar function, different origin) can mislead; homologous traits indicate common ancestry.
+- Reclassification happens with new evidence (e.g. figwort family split after DNA evidence).
+Q: Name the three domains.
+A: Archaea, Bacteria and Eukarya.
+Q: What is a clade?
+A: A group made of a common ancestor and all of its descendants.
+Q: How does a molecular clock work?
+A: Mutations build up at a roughly constant rate, so the number of sequence differences estimates time since divergence.
+Q: What evidence is used to build modern cladograms?
+A: DNA base sequences or protein amino acid sequences.
+Q: Why can classification change?
+A: New evidence (especially DNA sequences) shows organisms were wrongly grouped, e.g. the figwort family.
+
+## A4.1 | Evolution and speciation | SL
+- **Evolution** = change in the heritable characteristics of a population over time.
+- Evidence: base and amino acid sequences, selective breeding, **homologous structures** (pentadactyl limb), fossils, vestigial structures.
+- **Convergent evolution** produces analogous structures (wings of birds and insects).
+- **Speciation**: a population splits and becomes reproductively isolated, then diverges by natural selection.
+- **Allopatric** (geographical barrier) vs **sympatric** (no barrier: behavioural, temporal, or polyploidy).
+- HL: **adaptive radiation** (e.g. Darwin's finches); hybrids usually sterile (mule); **polyploidy** makes instant species in plants.
+Q: Define evolution.
+A: Change in the heritable characteristics of a population over generations.
+Q: What is the pentadactyl limb evidence of?
+A: Common ancestry: it is a homologous structure, same bone plan adapted for different uses.
+Q: What is the difference between homologous and analogous structures?
+A: Homologous: shared ancestry, different functions; analogous: different ancestry, similar function (convergent evolution).
+Q: Distinguish allopatric and sympatric speciation.
+A: Allopatric needs a geographical barrier; sympatric happens in the same area (e.g. behavioural or temporal isolation, polyploidy).
+Q: What is adaptive radiation? (HL)
+A: Rapid evolution of many species from one ancestor, each adapted to a different niche (e.g. Darwin's finches).
+Q: Why are mules sterile? (HL)
+A: Horse and donkey chromosomes can't pair in meiosis, so gametes don't form properly.
+
+## A4.2 | Conservation of biodiversity | SL
+- **Biodiversity**: variety of ecosystems, species and genetic diversity within species.
+- Current rate of extinction is far above the background rate: the **sixth mass extinction**.
+- Causes: habitat loss (deforestation), overexploitation, invasive species, pollution, climate change.
+- Examples: loss of mangroves, North Island giant moa (hunting), Caribbean monk seal.
+- **In situ** conservation (nature reserves, rewilding) vs **ex situ** (zoos, botanic gardens, seed banks).
+- **EDGE** of existence: prioritising evolutionarily distinct and globally endangered species.
+- Biodiversity is measured with surveys, indices and eDNA; richness = number of species, evenness = their spread.
+Q: Name the three levels of biodiversity.
+A: Ecosystem diversity, species diversity and genetic diversity.
+Q: Give four causes of biodiversity loss.
+A: Habitat destruction, overexploitation, invasive species and pollution (also climate change).
+Q: Distinguish in situ and ex situ conservation.
+A: In situ protects species in their natural habitat; ex situ protects them elsewhere, like zoos and seed banks.
+Q: What is the EDGE approach?
+A: Prioritising species that are both evolutionarily distinct and globally endangered.
+Q: Difference between richness and evenness?
+A: Richness is the number of species; evenness is how equal their population sizes are.
+
+# B | Form and function
+
+## B1.1 | Carbohydrates and lipids | SL
+- Carbon forms 4 covalent bonds, so it makes chains, rings and branches.
+- **Condensation** joins monomers releasing water; **hydrolysis** splits them using water.
+- Monosaccharides (glucose α and β), disaccharides, polysaccharides: **starch** (amylose, amylopectin), **glycogen**, **cellulose** (β-glucose, structural).
+- Glycoproteins act in cell recognition (e.g. ABO blood groups).
+- Lipids are hydrophobic: **triglyceride** = glycerol + 3 fatty acids (ester bonds); good long-term energy store and insulator.
+- Saturated (no C=C, solid) vs unsaturated (C=C kinks); cis vs trans.
+- **Phospholipids** are amphipathic, forming bilayers; **steroids** (e.g. cholesterol, hormones) have four fused rings.
+Q: What is a condensation reaction?
+A: Two monomers join with a covalent bond and a water molecule is released.
+Q: Compare starch, glycogen and cellulose.
+A: Starch (plants, α-glucose, energy store), glycogen (animals, highly branched α-glucose), cellulose (β-glucose, straight fibres for cell walls).
+Q: What is a triglyceride made from?
+A: One glycerol and three fatty acids joined by ester bonds (condensation).
+Q: Why are lipids better long-term energy stores than carbohydrates?
+A: They store about twice the energy per gram and are insoluble, so they don't affect osmosis.
+Q: What does amphipathic mean for phospholipids?
+A: They have a hydrophilic phosphate head and hydrophobic fatty acid tails, so they form bilayers.
+Q: What is the difference between saturated and unsaturated fatty acids?
+A: Saturated have no C=C double bonds (straight, solid); unsaturated have at least one (kinked, liquid).
+
+## B1.2 | Proteins | SL
+- Amino acid = amine group, carboxyl group, R group on a central carbon; joined by **peptide bonds** (condensation).
+- 20 amino acids in the genetic code; essential amino acids must come from the diet.
+- **Primary** structure = sequence; **secondary** = α-helix and β-pleated sheet (H-bonds in backbone).
+- **Tertiary** = 3D fold from R-group interactions: H-bonds, ionic bonds, disulfide bridges, hydrophobic interactions.
+- **Quaternary** = more than one chain (haemoglobin; collagen), may include prosthetic groups (conjugated proteins).
+- **Denaturation**: heat or extreme pH breaks bonds, changing shape and function.
+- Fibrous (collagen, structural) vs globular (enzymes, haemoglobin, soluble).
+Q: Name the bond that joins amino acids.
+A: The peptide bond, formed by condensation.
+Q: Describe the four levels of protein structure.
+A: Primary = amino acid sequence; secondary = α-helix/β-sheet; tertiary = 3D folding; quaternary = several polypeptides together.
+Q: Which bonds hold tertiary structure?
+A: Hydrogen bonds, ionic bonds, disulfide bridges and hydrophobic interactions between R groups.
+Q: What is denaturation?
+A: A change in a protein's 3D shape (by heat or pH) that stops it working.
+Q: Compare fibrous and globular proteins.
+A: Fibrous are long, insoluble and structural (collagen); globular are rounded, soluble and functional (enzymes, haemoglobin).
+Q: What is a conjugated protein?
+A: A protein with a non-protein (prosthetic) group, e.g. haemoglobin with haem.
+
+## B2.1 | Membranes and membrane transport | SL
+- **Fluid mosaic model**: phospholipid bilayer with integral and peripheral proteins, cholesterol, glycoproteins/glycolipids.
+- **Simple diffusion**: small non-polar molecules (O2, CO2) move down a gradient through the bilayer.
+- **Osmosis**: water through aquaporins/membrane from low to high solute concentration.
+- **Facilitated diffusion**: channels/carriers, down a gradient, no ATP.
+- **Active transport**: pump proteins use **ATP** to move against a gradient (Na+/K+ pump: 3 Na+ out, 2 K+ in).
+- **Endocytosis/exocytosis** use vesicles and membrane fluidity.
+- Cholesterol regulates fluidity; unsaturated fatty acids increase fluidity. HL: gated channels (voltage, ligand), indirect active transport (sodium-glucose cotransport), cell adhesion molecules.
+Q: Describe the fluid mosaic model.
+A: A fluid phospholipid bilayer with proteins scattered in it like a mosaic, plus cholesterol and glycoproteins.
+Q: Compare facilitated diffusion and active transport.
+A: Both use proteins; facilitated diffusion goes down a gradient with no ATP, active transport goes against it using ATP.
+Q: What does the sodium-potassium pump do?
+A: Uses one ATP to move 3 Na+ out and 2 K+ into the cell.
+Q: What is osmosis?
+A: Net movement of water across a partially permeable membrane towards higher solute concentration.
+Q: What role does cholesterol play in membranes?
+A: It regulates fluidity: keeps the membrane from being too fluid when warm or too rigid when cold.
+Q: How does sodium-glucose cotransport work? (HL)
+A: Na+ flowing down its gradient (made by the Na+/K+ pump) carries glucose in against its gradient: indirect active transport.
+
+## B2.2 | Organelles and compartmentalization | SL
+- Organelles are discrete subunits; compartments keep enzymes and substrates concentrated and incompatible reactions apart.
+- **Nucleus** separates transcription from translation; mRNA can be modified before translation.
+- Free ribosomes make proteins for the cell; bound ribosomes (rough ER) make proteins for secretion/membranes.
+- **Golgi** modifies and packages proteins into vesicles; lysosomes hold hydrolytic enzymes.
+- HL: mitochondria adapted for respiration (cristae, matrix, small intermembrane space); chloroplasts for photosynthesis (thylakoids, stroma).
+- HL: nuclear pores; **cell fractionation** with differential centrifugation separates organelles.
+Q: Why is compartmentalisation useful?
+A: It concentrates enzymes and substrates and keeps harmful or incompatible reactions apart.
+Q: What advantage does the nuclear membrane give eukaryotes?
+A: It separates transcription from translation, so mRNA can be processed before translation.
+Q: Difference between free and bound ribosomes?
+A: Free ribosomes make proteins used in the cell; bound (rough ER) make proteins for secretion or membranes.
+Q: What does the Golgi apparatus do?
+A: Modifies, sorts and packages proteins into vesicles for secretion or use in the cell.
+Q: How are mitochondria adapted for their function? (HL)
+A: Folded cristae give a big surface area for the ETC; small intermembrane space builds a proton gradient quickly; matrix holds Krebs enzymes.
+
+## B2.3 | Cell specialization | SL
+- Zygote → embryo cells; **stem cells** can divide endlessly and differentiate.
+- Totipotent, pluripotent, multipotent stem cells; stem cell niches (bone marrow, hair follicles).
+- Differentiation = different genes expressed, so cells specialise.
+- **Surface area to volume ratio** falls as cells grow, limiting size.
+- Adaptations to increase SA:V: flattening, microvilli, invaginations.
+- Examples: type I and II pneumocytes, cardiac and striated muscle, sperm and egg cells.
+Q: What are stem cells?
+A: Unspecialised cells that can keep dividing and can differentiate into specialised cells.
+Q: Distinguish totipotent, pluripotent and multipotent.
+A: Totipotent: any cell including placenta; pluripotent: any body cell; multipotent: a few related types.
+Q: Why does cell size have a limit?
+A: As a cell grows its SA:V ratio falls, so exchange through the membrane can't keep up with the volume.
+Q: Compare type I and type II pneumocytes.
+A: Type I are thin and flat for gas exchange; type II secrete surfactant to stop alveoli sticking together.
+Q: How does differentiation happen?
+A: Different genes are switched on (expressed) in different cells.
+
+## B3.1 | Gas exchange | SL
+- Gas exchange surfaces: permeable, thin, moist, large surface area; gradients kept by ventilation and blood flow.
+- Lungs: **alveoli** with one-cell walls, dense capillaries, surfactant; ventilation by intercostal muscles and diaphragm.
+- Lung volumes: tidal volume, vital capacity, inspiratory and expiratory reserve (spirometer).
+- Leaves: stomata, spongy mesophyll air spaces; **transpiration** is a consequence of gas exchange.
+- Stomatal density can be measured from leaf casts.
+- HL: haemoglobin's **cooperative binding**, **Bohr shift** (high CO2 lowers affinity), fetal haemoglobin has higher affinity; oxygen dissociation curves.
+Q: List four features of a good gas exchange surface.
+A: Large surface area, thin, moist and permeable, with a steep concentration gradient.
+Q: How are alveoli adapted for gas exchange?
+A: Huge surface area, one-cell-thick walls, dense capillary network and moist surfactant lining.
+Q: Describe inhalation.
+A: External intercostals contract (ribs up and out), diaphragm contracts and flattens, chest volume rises, pressure falls, air flows in.
+Q: What is tidal volume?
+A: The volume of air breathed in or out in one normal breath.
+Q: What is the Bohr shift? (HL)
+A: Higher CO2 (lower pH) lowers haemoglobin's affinity for O2, so it releases more O2 to respiring tissue.
+Q: Why does fetal haemoglobin have a higher O2 affinity? (HL)
+A: So it can take oxygen from the mother's haemoglobin across the placenta.
+
+## B3.2 | Transport | SL
+- Capillaries: one-cell walls, fenestrations, exchange; **tissue fluid** forms and returns.
+- Arteries: thick muscular, elastic walls for high pressure; veins: thin walls, valves, low pressure.
+- Coronary arteries supply heart muscle; blockage → coronary heart disease.
+- **Xylem**: dead, lignified vessels; transpiration pull via cohesion-tension.
+- **Phloem**: sieve tubes and companion cells (HL detail: translocation by pressure flow, source to sink).
+- HL: root pressure, cardiac cycle details, pulse measurement.
+Q: How are arteries adapted for their function?
+A: Thick muscular, elastic walls withstand and maintain high pressure; narrow lumen.
+Q: How are veins adapted?
+A: Thin walls, wide lumen and valves to stop backflow at low pressure.
+Q: How does water move up xylem?
+A: Transpiration from leaves creates tension; cohesion and adhesion pull a continuous water column up.
+Q: What is translocation? (HL)
+A: Movement of sugars in phloem from source to sink by mass (pressure) flow.
+Q: Why are capillaries good for exchange?
+A: One cell thick, with pores, and a huge total surface area close to all cells.
+
+## B3.3 | Muscle and motility | HL
+- Sessile vs motile organisms; muscles work with skeleton.
+- **Sarcomere**: actin (thin) and myosin (thick) filaments; Z lines; light and dark bands.
+- **Sliding filament**: Ca2+ released from sarcoplasmic reticulum exposes binding sites; myosin heads form cross-bridges, power stroke, ATP detaches them.
+- **Titin** acts as a spring; antagonistic muscle pairs.
+- Motor units: one motor neuron and its fibres.
+- Joints: synovial joint (cartilage, synovial fluid, ligaments); range of motion.
+Q: What is a sarcomere?
+A: The repeating unit of a muscle fibre between two Z lines, made of actin and myosin filaments.
+Q: What does calcium do in muscle contraction?
+A: It binds troponin, moving tropomyosin so myosin heads can bind actin.
+Q: What is ATP used for in contraction?
+A: Detaching the myosin head from actin and re-cocking it for the next stroke.
+Q: Why do muscles work in antagonistic pairs?
+A: Muscles can only pull, so one contracts while the other relaxes to move a joint back and forth.
+Q: What is titin?
+A: A giant protein acting as a spring that helps sarcomeres recoil and prevents overstretching.
+
+## B4.1 | Adaptation to environment | SL
+- **Habitat** = where an organism lives; **adaptations** suit it to abiotic conditions.
+- Examples: sand dune grasses (marram), mangroves (salt), desert plants (xerophytes), hot desert animals.
+- Range of tolerance for abiotic factors; limiting factors decide distribution.
+- Biomes depend on temperature and rainfall (tundra, desert, grassland, rainforest, etc.).
+- Coral reefs need warm, clear, shallow water.
+Q: What is a habitat?
+A: The place where an organism normally lives.
+Q: Give two adaptations of xerophytes.
+A: Thick waxy cuticle and sunken stomata (also rolled leaves, deep roots, CAM photosynthesis).
+Q: What decides which biome forms in an area?
+A: Mainly temperature and rainfall.
+Q: What is a range of tolerance?
+A: The span of an abiotic factor in which an organism can survive.
+Q: How are mangroves adapted?
+A: They tolerate salt (salt glands/filtering) and have aerial roots for oxygen in waterlogged mud.
+
+## B4.2 | Ecological niches | SL
+- A **niche** = an organism's role: where it lives, what it eats, how it interacts.
+- **Competitive exclusion**: two species can't occupy the same niche for long.
+- **Fundamental** niche (could occupy) vs **realised** niche (does, given competition).
+- Modes of nutrition: autotrophs (photo/chemo), heterotrophs (consumers, detritivores, saprotrophs), mixotrophs.
+- Archaea show diverse nutrition; obligate/facultative anaerobes and aerobes.
+- Adaptations for diet: herbivore teeth, predator/prey adaptations, plant defences.
+Q: What is an ecological niche?
+A: The role of a species in its ecosystem, including habitat, feeding and interactions.
+Q: State the competitive exclusion principle.
+A: Two species cannot share exactly the same niche in the same place for long; one outcompetes the other.
+Q: Fundamental vs realised niche?
+A: Fundamental is the full range it could occupy; realised is the part it actually occupies because of competition.
+Q: What is a saprotroph?
+A: A heterotroph that secretes enzymes onto dead matter and absorbs the products (e.g. fungi).
+Q: What is a mixotroph?
+A: An organism that can be both autotrophic and heterotrophic (e.g. Euglena).
+
+# C | Interaction and interdependence
+
+## C1.1 | Enzymes and metabolism | SL
+- Enzymes are biological catalysts: they lower **activation energy**; specific **active site**.
+- **Induced fit**: active site changes shape slightly as substrate binds.
+- Rate depends on temperature, pH, substrate concentration; denaturation at high temperature/extreme pH.
+- Collisions between substrate and active site; immobilised enzymes.
+- Metabolism = anabolism (building) + catabolism (breaking).
+- HL: **competitive** (binds active site) vs **non-competitive** (allosteric site) inhibition; **end-product inhibition** in pathways (isoleucine); mechanism-based inhibition (penicillin).
+- Intracellular vs extracellular enzymes; heat released by metabolism.
+Q: How do enzymes speed up reactions?
+A: They lower the activation energy needed.
+Q: Describe the induced fit model.
+A: The active site changes shape slightly when the substrate binds, giving a tighter fit.
+Q: Why does enzyme activity fall above the optimum temperature?
+A: Bonds holding the tertiary structure break, the active site changes shape and the enzyme denatures.
+Q: Competitive vs non-competitive inhibition? (HL)
+A: Competitive inhibitors bind the active site (overcome by more substrate); non-competitive bind elsewhere and change the active site.
+Q: What is end-product inhibition? (HL)
+A: The final product of a pathway inhibits an early enzyme, controlling the pathway (e.g. isoleucine on threonine deaminase).
+Q: Define anabolism and catabolism.
+A: Anabolism builds larger molecules (needs energy); catabolism breaks them down (releases energy).
+
+## C1.2 | Cell respiration | SL
+- ATP is the energy currency; respiration makes ATP from glucose (or fats).
+- **Anaerobic**: glycolysis only; lactate in humans, ethanol + CO2 in yeast; small ATP yield.
+- **Aerobic**: glycolysis, link reaction, Krebs cycle, electron transport chain; ~30-32 ATP per glucose.
+- Respirometers measure rate (O2 uptake); RQ.
+- HL: glycolysis (phosphorylation, lysis, oxidation → 2 pyruvate, net 2 ATP, 2 NADH) in cytoplasm.
+- HL: link reaction (decarboxylation → acetyl CoA), Krebs (matrix, CO2, NADH, FADH2), **chemiosmosis** through ATP synthase, oxygen is final electron acceptor forming water.
+Q: Where does each stage of aerobic respiration happen?
+A: Glycolysis in the cytoplasm; link reaction and Krebs in the matrix; ETC on the inner mitochondrial membrane (cristae).
+Q: What are the products of anaerobic respiration in humans and in yeast?
+A: Humans: lactate. Yeast: ethanol and carbon dioxide.
+Q: What is the role of oxygen in aerobic respiration?
+A: Final electron acceptor at the end of the ETC, combining with electrons and H+ to form water.
+Q: What is chemiosmosis?
+A: H+ ions flow back down their gradient through ATP synthase, which makes ATP.
+Q: What is the net yield of glycolysis? (HL)
+A: 2 pyruvate, 2 ATP (net) and 2 NADH per glucose.
+Q: What happens in the link reaction? (HL)
+A: Pyruvate is decarboxylated and oxidised to an acetyl group joined to CoA, making CO2 and NADH.
+
+## C1.3 | Photosynthesis | SL
+- Light energy → chemical energy: 6CO2 + 6H2O → C6H12O6 + 6O2.
+- Pigments absorb red and blue light; chromatography separates them (Rf values); absorption vs action spectrum.
+- Limiting factors: light intensity, CO2 concentration, temperature.
+- Carbon dioxide enrichment experiments (FACE).
+- HL light-dependent: photosystems, **photolysis** of water (O2 released), ETC, chemiosmosis → ATP, NADPH.
+- HL light-independent (Calvin cycle, stroma): **RuBisCo** fixes CO2 to RuBP, glycerate-3-phosphate → triose phosphate using ATP and NADPH; RuBP regenerated.
+Q: Write the word equation for photosynthesis.
+A: Carbon dioxide + water → glucose + oxygen (using light energy).
+Q: Which wavelengths do chlorophylls absorb best?
+A: Red and blue; green is reflected.
+Q: What is a limiting factor?
+A: The factor in shortest supply that limits the rate (light, CO2 or temperature).
+Q: What is photolysis? (HL)
+A: Splitting water with light energy, releasing O2, electrons and H+.
+Q: What does RuBisCo do? (HL)
+A: Fixes CO2 by joining it to RuBP in the Calvin cycle.
+Q: What do the light-dependent reactions give the Calvin cycle? (HL)
+A: ATP and reduced NADP (NADPH).
+
+## C2.1 | Chemical signalling | HL
+- Signalling molecules (ligands) bind specific **receptors**: hormones, neurotransmitters, cytokines, calcium.
+- **Quorum sensing** in bacteria (e.g. bioluminescence in Vibrio).
+- Transmembrane receptors for hydrophilic signals; **intracellular** receptors for steroid hormones (lipid-soluble).
+- **G-protein coupled receptors** and second messengers (e.g. adrenaline → cAMP).
+- Receptor tyrosine kinases (insulin).
+- Ligand-gated ion channels (acetylcholine).
+- Positive and negative feedback in signalling pathways.
+Q: Why can steroid hormones use intracellular receptors?
+A: They are lipid-soluble, so they diffuse through the membrane.
+Q: What is quorum sensing?
+A: Bacteria sense population density through signalling molecules and change gene expression when numbers are high.
+Q: How does adrenaline signal through a GPCR?
+A: It binds the receptor, activating a G-protein that triggers cAMP (second messenger) and a cascade.
+Q: Which receptor type does insulin use?
+A: A receptor tyrosine kinase.
+Q: What is a ligand-gated ion channel? Give an example.
+A: A channel that opens when a signalling molecule binds, e.g. acetylcholine receptors.
+
+## C2.2 | Neural signalling | SL
+- Neurons: dendrites, cell body, axon; myelin sheath speeds impulses (**saltatory conduction** between nodes of Ranvier).
+- **Resting potential** about -70 mV, kept by Na+/K+ pumps.
+- **Action potential**: depolarisation (Na+ channels open, Na+ in), repolarisation (K+ out); all-or-nothing; threshold.
+- **Synapse**: impulse → Ca2+ in → vesicles release neurotransmitter → binds receptors → removed/broken down (acetylcholinesterase).
+- Excitatory vs inhibitory neurotransmitters; summation (HL).
+- HL: effects of drugs (neonicotinoids, cocaine), pain, consciousness.
+Q: What is the resting potential and what maintains it?
+A: About -70 mV, maintained by the Na+/K+ pump and K+ leak channels.
+Q: Describe depolarisation and repolarisation.
+A: Depolarisation: Na+ channels open and Na+ floods in. Repolarisation: K+ channels open and K+ leaves.
+Q: What is saltatory conduction?
+A: Impulses jump between nodes of Ranvier along a myelinated axon, which is faster.
+Q: Describe synaptic transmission.
+A: Ca2+ enters the presynaptic knob, vesicles release neurotransmitter by exocytosis, it diffuses and binds receptors on the next neuron.
+Q: Why must neurotransmitters be removed from the synapse?
+A: So the signal stops and the next impulse can be passed (e.g. acetylcholinesterase breaks down acetylcholine).
+Q: How do neonicotinoids affect insects? (HL)
+A: They bind acetylcholine receptors permanently, blocking transmission and causing paralysis.
+
+## C3.1 | Integration of body systems | SL
+- Organisms integrate systems by the nervous and endocrine systems.
+- Brain processes information; spinal cord handles reflexes (**reflex arc**: receptor → sensory → relay → motor → effector).
+- **Cerebellum** coordinates movement; hypothalamus and pituitary link nerves and hormones.
+- Melatonin and the circadian rhythm; epinephrine (adrenaline) prepares the body for action.
+- Feedback control of heart rate and breathing (medulla, chemoreceptors).
+- HL: plant tropisms, auxin (phototropism), plant hormones (cytokinins, ethylene).
+Q: Describe a reflex arc.
+A: Receptor → sensory neuron → relay neuron in the spinal cord → motor neuron → effector (muscle).
+Q: What does the cerebellum do?
+A: Coordinates skeletal muscle movement and balance.
+Q: What links the nervous and endocrine systems?
+A: The hypothalamus, which controls the pituitary gland.
+Q: How is breathing rate controlled?
+A: Chemoreceptors detect rising CO2 (lower pH) and the medulla increases breathing rate.
+Q: How does auxin cause phototropism? (HL)
+A: Auxin moves to the shaded side, cells there elongate more, so the shoot bends towards light.
+
+## C3.2 | Defence against disease | SL
+- Pathogens: bacteria, viruses, fungi, protists; skin and mucous membranes are first barriers.
+- Blood clotting: platelets, cascade, fibrinogen → fibrin.
+- Innate (phagocytes) vs adaptive immunity (lymphocytes).
+- **B lymphocytes** → plasma cells → **antibodies** specific to antigens; helper T cells activate B cells.
+- **Memory cells** give long-term immunity; **vaccines** cause primary response without disease.
+- HIV destroys helper T cells → AIDS; antibiotics kill bacteria not viruses; **antibiotic resistance**.
+- Herd immunity; zoonoses (COVID-19); epidemiology.
+Q: Name two barriers to infection.
+A: Skin and mucous membranes (also stomach acid).
+Q: What do plasma cells do?
+A: They secrete large amounts of a specific antibody.
+Q: How do vaccines work?
+A: They contain antigens that trigger a primary response and memory cells, so a later infection gets a faster, bigger response.
+Q: Why don't antibiotics work on viruses?
+A: Viruses have no metabolism or cell wall for antibiotics to target.
+Q: How does HIV cause AIDS?
+A: It destroys helper T cells, so the adaptive immune system can't respond to infections.
+Q: How does antibiotic resistance spread?
+A: Random mutations give resistance; antibiotics kill the rest, so resistant bacteria survive and reproduce (natural selection).
+
+## C4.1 | Populations and communities | SL
+- Population = same species, same area; estimate size with **quadrats** or **capture-mark-release-recapture** (Lincoln index).
+- **Carrying capacity**; **sigmoid** growth curve: exponential, transitional, plateau.
+- Density-dependent (competition, disease) vs density-independent factors.
+- Interspecific relationships: competition, predation, herbivory, mutualism, parasitism, pathogenicity.
+- Predator-prey cycles; top-down vs bottom-up control.
+- Chi-squared test for association between species (from quadrat data).
+Q: What is the Lincoln index formula?
+A: Population = (number first captured × number in second capture) / number recaptured with marks.
+Q: Describe the sigmoid growth curve.
+A: Slow start, exponential growth, then slowing as resources limit it, plateauing at carrying capacity.
+Q: Give two density-dependent factors.
+A: Competition for food and disease (also predation).
+Q: What is mutualism? Give an example.
+A: Both species benefit, e.g. zooxanthellae in coral, or root nodules with nitrogen-fixing bacteria.
+Q: What does a chi-squared test check in ecology?
+A: Whether two species occur together more or less than expected by chance (association).
+
+## C4.2 | Transfers of energy and matter | SL
+- Ecosystems are open systems; sunlight is the main energy source.
+- Food chains and webs; trophic levels; producers, consumers, decomposers.
+- Only about **10%** of energy passes to the next level; losses as heat from respiration, uneaten parts, faeces.
+- Pyramids of energy; limits food chain length.
+- Primary production (gross, net); biomass.
+- **Carbon cycle**: photosynthesis, respiration, combustion, fossilisation, Keeling curve rising CO2.
+- Chemoautotrophs (e.g. iron-oxidising bacteria).
+Q: Why do food chains rarely have more than 4-5 trophic levels?
+A: About 90% of energy is lost at each level, so too little is left to support more.
+Q: Name three ways energy is lost between trophic levels.
+A: Heat from respiration, parts not eaten, and undigested material lost in faeces.
+Q: Gross vs net primary production?
+A: Gross: all energy fixed by photosynthesis. Net: gross minus energy used in the plants' respiration.
+Q: Name two processes that add CO2 to the atmosphere.
+A: Respiration and combustion of fossil fuels/biomass.
+Q: What does the Keeling curve show?
+A: Atmospheric CO2 rising year on year with seasonal fluctuations.
+
+# D | Continuity and change
+
+## D1.1 | DNA replication | SL
+- **Semi-conservative**: each new molecule has one old and one new strand.
+- **Helicase** unwinds and separates strands (breaks H-bonds); **DNA polymerase** adds complementary nucleotides.
+- Complementary base pairing ensures accuracy.
+- **PCR** copies DNA (denature 95°C, anneal primers, extend with Taq polymerase); **gel electrophoresis** separates fragments by size.
+- Uses: DNA profiling, COVID tests.
+- HL: replication only 5' to 3'; leading vs lagging strand (Okazaki fragments), primase, DNA polymerase I and III, ligase; proofreading.
+Q: What does semi-conservative replication mean?
+A: Each new DNA molecule contains one original strand and one newly made strand.
+Q: What does helicase do?
+A: Unwinds the double helix and breaks hydrogen bonds to separate the strands.
+Q: List the three steps of PCR.
+A: Denaturation (~95°C), annealing of primers (~55°C), extension by Taq polymerase (~72°C).
+Q: How does gel electrophoresis separate DNA?
+A: DNA is negatively charged and moves to the positive electrode; smaller fragments move further.
+Q: Why is the lagging strand made in fragments? (HL)
+A: DNA polymerase can only add in the 5' to 3' direction, so it works backwards in Okazaki fragments joined by ligase.
+Q: Role of primase? (HL)
+A: Makes a short RNA primer so DNA polymerase III can start adding nucleotides.
+
+## D1.2 | Protein synthesis | SL
+- **Transcription**: RNA polymerase makes mRNA from the template strand (in the nucleus).
+- **Translation**: ribosome reads mRNA **codons**; tRNA anticodons bring amino acids; peptide bonds form.
+- Genetic code: triplets, degenerate, universal; start codon AUG, stop codons.
+- Mutations can change the amino acid sequence.
+- HL: promoters, non-coding regions, **splicing** of introns, alternative splicing; post-translational modification (insulin from proinsulin); ubiquitin and proteasomes.
+- HL: the A, P, E sites of the ribosome; polysomes.
+Q: Where do transcription and translation happen in eukaryotes?
+A: Transcription in the nucleus; translation at ribosomes in the cytoplasm.
+Q: What is a codon?
+A: A sequence of three mRNA bases that codes for one amino acid (or a stop).
+Q: What does 'degenerate' mean for the genetic code?
+A: More than one codon can code for the same amino acid.
+Q: What does tRNA do?
+A: Carries a specific amino acid and pairs its anticodon with the mRNA codon.
+Q: What is splicing? (HL)
+A: Removing introns from pre-mRNA and joining exons; alternative splicing makes different proteins from one gene.
+Q: What does RNA polymerase do?
+A: Unwinds DNA and builds an mRNA strand complementary to the template strand.
+
+## D1.3 | Mutations and gene editing | SL
+- Mutation = change in base sequence: **substitution**, insertion, deletion (frameshift).
+- Sickle cell: GAG → GTG, glutamic acid → valine.
+- Causes: mutagens (radiation, chemicals) and copying errors; random.
+- Mutations in germ cells are inherited; in somatic cells they can cause cancer.
+- Mutations are the source of new alleles, so of variation.
+- HL: **CRISPR-Cas9** gene editing; conserved and highly conserved sequences; gene knockout.
+Q: What is a base substitution?
+A: One base in the DNA is replaced by another.
+Q: Why are insertions and deletions often more harmful than substitutions?
+A: They shift the reading frame, changing every codon after the mutation.
+Q: What causes sickle cell anaemia?
+A: A substitution GAG → GTG changes glutamic acid to valine in haemoglobin.
+Q: Difference between germ-line and somatic mutations?
+A: Germ-line mutations are in gametes and can be inherited; somatic ones are not inherited but can cause cancer.
+Q: What does CRISPR-Cas9 do? (HL)
+A: A guide RNA leads Cas9 to a matching DNA sequence where it cuts, allowing genes to be removed or edited.
+
+## D2.1 | Cell and nuclear division | SL
+- **Mitosis**: identical diploid cells for growth, repair, asexual reproduction; prophase, metaphase, anaphase, telophase, then cytokinesis.
+- **Meiosis**: four haploid, genetically different cells; two divisions.
+- Variation from **crossing over** (prophase I) and **random orientation** (metaphase I).
+- Non-disjunction → abnormal chromosome numbers (Down syndrome).
+- Mitotic index = cells in mitosis / total cells.
+- HL: cell cycle phases (G1, S, G2), **cyclins** control checkpoints; uncontrolled division = tumours (oncogenes, metastasis).
+Q: Compare mitosis and meiosis.
+A: Mitosis: one division, two identical diploid cells. Meiosis: two divisions, four genetically different haploid cells.
+Q: What happens in anaphase of mitosis?
+A: Spindle fibres pull sister chromatids apart to opposite poles.
+Q: Two ways meiosis creates variation?
+A: Crossing over in prophase I and random orientation of homologous pairs in metaphase I.
+Q: What is non-disjunction?
+A: Chromosomes fail to separate in meiosis, giving gametes with an extra or missing chromosome.
+Q: How do you calculate the mitotic index?
+A: Number of cells in mitosis divided by total number of cells.
+Q: What role do cyclins play? (HL)
+A: They bind and activate kinases that move the cell past checkpoints in the cycle.
+
+## D2.2 | Gene expression | HL
+- Gene expression is regulated, mostly at transcription.
+- Transcription factors and promoters control which genes are transcribed.
+- **Epigenetics**: heritable changes without changing base sequence: **DNA methylation** (usually silences), histone modification (acetylation opens chromatin).
+- Environment affects epigenetics (e.g. identical twins differ over time; Dutch Hunger Winter).
+- mRNA degradation also regulates expression.
+- Genomic imprinting; lac operon in bacteria (as an example of regulation).
+Q: What is epigenetics?
+A: Heritable changes in gene expression without changes to the DNA base sequence.
+Q: What effect does DNA methylation usually have?
+A: It switches genes off (silences transcription).
+Q: How does histone acetylation affect genes?
+A: It loosens chromatin so genes can be transcribed.
+Q: Why do identical twins become more different with age?
+A: Their environments change their epigenetic marks differently.
+Q: At which stage is gene expression mostly controlled?
+A: Transcription, by transcription factors binding promoters.
+
+## D2.3 | Water potential | SL
+- Water moves from **higher to lower water potential** (osmosis).
+- Hypotonic, isotonic, hypertonic solutions.
+- Animal cells burst (lysis) or shrink (crenation); plant cells become turgid or plasmolysed.
+- Medical solutions must be isotonic (saline drips, organ storage).
+- HL: water potential = solute potential + pressure potential; pure water = 0 kPa; adding solute makes it negative.
+- Practical: potato/tissue in a range of sucrose solutions to find the isotonic point.
+Q: Which way does water move by osmosis?
+A: From higher (less negative) to lower (more negative) water potential.
+Q: What happens to a plant cell in a hypertonic solution?
+A: It loses water and becomes plasmolysed (membrane pulls away from the wall).
+Q: What happens to a red blood cell in pure water?
+A: It takes in water, swells and bursts (lysis).
+Q: Why are IV drips isotonic?
+A: To stop cells gaining or losing water.
+Q: What is the water potential of pure water? (HL)
+A: Zero; adding solutes makes it negative.
+Q: How do you find the isotonic point in the potato experiment?
+A: Plot % mass change against concentration; where the line crosses 0% change.
+
+## D3.1 | Reproduction | SL
+- Sexual reproduction: meiosis + fertilisation, gives variation; asexual: one parent, clones.
+- Human reproductive systems; **menstrual cycle** controlled by FSH, LH, oestrogen, progesterone (negative and positive feedback).
+- **IVF**: hormones to stop natural cycle, superovulation, eggs collected and fertilised.
+- Plants: flowers, pollination (often by insects), fertilisation, seed dispersal; self vs cross-pollination.
+- HL: puberty hormones, spermatogenesis vs oogenesis, hCG in pregnancy, placenta.
+Q: Why does sexual reproduction give variation?
+A: Meiosis (crossing over, random orientation) and random fertilisation of gametes.
+Q: Which hormone triggers ovulation?
+A: A surge in LH (luteinising hormone).
+Q: What do FSH and progesterone do?
+A: FSH stimulates follicle development; progesterone maintains the uterus lining.
+Q: Outline IVF.
+A: Drugs stop the normal cycle, FSH causes superovulation, eggs are collected and fertilised in a dish, embryos are implanted.
+Q: What is cross-pollination?
+A: Pollen from one plant fertilises another plant of the same species, increasing variation.
+Q: What does hCG do in early pregnancy? (HL)
+A: It maintains the corpus luteum so progesterone keeps the uterus lining.
+
+## D3.2 | Inheritance | SL
+- Genes, alleles; dominant, recessive, **codominant** (ABO blood groups, IA IB i).
+- **Punnett squares** for monohybrid crosses; ratios 3:1, 1:2:1.
+- **Sex linkage**: genes on the X chromosome (haemophilia, colour blindness); males affected more.
+- Pedigree charts; test crosses.
+- Continuous variation from polygenic inheritance + environment.
+- HL: **dihybrid** crosses (9:3:3:1), **linked genes**, recombinants, **chi-squared** test.
+Q: What is codominance? Give an example.
+A: Both alleles are expressed in the heterozygote, e.g. IA and IB giving blood group AB.
+Q: Why are sex-linked conditions more common in males?
+A: Males have one X chromosome, so one recessive allele is enough to show the condition.
+Q: What is a test cross?
+A: Crossing an individual of unknown genotype with a homozygous recessive one to reveal its genotype.
+Q: What ratio do you expect from a cross of two heterozygotes?
+A: 3:1 phenotypes (1:2:1 genotypes).
+Q: What is the expected ratio in a dihybrid cross of two double heterozygotes? (HL)
+A: 9:3:3:1, if the genes are unlinked.
+Q: What are linked genes? (HL)
+A: Genes on the same chromosome that tend to be inherited together unless crossing over separates them.
+
+## D3.3 | Homeostasis | SL
+- Homeostasis = keeping internal conditions within limits by **negative feedback**.
+- **Blood glucose**: insulin (beta cells) lowers it, glucagon (alpha cells) raises it.
+- Type 1 vs type 2 diabetes.
+- **Thermoregulation**: hypothalamus, vasodilation/constriction, sweating, shivering, brown fat, thyroxine.
+- HL: **kidney**: ultrafiltration in the glomerulus, selective reabsorption, ADH and osmoregulation in the collecting duct, loop of Henle; liver functions.
+Q: What is negative feedback?
+A: A change triggers responses that reverse it, bringing the level back to normal.
+Q: How is high blood glucose corrected?
+A: Beta cells release insulin; cells take up glucose and the liver stores it as glycogen.
+Q: Compare type 1 and type 2 diabetes.
+A: Type 1: no insulin made (autoimmune). Type 2: cells stop responding to insulin.
+Q: How does the body respond to being too hot?
+A: Vasodilation of skin arterioles and sweating.
+Q: What does ADH do? (HL)
+A: Makes collecting duct walls more permeable (more aquaporins) so more water is reabsorbed.
+Q: What is ultrafiltration? (HL)
+A: High pressure in the glomerulus forces small molecules out of the blood into the Bowman's capsule.
+
+## D4.1 | Natural selection | SL
+- Natural selection needs **variation** (from mutation, meiosis, fertilisation), **overproduction**, competition, and heritability.
+- Better-adapted individuals survive and reproduce more, passing on alleles.
+- Examples: antibiotic resistance, peppered moth, Galápagos finches (beak size).
+- Sexual selection (peacock tails).
+- HL: gene pool, allele frequency, **Hardy-Weinberg** (p² + 2pq + q² = 1), directional/stabilising/disruptive selection, artificial selection.
+Q: List the conditions for natural selection.
+A: Heritable variation, overproduction of offspring, competition, and differential survival and reproduction.
+Q: Where does variation come from?
+A: Mutation, meiosis (crossing over, random orientation) and random fertilisation.
+Q: Give an example of natural selection observed in nature.
+A: Antibiotic resistance in bacteria (or beak size in Galápagos finches).
+Q: What is sexual selection?
+A: Selection for traits that improve mating success, e.g. peacock tails.
+Q: Write the Hardy-Weinberg equation. (HL)
+A: p² + 2pq + q² = 1 (and p + q = 1).
+Q: Name the three types of selection. (HL)
+A: Directional, stabilising and disruptive.
+
+## D4.2 | Stability and change | SL
+- Stable ecosystems persist; tipping points (e.g. Amazon rainforest).
+- **Keystone species** have outsized effects.
+- Sustainable use: fisheries, agriculture (soil erosion, eutrophication, biomagnification of pollutants like DDT, mercury).
+- **Eutrophication**: nutrients → algal bloom → decomposers use oxygen → fish die.
+- **Ecological succession**: primary/secondary, pioneer species, climax community.
+- HL: plastic pollution, rewilding, cyclical succession.
+Q: What is a keystone species?
+A: A species whose effect on its ecosystem is much bigger than its numbers suggest (e.g. sea otters).
+Q: Describe eutrophication.
+A: Excess nutrients cause algal blooms; when algae die, decomposers use up oxygen and fish die.
+Q: What is biomagnification?
+A: A pollutant gets more concentrated at each trophic level up a food chain.
+Q: What is primary succession?
+A: Colonisation of bare ground with no soil, starting with pioneer species and ending in a climax community.
+Q: What is a tipping point?
+A: A point past which an ecosystem changes rapidly to a different state that is hard to reverse.
+
+## D4.3 | Climate change | SL
+- Greenhouse gases (CO2, methane) trap longwave radiation; human activity raises concentrations.
+- Effects: warming, ice melt, sea level rise, ocean acidification, extreme weather.
+- **Positive feedback**: melting ice lowers albedo; permafrost releases methane.
+- Polar habitats lost; coral bleaching; species range shifts and phenology mismatches (timing of flowering vs pollinators).
+- Carbon sequestration (forests, peat), reduction of emissions.
+- HL: evolution in response to climate change.
+Q: How do greenhouse gases warm the Earth?
+A: They absorb and re-emit longwave (infrared) radiation from the surface, trapping heat.
+Q: Give an example of a positive feedback in climate change.
+A: Melting ice lowers albedo so more heat is absorbed (or thawing permafrost releases methane).
+Q: What is ocean acidification?
+A: Oceans absorb CO2, forming carbonic acid, lowering pH and harming corals and shellfish.
+Q: What is a phenology mismatch?
+A: Warming changes the timing of events (e.g. flowering) so species that depend on each other fall out of sync.
+Q: Why does coral bleaching happen?
+A: Warmer water makes coral expel its zooxanthellae, losing its food and colour.

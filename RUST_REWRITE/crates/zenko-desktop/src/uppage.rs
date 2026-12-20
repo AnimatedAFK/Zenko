@@ -92,9 +92,14 @@ pub struct UpPage {
     pub clock: usize,
     pub s: i32,
     pub info: usize,
-    /// the quick add's two time menus
+    /// the quick add's two time menus, and (Rust) its "for" menu with what each of its lines means ("" = free time)
     pub m1: usize,
     pub m2: usize,
+    pub m3: usize,
+    pub for_opts: Vec<(String, String)>,
+    /// (Rust) the website look: the calendar's picked day also puts the clock on that date (zenko.py's look only
+    /// filters the list, as zenko.py does)
+    pub shrine: bool,
     /// the calendar canvas, the countdown and IA bars (canvas, frac), what the ✕ / stage labels and entries do
     pub cal: usize,
     pub bars: Vec<(usize, f64, f64)>,
@@ -191,6 +196,28 @@ pub fn slots_minutes(slots: &[f64]) -> i64 {
     k.len() as i64 * 30
 }
 
+/// (Rust) "today", "tomorrow" or "Sat 20 Dec"
+pub fn day_text(dd: i64, today: i64) -> String {
+    match dd - today {
+        0 => "today".into(),
+        1 => "tomorrow".into(),
+        _ => {
+            let (_, m, day) = crate::civil_from_days_pub(dd);
+            format!("{} {day:02} {}", &WD[crate::lifechat::weekday(dd)][..3], &MON[m as usize - 1][..3])
+        }
+    }
+}
+
+/// (Rust) a chosen time in words: "Sat 20 Dec 16:00-18:00" or "Mondays 17:00-19:00"
+pub fn when_text(w: &crate::plan::When, today: i64) -> String {
+    let day = match (w.date, w.wd) {
+        (Some(dd), _) => day_text(dd, today),
+        (None, Some(k)) => format!("{}s", WD[k.clamp(0, 6) as usize]),
+        _ => String::new(),
+    };
+    format!("{day} {}-{}", slot_hm(w.from), slot_hm(w.to))
+}
+
 /// the 49 times of the quick add's menus
 pub fn quick_times() -> Vec<String> {
     let mut t: Vec<String> = (0..=48).map(|k| format!("{:02}:{:02}", k * 30 / 60, k * 30 % 60)).collect();
@@ -210,7 +237,7 @@ impl UpPage {
         ui.pack(body, Pack::default().fill(Fill::X).padx(24, 24).pady(14, 14));
         let (y, m, _) = crate::civil_from_days_pub(d.today);
         let mut p = UpPage { pg, title, sc, body, entry: 0, status: 0, status_text: DEFAULT_STATUS.into(), day: None, pm: false,
-                             month: (y as i64, m as i64), dl_day: None, clock: 0, s, info: 0, m1: 0, m2: 0, cal: 0,
+                             month: (y as i64, m as i64), dl_day: None, clock: 0, s, info: 0, m1: 0, m2: 0, m3: 0, for_opts: vec![], shrine: th.shrine, cal: 0,
                              bars: vec![], clicks: vec![], ib_entries: vec![], cmds: vec![], made: (wide, s),
                              wrap: WrapState::default(), drawn: vec![], seig: None, fox: None, paint: None, rev: vec![],
                              scroll: None };
@@ -223,8 +250,16 @@ impl UpPage {
         format!("up:{}", self.cmds.len() - 1)
     }
 
-    /// up_date(): the next date on the clock's weekday (today if it's today)
+    /// (Rust) the one date the clock edits: the calendar's picked day, when it's today or later
+    pub fn date_mode(&self, d: &UpData) -> Option<i64> {
+        self.dl_day.filter(|dd| self.shrine && *dd >= d.today)
+    }
+
+    /// up_date(): the next date on the clock's weekday (today if it's today), or the picked date
     pub fn up_date(&self, d: &UpData) -> i64 {
+        if let Some(dd) = self.date_mode(d) {
+            return dd;
+        }
         let wd = crate::lifechat::weekday(d.today) as i64;
         d.today + (self.day.unwrap_or(0) as i64 - wd).rem_euclid(7)
     }
@@ -250,6 +285,7 @@ impl UpPage {
         self.ib_entries.clear();
         self.cmds.clear();
         self.made = (wide, s);
+        self.shrine = th.shrine;
         let body = self.body;
         let bg = th.card.clone();
         let top = hub_card(ui, body, None, "round", th, f);
@@ -557,12 +593,32 @@ impl UpPage {
         let bg = th.card.clone();
         let chips = ui.frame(c, &bg);
         ui.pack(chips, Pack::default().pady(0, 4));
-        let day = self.day.unwrap_or(0);
+        let dm = self.date_mode(d);
+        let day = dm.map(crate::lifechat::weekday).unwrap_or(self.day.unwrap_or(0));
         for (i, nm) in ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].iter().enumerate() {
-            let on = i == day;
+            let on = i == day && dm.is_none();
             let b = tt_btn(ui, chips, nm, &format!("up_day:{i}"), Some(if on { &th.acc } else { &th.field }),
                            Some(if on { &th.onacc } else { &th.ink }), 8, 5, 0, th, f);
             ui.pack(b, Pack::default().side(Side::Left).padx(1, 1));
+        }
+        // (Rust) a day picked on the calendar: the clock edits that date only (the zenko.py look shows this line only
+        // then, so it still matches zenko.py)
+        let r = if dm.is_some() || th.shrine { ui.frame(c, &bg) } else { 0 };
+        if r != 0 {
+            ui.pack(r, Pack::default().pady(0, 4));
+        }
+        match dm {
+            _ if r == 0 => {}
+            Some(dd) => {
+                let l = lbl(ui, r, &format!("Only {}", day_text(dd, d.today)), &bg, &th.accd, Font::new(&f.ui, 9, true));
+                ui.pack(l, Pack::default().side(Side::Left).padx(0, 6));
+                let b = tt_btn(ui, r, "Back to weekly", "up_pick:none", Some(&th.field), None, 8, 6, 0, th, f);
+                ui.pack(b, Pack::default().side(Side::Left));
+            }
+            None => {
+                let l = lbl(ui, r, "Every week. Pick a day on the calendar to set one date.", &bg, &th.grey, Font::new(&f.ui, 8, false));
+                ui.pack(l, Pack::default().side(Side::Left));
+            }
         }
         let cv = ui.canvas(c, &bg, s, s);
         canvas_of(ui, cv);
@@ -575,8 +631,14 @@ impl UpPage {
         let bb = ui.frame(c, &bg);
         ui.pack(bb, Pack::default().pady(4, 10));
         let ampm = if self.pm { "\u{5348}\u{524d} AM" } else { "\u{5348}\u{5f8c} PM" };
-        for (t, cmd, col) in [(ampm, "up_flip", th.start.clone()), ("Copy to weekdays", "up_copy", th.field.clone()),
-                              ("Clear", "up_clear", th.delbtn.clone())] {
+        let btns = if dm.is_some() {
+            [(ampm, "up_flip", th.start.clone()), ("Use weekly hours", "up_weekly", th.field.clone()),
+             ("Not free", "up_clear", th.delbtn.clone())]
+        } else {
+            [(ampm, "up_flip", th.start.clone()), ("Copy to weekdays", "up_copy", th.field.clone()),
+             ("Clear", "up_clear", th.delbtn.clone())]
+        };
+        for (t, cmd, col) in btns {
             let b = tt_btn(ui, bb, t, cmd, Some(&col), None, 9, 8, 1, th, f);
             ui.pack(b, Pack::default().side(Side::Left).padx(2, 2));
         }
@@ -587,7 +649,7 @@ impl UpPage {
         ui.pack(row, Pack::default().pady(0, 4));
         let times = quick_times();
         let hour = (d.now_l.rem_euclid(86400.0) / 3600.0) as i64;
-        let start0 = if day == crate::lifechat::weekday(d.today) { format!("{:02}:00", 23.min(hour + 1)) } else { "16:00".into() };
+        let start0 = if self.up_date(d) == d.today { format!("{:02}:00", 23.min(hour + 1)) } else { "16:00".into() };
         let i0 = times.iter().position(|t| *t == start0).unwrap_or(32);
         let end0 = times[(i0 + 2).min(times.len() - 1)].clone();
         let l = lbl(ui, row, "Free from", &bg, &th.grey, Font::new(&f.ui, 9, false));
@@ -599,19 +661,75 @@ impl UpPage {
         let m2 = ui.menubutton(row, &end0, "up_menu:2", Font::new(&f.ui, 9, false), &th.field, &th.ink, &th.line, 5, cm10);
         ui.pack(m2, Pack::default().side(Side::Left).padx(4, 0));
         (self.m1, self.m2) = (m1, m2);
+        // (Rust) what the time is for: free time for anything, or only one exam / deadline (the website look; the
+        // zenko.py look stays as zenko.py drew it)
+        let extra = th.shrine;
+        self.for_opts = vec![("anything (free time)".into(), String::new())];
+        for t in &d.targets {
+            self.for_opts.push((clip(&t.title, 26), t.id.clone()));
+        }
+        self.m3 = 0;
+        if extra {
+            let row3 = ui.frame(c, &bg);
+            ui.pack(row3, Pack::default().pady(0, 4));
+            let l = lbl(ui, row3, "for", &bg, &th.grey, Font::new(&f.ui, 9, false));
+            ui.pack(l, Pack::default().side(Side::Left));
+            let m3 = ui.menubutton(row3, &self.for_opts[0].0.clone(), "up_menu:3", Font::new(&f.ui, 9, false), &th.field,
+                                   &th.ink, &th.line, 22, cm10);
+            ui.pack(m3, Pack::default().side(Side::Left).padx(4, 0));
+            self.m3 = m3;
+        }
         let row2 = ui.frame(c, &bg);
-        ui.pack(row2, Pack::default().pady(0, 10));
-        let b = tt_btn(ui, row2, "Add as free time", "up_quick:1", Some(&th.acc), Some(&th.onacc), 9, 10, 1, th, f);
+        ui.pack(row2, Pack::default().pady(0, if extra { 6 } else { 10 }));
+        let b = tt_btn(ui, row2, if extra { "Add time" } else { "Add as free time" }, "up_quick:1", Some(&th.acc), Some(&th.onacc), 9, 10, 1, th, f);
         ui.pack(b, Pack::default().side(Side::Left));
         let b = tt_btn(ui, row2, "Remove", "up_quick:0", Some(&th.field), None, 9, 8, 1, th, f);
         ui.pack(b, Pack::default().side(Side::Left).padx(4, 0));
+        if extra {
+            self.chosen(ui, th, f, d, c, s);
+        }
+    }
+
+    /// (Rust) the times chosen for each exam / deadline, each with a ✕
+    fn chosen(&mut self, ui: &mut Ui, th: &Theme, f: &Faces, d: &UpData, c: usize, s: i32) {
+        let bg = th.card.clone();
+        let mut any = false;
+        for t in &d.targets {
+            let ws = crate::plan::when_list(&d.life, &t.id, d.today);
+            if ws.is_empty() {
+                continue;
+            }
+            if !any {
+                let l = label_w(ui, c, "Chosen times (only these are used for it)", &bg, &th.gold, &f.ui, 9, true);
+                ui.pack(l, Pack::default().fill(Fill::X).padx(12, 12).pady(2, 2));
+                any = true;
+            }
+            let all = d.life["plan_when"][&t.id].as_array().cloned().unwrap_or_default();
+            for w in &ws {
+                let Some(k) = all.iter().position(|v| crate::plan::When::from_json(v).as_ref() == Some(w)) else { continue };
+                let r = ui.frame(c, &bg);
+                ui.pack(r, Pack::default().fill(Fill::X).padx(12, 12).pady(1, 1));
+                let x = lbl(ui, r, "\u{2715}", &bg, &th.bad, Font::new(&f.ui, 9, true));
+                ui.pack(x, Pack::default().side(Side::Right));
+                self.clicks.push((x, format!("when_del:{}:{k}", t.id)));
+                let l = label_w(ui, r, &format!("{} \u{b7} {}", clip(&t.title, 20), when_text(w, d.today)), &bg, &th.ink, &f.ui, 9, false);
+                wl(ui, l, s - 10, true);
+                ui.pack(l, Pack::default().side(Side::Left));
+            }
+        }
+        let pad = ui.frame(c, &bg);
+        ui.pack(pad, Pack::default().pady(0, if any { 10 } else { 4 }));
     }
 
     /// up_info_default (Zenko21: half hours and their total)
     pub fn info_default(&self, ui: &mut Ui, d: &UpData) {
         let hrs = self.up_hours(d);
         let mins = slots_minutes(&hrs);
-        let t = format!("Free on {}s: {}{}\nTap half an hour to mark it, or drag.", WD[self.day.unwrap_or(0)],
+        let on = match self.date_mode(d) {
+            Some(dd) => day_text(dd, d.today),
+            None => format!("{}s", WD[self.day.unwrap_or(0)]),
+        };
+        let t = format!("Free on {on}: {}{}\nTap half an hour to mark it, or drag.",
                         if hrs.is_empty() { "none yet".to_string() } else { slots_text(&hrs) },
                         if mins != 0 { format!("  ({})", fmt_hm(mins)) } else { String::new() });
         set_text(ui, self.info, &t);

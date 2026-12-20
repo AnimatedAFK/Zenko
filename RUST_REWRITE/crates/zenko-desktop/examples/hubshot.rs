@@ -155,6 +155,44 @@ fn main() {
         save(&out, w, h, &d, &fonts);
         return;
     }
+    if let Some(k) = page.strip_prefix("syl_") {
+        // the syllabus window (k = bio/chem/...; arg 6: commands split by ',', e.g. "syl_conf:4,syl_cards,syl_show")
+        let tf = zenko_desktop::toolwin::ToolFonts { ui: font_ui.clone(), serif: "Georgia".into(), jp: "Zen Old Mincho".into() };
+        let mut ui = zenko_desktop::ui::Ui::new(&t.paper);
+        let mut life = serde_json::json!({});
+        if let Some(s) = zenko_desktop::syllabus::subject(k) {
+            // a few ratings so the colours show
+            for (i, at) in s.flat().into_iter().enumerate().take(14) {
+                zenko_desktop::syllabus::set_rating(&mut life, k, &s.topic(at).code, [5, 4, 2, 3, 1, 4, 5, 2, 3, 4, 1, 5, 3, 2][i]);
+            }
+        }
+        let mut sw = zenko_desktop::syllabus::SylWin::build(&mut ui, &t, &tf, k, &life);
+        sw.fit(&mut ui, &fonts, w, h);
+        if let Some(cmds) = args.get(6) {
+            for c in cmds.split(',') {
+                let _ = sw.cmd(&mut ui, c, &life);
+                sw.fit(&mut ui, &fonts, w, h);
+            }
+        }
+        sw.fit(&mut ui, &fonts, w, h);
+        let d = ui.draw(&fonts, &t, 1.0);
+        save(&out, w, h, &d, &fonts);
+        return;
+    }
+    if page == "plan_paste" {
+        let tf = zenko_desktop::toolwin::ToolFonts { ui: font_ui.clone(), serif: "Georgia".into(), jp: "Zen Old Mincho".into() };
+        let mut ui = zenko_desktop::ui::Ui::new(&t.paper);
+        let mut pw = zenko_desktop::planpaste::PlanWin::build(&mut ui, &t, &tf);
+        if let Some(f) = args.get(6) {
+            let txt = std::fs::read_to_string(f).unwrap_or_default();
+            pw.set_input(&mut ui, &fonts, &txt);
+            pw.check(&mut ui);
+        }
+        pw.fit(&mut ui, &fonts, w, h);
+        let d = ui.draw(&fonts, &t, 1.0);
+        save(&out, w, h, &d, &fonts);
+        return;
+    }
     let mut fox = zenko_desktop::Companion::new(cfg.clone(), 1.0, now);
     let nav = zenko_desktop::hubwin::nav_list(&cfg);
     let mut hub = Hub::new(&t, &font_ui, nav, true, cfg.b("ui_border", true), w, h, 3, 0.0);
@@ -202,6 +240,11 @@ fn main() {
             let wide = main >= 1000;
             let s = if wide { if w >= 1180 { 340 } else { 290 } } else { 300 };
             let mut up = zenko_desktop::uppage::UpPage::build(&mut hub.ui, pg, &t, &f, cm10, &d, wide, s);
+            // UP_PICK=n: a calendar day n days from today is picked (the clock edits that date)
+            if let Some(n) = std::env::var("UP_PICK").ok().and_then(|v| v.parse::<i64>().ok()) {
+                up.dl_day = Some(d.today + n);
+                up.render(&mut hub.ui, &t, &f, cm10, &d, wide, s);
+            }
             let im = fox.small_fox(now);
             up.set_fox(std::rc::Rc::new(zenko_desktop::tkcanvas::Photo { w: im.w, h: im.h, px: im.px }));
             up.draw_clock(&mut hub.ui, &t, &f, &d);

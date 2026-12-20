@@ -1,298 +1,642 @@
-"""Draws the Zenko app icon and its sibling, the Zenko Browser icon, as multi-size .ico files.
+"""Draws the three Zenko icons (Dec 2026 redesign): ZenkoRust (the app), Zenko Browser and the Android phone app.
 
-    cargo run --release -p zenko-desktop --example icon_sprite -- fox.rgba 4
-    python3 tools/make_icons.py fox.rgba OUTDIR
+    python3 tools/make_icons.py            (run from RUST_REWRITE/; needs Pillow)
 
-Both icons share one tile: a night-shrine squircle (snow theme colours), a gold rim, a soft
-moon glow and a few gold stars. The app icon has Zenko herself (the real HD sprite, happy pose,
-holding her ema); the browser has a vermilion torii in front of a globe-moon. Small sizes
-(16-40 px) are drawn separately with a simpler, bolder picture so they stay readable.
+Every icon uses the real handmade fox (assets/framefox/master.png, the same pixels the app animates), shown at
+whole-pixel scale so she stays crisp, inside a detailed painted scene that says what the program is:
+
+  * ZenkoRust  - Zenko sitting on a stack of study books, a full moon behind her inside a gold focus-timer ring,
+                 shrine roofs and sakura at dusk. "The fox that keeps you studying."
+  * Browser    - Zenko sitting on top of a blue and green globe with a vermilion orbit ribbon. "Zenko's window on
+                 the web."
+  * Phone      - a phone showing her bedside clock: night sky, moon, big time and Zenko on her cushion under it, on Zenko
+                 vermilion. "Zenko on your phone."
+
+16-32 px sizes are drawn separately (a bigger, simpler picture) so they read in Explorer and the taskbar.
+Writes assets/icons/zenko.ico, assets/icons/zenko_browser.ico, ../browser/assets/zenko_browser.ico, the Android
+launcher PNGs (../android/app/src/main/res/mipmap-*/) and a preview sheet into assets/icons/preview/.
 """
 import math
+import os
 import struct
 import sys
 
-from PIL import Image, ImageChops, ImageDraw, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
-NIGHT_TOP = (16, 21, 50)
-NIGHT_BOT = (38, 33, 88)
-ACC = (111, 182, 255)
-GOLD_HI = (255, 226, 150)
-GOLD = (233, 196, 106)
-GOLD_LO = (176, 128, 52)
-VERM = (232, 62, 44)
-VERM_HI = (255, 112, 82)
-VERM_LO = (150, 30, 30)
-INK = (20, 14, 30)
-SIZES = [256, 128, 64, 48, 40, 32, 24, 20, 16]
+HERE = os.path.dirname(os.path.abspath(__file__))
+RR = os.path.dirname(HERE)
+REPO = os.path.dirname(RR)
+MASTER = os.path.join(RR, "assets", "framefox", "master.png")
+FONT = os.path.join(REPO, "browser", "ui", "fonts", "Outfit.ttf")
 
-
-def load_fox(path):
-    b = open(path, "rb").read()
-    w, h = struct.unpack("<II", b[:8])
-    im = Image.frombytes("RGBA", (w, h), b[8:])
-    return im.crop(im.getbbox())
+GOLD_HI = (255, 230, 160)
+GOLD = (233, 192, 100)
+GOLD_LO = (160, 112, 44)
+VERM = (226, 58, 42)
+VERM_HI = (255, 118, 86)
+VERM_LO = (138, 26, 28)
+INK = (24, 18, 44)
+CREAM = (255, 246, 222)
+ICO_SIZES = [256, 128, 64, 48, 40, 32, 24, 20, 16]
+SMALL = 32  # this size and below use the simple picture
 
 
-def squircle_mask(S, inset, n=4.6):
-    """A superellipse (iOS/Windows 11 style tile), anti-aliased by drawing at 4x."""
+# ---------------------------------------------------------------- helpers
+
+def lerp(a, b, t):
+    return tuple(int(round(a[i] + (b[i] - a[i]) * t)) for i in range(len(a)))
+
+
+def vgrad(w, h, stops):
+    """Vertical gradient through [(t, colour), ...]."""
+    g = Image.new("RGBA", (1, h))
+    for y in range(h):
+        t = y / max(1, h - 1)
+        for i in range(len(stops) - 1):
+            t0, c0 = stops[i]
+            t1, c1 = stops[i + 1]
+            if t <= t1 or i == len(stops) - 2:
+                u = 0 if t1 == t0 else min(1, max(0, (t - t0) / (t1 - t0)))
+                g.putpixel((0, y), lerp(c0, c1, u) + (255,))
+                break
+    return g.resize((w, h))
+
+
+def radial(S, cx, cy, r, col, alpha, power=1.6):
+    """A soft round glow as an RGBA layer."""
+    m = Image.new("L", (S, S), 0)
+    px = m.load()
+    x0, x1 = max(0, int(cx - r)), min(S, int(cx + r) + 1)
+    y0, y1 = max(0, int(cy - r)), min(S, int(cy + r) + 1)
+    for y in range(y0, y1):
+        for x in range(x0, x1):
+            d = math.hypot(x - cx, y - cy) / r
+            if d < 1:
+                px[x, y] = int(alpha * (1 - d) ** power)
+    lay = Image.new("RGBA", (S, S), col + (0,))
+    lay.putalpha(m)
+    return lay
+
+
+def squircle(S, inset, n=4.6):
     k = 4
     big = Image.new("L", (S * k, S * k), 0)
-    d = ImageDraw.Draw(big)
     c = S * k / 2
     a = c - inset * k
     pts = []
-    for i in range(720):
-        t = 2 * math.pi * i / 720
+    for i in range(1440):
+        t = 2 * math.pi * i / 1440
         ct, st = math.cos(t), math.sin(t)
         pts.append((c + a * math.copysign(abs(ct) ** (2 / n), ct), c + a * math.copysign(abs(st) ** (2 / n), st)))
-    d.polygon(pts, fill=255)
+    ImageDraw.Draw(big).polygon(pts, fill=255)
     return big.resize((S, S), Image.LANCZOS)
 
 
-def vgrad(S, top, bot):
-    g = Image.new("RGB", (1, S))
-    for y in range(S):
-        t = y / max(1, S - 1)
-        g.putpixel((0, y), tuple(int(top[i] + (bot[i] - top[i]) * t) for i in range(3)))
-    return g.resize((S, S)).convert("RGBA")
-
-
-def radial(S, cx, cy, r, col, alpha):
-    m = Image.new("L", (S, S), 0)
-    ImageDraw.Draw(m).ellipse((cx - r, cy - r, cx + r, cy + r), fill=alpha)
-    m = m.filter(ImageFilter.GaussianBlur(r * 0.45))
-    layer = Image.new("RGBA", (S, S), col + (0,))
-    layer.putalpha(m)
-    return layer
+def clip(layer, mask):
+    out = layer.copy()
+    out.putalpha(ImageChops.multiply(layer.getchannel("A"), mask))
+    return out
 
 
 def sparkle(d, x, y, r, col):
-    w = max(1, r * 0.28)
-    d.polygon([(x, y - r), (x + w, y - w), (x + r, y), (x + w, y + w), (x, y + r), (x - w, y + w), (x - r, y), (x - w, y - w)], fill=col)
+    d.polygon([(x, y - r), (x + r * 0.22, y - r * 0.22), (x + r, y), (x + r * 0.22, y + r * 0.22),
+               (x, y + r), (x - r * 0.22, y + r * 0.22), (x - r, y), (x - r * 0.22, y - r * 0.22)], fill=col)
 
 
-def tile(S, small=False):
-    """The shared night-shrine tile: gradient, glow, stars, seigaiha waves, gold rim."""
-    inset = S * (0.035 if not small else 0.0)
-    mask = squircle_mask(S, inset)
-    base = vgrad(S, NIGHT_TOP, NIGHT_BOT)
-    base.alpha_composite(radial(S, S * 0.5, S * 0.40, S * 0.42, ACC, 95))
-    if not small:
-        # gentle seigaiha waves along the bottom (Zenko's pattern), barely there
-        waves = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-        wd = ImageDraw.Draw(waves)
-        R = S * 0.075
-        for row in range(4):
-            y = S * 0.80 + row * R * 0.55
-            off = (row % 2) * R
-            x = -R + off
-            while x < S + R:
-                for k in range(3):
-                    rr = R * (1 - k * 0.3)
-                    wd.arc((x - rr, y - rr, x + rr, y + rr), 180, 360, fill=ACC + (34,), width=max(1, int(S / 128)))
-                x += 2 * R
-        base.alpha_composite(waves)
-        d = ImageDraw.Draw(base)
-        for (fx, fy, fr, a) in [(0.17, 0.19, 0.030, 235), (0.84, 0.15, 0.020, 200), (0.80, 0.33, 0.012, 170),
-                                (0.12, 0.42, 0.012, 150), (0.27, 0.10, 0.009, 160)]:
-            sparkle(d, fx * S, fy * S, fr * S, GOLD_HI + (a,))
+def petal(d, x, y, r, ang, col):
+    pts = []
+    for i in range(24):
+        t = 2 * math.pi * i / 24
+        rr = r * (0.55 + 0.45 * abs(math.cos(t))) * (0.82 if abs(math.sin(t)) > 0.9 else 1)
+        px, py = rr * math.cos(t), rr * 0.6 * math.sin(t)
+        ca, sa = math.cos(ang), math.sin(ang)
+        pts.append((x + px * ca - py * sa, y + px * sa + py * ca))
+    d.polygon(pts, fill=col)
+
+
+def soft_shadow(sprite, blur, alpha, dx=0, dy=0):
+    a = sprite.getchannel("A").point(lambda v: alpha if v > 0 else 0)
+    sh = Image.new("RGBA", sprite.size, (10, 6, 24, 0))
+    sh.putalpha(a)
+    pad = blur * 3
+    big = Image.new("RGBA", (sprite.width + pad * 2, sprite.height + pad * 2), (10, 6, 24, 0))
+    big.paste(sh, (pad + dx, pad + dy))
+    return big.filter(ImageFilter.GaussianBlur(blur)), pad
+
+
+def paste_sprite(canvas, sprite, x, y, shadow=True):
+    if shadow:
+        sh, pad = soft_shadow(sprite, max(2, sprite.width // 40), 120, sprite.width // 80, sprite.width // 50)
+        canvas.alpha_composite(sh, (x - pad, y - pad))
+    canvas.alpha_composite(sprite, (x, y))
+
+
+def fox_full(scale):
+    m = Image.open(MASTER).convert("RGBA")
+    m = m.crop(m.getbbox())
+    return m.resize((m.width * scale, m.height * scale), Image.NEAREST)
+
+
+def fox_head(scale):
+    """Ears to bell: the head of the master sprite, with the tail fluff at the bottom-left cut away."""
+    m = Image.open(MASTER).convert("RGBA").crop((58, 0, 113, 54))
+    px = m.load()
+    for y in range(m.height):
+        for x in range(m.width):
+            if x < 8 and y > 33:  # tail fluff below the left cheek
+                px[x, y] = (0, 0, 0, 0)
+    m = m.crop(m.getbbox())
+    return m.resize((m.width * scale, m.height * scale), Image.NEAREST)
+
+
+def gold_rim(S, base_mask, inset):
+    """A gold frame: the outer squircle minus an inner one, lit from the top, with a dark inner line."""
+    inner = squircle(S, inset + S * 0.028)
+    ring = ImageChops.subtract(base_mask, inner)
+    g = vgrad(S, S, [(0, GOLD_HI), (0.45, GOLD), (1, GOLD_LO)])
+    g.putalpha(ring)
+    line = ImageChops.subtract(inner, squircle(S, inset + S * 0.034))
+    dl = Image.new("RGBA", (S, S), (60, 30, 10, 0))
+    dl.putalpha(line.point(lambda v: v * 150 // 255))
+    return g, dl, inner
+
+
+def frame_tile(S, stops):
+    inset = S * 0.035
+    base = squircle(S, inset)
+    rim, line, inner = gold_rim(S, base, inset)
+    bg = vgrad(S, S, stops)
+    return base, inner, rim, line, bg
+
+
+def finish(S, scene, base, rim, line, inner):
     out = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    out.paste(base, (0, 0), mask)
-    # gold rim: outer ring with a top-lit gradient, then a thin dark line inside it for depth
-    rim_w = max(1, round(S * 0.028))
-    inner = squircle_mask(S, inset + rim_w)
-    ring = ImageChops.subtract(mask, inner)
-    gold = vgrad(S, GOLD_HI, GOLD_LO)
-    out.paste(gold, (0, 0), ring)
-    if S >= 48:
-        hair = ImageChops.subtract(inner, squircle_mask(S, inset + rim_w + max(1, S / 128)))
-        shade = Image.new("RGBA", (S, S), (10, 8, 26, 255))
-        out.paste(shade, (0, 0), hair.point(lambda v: v * 0.55))
-    return out, inner
-
-
-def clip(layer, mask):
-    a = ImageChops.multiply(layer.getchannel("A"), mask)
-    layer = layer.copy()
-    layer.putalpha(a)
-    return layer
-
-
-def place(canvas, sprite, cx, bottom, width, mask):
-    w = round(width)
-    h = round(sprite.height * w / sprite.width)
-    sp = sprite.resize((w, h), Image.LANCZOS)
-    layer = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
-    x, y = round(cx - w / 2), round(bottom - h)
-    # soft contact shadow + a faint rim light so she lifts off the tile
-    sh = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
-    a = sp.getchannel("A").point(lambda v: 150 if v > 40 else 0)
-    blk = Image.new("RGBA", sp.size, (6, 4, 20, 255))
-    blk.putalpha(a)
-    sh.alpha_composite(blk, (x + max(1, w // 60), y + max(1, w // 40)))
-    sh = sh.filter(ImageFilter.GaussianBlur(max(1, w / 60)))
-    layer.alpha_composite(sh)
-    layer.alpha_composite(sp, (x, y))
-    canvas.alpha_composite(clip(layer, mask))
-
-
-def app_icon(S, fox, head):
-    small = S <= 40
-    out, inner = tile(S, small)
-    if S <= 48:
-        # just her face: big, bright and readable on a taskbar
-        place(out, head, S * 0.5, S * 0.97, S * 0.98, inner)
-    else:
-        out.alpha_composite(radial(S, S * 0.40, S * 0.36, S * 0.26, (200, 225, 255), 70))
-        place(out, fox, S * 0.53, S * 0.875, S * 0.74, inner)
+    # drop shadow under the tile
+    sh = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    sh.putalpha(base.point(lambda v: v * 90 // 255))
+    sh = sh.transform(sh.size, Image.AFFINE, (1, 0, 0, 0, 1, -S * 0.012)).filter(ImageFilter.GaussianBlur(S * 0.01))
+    out.alpha_composite(sh)
+    out.alpha_composite(clip(scene, inner))
+    # glass sheen across the top
+    sheen = vgrad(S, S, [(0, (255, 255, 255)), (1, (255, 255, 255))])
+    sheen.putalpha(vgrad(S, S, [(0, (40, 40, 40)), (0.38, (0, 0, 0)), (1, (0, 0, 0))]).getchannel("R"))
+    out.alpha_composite(clip(sheen, inner))
+    out.alpha_composite(rim)
+    out.alpha_composite(line)
     return out
 
 
-def torii(d, S, cx, base, H, Wd):
-    """A vermilion torii with black kasagi and gold kakuzuka, drawn as clean shapes."""
-    pw = Wd * 0.085  # pillar width
-    px = Wd * 0.30   # pillar offset from centre
-    top = base - H
-    # pillars (slightly tapered)
-    for sgn in (-1, 1):
-        x = cx + sgn * px
-        d.polygon([(x - pw * 0.42, top + H * 0.18), (x + pw * 0.42, top + H * 0.18), (x + pw * 0.55, base), (x - pw * 0.55, base)], fill=VERM)
-        d.rectangle((x - pw * 0.7, base - H * 0.07, x + pw * 0.7, base), fill=INK)
-        d.rectangle((x - pw * 0.42, top + H * 0.18, x - pw * 0.18, base - H * 0.07), fill=VERM_HI)
-    # nuki (lower beam)
-    d.rectangle((cx - Wd * 0.44, top + H * 0.36, cx + Wd * 0.44, top + H * 0.36 + H * 0.075), fill=VERM)
-    # gakuzuka (centre strut) with a gold plaque
-    d.rectangle((cx - pw * 0.35, top + H * 0.20, cx + pw * 0.35, top + H * 0.37), fill=VERM_LO)
-    d.rectangle((cx - pw * 0.55, top + H * 0.21, cx + pw * 0.55, top + H * 0.33), fill=GOLD)
-    # shimaki + kasagi (top beams, upswept)
-    def beam(y0, th, half, lift, col):
-        pts = []
-        n = 24
-        for i in range(n + 1):
-            t = i / n
-            x = cx - half + 2 * half * t
-            u = abs(t - 0.5) * 2
-            pts.append((x, y0 - lift * u ** 2.4))
-        bot = [(x, y + th) for (x, y) in reversed(pts)]
-        d.polygon(pts + bot, fill=col)
-    beam(top + H * 0.17, H * 0.07, Wd * 0.46, 0.0, VERM)
-    beam(top + H * 0.07, H * 0.11, Wd * 0.52, H * 0.05, VERM)
-    beam(top + H * 0.00, H * 0.09, Wd * 0.56, H * 0.06, INK)
-    beam(top + H * 0.012, H * 0.02, Wd * 0.53, H * 0.055, (70, 60, 80))
+def hq(draw_fn, S, k=2):
+    """Draw at k x size and scale down (anti-aliasing for the vector parts)."""
+    return draw_fn(S * k).resize((S, S), Image.LANCZOS)
 
 
-def browser_icon(S, head):
-    small = S <= 40
-    out, inner = tile(S, small)
-    k = 4
-    B = S * k
-    layer = Image.new("RGBA", (B, B), (0, 0, 0, 0))
-    # globe-moon: a gold moon with soft glow and faint meridians (the web), sitting behind the torii
-    mx, my, mr = B * 0.5, B * (0.40 if not small else 0.40), B * (0.24 if not small else 0.30)
-    glow = radial(B, mx, my, mr * 1.5, GOLD, 120)
-    layer.alpha_composite(glow)
-    moon = Image.new("RGBA", (B, B), (0, 0, 0, 0))
-    md = ImageDraw.Draw(moon)
-    md.ellipse((mx - mr, my - mr, mx + mr, my + mr), fill=GOLD + (255,))
-    mg = vgrad(B, GOLD_HI, (226, 170, 80))
-    mm = Image.new("L", (B, B), 0)
-    ImageDraw.Draw(mm).ellipse((mx - mr, my - mr, mx + mr, my + mr), fill=255)
-    moon = Image.new("RGBA", (B, B), (0, 0, 0, 0))
-    moon.paste(mg, (0, 0), mm)
-    md = ImageDraw.Draw(moon)
-    if not small:
-        lw = max(2, int(B / 150))
-        col = (190, 128, 50, 150)
-        for f in (0.36, 0.72):
-            md.ellipse((mx - mr * f, my - mr, mx + mr * f, my + mr), outline=col, width=lw)
-        md.line((mx, my - mr, mx, my + mr), fill=col, width=lw)
-        for f in (-0.5, 0, 0.5):
-            yy = my + mr * f
-            hw = math.sqrt(max(0, mr * mr - (mr * f) ** 2))
-            md.line((mx - hw, yy, mx + hw, yy), fill=col, width=lw)
-    moon.putalpha(ImageChops.multiply(moon.getchannel("A"), mm))
-    layer.alpha_composite(moon)
-    d = ImageDraw.Draw(layer)
+# ---------------------------------------------------------------- ZenkoRust (the app)
+
+def app_scene(S, small=False):
+    base, inner, rim, line, bg = frame_tile(S, [(0, (22, 24, 70)), (0.55, (70, 44, 112)), (0.82, (196, 92, 110)),
+                                               (1, (250, 160, 110))])
+    sc = bg.copy()
+    d = ImageDraw.Draw(sc)
     if small:
-        torii(d, B, B * 0.5, B * 0.99, B * 0.66, B * 0.98)
-    else:
-        # mist across the torii's feet
-        torii(d, B, B * 0.5, B * 0.92, B * 0.62, B * 0.72)
-        mist = radial(B, B * 0.5, B * 0.92, B * 0.36, (190, 200, 255), 70)
-        layer.alpha_composite(mist)
-    layer = layer.resize((S, S), Image.LANCZOS)
-    out.alpha_composite(clip(layer, inner))
-    if S >= 64:
-        # Zenko peeking through her gate: the sibling mark shared with the app icon
-        place(out, head, S * 0.5, S * 0.975, S * 0.30, inner)
-    return out
+        sc.alpha_composite(radial(S, S * 0.5, S * 0.42, S * 0.5, (255, 236, 190), 120))
+        head = fox_head(max(1, int(S * 0.82 / 55)))
+        if head.width > S * 0.86:
+            head = head.resize((int(S * 0.86), int(S * 0.86 * head.height / head.width)), Image.LANCZOS)
+        sc.alpha_composite(head, ((S - head.width) // 2, S - head.height - int(S * 0.06)))
+        return finish(S, sc, base, rim, line, inner)
 
+    # stars
+    import random
+    rnd = random.Random(7)
+    for _ in range(40):
+        x, y = rnd.uniform(0.08, 0.92) * S, rnd.uniform(0.06, 0.5) * S
+        r = rnd.uniform(0.002, 0.005) * S
+        d.ellipse((x - r, y - r, x + r, y + r), fill=(255, 250, 230, rnd.randint(120, 230)))
+    for (x, y, r) in [(0.14, 0.14, 0.022), (0.86, 0.6, 0.016), (0.22, 0.4, 0.012)]:
+        sparkle(d, x * S, y * S, r * S, (255, 240, 200, 230))
+
+    # moon + glow, with a gold focus-timer ring around it
+    mx, my, mr = S * 0.62, S * 0.36, S * 0.215
+    sc.alpha_composite(radial(S, mx, my, mr * 2.1, (255, 220, 170), 150))
+    moon = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    md = ImageDraw.Draw(moon)
+    md.ellipse((mx - mr, my - mr, mx + mr, my + mr), fill=(255, 244, 214, 255))
+    for (ox, oy, rr, a) in [(-0.35, -0.2, 0.2, 40), (0.3, 0.25, 0.26, 34), (0.1, -0.45, 0.12, 36), (-0.2, 0.45, 0.14, 30)]:
+        md.ellipse((mx + ox * mr - rr * mr, my + oy * mr - rr * mr, mx + ox * mr + rr * mr, my + oy * mr + rr * mr),
+                   fill=(226, 200, 160, a))
+    sc.alpha_composite(moon)
+    rr0 = mr * 1.28
+    w = S * 0.022
+    d.arc((mx - rr0, my - rr0, mx + rr0, my + rr0), 0, 360, fill=(255, 230, 170, 70), width=int(w))
+    d.arc((mx - rr0, my - rr0, mx + rr0, my + rr0), -90, 180, fill=GOLD + (255,), width=int(w))
+    for i in range(12):
+        a = -math.pi / 2 + i * math.pi / 6
+        r1, r2 = rr0 + w * 0.9, rr0 + w * (2.0 if i % 3 == 0 else 1.5)
+        d.line((mx + r1 * math.cos(a), my + r1 * math.sin(a), mx + r2 * math.cos(a), my + r2 * math.sin(a)),
+               fill=GOLD_HI + (255,), width=max(1, int(S * 0.008)))
+    ex, ey = mx + rr0 * math.cos(math.pi), my + rr0 * math.sin(math.pi)
+    d.ellipse((ex - w * 1.1, ey - w * 1.1, ex + w * 1.1, ey + w * 1.1), fill=GOLD_HI + (255,))
+
+    # far hills and two shrine roofs at the horizon
+    hy = S * 0.66
+    d.polygon([(0, hy), (S * 0.18, hy - S * 0.07), (S * 0.36, hy - S * 0.02), (S * 0.55, hy - S * 0.09),
+               (S * 0.78, hy - S * 0.03), (S, hy - S * 0.08), (S, S), (0, S)], fill=(96, 56, 120, 255))
+    for (cx, wd) in [(0.16, 0.18), (0.86, 0.15)]:
+        cx *= S
+        wd *= S
+        top = hy - S * 0.11
+        d.rectangle((cx - wd * 0.34, top + S * 0.05, cx + wd * 0.34, hy), fill=(70, 34, 84, 255))
+        d.polygon([(cx - wd * 0.6, top + S * 0.055), (cx - wd * 0.3, top), (cx + wd * 0.3, top), (cx + wd * 0.6, top + S * 0.055)],
+                  fill=(58, 26, 70, 255))
+        for k in range(3):
+            lx = cx - wd * 0.2 + k * wd * 0.2
+            d.rectangle((lx - S * 0.006, top + S * 0.07, lx + S * 0.006, top + S * 0.085), fill=(255, 196, 110, 255))
+    d.polygon([(0, S * 0.74), (S * 0.3, S * 0.70), (S * 0.7, S * 0.73), (S, S * 0.69), (S, S), (0, S)], fill=(124, 62, 112, 255))
+
+    # wooden desk
+    desk_y = S * 0.80
+    sc.alpha_composite(vgrad(S, int(S - desk_y), [(0, (140, 82, 52)), (1, (86, 46, 32))]), (0, int(desk_y)))
+    d.line((0, desk_y, S, desk_y), fill=(214, 150, 96, 255), width=max(1, int(S * 0.008)))
+    for k in range(4):
+        y = desk_y + S * (0.04 + k * 0.045)
+        d.line((0, y, S, y + S * 0.01), fill=(110, 62, 40, 120), width=max(1, int(S * 0.004)))
+
+    # stack of books: (colour, light, width, height, x shift)
+    books = [((40, 110, 150), (90, 170, 205), 0.70, 0.058, 0.00), ((178, 50, 48), (230, 100, 86), 0.64, 0.05, 0.035),
+             ((222, 168, 70), (255, 214, 130), 0.60, 0.046, -0.025)]
+    cx = S * 0.52
+    y = desk_y + S * 0.035
+    tops = []
+    for col, lit, bw, bh, shift in books:
+        bw, bh = bw * S, bh * S
+        x0 = cx - bw / 2 + shift * S
+        y0 = y - bh
+        d.rounded_rectangle((x0, y0, x0 + bw, y), radius=S * 0.01, fill=col + (255,))
+        d.rectangle((x0 + S * 0.012, y0 + bh * 0.18, x0 + bw - S * 0.03, y0 + bh * 0.42), fill=(252, 246, 230, 255))  # pages
+        d.line((x0 + S * 0.012, y0 + bh * 0.3, x0 + bw - S * 0.03, y0 + bh * 0.3), fill=(214, 204, 186, 255), width=1)
+        d.rectangle((x0, y0 + bh * 0.55, x0 + bw, y0 + bh * 0.68), fill=lit + (255,))
+        d.rectangle((x0 + bw * 0.08, y0 + bh * 0.48, x0 + bw * 0.13, y), fill=GOLD + (255,))  # spine band
+        d.line((x0, y, x0 + bw, y), fill=(30, 18, 30, 140), width=max(1, int(S * 0.005)))
+        tops.append(y0)
+        y = y0
+    # ribbon bookmark hanging from the top book
+    bx = cx + S * 0.22
+    d.polygon([(bx, y + S * 0.01), (bx + S * 0.025, y + S * 0.01), (bx + S * 0.025, y + S * 0.12),
+               (bx + S * 0.0125, y + S * 0.10), (bx, y + S * 0.12)], fill=VERM + (255,))
+
+    # Zenko sitting on the books
+    scale = max(1, int(S * 0.74 / 114))
+    fox = fox_full(scale)
+    fx = int(S * 0.47 - fox.width / 2)
+    fy = int(y - fox.height + S * 0.012)
+    paste_sprite(sc, fox, fx, fy)
+
+    # falling sakura
+    for (x, y2, r, a) in [(0.1, 0.56, 0.018, 0.5), (0.9, 0.32, 0.015, 1.3), (0.82, 0.78, 0.017, 2.2), (0.2, 0.24, 0.012, 0.9),
+                          (0.94, 0.5, 0.011, 2.8)]:
+        petal(d, x * S, y2 * S, r * S, a, (255, 190, 210, 235))
+    return finish(S, sc, base, rim, line, inner)
+
+
+# ---------------------------------------------------------------- Browser
+
+CONTINENTS = [
+    # rough continents in globe space (-1..1), the Americas on the left, Europe/Africa on the right
+    [(-0.62, -0.62), (-0.36, -0.72), (-0.18, -0.6), (-0.26, -0.42), (-0.4, -0.3), (-0.46, -0.12), (-0.36, 0.0),
+     (-0.48, 0.06), (-0.62, -0.1), (-0.74, -0.34)],
+    [(-0.36, 0.06), (-0.18, 0.12), (-0.08, 0.3), (-0.16, 0.52), (-0.28, 0.78), (-0.36, 0.66), (-0.42, 0.36), (-0.46, 0.16)],
+    [(0.18, -0.66), (0.4, -0.72), (0.56, -0.6), (0.48, -0.44), (0.3, -0.38), (0.22, -0.46)],
+    [(0.2, -0.3), (0.46, -0.32), (0.62, -0.14), (0.6, 0.12), (0.5, 0.42), (0.38, 0.62), (0.3, 0.44), (0.22, 0.14), (0.12, -0.04)],
+    [(0.66, -0.52), (0.92, -0.42), (0.96, -0.2), (0.8, -0.18), (0.7, -0.3)],
+]
+
+
+def globe(S, cx, cy, R):
+    lay = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    m = Image.new("L", (S, S), 0)
+    ImageDraw.Draw(m).ellipse((cx - R, cy - R, cx + R, cy + R), fill=255)
+    ocean = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    ocean.alpha_composite(vgrad(S, S, [(0, (60, 170, 236)), (1, (20, 84, 170))]))
+    od = ImageDraw.Draw(ocean)
+    for poly in CONTINENTS:
+        pts = [(cx + x * R, cy + y * R) for x, y in poly]
+        od.polygon(pts, fill=(96, 186, 96, 255))
+        inner = [(cx + x * R * 0.92 + 0.02 * R, cy + y * R * 0.92 + 0.03 * R) for x, y in poly]
+        od.polygon(inner, fill=(126, 204, 104, 255))
+    # grid lines (latitude ellipses + longitude arcs)
+    gl = max(1, int(R * 0.018))
+    for k in (-0.6, -0.3, 0, 0.3, 0.6):
+        yy = cy + k * R
+        hw = R * math.sqrt(1 - k * k)
+        od.arc((cx - hw, yy - hw * 0.12, cx + hw, yy + hw * 0.12), 0, 180, fill=(255, 255, 255, 110), width=gl)
+    for k in (0.3, 0.65):
+        od.ellipse((cx - R * k, cy - R, cx + R * k, cy + R), outline=(255, 255, 255, 110), width=gl)
+    od.line((cx, cy - R, cx, cy + R), fill=(255, 255, 255, 110), width=gl)
+    lay.alpha_composite(ocean)
+    # sphere shading: dark limb bottom-right, highlight top-left
+    sh = radial(S, cx - R * 0.35, cy - R * 0.4, R * 1.9, (0, 0, 0), 0, 1)
+    shade = Image.new("L", (S, S), 0)
+    spx = shade.load()
+    for y in range(int(cy - R), int(cy + R) + 1):
+        for x in range(int(cx - R), int(cx + R) + 1):
+            if 0 <= x < S and 0 <= y < S:
+                dd = math.hypot(x - (cx - R * 0.3), y - (cy - R * 0.35)) / (R * 1.6)
+                spx[x, y] = int(170 * min(1, max(0, dd - 0.25)) ** 1.4)
+    dark = Image.new("RGBA", (S, S), (6, 16, 60, 0))
+    dark.putalpha(shade)
+    lay.alpha_composite(dark)
+    lay.alpha_composite(radial(S, cx - R * 0.38, cy - R * 0.42, R * 0.5, (255, 255, 255), 150))
+    lay.putalpha(ImageChops.multiply(lay.getchannel("A"), m))
+    rimd = ImageDraw.Draw(lay)
+    rimd.ellipse((cx - R, cy - R, cx + R, cy + R), outline=(16, 40, 96, 255), width=max(1, int(R * 0.025)))
+    return lay
+
+
+def ribbon(S, cx, cy, R, front):
+    """A tilted vermilion orbit: the back half is drawn before the globe, the front half after."""
+    lay = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    a, b, tilt = R * 1.32, R * 0.36, -0.32
+    w = R * 0.09
+    pts = []
+    for i in range(361):
+        t = math.radians(i)
+        x, y = a * math.cos(t), b * math.sin(t)
+        X = cx + x * math.cos(tilt) - y * math.sin(tilt)
+        Y = cy + x * math.sin(tilt) + y * math.cos(tilt)
+        pts.append((X, Y, math.sin(t) > 0))
+    for i in range(360):
+        x0, y0, f0 = pts[i]
+        x1, y1, _ = pts[i + 1]
+        if f0 == front:
+            col = VERM if front else VERM_LO
+            d.line((x0, y0, x1, y1), fill=col + (255,), width=int(w))
+            d.line((x0, y0 - w * 0.25, x1, y1 - w * 0.25), fill=(VERM_HI if front else VERM) + (255,), width=max(1, int(w * 0.3)))
+    if front:  # little gold comet at the front of the orbit
+        X, Y, _ = pts[60]
+        sparkle(d, X, Y, w * 1.6, GOLD_HI + (255,))
+    return lay
+
+
+def browser_scene(S, small=False):
+    base, inner, rim, line, bg = frame_tile(S, [(0, (120, 200, 255)), (0.6, (64, 150, 214)), (1, (30, 92, 160))])
+    sc = bg.copy()
+    d = ImageDraw.Draw(sc)
+    if small:
+        cx, cy, R = S * 0.5, S * 0.58, S * 0.36
+        sc.alpha_composite(globe(S, cx, cy, R))
+        head = fox_head(1)
+        hw = int(S * 0.52)
+        head = head.resize((hw, int(hw * head.height / head.width)), Image.LANCZOS)
+        sc.alpha_composite(head, (int(cx - hw / 2), int(cy - R - head.height * 0.55)))
+        return finish(S, sc, base, rim, line, inner)
+
+    # clouds and sun glow
+    sc.alpha_composite(radial(S, S * 0.2, S * 0.18, S * 0.4, (255, 250, 220), 170))
+    for (x, y, r) in [(0.16, 0.3, 0.06), (0.24, 0.28, 0.08), (0.32, 0.31, 0.05), (0.78, 0.2, 0.05), (0.85, 0.18, 0.07),
+                      (0.92, 0.21, 0.045)]:
+        d.ellipse(((x - r) * S, (y - r * 0.7) * S, (x + r) * S, (y + r * 0.7) * S), fill=(255, 255, 255, 200))
+    for (x, y, r) in [(0.1, 0.12, 0.02), (0.9, 0.62, 0.018), (0.12, 0.7, 0.015)]:
+        sparkle(d, x * S, y * S, r * S, (255, 255, 255, 230))
+
+    cx, cy, R = S * 0.5, S * 0.66, S * 0.29
+    sc.alpha_composite(radial(S, cx, cy, R * 1.45, (255, 255, 255), 90))
+    sc.alpha_composite(ribbon(S, cx, cy, R, False))
+    sc.alpha_composite(globe(S, cx, cy, R))
+    # Zenko sitting on top of the world
+    scale = max(1, int(S * 0.46 / 114))
+    fox = fox_full(scale)
+    fx = int(cx - fox.width * 0.56)
+    fy = int(cy - R - fox.height + S * 0.045)
+    paste_sprite(sc, fox, fx, fy)
+    sc.alpha_composite(ribbon(S, cx, cy, R, True))
+    return finish(S, sc, base, rim, line, inner)
+
+
+# ---------------------------------------------------------------- Phone
+
+def phone_fg(S, with_shadow=True):
+    """The phone itself on a transparent S x S canvas, sized to sit inside Android's 66/108 safe zone."""
+    k = 3
+    B = S * k
+    lay = Image.new("RGBA", (B, B), (0, 0, 0, 0))
+    pw, ph = B * 0.40, B * 0.66
+    x0, y0 = (B - pw) / 2, (B - ph) / 2
+    d = ImageDraw.Draw(lay)
+    rad = pw * 0.16
+    d.rounded_rectangle((x0, y0, x0 + pw, y0 + ph), radius=rad, fill=(28, 26, 40, 255))
+    d.rounded_rectangle((x0 + B * 0.004, y0 + B * 0.004, x0 + pw - B * 0.004, y0 + ph - B * 0.004), radius=rad * 0.95,
+                        outline=(120, 116, 150, 255), width=int(B * 0.004))
+    # side buttons
+    d.rounded_rectangle((x0 + pw - B * 0.002, y0 + ph * 0.2, x0 + pw + B * 0.008, y0 + ph * 0.32), radius=B * 0.004, fill=(70, 66, 90, 255))
+    bez = pw * 0.055
+    sx0, sy0, sx1, sy1 = x0 + bez, y0 + bez, x0 + pw - bez, y0 + ph - bez
+    sw, sh = int(sx1 - sx0), int(sy1 - sy0)
+    scr = vgrad(sw, sh, [(0, (14, 18, 58)), (0.6, (44, 36, 104)), (1, (98, 58, 128))])
+    sd = ImageDraw.Draw(scr)
+    import random
+    rnd = random.Random(3)
+    for _ in range(26):
+        x, y = rnd.uniform(0.05, 0.95) * sw, rnd.uniform(0.04, 0.55) * sh
+        r = rnd.uniform(0.004, 0.009) * sw
+        sd.ellipse((x - r, y - r, x + r, y + r), fill=(255, 250, 230, rnd.randint(130, 240)))
+    # crescent moon
+    mx, my, mr = sw * 0.74, sh * 0.13, sw * 0.11
+    scr.alpha_composite(_radial_rect(sw, sh, mx, my, mr * 2.6, (255, 230, 180), 110))
+    sd.ellipse((mx - mr, my - mr, mx + mr, my + mr), fill=(255, 238, 196, 255))
+    sd.ellipse((mx - mr * 0.45, my - mr * 1.15, mx + mr * 1.55, my + mr * 0.85), fill=(22, 24, 64, 255))
+    # the time
+    try:
+        f = ImageFont.truetype(FONT, int(sw * 0.34))
+        try:
+            f.set_variation_by_axes([600])
+        except Exception:
+            pass
+        fs = ImageFont.truetype(FONT, int(sw * 0.085))
+    except Exception:
+        f = ImageFont.load_default()
+        fs = f
+    t = "7:30"
+    bb = sd.textbbox((0, 0), t, font=f)
+    tx = (sw - (bb[2] - bb[0])) / 2 - bb[0]
+    ty = sh * 0.24 - bb[1]
+    sd.text((tx, ty + sw * 0.012), t, font=f, fill=(0, 0, 0, 90))
+    sd.text((tx, ty), t, font=f, fill=CREAM + (255,))
+    sub = "WED  ·  Zenko"
+    bb2 = sd.textbbox((0, 0), sub, font=fs)
+    sd.text(((sw - (bb2[2] - bb2[0])) / 2 - bb2[0], ty + bb[3] + sw * 0.05), sub, font=fs, fill=(255, 214, 160, 255))
+    # Zenko at the bottom of the screen, on a cushion
+    cy = sh * 0.9
+    sd.ellipse((sw * 0.08, cy - sh * 0.05, sw * 0.92, cy + sh * 0.06), fill=(178, 52, 58, 255))
+    sd.ellipse((sw * 0.1, cy - sh * 0.055, sw * 0.9, cy + sh * 0.035), fill=(218, 78, 72, 255))
+    fox = fox_full(1)
+    fwid = int(sw * 0.86)
+    fox = fox.resize((fwid, int(fwid * fox.height / fox.width)), Image.NEAREST if fwid >= fox.width * 2 else Image.LANCZOS)
+    scr.alpha_composite(fox, (int((sw - fwid) / 2), int(cy - fox.height + sh * 0.01)))
+    smask = Image.new("L", (sw, sh), 0)
+    ImageDraw.Draw(smask).rounded_rectangle((0, 0, sw - 1, sh - 1), radius=rad * 0.75, fill=255)
+    scr.putalpha(ImageChops.multiply(scr.getchannel("A"), smask))
+    lay.alpha_composite(scr, (int(sx0), int(sy0)))
+    # camera dot + screen glare
+    d.ellipse((B / 2 - B * 0.008, sy0 + B * 0.012, B / 2 + B * 0.008, sy0 + B * 0.028), fill=(10, 10, 16, 255))
+    glare = Image.new("RGBA", (B, B), (255, 255, 255, 0))
+    gd = ImageDraw.Draw(glare)
+    gd.polygon([(sx0, sy0), (sx0 + sw * 0.55, sy0), (sx0, sy0 + sh * 0.45)], fill=(255, 255, 255, 26))
+    lay.alpha_composite(glare)
+    lay = lay.rotate(-8, resample=Image.BICUBIC, center=(B / 2, B / 2))
+    if with_shadow:
+        a = lay.getchannel("A").point(lambda v: 110 if v > 0 else 0)
+        sh_ = Image.new("RGBA", (B, B), (40, 0, 0, 0))
+        sh_.putalpha(a)
+        sh_ = sh_.transform(sh_.size, Image.AFFINE, (1, 0, -B * 0.02, 0, 1, -B * 0.03)).filter(ImageFilter.GaussianBlur(B * 0.018))
+        sh_.alpha_composite(lay)
+        lay = sh_
+    return lay.resize((S, S), Image.LANCZOS)
+
+
+def _radial_rect(w, h, cx, cy, r, col, alpha):
+    S = max(w, h)
+    return radial(S, cx, cy, r, col, alpha).crop((0, 0, w, h))
+
+
+def phone_bg(S, tile=False):
+    """Zenko vermilion with a soft gold sunrise and the seigaiha wave pattern (Android's background layer)."""
+    bg = vgrad(S, S, [(0, (240, 96, 70)), (0.55, (200, 48, 46)), (1, (128, 22, 34))])
+    bg.alpha_composite(radial(S, S * 0.5, S * 0.42, S * 0.62, (255, 210, 140), 140))
+    d = ImageDraw.Draw(bg)
+    r = S * 0.09
+    for row in range(5):
+        y = S * 0.74 + row * r * 0.5
+        for col in range(-1, int(S / r) + 2):
+            x = col * r + (r / 2 if row % 2 else 0)
+            for k in (1.0, 0.7, 0.4):
+                d.arc((x - r * k, y - r * k, x + r * k, y + r * k), 180, 360, fill=(255, 220, 170, 60), width=max(1, int(S * 0.006)))
+    for (x, y, rr) in [(0.18, 0.16, 0.026), (0.84, 0.22, 0.02), (0.82, 0.8, 0.016), (0.16, 0.66, 0.014)]:
+        sparkle(d, x * S, y * S, rr * S, (255, 236, 200, 220))
+    return bg
+
+
+def phone_icon(S):
+    base, inner, rim, line, _ = frame_tile(S, [(0, (0, 0, 0)), (1, (0, 0, 0))])
+    sc = phone_bg(S)
+    fg = phone_fg(int(S * 1.25))
+    off = (S - fg.width) // 2
+    sc.alpha_composite(fg, (off, off))
+    return finish(S, sc, base, rim, line, inner)
+
+
+# ---------------------------------------------------------------- output
 
 def dib(im):
-    """A classic 32-bit icon entry (BITMAPINFOHEADER, bottom-up BGRA, then the 1-bit AND mask)."""
     w, h = im.size
     hdr = struct.pack("<IiiHHIIiiII", 40, w, h * 2, 1, 32, 0, 0, 0, 0, 0, 0)
-    px = im.load()
-    xor = bytearray()
-    for y in range(h - 1, -1, -1):
-        for x in range(w):
-            r, g, b, a = px[x, y]
-            xor += bytes((b, g, r, a))
-    stride = ((w + 31) // 32) * 4
-    andm = bytearray()
-    for y in range(h - 1, -1, -1):
-        row = bytearray(stride)
-        for x in range(w):
-            if px[x, y][3] == 0:
-                row[x // 8] |= 0x80 >> (x % 8)
-        andm += row
-    return hdr + bytes(xor) + bytes(andm)
+    px = im.convert("RGBA").transpose(Image.FLIP_TOP_BOTTOM).tobytes("raw", "BGRA")
+    row = ((w + 31) // 32) * 4
+    return hdr + px + b"\0" * (row * h)
 
 
 def save_ico(imgs, path):
-    """256 px as PNG, the rest as classic 32-bit bitmaps (what every part of Windows reads best)."""
     import io
     blobs = []
     for im in imgs:
         if im.width >= 256:
             b = io.BytesIO()
-            im.save(b, "PNG", optimize=True)
-            blobs.append((im.width, b.getvalue()))
+            im.save(b, "PNG")
+            blobs.append(b.getvalue())
         else:
-            blobs.append((im.width, dib(im)))
-    off = 6 + 16 * len(blobs)
-    hdr = struct.pack("<HHH", 0, 1, len(blobs))
-    ent = b""
-    for w, data in blobs:
-        ent += struct.pack("<BBBBHHII", w % 256, w % 256, 0, 0, 1, 32, len(data), off)
-        off += len(data)
+            blobs.append(dib(im))
+    out = struct.pack("<HHH", 0, 1, len(imgs))
+    off = 6 + 16 * len(imgs)
+    for im, bl in zip(imgs, blobs):
+        w = im.width if im.width < 256 else 0
+        out += struct.pack("<BBBBHHII", w, w, 0, 0, 1, 32, len(bl), off)
+        off += len(bl)
     with open(path, "wb") as f:
-        f.write(hdr + ent + b"".join(d for _, d in blobs))
+        f.write(out + b"".join(blobs))
+
+
+def render(fn, size):
+    if size <= SMALL:
+        return fn(size * 4, small=True).resize((size, size), Image.LANCZOS)
+    big = 1024 if size >= 128 else 512
+    return fn(big).resize((size, size), Image.LANCZOS)
 
 
 def main():
-    fox = load_fox(sys.argv[1])
-    outdir = sys.argv[2]
-    # her head (ears to chin) for the small sizes: the top 54% of the sprite, left part
-    hb = fox.crop((0, 0, int(fox.width * 0.56), int(fox.height * 0.56)))
-    head = hb.crop(hb.getbbox())
-    apps = [app_icon(s, fox, head) for s in SIZES]
-    brs = [browser_icon(s, head) for s in SIZES]
-    save_ico(apps, f"{outdir}/zenko.ico")
-    save_ico(brs, f"{outdir}/zenko_browser.ico")
-    apps[0].save(f"{outdir}/zenko_256.png")
-    brs[0].save(f"{outdir}/zenko_browser_256.png")
-    # a contact sheet for checking every size side by side
-    W = sum(s for s in SIZES) + 10 * len(SIZES) + 10
-    sheet = Image.new("RGBA", (W, 2 * 256 + 30), (243, 243, 243, 255))
-    x = 10
-    for a, b in zip(apps, brs):
-        sheet.alpha_composite(a, (x, 10))
-        sheet.alpha_composite(b, (x, 276))
-        x += a.width + 10
-    sheet.save(f"{outdir}/icon_sheet.png")
+    icons = os.path.join(RR, "assets", "icons")
+    prev = os.path.join(icons, "preview")
+    os.makedirs(prev, exist_ok=True)
+    app_big = app_scene(1024)
+    br_big = browser_scene(1024)
+    ph_big = phone_icon(1024)
+    app_big.save(os.path.join(prev, "zenko_app_1024.png"))
+    br_big.save(os.path.join(prev, "zenko_browser_1024.png"))
+    ph_big.save(os.path.join(prev, "zenko_phone_1024.png"))
+
+    app_imgs, br_imgs = [], []
+    for s in ICO_SIZES:
+        if s <= SMALL:
+            app_imgs.append(app_scene(s * 4, small=True).resize((s, s), Image.LANCZOS))
+            br_imgs.append(browser_scene(s * 4, small=True).resize((s, s), Image.LANCZOS))
+        else:
+            app_imgs.append(app_big.resize((s, s), Image.LANCZOS))
+            br_imgs.append(br_big.resize((s, s), Image.LANCZOS))
+    save_ico(app_imgs, os.path.join(icons, "zenko.ico"))
+    save_ico(br_imgs, os.path.join(icons, "zenko_browser.ico"))
+    save_ico(br_imgs, os.path.join(REPO, "browser", "assets", "zenko_browser.ico"))
+
+    # Android: adaptive icon layers (108 dp, 72 dp visible) + legacy square/round icons, per density
+    res = os.path.join(REPO, "android", "app", "src", "main", "res")
+    fg_big = Image.new("RGBA", (1296, 1296), (0, 0, 0, 0))
+    ph = phone_fg(int(1296 * 0.8))  # whole phone inside the 66 dp safe circle
+    fg_big.alpha_composite(ph, ((1296 - ph.width) // 2, (1296 - ph.height) // 2))
+    bg_big = phone_bg(1296)
+    for dens, mul in [("mdpi", 1), ("hdpi", 1.5), ("xhdpi", 2), ("xxhdpi", 3), ("xxxhdpi", 4)]:
+        dd = os.path.join(res, "mipmap-" + dens)
+        os.makedirs(dd, exist_ok=True)
+        n = int(108 * mul)
+        fg_big.resize((n, n), Image.LANCZOS).save(os.path.join(dd, "ic_launcher_foreground.png"))
+        bg_big.convert("RGB").resize((n, n), Image.LANCZOS).save(os.path.join(dd, "ic_launcher_background.png"))
+        L = int(48 * mul)
+        ph_big.resize((L, L), Image.LANCZOS).save(os.path.join(dd, "ic_launcher_legacy.png"))
+
+    # preview sheet: each icon big, then every size, plus how Android masks the phone icon
+    sheet = Image.new("RGBA", (1500, 1000), (242, 240, 236, 255))
+    sd = ImageDraw.Draw(sheet)
+    try:
+        lf = ImageFont.truetype(FONT, 30)
+    except Exception:
+        lf = ImageFont.load_default()
+    rows = [("Zenko (ZenkoRust app)", app_big, app_imgs), ("Zenko Browser", br_big, br_imgs), ("Zenko phone", ph_big, None)]
+    for i, (name, big, imgs) in enumerate(rows):
+        y = 20 + i * 330
+        sheet.alpha_composite(big.resize((280, 280), Image.LANCZOS), (30, y + 20))
+        sd.text((340, y + 20), name, font=lf, fill=(40, 30, 50, 255))
+        x = 340
+        if imgs:
+            for im in imgs:
+                v = im if im.width <= 128 else im.resize((128, 128), Image.LANCZOS)
+                sheet.alpha_composite(v, (x, y + 80 + (128 - v.width) // 2))
+                x += v.width + 18
+        else:
+            comp = bg_big.copy()
+            comp.alpha_composite(fg_big)
+            comp = comp.crop((216, 216, 1080, 1080))
+            for shape in ("circle", "squircle"):
+                mm = Image.new("L", comp.size, 0)
+                if shape == "circle":
+                    ImageDraw.Draw(mm).ellipse((0, 0, comp.width - 1, comp.height - 1), fill=255)
+                else:
+                    mm = squircle(comp.width, 0)
+                c2 = comp.copy()
+                c2.putalpha(mm)
+                for s in (192, 96, 48):
+                    sheet.alpha_composite(c2.resize((s, s), Image.LANCZOS), (x, y + 80))
+                    x += s + 18
+    sheet.save(os.path.join(prev, "icon_sheet.png"))
+    print("icons written")
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

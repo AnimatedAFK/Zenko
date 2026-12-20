@@ -500,7 +500,9 @@ unsafe extern "system" fn proc_(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) ->
                         }
                     } else if ctrl && vk == b'V' as u16 {
                         if let Some(s) = crate::dialog::clipboard_get() {
-                            let s: Vec<u16> = s.into_iter().filter(|&c| c != 13 && c != 10).collect();
+                            // (Rust) an editable Text box keeps the pasted lines; an Entry gets one line
+                            let multi = x.ui.text_edit().is_some();
+                            let s: Vec<u16> = s.into_iter().filter(|&c| c != 13 && (multi || c != 10)).collect();
                             x.ui.insert(&x.fonts, &s, n);
                         }
                     } else {

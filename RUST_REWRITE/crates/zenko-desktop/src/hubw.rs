@@ -1676,6 +1676,20 @@ thread_local! {
     static PULL_AT: std::cell::Cell<f64> = const { std::cell::Cell::new(0.0) };
 }
 
+/// (Rust) book_open(key) from chat or the palette: the Study books page on that book (or the shelf). The hub must be
+/// open; when it's opening, the page is built on that book.
+pub fn book_open(key: &str) {
+    hubbook::want(key);
+    with(|x| {
+        if x.hub.side.page.as_deref() == Some("notebook") && x.nb.is_some() {
+            hubbook::render(x);
+        } else {
+            show(x, "notebook");
+        }
+        unsafe { InvalidateRect(x.hwnd, std::ptr::null(), 0) };
+    });
+}
+
 /// teach_say in the open book (nothing when no book is open)
 pub fn book_teach_say(text: &str, secs: f64, happy: bool) {
     with(|x| hubbook::teach_say(x, text, secs, happy));
@@ -2478,6 +2492,16 @@ fn palette_open(x: &mut HubW) {
     let (fox, session) = crate::win::with_fox(|f, _| (f.fox_name(), f.session.is_some()))
         .unwrap_or_else(|| ("Zenko".into(), false));
     let mut its = items(&ItemsIn { nav_all: &nav, visible: &visible, cards: &cards, session, fox: &fox });
+    // (Rust) the syllabus windows and the plan paster
+    for k in zenko_desktop::syllabus::KEYS {
+        if let Some(sj) = zenko_desktop::syllabus::subject(k) {
+            its.push(zenko_desktop::palette::PItem { title: format!("{} syllabus & flashcards", sj.title), kind: "Tool window".into(),
+                                                    sub: String::new(), words: format!("{k} {} syllabus topics flashcards cards notes confidence checklist revise", sj.title.to_lowercase()),
+                                                    boost: 0.0, run: format!("do:open_syllabus:{k}") });
+        }
+    }
+    its.push(zenko_desktop::palette::PItem { title: "Paste a plan".into(), kind: "Tool window".into(), sub: String::new(),
+                                            words: "paste plan import schedule timetable exams deadlines claude text".into(), boost: 0.0, run: "do:plan_paste".into() });
     if x.hub.t.shrine {
         for (title, run, w) in [("Chemistry data booklet", "do:open_chem_booklet", "chemistry chem data booklet pka nmr ir bond enthalpy electrode"),
                                 ("Math AA formula booklet", "do:open_math_booklet", "math maths formula booklet sheet sine cosine binomial calculus")] {
@@ -2500,10 +2524,22 @@ fn palette_do(x: &mut HubW, cmd: &str) {
         let (page, title) = r.split_once('\t').unwrap_or((r, ""));
         show(x, page);
         x.reveal = Some((page.into(), title.into(), now(x) + 0.16));
-    } else if cmd.starts_with("book:") {
-        // book_open(k): the Study books page (its books aren't in this build yet)
-        show(x, "notebook");
-        out(&format!("run:{cmd}"));
+    } else if let Some(k) = cmd.strip_prefix("book:") {
+        // book_open(k): the Study books page on that book
+        if k == "bible" {
+            out("run:open_bible");
+        } else if k == "shelf" || zenko_desktop::shelfpage::book(k).is_some() {
+            hubbook::want(k);
+            crate::win::with_fox({
+                let k = k.to_string();
+                move |fox, _| fox.life_do(|l| l["nb_last"] = serde_json::json!(k))
+            });
+            if x.hub.side.page.as_deref() == Some("notebook") && x.nb.is_some() {
+                hubbook::render(x);
+            } else {
+                show(x, "notebook");
+            }
+        }
     } else if let Some(v) = cmd.strip_prefix("theme:") {
         out(&format!("run:theme:{v}"));
     } else if let Some(k) = cmd.strip_prefix("accent:") {

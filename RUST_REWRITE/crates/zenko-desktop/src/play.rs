@@ -276,7 +276,9 @@ impl Companion {
         }
         let fx = (x - self.colw) as f64 / self.z as f64;
         let fy = (y - self.fox_y) as f64 / self.z as f64;
-        let kind = if (31.0..=41.0).contains(&fx) && (32.0..=38.0).contains(&fy) {
+        let kind = if let Some(k) = self.ff_zone(x, y) {
+            k
+        } else if (31.0..=41.0).contains(&fx) && (32.0..=38.0).contains(&fy) {
             "boop"
         } else if fx >= 58.0 || (fx >= 50.0 && fy >= 46.0 && fy < 64.0) {
             "tail"
@@ -292,6 +294,21 @@ impl Companion {
             return;
         }
         self.interact(now, kind, None);
+    }
+
+    /// Touch zones on the frame fox (forest Zenko faces right, tails on the left), measured on the
+    /// picture that was last drawn, in the forest master's 114x96 units.
+    pub fn ff_zone(&self, x: i32, y: i32) -> Option<&'static str> {
+        if !self.ff_on {
+            return None;
+        }
+        let (rx, ry, w, h, flip) = self.ff_rect?;
+        let mut u = (x - rx) as f64 / w.max(1) as f64;
+        if flip {
+            u = 1.0 - u;
+        }
+        let (u, v) = (u * 114.0, (y - ry) as f64 / h.max(1) as f64 * 96.0);
+        Some(ff_zone_at(u, v))
     }
 
     /// How she moves while you play with her. Returns the prop to draw in front of her, if any.
@@ -411,5 +428,18 @@ impl Companion {
             _ => {}
         }
         prop
+    }
+}
+
+/// Zone at (u, v) in forest-master units (114x96, facing right): nose, head, tails or belly.
+pub fn ff_zone_at(u: f64, v: f64) -> &'static str {
+    if (64.0..=82.0).contains(&u) && (30.0..=44.0).contains(&v) {
+        "boop"
+    } else if u >= 58.0 && v < 46.0 {
+        "pet"
+    } else if u < 56.0 {
+        "tail"
+    } else {
+        "belly"
     }
 }

@@ -11,6 +11,7 @@ use zenko_art::raster::{Image, sprite_photo};
 use zenko_art::{Grid, Look, core, curl, rig, sit};
 
 pub mod apps;
+pub mod framefox;
 pub mod play;
 pub mod pull;
 pub mod sources;
@@ -113,6 +114,8 @@ pub mod phone;
 pub mod skin;
 pub mod dayscroll;
 pub mod booklet;
+pub mod syllabus;
+pub mod planpaste;
 pub use play::{Play, Pose, Prop};
 
 /// Things the desktop fox asks the window side to do (the bubble, sounds, menu commands).
@@ -333,7 +336,7 @@ impl Cfg {
             raw = serde_json::json!({});
         }
         // Rust-only defaults the golden tests (built with Cfg::from) keep off for zenko.py parity
-        for k in ["plan_smart", "smooth_anim", "peek_windows", "tt_popup", "shrine_look"] {
+        for k in ["plan_smart", "smooth_anim", "peek_windows", "tt_popup", "shrine_look", "frame_fox"] {
             if raw.get(k).is_none() {
                 raw[k] = serde_json::json!(true);
             }
@@ -610,6 +613,13 @@ pub struct Companion {
     pub hub_page: Option<String>,
     /// z19: a session was completed with the hub open: the petal burst starts at this time
     pub glow_burst: Option<f64>,
+    /// (Rust, cfg frame_fox) the sprite-sheet fox's clip player
+    pub ff: framefox::Player,
+    /// (Rust, frame_fox) whether this tick shows the frame fox (sitting idle, sleep, petting; walks etc. are the classic fox)
+    pub ff_on: bool,
+    /// where the frame fox was last drawn (x, y, w, h, flipped) and her ema/tablet (x, y), window pixels
+    pub ff_rect: Option<(i32, i32, i32, i32, bool)>,
+    pub ff_tab: Option<(i32, i32)>,
 }
 
 impl Companion {
@@ -694,6 +704,10 @@ impl Companion {
             voice_conv: false,
             hub_page: None,
             glow_burst: None,
+            ff: framefox::Player::default(),
+            ff_on: false,
+            ff_rect: None,
+            ff_tab: None,
         };
         c.compute_dims();
         c.apply_look();
@@ -1186,6 +1200,19 @@ impl Companion {
         }
         self.life_pose(now, &mut st, win, pointer);
         self.peek_step(now, win, &mood);
+        // (Rust, frame_fox) she must never sit off-screen or behind the taskbar (a saved spot from another
+        // screen layout put her below it): when nothing is moving her on purpose, walk her back home
+        if self.cfg.b("frame_fox", false) && self.win_move.is_none() {
+            let (l, t, r, b) = self.env.work;
+            let quiet = self.peek.is_none() && self.life.roam.is_none() && !self.env.dragging && !self.env.held && self.env.full.is_none();
+            if quiet && r > l && b > t {
+                let (w, h) = (self.w, self.h);
+                let off = win.1 + h > b + h / 6 || win.1 < t - h / 2 || win.0 + w / 2 < l || win.0 + w / 2 > r;
+                if off {
+                    self.win_move = Some(self.roam_home());
+                }
+            }
+        }
         self.wx_step(now);
         self.pose = Some(st.clone());
         let Pose { state, hx, ear, look, frame, acc, tframe, .. } = st.clone();
@@ -1240,6 +1267,35 @@ impl Companion {
             }, None).clone();
             self.batt_at = (dx, dy, true);
             blit(&mut out, &im, fx0, fy0);
+            self.visitor_draw(&mut out, now);
+            return out;
+        }
+        // (Rust, frame_fox) the forest fox: rig clips on her master (idle, moods, touch) + poses from the
+        // user's 18 Dec asset sheet (walk, run, routines, sleep, groom, high five, treats, sulk); anything
+        // without a clip still draws the classic pixel fox
+        let walking_now = state.starts_with("qwalk") || state.starts_with("rig");
+        self.ff.look = (look.0, look.1.min(0));
+        self.ff.fast = self.life.roam.as_ref().is_some_and(|r| r.mode == "chase");
+        self.ff.rest = self.brk.is_some() && !curled;
+        self.ff_on = self.cfg.b("frame_fox", false)
+            && (!walking_now || framefox::clip_ix("walk").is_some())
+            && (curled
+                || walking_now
+                || matches!(state.as_str(), "idle" | "focus" | "blink")
+                || framefox::clip_for(&state, &mood).is_some());
+        if !self.ff_on && matches!(self.ff.cur.as_str(), "sleep" | "liedown") {
+            // she got up some other way (a walk, a game): no wake-up later
+            self.ff.cur.clear();
+        }
+        // never leave her invisible: no frames loaded or no clip for this moment -> the classic fox draws
+        self.ff_on = self.ff_on && !framefox::clips().is_empty();
+        if self.ff_on && !self.draw_frame_fox(&mut out, now, &state, &mood, curled, dx, dy) {
+            self.ff_on = false;
+        }
+        if self.ff_on {
+            if !st.hide_fire {
+                self.draw_foxfire(&mut out, now, &mood, curled);
+            }
             self.visitor_draw(&mut out, now);
             return out;
         }
@@ -1329,6 +1385,12 @@ impl Companion {
     }
 
     fn draw_belly(&mut self, out: &mut Frame, now: f64, dx: i32, dy: i32) {
+        let (x0, y0) = (self.colw + dx + BELLY_X * self.z, self.fox_y + dy + BELLY_Y * self.z);
+        self.draw_belly_at(out, now, x0, y0, self.z * 2);
+    }
+
+    /// The scrolling clock/timer text (17 columns of the 3x5 font), each dot `cell` px, from (x0, y0).
+    fn draw_belly_at(&mut self, out: &mut Frame, now: f64, x0: i32, y0: i32, z2: i32) {
         let text = self.belly_text(now);
         let mut cols: Vec<[bool; 5]> = vec![];
         for ch in text.chars() {
@@ -1360,17 +1422,73 @@ impl Companion {
             .get(b'b')
             .or(self.pal.get(b'B'))
             .unwrap_or([0, 0, 0]);
-        let z2 = self.z * 2;
         for (i, col) in window.iter().take(w).enumerate() {
             let Some(col) = col else { continue };
             for r in 0..5 {
                 if col[r] {
-                    let px = self.colw + dx + BELLY_X * self.z + i as i32 * z2;
-                    let py = self.fox_y + dy + BELLY_Y * self.z + r as i32 * z2;
+                    let px = x0 + i as i32 * z2;
+                    let py = y0 + r as i32 * z2;
                     fill(out, px, py, z2, z2, ink);
                 }
             }
         }
+    }
+
+    /// (Rust, cfg frame_fox) the sprite-sheet fox: one hand-drawn frame per tick (60 fps window,
+    /// art at each clip's own pace), a short dissolve when the pose changes, and the ema clock or
+    /// music tablet held in front of her while she sits facing you.
+    fn draw_frame_fox(&mut self, out: &mut Frame, now: f64, state: &str, mood: &str, curled: bool, dx: i32, dy: i32) -> bool {
+        let z = self.z;
+        let walking = state.starts_with("qwalk") || state.starts_with("rig");
+        self.batt_at = (dx, dy, walking || curled);
+        let r = self.rand();
+        let Some((ci, f, flip)) = self.ff.pick(now, state, mood, curled, r) else { return false };
+        let (ax, ay) = (self.colw + dx + 50 * z, self.fox_y + dy + (H_ - 2) * z);
+        let p = self.ff.pic(ci, f, z, flip);
+        blit_over(out, p, ax + p.ox, ay + p.oy, 1.0);
+        self.ff_rect = Some((ax + p.ox, ay + p.oy, p.w as i32, p.h as i32, flip));
+        self.ff_tab = None;
+        if let Some((pc, pf, pfl, t)) = self.ff.prev {
+            let k = 1.0 - ((now - t) / framefox::FADE).clamp(0.0, 1.0);
+            let p = self.ff.pic(pc, pf, z, pfl);
+            blit_over(out, p, ax + p.ox, ay + p.oy, k);
+        }
+        if !matches!(framefox::clips()[ci].name.as_str(), "idle" | "blink" | "flick" | "lookL" | "lookR" | "lookU" | "focus" | "sad" | "sleepy" | "curious") {
+            return true;
+        }
+        if self.tablet_shown(state) {
+            let rows = self.tablet_rows(now);
+            let mut pal = self.pal.clone();
+            for (k, v) in music::ldata()["TAB_PAL"].as_object().unwrap() {
+                pal.set(k.as_bytes()[0], v.as_str().unwrap());
+            }
+            let key = format!("tablet|{}", rows.join("/"));
+            let im = self.img(key, |_| vec![Grid::from_rows(&rows)], Some(pal)).clone();
+            let (tx, ty) = (ax + 26 * z - im.w as i32 / 2, ay - im.h as i32 - 6 * z);
+            blit(out, &im, tx, ty);
+            self.ff_tab = Some((tx, ty));
+            return true;
+        }
+        // a little wooden ema in her front paws, the clock/timer written on it
+        // (two fine pixels a dot, like the classic fox's ema: 3z/2 made it half size at 1x and looked too small)
+        let cell = 2 * z;
+        let (tw, th) = (17 * cell, 5 * cell);
+        let (pw, ph) = (tw + 4 * cell, th + 5 * cell);
+        // centred on her chest (the clip anchor is the middle of fox + tails, so her body is right of it)
+        let (px0, py0) = (ax + 26 * z - pw / 2, ay - ph - 6 * z);
+        let (edge, wood, roof) = ([92u8, 52, 28], [222u8, 176, 116], [184u8, 126, 72]);
+        let roof_h = 2 * cell;
+        for y in 0..ph {
+            // pentagon: the top corners are cut off like a shrine roof
+            let cut = if y < roof_h { (roof_h - y) * 2 } else { 0 };
+            for x in cut..pw - cut {
+                let border = y == 0 || y == ph - 1 || x == cut || x == pw - cut - 1 || (y < roof_h && (x <= cut + 1 || x >= pw - cut - 2));
+                let c = if border { edge } else if y < roof_h + cell / 2 { roof } else { wood };
+                fill(out, px0 + x, py0 + y, 1, 1, c);
+            }
+        }
+        self.draw_belly_at(out, now, px0 + 2 * cell, py0 + roof_h + cell + cell / 2, cell);
+        true
     }
 
     fn draw_foxfire(&mut self, out: &mut Frame, now: f64, mood: &str, curled: bool) {
@@ -1391,7 +1509,10 @@ impl Companion {
             "sleep" => 0.35,
             _ => 1.0,
         } * if mood == "happy" { 1.8 } else { 1.0 };
-        let anchors: &[(f64, f64, f64)] = if !curled {
+        let anchors: &[(f64, f64, f64)] = if !curled && self.ff_on {
+            // (Rust, frame_fox) round the handmade idle: above her tails, over her back, by her chest
+            &[(2.0, 18.0, 0.0), (34.0, -6.0, 2.1), (88.0, -12.0, 4.2)]
+        } else if !curled {
             &[(2.0, 16.0, 0.0), (66.0, 2.0, 2.1), (98.0, 22.0, 4.2)]
         } else {
             &[(88.0, 30.0, 0.0), (6.0, 34.0, 3.0)]
@@ -1476,6 +1597,38 @@ pub fn blit(out: &mut Frame, im: &Image, x0: i32, y0: i32) {
             if p[3] != 0 {
                 out.px[oy as usize * out.w + ox as usize] = p;
             }
+        }
+    }
+}
+
+/// Straight-alpha "over" with an extra fade k (the sprite-sheet fox has soft, anti-aliased edges).
+pub fn blit_over(out: &mut Frame, im: &framefox::Pic, x0: i32, y0: i32, k: f64) {
+    if k <= 0.0 {
+        return;
+    }
+    let kk = (k * 256.0) as u32;
+    for y in 0..im.h as i32 {
+        let oy = y0 + y;
+        if oy < 0 || oy >= out.h as i32 {
+            continue;
+        }
+        for x in 0..im.w as i32 {
+            let ox = x0 + x;
+            if ox < 0 || ox >= out.w as i32 {
+                continue;
+            }
+            let s = im.px[y as usize * im.w + x as usize];
+            let sa = s[3] as u32 * kk / 256;
+            if sa == 0 {
+                continue;
+            }
+            let d = &mut out.px[oy as usize * out.w + ox as usize];
+            let da = d[3] as u32 * (255 - sa) / 255;
+            let oa = sa + da;
+            for c in 0..3 {
+                d[c] = ((s[c] as u32 * sa + d[c] as u32 * da) / oa.max(1)) as u8;
+            }
+            d[3] = oa.min(255) as u8;
         }
     }
 }

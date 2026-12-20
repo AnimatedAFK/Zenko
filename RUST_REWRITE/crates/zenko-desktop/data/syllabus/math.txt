@@ -1,0 +1,414 @@
+@subject math | Math AA SL | 数学 | IB Mathematics: analysis and approaches SL (May 2027 papers). Paper 1 no calculator, Paper 2 with GDC, 90 min each. The formula booklet is one click away in the Math book: learn what is NOT in it.
+@more AccelerateMyEdu | https://www.google.com/search?q=site%3Aacceleratemyedu.com+maths+aa+{t}
+@more Videos | https://www.youtube.com/results?search_query=IB+Math+AA+SL+{t}
+
+# 1 | Number and algebra
+
+## 1.1 | Scientific notation and approximation | SL
+- a × 10^k with 1 ≤ a < 10.
+- Round to significant figures; exam answers: exact or 3 s.f. unless told otherwise.
+- Percentage error = |approx - exact| / exact × 100.
+Q: Write 0.000452 in scientific notation.
+A: 4.52 × 10^-4.
+Q: Default accuracy for IB answers?
+A: Exact, or correct to 3 significant figures.
+Q: Formula for percentage error?
+A: |v_A - v_E| / |v_E| × 100%.
+Q: Round 0.06287 to 2 s.f.
+A: 0.063.
+
+## 1.2 | Arithmetic sequences and series | SL
+- u_n = u_1 + (n-1)d; S_n = n/2 (2u_1 + (n-1)d) = n/2 (u_1 + u_n).
+- Use for linear growth, simple interest, seating rows.
+- Sigma notation: Σ from k=1 to n.
+Q: nth term of an arithmetic sequence?
+A: u_n = u_1 + (n-1)d.
+Q: Sum of the first n terms (arithmetic)?
+A: S_n = n/2 (2u_1 + (n-1)d).
+Q: u_1 = 5, d = 3. Find u_20.
+A: 62.
+Q: Find the sum 2 + 5 + 8 + ... + 59.
+A: 20 terms, sum = 20/2 × (2 + 59) = 610.
+
+## 1.3 | Geometric sequences and series | SL
+- u_n = u_1 r^(n-1); S_n = u_1(r^n - 1)/(r - 1).
+- Infinite sum (|r| < 1): S∞ = u_1 / (1 - r).
+- Used for compound interest, depreciation, population growth.
+Q: nth term of a geometric sequence?
+A: u_n = u_1 r^(n-1).
+Q: When does a geometric series have a sum to infinity?
+A: When |r| < 1; then S∞ = u_1 / (1 - r).
+Q: Sum to infinity of 8 + 4 + 2 + ...?
+A: 16.
+Q: How do you find r from two consecutive terms?
+A: Divide a term by the one before it.
+
+## 1.4 | Financial applications | SL
+- Compound interest: FV = PV (1 + r/(100k))^(kn).
+- Depreciation: value × (1 - r/100)^n.
+- Use the GDC finance solver (TVM) in Paper 2.
+- Inflation reduces real value.
+Q: Compound interest formula?
+A: FV = PV × (1 + r/(100k))^(kn), k = compounding periods per year.
+Q: A car worth $20 000 loses 15% a year. Value after 3 years?
+A: 20000 × 0.85³ ≈ $12 300.
+Q: On Paper 2, how do you solve finance questions fastest?
+A: Use the GDC's TVM (finance) solver.
+
+## 1.5 | Exponents and logarithms | SL
+- a^x = b ⇔ x = log_a b; ln x = log_e x.
+- Laws: log(ab) = log a + log b; log(a/b) = log a - log b; log a^n = n log a.
+- Change of base: log_a b = ln b / ln a.
+- Solve exponential equations by taking logs.
+Q: Write 2^x = 9 as a logarithm.
+A: x = log_2 9.
+Q: Simplify log 50 + log 2.
+A: log 100 = 2.
+Q: State the change of base formula.
+A: log_a b = log_c b / log_c a.
+Q: Solve e^(2x) = 5.
+A: x = ln 5 / 2.
+Q: log_a a^n = ?
+A: n.
+
+## 1.6 | Proof and the binomial theorem | SL
+- Simple deductive proof: show LHS = RHS, using clear steps.
+- (a + b)^n = Σ nCr a^(n-r) b^r; nCr from Pascal's triangle or formula n!/(r!(n-r)!).
+- Find a specific term with the general term nCr a^(n-r) b^r.
+Q: General term of (a + b)^n?
+A: nCr a^(n-r) b^r.
+Q: Coefficient of x² in (1 + 2x)^5?
+A: 5C2 × 2² = 40.
+Q: What is nCr?
+A: n! / (r!(n-r)!).
+Q: How should a 'show that' proof be laid out?
+A: Start from one side and transform it step by step into the other; don't work on both sides at once.
+
+# 2 | Functions
+
+## 2.1 | Lines | SL
+- y = mx + c; y - y1 = m(x - x1); ax + by + d = 0.
+- Gradient m = (y2 - y1)/(x2 - x1).
+- Parallel: equal gradients; perpendicular: m1 × m2 = -1.
+Q: Gradient of a line perpendicular to y = 3x - 1?
+A: -1/3.
+Q: Point-gradient form of a line?
+A: y - y1 = m(x - x1).
+Q: How do you know two lines are parallel?
+A: Same gradient.
+
+## 2.2 | Functions, domain, range and inverses | SL
+- Function: each input has exactly one output; domain = inputs, range = outputs.
+- Composite: (f∘g)(x) = f(g(x)).
+- Inverse f^-1 reflects in y = x; exists only for one-to-one functions; domain of f^-1 = range of f.
+- Find f^-1: swap x and y, solve for y.
+Q: What is (f∘g)(x)?
+A: f(g(x)): apply g first, then f.
+Q: How do you find an inverse function?
+A: Write y = f(x), swap x and y, then make y the subject.
+Q: How is the graph of f^-1 related to f?
+A: It is the reflection in the line y = x.
+Q: What is the domain of f^-1?
+A: The range of f.
+Q: When does a function have an inverse?
+A: When it is one-to-one (passes the horizontal line test).
+
+## 2.3 | Quadratics | SL
+- Forms: standard ax² + bx + c, factorised a(x - p)(x - q), vertex a(x - h)² + k.
+- Axis of symmetry x = -b/(2a).
+- Discriminant Δ = b² - 4ac: Δ > 0 two roots, = 0 one, < 0 none.
+- Quadratic formula; completing the square.
+Q: Axis of symmetry of y = ax² + bx + c?
+A: x = -b / (2a).
+Q: What does the discriminant tell you?
+A: Δ > 0: two real roots; Δ = 0: one repeated root; Δ < 0: no real roots.
+Q: Vertex of y = 2(x - 3)² + 5?
+A: (3, 5).
+Q: State the quadratic formula.
+A: x = (-b ± √(b² - 4ac)) / (2a).
+Q: For which k does x² + kx + 9 = 0 have equal roots?
+A: k² - 36 = 0, so k = ±6.
+
+## 2.4 | Rational, exponential and log functions | SL
+- y = 1/x and (ax + b)/(cx + d): vertical asymptote where denominator = 0, horizontal y = a/c.
+- Exponential y = a^x passes (0, 1), horizontal asymptote y = 0.
+- Log y = log_a x passes (1, 0), vertical asymptote x = 0; inverse of a^x.
+- Exponential growth/decay models: N = N0 e^(kt).
+Q: Asymptotes of y = (2x + 1)/(x - 3)?
+A: Vertical x = 3, horizontal y = 2.
+Q: Which point do all graphs y = a^x pass through?
+A: (0, 1).
+Q: Asymptote of y = ln x?
+A: x = 0 (vertical).
+Q: What is the inverse of y = e^x?
+A: y = ln x.
+
+## 2.5 | Transformations of graphs | SL
+- y = f(x) + b: up b; y = f(x - a): right a.
+- y = p f(x): vertical stretch factor p; y = f(qx): horizontal stretch factor 1/q.
+- y = -f(x): reflect in x-axis; y = f(-x): reflect in y-axis.
+- Order matters for combined transformations.
+Q: What does y = f(x - 2) do?
+A: Translates the graph 2 units right.
+Q: What does y = f(2x) do?
+A: Horizontal stretch with scale factor 1/2.
+Q: What does y = -f(x) do?
+A: Reflects the graph in the x-axis.
+Q: What does y = 3f(x) do?
+A: Vertical stretch with scale factor 3.
+
+## 2.6 | Solving equations with technology | SL
+- Paper 2: use GDC graph intersections, zeros, polynomial solver.
+- Always sketch and state the window; give answers to 3 s.f.
+- Show the equation you solved even when using the GDC.
+Q: On Paper 2, how do you solve e^x = 3 - x?
+A: Graph both sides on the GDC and find the intersection.
+Q: Why write the equation down when using the GDC?
+A: Method marks are given for the equation you set up.
+
+# 3 | Geometry and trigonometry
+
+## 3.1 | 3D solids and distance | SL
+- Distance between points; midpoint in 2D and 3D.
+- Volume and surface area of cuboids, prisms, cylinders, cones, spheres, pyramids (booklet).
+- Angle between a line and a plane: find the right-angled triangle.
+Q: Distance between (1, 2, 3) and (4, 6, 3)?
+A: 5.
+Q: Volume of a cone?
+A: (1/3)πr²h.
+Q: Surface area of a sphere?
+A: 4πr².
+
+## 3.2 | Right-angled and non-right trigonometry | SL
+- SOHCAHTOA for right-angled triangles.
+- **Sine rule** a/sin A = b/sin B; **cosine rule** c² = a² + b² - 2ab cos C.
+- Area = ½ab sin C.
+- **Ambiguous case** of the sine rule: two possible triangles.
+- Bearings measured clockwise from north; angles of elevation/depression.
+Q: When do you use the cosine rule?
+A: Two sides and the included angle (to find a side), or three sides (to find an angle).
+Q: Area of a triangle using two sides and the included angle?
+A: ½ab sin C.
+Q: What is the ambiguous case?
+A: With the sine rule from two sides and a non-included angle, the angle may be acute or obtuse: two triangles.
+Q: How are bearings measured?
+A: Clockwise from north, as three figures.
+
+## 3.3 | Radians, arcs and sectors | SL
+- π rad = 180°.
+- Arc length l = rθ; sector area A = ½r²θ (θ in radians).
+Q: Convert 60° to radians.
+A: π/3.
+Q: Arc length formula?
+A: l = rθ (θ in radians).
+Q: Sector area formula?
+A: A = ½r²θ.
+Q: Convert 3π/4 to degrees.
+A: 135°.
+
+## 3.4 | Unit circle, identities and exact values | SL
+- cos θ = x, sin θ = y on the unit circle; tan θ = sin θ / cos θ.
+- sin²θ + cos²θ = 1; sin 2θ = 2 sin θ cos θ; cos 2θ = cos²θ - sin²θ = 2cos²θ - 1 = 1 - 2sin²θ.
+- Exact values at 0, π/6, π/4, π/3, π/2 (Paper 1!).
+- Signs by quadrant: All, Sin, Tan, Cos (CAST).
+Q: sin(π/6)?
+A: 1/2.
+Q: cos(π/4)?
+A: √2/2.
+Q: tan(π/3)?
+A: √3.
+Q: State the Pythagorean identity.
+A: sin²θ + cos²θ = 1.
+Q: Expand cos 2θ in terms of sin θ.
+A: 1 - 2sin²θ.
+Q: In which quadrant are sin positive and cos negative?
+A: The second quadrant (π/2 to π).
+
+## 3.5 | Trig graphs and equations | SL
+- y = a sin(b(x - c)) + d: amplitude |a|, period 2π/b, phase shift c, principal axis y = d.
+- Solving: find the principal value, then all solutions in the interval (use symmetry/CAST).
+- Equations that become quadratics in sin x or cos x.
+Q: Period of y = 3 sin(2x)?
+A: π.
+Q: Amplitude of y = -4 cos x + 1?
+A: 4.
+Q: Solve sin x = 1/2 for 0 ≤ x ≤ 2π.
+A: x = π/6 or 5π/6.
+Q: How do you solve 2sin²x - sin x - 1 = 0?
+A: Factorise as a quadratic in sin x: (2sin x + 1)(sin x - 1) = 0.
+
+# 4 | Statistics and probability
+
+## 4.1 | Data, sampling and summary statistics | SL
+- Population vs sample; random, systematic, stratified, quota, convenience sampling.
+- Mean, median, mode; range, IQR, standard deviation (GDC).
+- Outliers: below Q1 - 1.5 IQR or above Q3 + 1.5 IQR.
+- Box plots, histograms, cumulative frequency curves.
+Q: When is a value an outlier?
+A: More than 1.5 × IQR below Q1 or above Q3.
+Q: What is stratified sampling?
+A: The population is split into groups and each is sampled in proportion to its size.
+Q: Which measure of centre is not affected by outliers?
+A: The median.
+Q: How is IQR calculated?
+A: Q3 - Q1.
+
+## 4.2 | Correlation and regression | SL
+- Pearson's r: -1 to 1, strength and direction of linear correlation.
+- Regression line y on x for predicting y (GDC); interpolation is reliable, extrapolation is not.
+- Correlation does not imply causation.
+Q: What does r = -0.92 mean?
+A: Strong negative linear correlation.
+Q: Why is extrapolation unreliable?
+A: The relationship may not hold outside the data range.
+Q: Which regression line do you use to predict y from x?
+A: The regression line of y on x.
+
+## 4.3 | Probability | SL
+- P(A) = n(A)/n(U); P(A') = 1 - P(A).
+- P(A ∪ B) = P(A) + P(B) - P(A ∩ B).
+- Conditional: P(A|B) = P(A ∩ B)/P(B).
+- Independent: P(A ∩ B) = P(A)P(B); mutually exclusive: P(A ∩ B) = 0.
+- Use Venn diagrams, tree diagrams, sample space tables.
+Q: Formula for P(A ∪ B)?
+A: P(A) + P(B) - P(A ∩ B).
+Q: Formula for P(A|B)?
+A: P(A ∩ B) / P(B).
+Q: Condition for independent events?
+A: P(A ∩ B) = P(A) × P(B).
+Q: What does mutually exclusive mean?
+A: The events can't happen together: P(A ∩ B) = 0.
+Q: Expected number of outcomes?
+A: Number of trials × probability.
+
+## 4.4 | Discrete distributions and the binomial | SL
+- Discrete random variable: ΣP(X = x) = 1; E(X) = Σx P(X = x).
+- Fair game: E(X) = 0.
+- **Binomial** X ~ B(n, p): fixed n, independent trials, two outcomes, constant p.
+- E(X) = np, Var(X) = np(1 - p); GDC binompdf / binomcdf.
+Q: Conditions for a binomial distribution?
+A: Fixed number of independent trials, two outcomes, constant probability of success.
+Q: Mean and variance of B(n, p)?
+A: Mean np, variance np(1 - p).
+Q: How do you find E(X) for a discrete distribution?
+A: Σ x P(X = x).
+Q: P(X ≥ 3) for a binomial on the GDC?
+A: 1 - binomcdf(n, p, 2).
+Q: What makes a game fair?
+A: Expected gain E(X) = 0.
+
+## 4.5 | The normal distribution | SL
+- Bell-shaped, symmetric about μ; ~68% within 1σ, 95% within 2σ, 99.7% within 3σ.
+- GDC normalcdf for probabilities, invNorm for values.
+- Standardise: z = (x - μ)/σ (used to find unknown μ or σ).
+Q: What percentage lies within 2 standard deviations of the mean?
+A: About 95%.
+Q: Formula for a z-score?
+A: z = (x - μ) / σ.
+Q: Which GDC function finds x given a probability?
+A: Inverse normal (invNorm).
+Q: How do you find an unknown σ?
+A: Use invNorm for the z-value, then solve z = (x - μ)/σ.
+
+# 5 | Calculus
+
+## 5.1 | Limits and derivatives | SL
+- Derivative = gradient of the tangent = rate of change; limit of (f(x + h) - f(x))/h.
+- f'(x) > 0 increasing, < 0 decreasing.
+- Power rule: d/dx x^n = n x^(n-1).
+Q: What does f'(x) represent?
+A: The gradient of the tangent (instantaneous rate of change).
+Q: Differentiate 4x³ - 2x + 7.
+A: 12x² - 2.
+Q: If f'(x) < 0 on an interval, f is...?
+A: Decreasing.
+Q: Differentiate 3/x².
+A: -6/x³.
+
+## 5.2 | Tangents and normals | SL
+- Tangent at x = a: gradient f'(a), through (a, f(a)).
+- Normal: gradient -1/f'(a).
+- Equation with y - y1 = m(x - x1).
+Q: Gradient of the normal if the tangent gradient is 4?
+A: -1/4.
+Q: Steps to find the tangent equation at x = a?
+A: Find f(a), find f'(a), use y - f(a) = f'(a)(x - a).
+
+## 5.3 | Derivative rules | SL
+- d/dx e^x = e^x; ln x → 1/x; sin x → cos x; cos x → -sin x.
+- **Chain rule**: dy/dx = dy/du × du/dx.
+- **Product rule**: (uv)' = u'v + uv'.
+- **Quotient rule**: (u/v)' = (u'v - uv')/v².
+- Second derivative f''(x).
+Q: Differentiate sin(3x).
+A: 3cos(3x).
+Q: Differentiate x²e^x.
+A: 2xe^x + x²e^x.
+Q: Differentiate ln(2x + 1).
+A: 2/(2x + 1).
+Q: State the quotient rule.
+A: (u/v)' = (u'v - uv') / v².
+Q: Differentiate e^(x²).
+A: 2x e^(x²).
+Q: Derivative of cos x?
+A: -sin x.
+
+## 5.4 | Stationary points, concavity and optimisation | SL
+- Stationary points where f'(x) = 0; classify with f''(x) or a sign table.
+- f'' > 0 concave up (minimum), f'' < 0 concave down (maximum).
+- **Point of inflection**: f'' = 0 and changes sign.
+- **Optimisation**: write a function in one variable, differentiate, set = 0, justify max/min.
+- Graphs of f, f', f'' relationships.
+Q: How do you find stationary points?
+A: Solve f'(x) = 0.
+Q: If f'(a) = 0 and f''(a) > 0, what is at x = a?
+A: A local minimum.
+Q: What is a point of inflection?
+A: Where concavity changes: f''(x) = 0 and changes sign.
+Q: Key steps in an optimisation problem?
+A: Write the quantity in one variable, differentiate, set to zero, solve, check it's a max/min.
+Q: Where f' changes from positive to negative, what does f have?
+A: A local maximum.
+
+## 5.5 | Integration | SL
+- Integration reverses differentiation; add + C for indefinite integrals.
+- ∫x^n dx = x^(n+1)/(n+1) + C (n ≠ -1); ∫1/x dx = ln|x| + C; ∫e^x dx = e^x + C; ∫sin x = -cos x; ∫cos x = sin x.
+- Reverse chain rule for ∫f(ax + b) dx and substitution by inspection.
+- Use initial conditions to find C.
+Q: ∫x³ dx?
+A: x⁴/4 + C.
+Q: ∫1/x dx?
+A: ln|x| + C.
+Q: ∫cos(2x) dx?
+A: ½ sin(2x) + C.
+Q: ∫e^(3x) dx?
+A: ⅓ e^(3x) + C.
+Q: f'(x) = 2x and f(1) = 4. Find f(x).
+A: f(x) = x² + 3.
+
+## 5.6 | Definite integrals and areas | SL
+- ∫_a^b f(x) dx = F(b) - F(a).
+- Area under a curve; area below the x-axis counts negative: use |f| or split.
+- Area between curves: ∫(top - bottom) dx.
+- Paper 2: GDC numerical integration.
+Q: How do you evaluate ∫ from a to b of f(x) dx?
+A: F(b) - F(a), where F is an antiderivative.
+Q: How do you find the area between two curves?
+A: Integrate (upper - lower) between the intersection points.
+Q: What happens if the curve is below the x-axis?
+A: The integral is negative, so take the absolute value (or split at the roots).
+Q: ∫ from 0 to 2 of 3x² dx?
+A: 8.
+
+## 5.7 | Kinematics | SL
+- v = ds/dt, a = dv/dt; s = ∫v dt.
+- Displacement = ∫v dt; distance travelled = ∫|v| dt.
+- At rest when v = 0; speeding up when v and a have the same sign.
+Q: How do you get velocity from displacement?
+A: Differentiate: v = ds/dt.
+Q: Distance vs displacement from v(t)?
+A: Displacement = ∫v dt; distance = ∫|v| dt.
+Q: When is a particle at rest?
+A: When v = 0.
+Q: When is a particle speeding up?
+A: When velocity and acceleration have the same sign.

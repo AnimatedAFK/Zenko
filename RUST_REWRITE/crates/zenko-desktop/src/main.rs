@@ -200,14 +200,15 @@ mod win {
             let sw = GetSystemMetrics(SM_CXSCREEN);
             let sh = GetSystemMetrics(SM_CYSCREEN);
             let v = &fox.cfg.raw;
+            let mut r = RECT { left: 0, top: 0, right: sw, bottom: sh };
+            SystemParametersInfoW(SPI_GETWORKAREA, 0, &mut r as *mut RECT as *mut _, 0);
             if let (Some(x), Some(y)) = (v.get("x").and_then(|x| x.as_f64()), v.get("y").and_then(|y| y.as_f64())) {
                 let (x, y) = (x as i32, y as i32);
-                if -fox.w < x && x < sw && 0 <= y && y < sh {
+                // (Rust) the whole fox has to be above the taskbar, not just her window's corner on screen
+                if r.left - fox.w / 2 < x && x + fox.w / 2 < r.right && r.top <= y && y + fox.h <= r.bottom + fox.h / 6 {
                     return (x, y);
                 }
             }
-            let mut r = RECT { left: 0, top: 0, right: sw, bottom: sh };
-            SystemParametersInfoW(SPI_GETWORKAREA, 0, &mut r as *mut RECT as *mut _, 0);
             (r.right - fox.w - (6.0 * fox.u) as i32, r.bottom - fox.h - (2.0 * fox.u) as i32)
         }
     }
@@ -614,6 +615,12 @@ mod win {
                 }
             }
             for o in crate::uiwin::OUT.with(|q| std::mem::take(&mut *q.borrow_mut())) {
+                // (Rust) the small windows with a long text box scroll it with the wheel
+                if let Some(d) = o.cmd.strip_prefix("wheel:").and_then(|d| d.parse::<i32>().ok())
+                    && matches!(o.win.as_str(), "remarkable" | "distractions" | "brain" | "ttnow") {
+                    crate::uiwin::with_ui(&o.win, |ui, fo| zenko_desktop::toolwin::wheel_text(ui, fo, -1, -1, d));
+                    continue;
+                }
                 if crate::koiwin::out(&o) {
                     continue;
                 }
@@ -817,7 +824,7 @@ mod win {
     /// what the hub's Settings page asks of the app: the fox's size and colours (as the menu does), the font (the hub
     /// opens again with it), a voice test
     fn hub_run(app: &mut App, c: &str) {
-        if c.starts_with("size:") || c.starts_with("ema_edit\t") || matches!(c, "ptable" | "calc" | "open_bible" | "french_dict" | "open_ptable" | "open_calc"
+        if c.starts_with("size:") || c.starts_with("ema_edit\t") || c.starts_with("open_syllabus") || matches!(c, "plan_paste" | "paste_plan" | "ptable" | "calc" | "open_bible" | "french_dict" | "open_ptable" | "open_calc"
                                                    | "open_french_dict" | "french" | "bible" | "open_chem_booklet" | "open_math_booklet") {
             run_command(app, c);
         } else if c.starts_with("theme:") {
@@ -899,6 +906,13 @@ mod win {
             crate::speak::say(&text, &c.s("tts_voice", ""), c.f("tts_speed", 0.0) as i64, c.f("tts_pitch", 0.0) as i64);
         } else {
             app.fox.trace.push(format!("hub:{c}"));
+            // (Rust) anything else the hub asks for is one of the app's own commands (the palette's Talk and Export
+            // timetable as PDF, the Notes page's reMarkable button): these used to stop here and do nothing
+            let c = if c == "talk" { "conv_start" } else { c };
+            if matches!(c, "conv_start" | "export_pdf" | "rm_window") || c.starts_with("music_preset:")
+                || (c.starts_with("open_") && !c.starts_with("open_hub")) {
+                run_command(app, c);
+            }
         }
     }
 
@@ -952,6 +966,21 @@ mod win {
             "conv_start" => return crate::ears::conv_start(&mut app.fox, t),
             "" => return,
             _ => {}
+        }
+        if let Some(k) = c.strip_prefix("book_open:") {
+            // (Rust) chat's "open my grades / French / shelf": the Study books page on that book (it did nothing)
+            if k == "bible" {
+                return run_command(app, "open_bible");
+            }
+            if k == "shelf" || zenko_desktop::shelfpage::book(k).is_some() {
+                let key = k.to_string();
+                app.fox.life_do(|l| l["nb_last"] = serde_json::json!(key));
+                crate::hubw::book_open(k);
+                if !crate::hubw::is_open() {
+                    open_hub(app, Some("notebook"));
+                }
+            }
+            return;
         }
         if let Some(id) = c.strip_prefix("zb_save:") {
             return app.fox.zb_save(id, &mut |b| crate::hubw::notes_append(b));
