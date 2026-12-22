@@ -9,6 +9,17 @@ use zenko_desktop::{Cfg, ui};
 
 const HOURS: [u32; 8] = [0, 5, 6, 9, 13, 17, 19, 21];
 
+/// every letter 7 px wide, every line 14 high
+struct NoFont;
+impl ui::Fonts for NoFont {
+    fn width(&self, _: &ui::Font, s: &str) -> i32 {
+        s.chars().count() as i32 * 7
+    }
+    fn metrics(&self, _: &ui::Font) -> (i32, i32) {
+        (10, 4)
+    }
+}
+
 fn look(name: &str) -> Theme {
     theme(&Cfg::from(json!({"theme": name, "shrine_look": true, "painted_world": true})))
 }
@@ -216,15 +227,6 @@ fn only_plain_backgrounds_let_the_world_through() {
         let k = &mut u.ws[i];
         (k.x, k.y, k.w, k.h, k.mapped) = (x, y, w, h, true);
     }
-    struct NoFont;
-    impl ui::Fonts for NoFont {
-        fn width(&self, _: &ui::Font, s: &str) -> i32 {
-            s.len() as i32 * 7
-        }
-        fn metrics(&self, _: &ui::Font) -> (i32, i32) {
-            (10, 4)
-        }
-    }
     let rects = |u: &ui::Ui| u.draw(&NoFont, &t, 0.0).iter().filter(|d| matches!(d, ui::Draw::Rect { .. })).count();
     let before = rects(&u);
     u.scenery = Some(ui::Scenery { root, img, clear: [t.paper.clone(), t.banner.clone()] });
@@ -265,4 +267,37 @@ fn it_is_off_unless_asked_for() {
     assert!(!theme(&Cfg::from(json!({"shrine_look": true}))).world);
     assert!(!theme(&Cfg::from(json!({"painted_world": true}))).world, "it belongs to the shrine look");
     assert!(look("snow").world);
+}
+
+/// the Timetable's day sits in the middle, its cards take the room there is, and the header's buttons stay on one row
+#[test]
+fn the_timetable_fills_a_big_window() {
+    use zenko_desktop::ttpage::{TtData, TtPage};
+    let t = look("snow");
+    let tt: Vec<_> = (0..12).map(|i| json!({"id": i, "start": format!("{:02}:00", 8 + i), "mins": 45, "task": "Biology", "date": "2026-12-22", "done": []})).collect();
+    let d = TtData { today: zenko_desktop::plan::parse_iso("2026-12-22").unwrap(), tt, ..Default::default() };
+    let f = zenko_desktop::pagekit::Faces::of("Arial", &t);
+    let mut u = ui::Ui::new(&t.night);
+    let pg = u.frame(0, &t.paper);
+    u.pack(pg, ui::Pack::default().fill(ui::Fill::Both).expand());
+    let icon = std::rc::Rc::new(zenko_desktop::tkcanvas::Photo { w: 80, h: 80, px: vec![[0; 4]; 6400] });
+    let mut p = TtPage::build(&mut u, pg, &t, &f, icon, &d);
+    let mut last = 0;
+    for (w, h) in [(900, 640), (1650, 950), (2290, 1350), (900, 640)] {
+        u.layout_at(&NoFont, w, h);
+        p.fit(&mut u, &NoFont, 1.0, w, h);
+        let (cv, bx) = (&u.ws[p.sc.cv], u.abs(p.sc.cv).0);
+        assert!((bx - (w - cv.w) / 2).abs() <= 14, "{w}: the day starts at {bx}, {} wide", cv.w);
+        if w > 900 {
+            assert!(cv.h > last + 100, "{w}x{h}: {} high after {last}", cv.h);
+        }
+        last = cv.h;
+        // nothing hangs out of the window: the foot is whole
+        let foot = u.ws[p.msg].parent.unwrap();
+        assert!(u.abs(foot).1 + u.ws[foot].h <= h && u.ws[foot].h >= u.ws[foot].rh);
+        let ys: Vec<i32> = (0..u.ws.len()).filter(|&i| matches!(&u.ws[i].kind, ui::Kind::Button { cmd, .. } if cmd.starts_with("tt_nav")))
+            .map(|i| u.abs(i).1).collect();
+        assert_eq!(ys.len(), 3);
+        assert!(ys.iter().all(|y| *y == ys[0]), "the buttons are on two rows: {ys:?}");
+    }
 }

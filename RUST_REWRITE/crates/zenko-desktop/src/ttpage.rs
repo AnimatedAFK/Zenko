@@ -44,6 +44,9 @@ pub struct TtPage {
     /// the cards' buttons: (Start, Done/Undo, Delete) -> index into tt
     pub rows: Vec<usize>,
     pub wrap: WrapState,
+    /// over the painted world the day sits in the middle and grows with the window (up to full screen): the add form,
+    /// the most height the cards may take, and the bar's last fill
+    wide: Option<(usize, i32, f64, Theme)>,
 }
 
 fn lbl(ui: &mut Ui, parent: usize, text: &str, bg: &str, fg: &str, font: Font) -> usize {
@@ -77,7 +80,8 @@ impl TtPage {
         ui.set_anchor(sub, Anchor::W);
         ui.pack(sub, Pack::default().anchor(Anchor::W));
         let nav = ui.frame(hdr, &hb);
-        ui.pack(nav, Pack::default().side(Side::Right).padx(12, 12));
+        // (zk_wrap keeps 18 px free on the right: with less the last button would drop to a second row)
+        ui.pack(nav, Pack::default().side(Side::Right).padx(12, if th.world { 22 } else { 12 }));
         let ub = tt_btn(ui, nav, "\u{6025} Delay", "tt_delay", Some(&th.acc), Some(&th.onacc), 9, 10, 3, th, f);
         ui.pack(ub, Pack::default().side(Side::Left).padx(2, 10));
         for (t, c) in [("< Prev", "tt_nav:-1"), ("Today", "tt_nav:0"), ("Next >", "tt_nav:1")] {
@@ -136,7 +140,8 @@ impl TtPage {
         ui.grid(add, g(2, 3, "", (8, 8), (0, 0), 1));
         let msg = lbl(ui, foot, "", &fb, &th.bad, Font::new(&f.ui, 9, false));
         ui.grid(msg, g(4, 0, "w", (12, 12), (2, 8), 6));
-        let mut p = TtPage { pg, title, sub, bar, sc, te, ke, me, every, msg, day: 0, rows: vec![], wrap: WrapState::default() };
+        let mut p = TtPage { pg, title, sub, bar, sc, te, ke, me, every, msg, day: 0, rows: vec![], wrap: WrapState::default(),
+                             wide: th.world.then(|| (foot, TT_MAXH, 0.0, th.clone())) };
         p.refresh(ui, th, f, d);
         p
     }
@@ -166,9 +171,10 @@ impl TtPage {
         }
         set_text(ui, self.sub, &sub);
         let frac = if rows.is_empty() { 0.0 } else { done_n as f64 / rows.len() as f64 };
-        let cv = crate::hubwin::canvas_of(ui, self.bar);
-        *cv = Canvas::default();
-        glow_bar(cv, 1.0, 2.0, (TT_W + 3) as f64, 12.0, frac, th);
+        self.bar_draw(ui, frac, th);
+        if let Some(wd) = self.wide.as_mut() {
+            (wd.2, wd.3) = (frac, th.clone());
+        }
         let inner = self.sc.inner;
         for k in ui.ws[inner].kids.clone() {
             ui.destroy(k);
@@ -187,12 +193,46 @@ impl TtPage {
         self.wrap.wl0.retain(|e| ui.ws.get(e.0).is_some());
     }
 
+    fn bar_draw(&self, ui: &mut Ui, frac: f64, th: &Theme) {
+        let w = ui.ws[self.bar].opt_w;
+        let cv = crate::hubwin::canvas_of(ui, self.bar);
+        *cv = Canvas::default();
+        glow_bar(cv, 1.0, 2.0, (w - 1) as f64, 12.0, frac, th);
+    }
+
+    /// the day in the middle of the page, as wide as reads well and as tall as there is room
+    fn widen(&mut self, ui: &mut Ui) -> bool {
+        let Some((foot, maxh, frac, th)) = self.wide.clone() else { return false };
+        let (pw, ph) = (ui.ws[self.pg].w, ui.ws[self.pg].h);
+        if pw < 100 || ph < 100 {
+            return false;
+        }
+        let w = (pw - 48).clamp(420, 1040);
+        let off = ((pw - w) / 2).max(12);
+        let used: i32 = ui.ws[self.pg].kids.iter().filter(|&&k| k != self.sc.boxf)
+            .map(|&k| ui.ws[k].rh + ui.ws[k].pack.as_ref().map_or(0, |p| p.pady.0 + p.pady.1)).sum();
+        let room = (ph - used - 8).max(110);
+        if ui.ws[self.sc.cv].opt_w == w && room == maxh && ui.ws[foot].padx == off - 12 {
+            return false;
+        }
+        self.wide.as_mut().unwrap().1 = room;
+        ui.ws[self.sc.cv].opt_w = w;
+        ui.ws[self.bar].opt_w = w + 4;
+        ui.ws[foot].padx = off - 12;
+        if let Some(p) = ui.ws[self.sc.boxf].pack.as_mut() {
+            p.padx = (off, 0);
+        }
+        self.bar_draw(ui, frac, &th);
+        true
+    }
+
     /// tt_refresh's last part: cv height = max(110, min(h, tt_maxh)), the scrollbar while h > tt_maxh. True when
     /// something changed (lay out again).
     pub fn sync(&self, ui: &mut Ui) -> bool {
         let h = ui.ws[self.sc.inner].rh;
-        let ch = 110.max(h.min(TT_MAXH));
-        let need = h > TT_MAXH;
+        let maxh = self.wide.as_ref().map_or(TT_MAXH, |w| w.1);
+        let ch = 110.max(h.min(maxh));
+        let need = h > maxh;
         let mut ch_ = false;
         if ui.ws[self.sc.cv].opt_h != ch {
             ui.ws[self.sc.cv].opt_h = ch;
@@ -291,6 +331,12 @@ impl TtPage {
         zk_wrap(ui, fonts, self.pg, &mut self.wrap, pw, ph);
         if self.sync(ui) {
             ui.layout_at(fonts, pw, ph);
+        }
+        if self.widen(ui) {
+            ui.layout_at(fonts, pw, ph);
+            if self.sync(ui) {
+                ui.layout_at(fonts, pw, ph);
+            }
         }
     }
 

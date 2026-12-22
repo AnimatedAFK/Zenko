@@ -38,6 +38,7 @@ These are the user's standing rules for every session working in RUST_REWRITE/.
 
 ## Website look
 - New looks go behind `Theme.shrine` / cfg `shrine_look` (off in Cfg::from) so goldens keep matching zenko.py.
+- Over the painted world (`Theme.world`) a plain `th.paper`/`th.banner` background is see-through: give a panel that must be solid `th.card` or its own colour, and keep loose text in `th.ink`/`th.grey` (tests/world.rs checks their contrast).
 - Keep the wood border, sidebar scene and pixel icons: the user likes those details.
 
 ## Keeping track between sessions
