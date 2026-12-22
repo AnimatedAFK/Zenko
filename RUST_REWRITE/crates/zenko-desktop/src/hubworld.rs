@@ -60,13 +60,6 @@ fn cfg(key: &str) -> bool {
     crate::win::with_fox(|fox, _| fox.cfg.b(key, false)).unwrap_or(false)
 }
 
-/// how festive the world is: a step for each part of the exams that is behind you
-fn festive() -> u8 {
-    let now_l = zenko_desktop::unix_now() + zenko_desktop::local_offset_pub() as f64;
-    let (done, all) = stage::exams(&zenko_desktop::plan::load_deadlines(), now_l);
-    zenko_desktop::world::festive_of(done, all)
-}
-
 fn scene(x: &HubW, fest: u8) -> zenko_desktop::world::Scene {
     let (_, month, _, hh, mm, _) = zenko_desktop::local_now();
     stage::scene_now(hh, mm, month, x.ctx.sky, x.ctx.seasons, x.ctx.weather.as_deref(), fest, &x.hub.t.night)
@@ -108,7 +101,7 @@ pub(super) fn sync_full(x: &mut HubW) {
     let n = now(x);
     let fest = match &x.wd {
         Some(wd) if n < wd.festive_at => wd.festive,
-        _ => festive(),
+        _ => stage::festive_now(),
     };
     let sc = scene(x, fest);
     let head = stage::heading_h(x.hub.zk_f);

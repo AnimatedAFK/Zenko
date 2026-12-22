@@ -259,3 +259,19 @@ pub fn exams(items: &[serde_json::Value], now_l: f64) -> (usize, usize) {
     let done = ex.iter().filter(|d| crate::plan::deadline_due(d).is_some_and(|t| t + 3.0 * 3600.0 <= now_l)).count();
     (done, ex.len())
 }
+
+/// how festive the world is now, a step for each part of the exams that is behind you (the file is read once a minute)
+pub fn festive_now() -> u8 {
+    thread_local! {
+        static LAST: std::cell::Cell<(f64, u8)> = const { std::cell::Cell::new((f64::MIN, 0)) };
+    }
+    let now = crate::unix_now();
+    let (at, v) = LAST.get();
+    if (0.0..60.0).contains(&(now - at)) {
+        return v;
+    }
+    let (done, all) = exams(&crate::plan::load_deadlines(), now + crate::local_offset_pub() as f64);
+    let v = world::festive_of(done, all);
+    LAST.set((now, v));
+    v
+}
