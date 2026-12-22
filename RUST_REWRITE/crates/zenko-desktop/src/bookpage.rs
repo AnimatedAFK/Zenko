@@ -174,11 +174,13 @@ pub struct BookPage {
     pub ui_font: String,
     pub cm10: i32,
     pub d: BookData,
-    /// (Rust) the French book's guide tab, when it's the one showing
+    /// (Rust) the subject's guide tab, when it's the one showing
     pub guide: Option<Guide>,
+    /// the right page's frame
+    rightp: usize,
 }
 
-/// the French guide's widgets and what it shows (frguide.rs draws it)
+/// the study guide's widgets and what it shows (guide.rs draws it)
 pub struct Guide {
     pub cv: usize,
     pub find: usize,
@@ -186,13 +188,17 @@ pub struct Guide {
     pub note: usize,
     pub nav: Vec<(usize, String)>,
     pub page: String,
-    pub st: crate::frguide::State,
-    pub drawn: crate::frguide::Drawn,
+    pub st: crate::guide::State,
+    pub drawn: crate::guide::Drawn,
+    /// where the subject's own windows are listed; the button that hides the list, and whether it's hidden
+    tools: usize,
+    pub wide: usize,
+    pub hide: bool,
 }
 
-/// the French guide only comes with the website look (the goldens show zenko.py's book)
+/// the study guide only comes with the website look (the goldens show zenko.py's book)
 fn has_guide(key: &str, th: &Theme) -> bool {
-    key == "french" && th.shrine
+    th.shrine && crate::guide::has(key)
 }
 
 /// book_meta(key)["col"]: a subject's own colour, else the book's
@@ -511,7 +517,7 @@ impl BookPage {
             rbody: 0, teach: Teach::default(), prac: Prac::default(), brain: (0, 0), pull_ui: None, pull_next: 0.0, src_ui: None, ask: 0, ans: 0, status: 0,
             mode: "explain".into(), modes: vec![], hist: 0, nbwrap: vec![], focus_cv: 0, links: vec![], bars: vec![], rnd,
             imgs: HashMap::new(), wrap: Default::default(), life: d.life.clone(), cfg: d.cfg.clone(), th: th.clone(),
-            ui_font: ui_font.into(), cm10, d, guide: None,
+            ui_font: ui_font.into(), cm10, d, guide: None, rightp: 0,
         };
         let (paper, grey, ink, gold) = (th.paper.clone(), th.grey.clone(), th.ink.clone(), th.gold.clone());
         let (jp, serif) = (p.d.jp.clone(), p.d.serif.clone());
@@ -572,6 +578,7 @@ impl BookPage {
             ui.pack(g, Pack::default().side(Side::Left).fill(Fill::Y));
         }
         let rightp = Self::frame(ui, inner, &page, Pack::default().side(Side::Left).fill(Fill::Both).expand());
+        p.rightp = rightp;
         let lsc = hub_scroller(ui, left, th, cm10);
         let rsc = hub_scroller(ui, rightp, th, cm10);
         for s in [&lsc, &rsc] {
@@ -584,7 +591,7 @@ impl BookPage {
         let rbody = Self::frame(ui, rsc.inner, &page, Pack::default().fill(Fill::X).padx(22, 22).pady(12, 26));
         (p.lsc, p.rsc, p.lbody, p.rbody) = (lsc, rsc, lbody, rbody);
         p.teach_build(ui, lbody);
-        let guide = has_guide(&key, th) && p.life["book_state"]["french"]["tab"].as_str() != Some("tutor");
+        let guide = has_guide(&key, th) && p.life["book_state"][&key]["tab"].as_str() != Some("tutor");
         let pc = if guide { 0 } else {
             let pc = p.section(ui, lbody, Some(practice(&key)));
             ui.pack(pc, Pack::default().fill(Fill::X).pady(10, 0))
@@ -628,7 +635,10 @@ impl BookPage {
         if th.shrine && key == "french" {
             tools.insert(1, ("\u{8a71}  Oral practice \u{2197}".into(), "open_french_oral".into()));
         }
-        if !tools.is_empty() {
+        if guide {
+            // (in the list beside the page: the page gets the row's height)
+            p.guide_tools(ui, &tools);
+        } else if !tools.is_empty() {
             let bar = ui.frame(host, &paper);
             ui.pack_before(bar, rule, Pack::default().fill(Fill::X).padx(28, 28).pady(0, 6));
             let f = p.ui_font.clone();
@@ -643,9 +653,9 @@ impl BookPage {
         if has_guide(&key, th) {
             let bar = ui.frame(host, &paper);
             ui.pack_before(bar, rule, Pack::default().fill(Fill::X).padx(28, 28).pady(4, 6));
-            for (lab, tab, on) in [("\u{56f3}  French guide", "guide", guide), ("\u{5e2b}  Tutor & practice", "tutor", !guide)] {
+            for (lab, tab, on) in [(format!("\u{56f3}  {} guide", crate::guide::style(&key).name), "guide", guide), ("\u{5e2b}  Tutor & practice".to_string(), "tutor", !guide)] {
                 let (c, f) = if on { (th.acc.clone(), th.onacc.clone()) } else { (th.field.clone(), ink.clone()) };
-                let bt = p.btn(ui, bar, lab, &format!("bk:frg:tab:{tab}"), &c, &f, 10, 14, 3, true);
+                let bt = p.btn(ui, bar, &lab, &format!("bk:frg:tab:{tab}"), &c, &f, 10, 14, 3, true);
                 ui.pack(bt, Pack::default().side(Side::Left).padx(0, 8));
             }
         }
@@ -653,12 +663,13 @@ impl BookPage {
         p
     }
 
-    // ---- (Rust) the French guide ---------------------------------------------------------------------------------------
+    // ---- (Rust) the study guide ---------------------------------------------------------------------------------------
 
     fn guide_build(&mut self, ui: &mut Ui, lbody: usize, rbody: usize) {
         let (th, f, serif, page) = (self.th.clone(), self.ui_font.clone(), self.d.serif.clone(), self.page.clone());
-        let at = self.life["book_state"]["french"]["page"].as_str().unwrap_or("start").to_string();
-        let at = crate::frguide::page(&at).id.clone();
+        let at = self.life["book_state"][&self.key]["page"].as_str().unwrap_or("start").to_string();
+        let at = crate::guide::page(&self.key, &at).id.clone();
+        let sty = crate::guide::style(&self.key);
         // left: the search box and every page, by group
         let row = Self::frame(ui, lbody, &page, Pack::default().fill(Fill::X).pady(10, 4));
         let faces = crate::pagekit::Faces { ui: f.clone(), title: String::new() };
@@ -666,9 +677,10 @@ impl BookPage {
         ui.pack(b, Pack::default().side(Side::Right).padx(6, 0));
         let find = crate::pagekit::tt_entry(ui, row, "", 18, &th, &faces);
         ui.pack(find, Pack::default().side(Side::Left).fill(Fill::X).expand());
+        let tools = Self::frame(ui, lbody, &page, Pack::default().fill(Fill::X));
         let mut nav = vec![];
         let mut group = "";
-        for p in crate::frguide::pages() {
+        for p in crate::guide::of(&self.key) {
             if p.group != group {
                 group = &p.group;
                 let l = self.lbl(ui, lbody, &spaced(&group.to_uppercase()), &th.gold, &serif, 8, false, false);
@@ -682,23 +694,46 @@ impl BookPage {
             nav.push((l, p.id.clone()));
         }
         // right: the buttons, a line of help, the page itself
-        let bar = Self::frame(ui, rbody, &page, Pack::default().fill(Fill::X).pady(0, 2));
+        // (they stay in sight while the page scrolls)
+        let bar = ui.frame(self.rightp, &page);
+        ui.pack_before(bar, self.rsc.boxf, Pack::default().fill(Fill::X).padx(22, 22).pady(12, 6));
         let test = self.field_btn(ui, bar, "Test me: off", "bk:frg:test", 9, 10, 2);
         ui.pack(test, Pack::default().side(Side::Left));
         let b = self.field_btn(ui, bar, "Add to flashcards", "bk:frg:cards", 9, 10, 2);
         ui.pack(b, Pack::default().side(Side::Left).padx(8, 0));
+        let wide = self.field_btn(ui, bar, "Hide list", "bk:frg:wide", 9, 10, 2);
+        ui.pack(wide, Pack::default().side(Side::Left).padx(8, 0));
+        for (t, c, x) in [("A\u{2212}", "bk:frg:size:-1", 8), ("A+", "bk:frg:size:1", 4)] {
+            let b = self.field_btn(ui, bar, t, c, 9, 8, 2);
+            ui.pack(b, Pack::default().side(Side::Left).padx(x, 0));
+        }
         let b = self.field_btn(ui, bar, "Next page  \u{203a}", "bk:frg:step:1", 9, 10, 2);
         ui.pack(b, Pack::default().side(Side::Right));
         let b = self.field_btn(ui, bar, "\u{2039}  Back", "bk:frg:step:-1", 9, 10, 2);
         ui.pack(b, Pack::default().side(Side::Right).padx(0, 8));
-        let note = self.lbl(ui, rbody, GUIDE_NOTE, &th.grey, &f, 8, false, false);
+        let note = self.lbl(ui, rbody, sty.note, &th.grey, &f, 8, false, false);
         Self::set_wrap(ui, note, 0, true, true);
-        ui.pack(note, Pack::default().fill(Fill::X).pady(0, 8));
+        ui.pack(note, Pack::default().fill(Fill::X).pady(0, 10));
         let cv = ui.canvas(rbody, &page, 100, 100);
         canvas_of(ui, cv);
         ui.pack(cv, Pack::default().fill(Fill::X));
-        self.guide = Some(Guide { cv, find, test, note, nav, page: at, st: Default::default(), drawn: Default::default() });
+        let own = &self.life["book_state"]["guide"];
+        let st = crate::guide::State { size: own["size"].as_f64().unwrap_or(0.0), ..Default::default() };
+        let hide = own["wide"].as_bool().unwrap_or(false);
+        self.guide = Some(Guide { cv, find, test, note, nav, page: at, st, drawn: Default::default(), tools, wide, hide });
         self.guide_mark(ui);
+    }
+
+    /// the subject's own windows, above the list of pages
+    fn guide_tools(&mut self, ui: &mut Ui, tools: &[(String, String)]) {
+        let Some(host) = self.guide.as_ref().map(|g| g.tools) else { return };
+        let (page, gold, f) = (self.page.clone(), self.th.gold.clone(), self.ui_font.clone());
+        for (lab, cmd) in tools {
+            let l = self.lbl(ui, host, lab, &gold, &f, 10, false, false);
+            (ui.ws[l].padx, ui.ws[l].pady, ui.ws[l].bg) = (8, 2, page.clone());
+            ui.pack(l, Pack::default().anchor(Anchor::W));
+            self.links.push((l, format!("frg:tool:{cmd}"), gold.clone()));
+        }
     }
 
     /// the open page stands out in the list
@@ -710,33 +745,47 @@ impl BookPage {
         }
         let t = if g.st.test { "Test me: on" } else { "Test me: off" };
         Self::set_text(ui, g.test, t);
+        Self::set_text(ui, g.wide, if g.hide { "Show list" } else { "Hide list" });
     }
 
     /// open a page of the guide, from its top
     fn guide_open(&mut self, ui: &mut Ui, id: &str) -> Vec<Act> {
         let Some(g) = self.guide.as_mut() else { return vec![] };
-        g.page = crate::frguide::page(id).id.clone();
+        g.page = crate::guide::page(&self.key, id).id.clone();
         g.st.shown.clear();
         g.st.query.clear();
         let (note, id) = (g.note, g.page.clone());
         ui.ws[self.rsc.cv].yoff = 0;
-        Self::set_text(ui, note, GUIDE_NOTE);
-        self.bs("french", json!({}))["page"] = json!(id);
+        Self::set_text(ui, note, crate::guide::style(&self.key).note);
+        let key = self.key.clone();
+        self.bs(&key, json!({}))["page"] = json!(id);
         self.guide_mark(ui);
         vec![Act::Save]
     }
 
     fn guide_cmd(&mut self, ui: &mut Ui, c: &str) -> Vec<Act> {
         if let Some(t) = c.strip_prefix("tab:") {
-            self.bs("french", json!({}))["tab"] = json!(t);
+            let key = self.key.clone();
+            self.bs(&key, json!({}))["tab"] = json!(t);
             return vec![Act::Save, Act::Render];
         }
         if let Some(id) = c.strip_prefix("page:") {
             return self.guide_open(ui, id);
         }
+        if let Some(t) = c.strip_prefix("tool:") {
+            return self.command(ui, &format!("bk:tool:{t}"));
+        }
+        if let Some(n) = c.strip_prefix("size:") {
+            // the letters' size, the same in every book
+            let Some(g) = self.guide.as_mut() else { return vec![] };
+            g.st.size = (g.st.scale() + 0.15 * n.parse::<f64>().unwrap_or(0.0)).clamp(0.9, 2.1);
+            let v = g.st.size;
+            self.bs("guide", json!({}))["size"] = json!(v);
+            return vec![Act::Save];
+        }
         let Some(g) = self.guide.as_mut() else { return vec![] };
         if let Some(n) = c.strip_prefix("step:") {
-            let id = crate::frguide::step(&g.page, n.parse().unwrap_or(1));
+            let id = crate::guide::step(&self.key, &g.page, n.parse().unwrap_or(1));
             return self.guide_open(ui, id);
         }
         match c {
@@ -752,13 +801,20 @@ impl BookPage {
                 self.guide_mark(ui);
                 vec![]
             }
-            "cards" => vec![Act::Run(format!("frg_cards\t{}", g.page))],
+            "wide" => {
+                g.hide = !g.hide;
+                let v = g.hide;
+                self.bs("guide", json!({}))["wide"] = json!(v);
+                self.guide_mark(ui);
+                vec![Act::Save]
+            }
+            "cards" => vec![Act::Run(format!("frg_cards\t{}\t{}", self.key, g.page))],
             _ => vec![],
         }
     }
 
     /// what's under a point of the window on the guide's canvas
-    pub fn guide_at(&self, ui: &Ui, mx: i32, my: i32) -> Option<crate::frguide::Hit> {
+    pub fn guide_at(&self, ui: &Ui, mx: i32, my: i32) -> Option<crate::guide::Hit> {
         let g = self.guide.as_ref()?;
         if ui.hit(mx, my) != Some(g.cv) {
             return None;
@@ -769,7 +825,7 @@ impl BookPage {
 
     /// a click on the guide's page; None when nothing there answers one
     pub fn guide_click(&mut self, ui: &mut Ui, mx: i32, my: i32) -> Option<Vec<Act>> {
-        use crate::frguide::Hit;
+        use crate::guide::Hit;
         let h = self.guide_at(ui, mx, my)?;
         let g = self.guide.as_mut()?;
         Some(match h {
@@ -798,8 +854,8 @@ impl BookPage {
         let Some(mut g) = self.guide.take() else { return };
         for _ in 0..3 {
             let w = ui.ws[g.cv].w.max(240);
-            let look = crate::frguide::Look { th: &self.th, ui: &self.ui_font, serif: &self.d.serif, jp: &self.d.jp, zk_f };
-            g.drawn = crate::frguide::draw(canvas_of(ui, g.cv), fonts, &look, &self.page, &g.page, &g.st, w);
+            let look = crate::guide::Look { th: &self.th, ui: &self.ui_font, serif: &self.d.serif, jp: &self.d.jp, zk_f };
+            g.drawn = crate::guide::draw(canvas_of(ui, g.cv), fonts, &look, &self.page, &self.key, &g.page, &g.st, w);
             ui.ws[g.cv].opt_h = g.drawn.h;
             ui.layout_at(fonts, pw, ph);
             if self.rsc.sync(ui) {
@@ -853,8 +909,7 @@ impl BookPage {
 
     fn teach_line(&self) -> String {
         match self.key.as_str() {
-            "french" if has_guide(&self.key, &self.th) && self.life["book_state"]["french"]["tab"].as_str() != Some("tutor") =>
-                "Bonjour~ Pick a page below. Read it, press Test me, then say it out loud with me!".into(),
+            k if has_guide(k, &self.th) && self.life["book_state"][k]["tab"].as_str() != Some("tutor") => crate::guide::style(k).hello.into(),
             "diary" => "Kon! This is our \u{65e5}\u{8a18}: your study time, goals and how you're sleeping~".into(),
             "grades" => "Kon! Write your results in here whenever you get them back. I'll keep the trends~".into(),
             k => format!("Kon! Sensei Zenko here. Today in {}: do the practice below, then ask me anything on the right page~",
@@ -918,9 +973,6 @@ impl BookPage {
         c.rect(0.0, 3.0, 46.0, 7.0).fill(&c2).outline("");
     }
 }
-
-/// the help line over the French guide's page
-const GUIDE_NOTE: &str = "Same colours on every page. Click a loudspeaker to hear it. Test me covers the answers: click one to check it.";
 
 // ---- the practice corners --------------------------------------------------------------------------------------------
 
@@ -2106,10 +2158,10 @@ impl BookPage {
         ui.layout_at(fonts, pw, ph);
         let iw = ui.ws[self.inner].w;
         ui.ws[self.left].opt_w = 360.max(440.min((iw as f64 * 0.42) as i32));
-        if self.guide.is_some() {
+        if let Some(g) = &self.guide {
             // a small window: the list alone, so the diagrams keep their room
             let small = iw < 780;
-            ui.ws[self.left].opt_w = if small { 224 } else { 374 };
+            ui.ws[self.left].opt_w = if g.hide { 1 } else if small { 224 } else { 374 };
             ui.ws[self.teach.cv].opt_h = if small { 1 } else { 196 };
         }
         ui.layout_at(fonts, pw, ph);

@@ -3,7 +3,7 @@
 use serde_json::json;
 use std::collections::HashSet;
 use zenko_desktop::bookpage::{Act, BookPage};
-use zenko_desktop::frguide::{self, Drawn, Hit, KINDS, Look, State};
+use zenko_desktop::guide::{self, Drawn, Hit, KINDS, Look, State};
 use zenko_desktop::tkcanvas::Canvas;
 use zenko_desktop::ui::{Font, Fonts, Kind, Ui};
 use zenko_sound::mt::PyRandom;
@@ -27,13 +27,13 @@ fn draw(id: &str, st: &State, w: i32) -> (Canvas, Drawn) {
     let th = shrine();
     let look = Look { th: &th, ui: "Jost", serif: "Georgia", jp: "Zen Old Mincho", zk_f: 1.0 };
     let mut c = Canvas::default();
-    let d = frguide::draw(&mut c, &Even, &look, "#111425", id, st, w);
+    let d = guide::draw(&mut c, &Even, &look, "#111425", id, st, w);
     (c, d)
 }
 
 #[test]
 fn the_text_is_well_formed() {
-    let ps = frguide::pages();
+    let ps = guide::pages();
     assert!(ps.len() >= 60, "{} pages", ps.len());
     let ids: HashSet<_> = ps.iter().map(|p| &p.id).collect();
     assert_eq!(ids.len(), ps.len(), "page ids repeat");
@@ -62,7 +62,7 @@ fn the_text_is_well_formed() {
                     }
                 }
                 assert!(!open, "{}: {t}", p.id);
-                assert!(!frguide::plain(t).contains(['{', '}']), "{}: {t}", p.id);
+                assert!(!guide::plain(t).contains(['{', '}']), "{}: {t}", p.id);
             }
         }
     }
@@ -71,7 +71,7 @@ fn the_text_is_well_formed() {
 #[test]
 fn every_page_draws_inside_its_canvas() {
     let mut out = vec![];
-    for p in frguide::pages() {
+    for p in guide::pages() {
         for w in [330, 490, 700, 1200] {
             for test in [false, true] {
                 let (c, d) = draw(&p.id, &State { test, ..Default::default() }, w);
@@ -88,7 +88,7 @@ fn every_page_draws_inside_its_canvas() {
                 // links lead somewhere
                 for h in &d.hits {
                     if let Hit::Go(id) = &h.1 {
-                        assert_eq!(&frguide::page(id).id, id, "{}: a dead link", p.id);
+                        assert_eq!(&guide::page(id).id, id, "{}: a dead link", p.id);
                     }
                 }
             }
@@ -110,29 +110,29 @@ fn a_covered_answer_opens() {
 
 #[test]
 fn search_cards_and_steps() {
-    let ids = |q: &str| frguide::search(q).into_iter().map(|h| h.0.id.as_str()).collect::<Vec<_>>();
+    let ids = |q: &str| guide::search(q).into_iter().map(|h| h.0.id.as_str()).collect::<Vec<_>>();
     assert_eq!(ids("negative").first(), Some(&"negative"));
     assert_eq!(ids("ete"), ids("\u{c9}T\u{c9}"));
     assert!(!ids("ete").is_empty() && ids("zzzz").is_empty() && ids("  ").is_empty());
     // the line shown has none of the text format's marks
-    for (p, l) in ["ete", "acheter", "fete", "aller", "oral"].iter().flat_map(|q| frguide::search(q)) {
+    for (p, l) in ["ete", "acheter", "fete", "aller", "oral"].iter().flat_map(|q| guide::search(q)) {
         assert!(!l.contains(['{', '}', '|']) && !l.starts_with('!'), "{}: {l}", p.id);
     }
-    for p in frguide::pages().iter().filter(|p| p.id.starts_with("t_")) {
-        let c = frguide::cards(p);
+    for p in guide::pages().iter().filter(|p| p.id.starts_with("t_")) {
+        let c = guide::cards(p);
         assert!(c.len() >= 10, "{}: {} cards", p.id, c.len());
         assert!(c.iter().all(|(q, a)| q.len() > 12 && !a.is_empty() && !q.contains('{') && !a.contains('{')), "{}", p.id);
     }
-    let ps = frguide::pages();
+    let ps = guide::pages();
     let (first, last) = (&ps[0].id, &ps[ps.len() - 1].id);
-    assert_eq!(frguide::step(first, 1), ps[1].id);
-    assert_eq!(frguide::step(first, -1), last);
-    assert_eq!(frguide::step(last, 1), first);
+    assert_eq!(guide::step(first, 1), ps[1].id);
+    assert_eq!(guide::step(first, -1), last);
+    assert_eq!(guide::step(last, 1), first);
 }
 
 #[test]
 fn the_verb_explorer_knows_its_verbs() {
-    let show = |v: &str, k: usize| frguide::tenses(v)[k][2].replace('+', " ").replace('-', "");
+    let show = |v: &str, k: usize| guide::tenses(v)[k][2].replace('+', " ").replace('-', "");
     assert_eq!(show("aller", 0), "vais,vas,va,allons,allez,vont");
     assert_eq!(show("finir", 0), "finis,finis,finit,finissons,finissez,finissent");
     assert_eq!(show("manger", 2), "mangeais,mangeais,mangeait,mangions,mangiez,mangeaient");
@@ -145,7 +145,7 @@ fn the_verb_explorer_knows_its_verbs() {
     let mut n = 0;
     for h in draw("explorer", &State::default(), 700).1.hits {
         if let Hit::Verb(v) = h.1 {
-            let t = frguide::tenses(&v);
+            let t = guide::tenses(&v);
             assert!(t.len() == 6 && t.iter().all(|r| r[2].split(',').filter(|f| !f.is_empty()).count() == 6), "{v}: {t:?}");
             n += 1;
         }
@@ -178,7 +178,7 @@ fn the_tab_in_the_book() {
     let page = |p: &BookPage| p.guide.as_ref().unwrap().page.clone();
     assert_eq!(page(&p), "start");
     p.command(&mut ui, "bk:frg:step:1");
-    assert_eq!(page(&p), frguide::pages()[1].id);
+    assert_eq!(page(&p), guide::pages()[1].id);
     let acts = p.command(&mut ui, "bk:frg:page:house");
     assert_eq!(page(&p), "house");
     assert!(acts.iter().any(|a| matches!(a, Act::Save)), "the page isn't remembered");
