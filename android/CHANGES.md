@@ -1,5 +1,8 @@
 # Zenko phone
 
+## 1.3.0
+- Another new icon, different from the laptop apps: a Zenko-red phone showing the bedside clock and alarm, with Zenko curled up asleep on her cushion under the moon, on a starry night sky.
+
 ## 1.2.0
 - A new app icon: a phone showing Zenko's bedside clock (night sky, moon, the time) with Zenko herself on her red cushion, on Zenko vermilion with gold waves. It fits round, squircle and square launcher shapes, and Android's themed (monochrome) icons still work.
 
