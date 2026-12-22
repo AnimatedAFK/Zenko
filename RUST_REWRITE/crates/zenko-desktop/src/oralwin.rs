@@ -438,11 +438,22 @@ impl OralWin {
         self.frame(ui, self.body, Pack::default().side(Side::Left).fill(Fill::Both).expand())
     }
 
+    /// a text box whose scrollbar sits in its right padding (a placed child starts inside the padding, over the text)
+    fn text_box(&mut self, ui: &mut Ui, parent: usize, lines: i32, size: i32) -> usize {
+        let id = self.t.text_box(ui, parent, lines, size);
+        let pad = ui.text_mut(id).padx;
+        if let Some(&(_, bar)) = self.t.bars.last()
+            && let Some(p) = &mut ui.ws[bar].place {
+            p.x += pad;
+        }
+        id
+    }
+
     fn input(&mut self, ui: &mut Ui, parent: usize, lines: i32, s: &str) {
-        let id = self.t.text_box(ui, parent, lines, 11);
+        let id = self.text_box(ui, parent, lines, 11);
         {
             let t = ui.text_mut(id);
-            (t.width_ch, t.padx) = (40, 18);
+            t.width_ch = 40;
             t.delete_all();
             t.insert_end(s, &[]);
             t.edit = Some(s.chars().count());
@@ -451,8 +462,8 @@ impl OralWin {
     }
 
     fn out_box(&mut self, ui: &mut Ui, parent: usize, md: &str) {
-        let id = self.t.text_box(ui, parent, 8, 10);
-        (ui.text_mut(id).width_ch, ui.text_mut(id).padx) = (40, 18);
+        let id = self.text_box(ui, parent, 8, 10);
+        ui.text_mut(id).width_ch = 40;
         ui.pack(id, Pack::default().fill(Fill::Both).expand().pady(8, 0));
         self.t.show_md(ui, id, md, 10);
         self.w.out = id;

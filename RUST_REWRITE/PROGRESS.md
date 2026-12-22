@@ -552,4 +552,5 @@ The user tries ZenkoRust.exe on Windows and reports differences; then fix what t
 - To change the text: edit data/oral/french.txt, then run tools/make_oral_voice.py (it re-records only changed lines). Pictures: tools/make_oral_scenes.py.
 - Decisions: the voice is pre-recorded (Supertonic 3, model OpenRAIL-M, code MIT), so no French Windows voice is needed. Answers are heard by offline whisper with a multilingual model, a one-time download; without it you type. The built-in check is rules only (tense, opinion, reason, linking words, length, common slips); "Ask Zenko" uses the online brain or Ollama. Its points are not IB marks. New dependency: lewton (Ogg Vorbis).
 - Problems: nothing here has run on real Windows (microphone, model download, playback). The Hugging Face download links couldn't be reached from the build machine.
+- Tests: 80 test programs, 152 tests pass (tests/guide.rs left out: it did not compile on the PR 37 branch it is stacked on). Zip: rust_rewrite/ZenkoRust-2026-12-22-oral.zip.
 - Next: the user's Windows try; adding pictures and questions like the ones their teacher uses.
