@@ -1,0 +1,1215 @@
+# start | 図 | The map of psychology | Start | Three approaches, four contexts, six concepts
+@net 78 How the course fits together
+b | v | 14,10 | Biological | brain, hormones, genes
+c | m | 50,10 | Cognitive | memory, thinking, schemas
+s | f | 86,10 | Sociocultural | groups, culture, learning
+p | s | 50,40 | One behaviour | seen three ways
+h | e | 14,68 | Health and well-being | 
+d | a | 38,68 | Human development | 
+r | f | 62,68 | Human relationships | 
+l | o | 87,68 | Learning and cognition | 
+b > p
+c > p
+s > p
+p > h
+p > d
+p > r
+p > l
+@cards 3 Six concepts: the words that score marks
+e | Bias | who or what is distorted?
+s | Causality | can we say X causes Y?
+v | Change | what is different over time?
+m | Measurement | how did they turn it into numbers?
+n | Perspective | who sees it another way?
+a | Responsibility | who could be harmed or helped?
+@keys One colour, one job, on every page
+v | biology, brain, strength
+m | thinking, memory
+f | people, culture
+e | stress, bias, limitation
+s | key idea, name of a study
+n | concept, theory
+@bars Where the marks are (SL)
+m | Paper 1 | 35 | 1 h 30, 35 marks
+v | Paper 2 | 35 | 1 h 30, 35 marks
+g | IA | 30 | research proposal, 24 marks
+@steps Learn a study in five words
+s | Aim | what did they ask?
+m | Method | who, how, IV and DV
+v | Results | one number if you can
+n | So what? | the theory it supports
+e | But | one strength, one limit
+@tip Use your own studies
+These pages use well-known classics. If your teacher taught {k:another study} for the same idea, use the one you know best.
+@qa
+Name the six concepts. | Bias, causality, change, measurement, perspective, responsibility.
+Name the four contexts. | Health and well-being, human development, human relationships, learning and cognition.
+What is worth more: Paper 1 or Paper 2? | The same: 35% each.
+
+# p1 | 試 | Paper 1: content and concepts | Start | 1 h 30, three sections, 35 marks
+@steps The paper
+m | Section A | two short answers: explain a theory or idea from the approaches
+a | Section B | two short answers: use what you know on a new situation
+e | Section C | one essay on a concept, from a choice of two
+@bars A plan for 90 minutes (a suggestion, not a rule)
+m | A | 16 | 2 × 8
+a | B | 24 | 2 × 12
+e | C | 45 | plan 7, write 38
+g | Check | 5 | 
+@annot A short answer that scores
+> {m:A schema is a mental framework built from past experience that guides how we process new information.} {v:For example, in Bartlett (1932) British participants changed an unfamiliar story so that canoes became boats.} {n:This shows that memory is rebuilt to fit what we already know.}
+define | say exactly what it is
+example | name a study or a case
+link | say what the example shows
+@annot Section C: one paragraph of the essay
+> {s:One way measurement limits what we know about stress is self-report.} {v:Holmes and Rahe asked people to tick life events.} {e:However, two people can feel the same event differently, so the score may not be valid.} {o:Physiological measures such as cortisol are more objective,} {n:but they don't show how the person understands the stress.}
+claim | answers the question, uses the concept word
+evidence | a study
+evaluate | a problem with it
+other side | another method or view
+so what | back to the concept
+@table Command terms
+Word | ?What to do
+Describe | give the details
+Explain | details with reasons: how or why
+Discuss | several sides, then a view
+Evaluate | strengths and limits, then a judgement
+To what extent | how far do you agree? Decide
+@qa
+What must be in every short answer? | The idea defined, an example or study, and the link between them.
+Which section has a choice? | Section C (one of two).
+What word should come back in every essay paragraph? | The concept in the question.
+Is a one-sided "discuss" answer enough? | No, it needs another side.
+
+# p2 | 練 | Paper 2: practicals and an unseen study | Start | 1 h 30, two sections, 35 marks
+@steps The paper
+m | Section A | four compulsory questions about your class practicals, 20 marks
+e | Section B | evaluate one unseen study using two or more concepts, 15 marks
+@table Which practical goes where?
+Context | v:?Method | From
+Learning and cognition | experiment | at least 5 people
+Human relationships | survey | at least 10 people
+Human development | observation | 
+Health and well-being | interview | 
+@tree Section A: what are they asking?
+Read the verb and the noun
+> describe what you did :: aim, who, steps, what you measured | m
+> a concept in your practical :: name it, point at the exact step, say its effect | n
+> change the method :: another method for the same aim, one gain, one loss | v
+> ethics or sampling :: what you did, why, what you would do better | e
+@annot Section B: how to take a study apart
+> {m:The study used volunteers from one university,} {e:so sampling bias is likely: volunteers may be more interested in the topic.} {n:Because of this the result may not generalise to older adults.} {v:A stratified sample would reduce the bias,} {s:although the cause and effect claim still holds because groups were randomly allocated.}
+point at it | quote a detail from the text
+concept | bias, named precisely
+effect | what it does to the conclusion
+fix | how to improve it
+balance | what is still strong
+@list Six quick questions for an unseen study
+e | {k:Bias}: who is in the sample, who measured, who is missing?
+s | {k:Causality}: was the IV manipulated? Random groups?
+v | {k:Change}: measured once, or over time?
+m | {k:Measurement}: how was it operationalised? Valid? Reliable?
+n | {k:Perspective}: whose culture, whose approach? What would another say?
+a | {k:Responsibility}: consent, harm, deception, use of the results?
+@qa
+Which practical is a survey? | Human relationships.
+What are the two sections of Paper 2? | A: class practicals. B: evaluating an unseen study.
+How many concepts must Section B use? | At least two.
+"The sample was small." Why is this a weak point alone? | You must say how it affects the conclusion here.
+
+# c1 | 偏 | Bias | Concepts | A tilt that nobody notices
+@net 52 Three places bias hides
+b | e | 50,8 | Bias | a systematic tilt, not a random mistake
+t | m | 16,30 | In thinking | confirmation, anchoring, framing
+r | s | 50,30 | In research | researcher, sampling, demand characteristics
+h | n | 84,30 | In theories | cultural, gender
+b > t
+b > r
+b > h
+@fig 34 Random error or bias?
+circ g- 25,15 13
+circ g- 25,15 6
+circ s* 21,9 1
+circ s* 30,12 1
+circ s* 19,18 1
+circ s* 28,21 1
+circ s* 26,14 1
+circ g- 72,15 13
+circ g- 72,15 6
+circ e* 79,8 1
+circ e* 81,10 1
+circ e* 78,11 1
+circ e* 81,7 1
+circ e* 79,12 1
+text s 25,32 | random: spread round the truth
+text e 72,32 | bias: all pulled the same way
+@table Name it, then fix it
+Bias | What happens | v:?How to reduce it
+Researcher | sees what they expect | double-blind, several raters
+Sampling | sample unlike the population | random or stratified sample
+Social desirability | people give nice answers | anonymous, indirect questions
+Demand characteristics | people guess the aim | hide the aim, then debrief
+Cultural (ethnocentric) | own culture as the rule | local researchers, emic methods
+Gender | men as the norm | mixed samples
+Publication | only big results are printed | register studies in advance
+@study Tversky and Kahneman (1981) | the same facts, framed as gains or losses
+Aim | does wording change a choice?
+Method | 600 lives at risk; programmes described as lives saved or as deaths
+Result | "saved" frame: 72% chose the safe option. "Die" frame: 78% took the gamble
+So what | thinking is biased by framing
+But | imaginary problem, students
+@qa
+How is bias different from random error? | Bias pushes results in one direction; random error scatters them.
+What does double-blind mean? | Neither participants nor the person measuring knows the condition.
+Name a bias in thinking with a study. | Framing: Tversky and Kahneman (1981).
+What is ethnocentrism? | Judging other cultures by the standards of your own.
+
+# c2 | 因 | Causality | Concepts | Did X really make Y happen?
+@fig 50 Three stories behind one correlation
+circ m 14,12 6
+circ e 34,12 6
+arrow k 20.5,12 27.5,12
+circ m 14,34 6
+circ e 34,34 6
+arrow k 27.5,34 20.5,34
+circ m 66,34 6
+circ e 90,34 6
+circ s 78,12 6
+arrow k 75,17.5 69,28.5
+arrow k 81,17.5 87,28.5
+dash g 73,34 83,34
+text m 14,12 | X
+text e 34,12 | Y
+text m 14,34 | X
+text e 34,34 | Y
+text m 66,34 | X
+text e 90,34 | Y
+text s 78,12 | Z
+small k 24,21 | X causes Y
+small k 24,44 | Y causes X
+small k 78,44 | a third variable causes both
+@tree Can this study show cause?
+Did the researcher change the IV?
+> no :: Correlation, survey, observation, case study: a link only | e
+> yes :: Were people put in groups at random?
+>> no :: Quasi-experiment: weak cause | a
+>> yes :: Were other variables controlled?
+>>> yes :: True experiment: cause and effect | v
+>>> no :: Confounded: careful | e
+@table Method and what it can claim
+Method | s:?Claim
+True experiment | X causes Y
+Field or natural experiment | probably, less control
+Quasi-experiment | groups differ, not sure why
+Correlation | they go together
+Case study | possible explanation
+@tip A sentence that works
+"Because the researcher {k:did / did not manipulate} the IV and {k:randomly allocated} participants, we {k:can / cannot} conclude that X causes Y."
+@qa
+What is bidirectional ambiguity? | We can't tell whether X leads to Y or Y to X.
+Why can't a brain scan of depressed people show what caused depression? | The difference may be a result of depression, or both have another cause.
+What makes an experiment "true"? | Manipulated IV, random allocation, control.
+Give an example of a third variable. | Heat explains both ice cream sales and drowning.
+
+# c3 | 変 | Change | Concepts | Brains, people and cultures don't stand still
+@timeline !- What changes, and how fast
+8 | s | seconds | attention, emotion
+33 | v | weeks | learning, new connections
+62 | m | years | identity, recovery
+92 | n | generations | culture, genes
+@table Two ways to see change
+ | m:Longitudinal | e:Cross-sectional
+Who | same people, again and again | different ages, once
+Good | real change in each person | quick, cheap
+Bad | people drop out, years long | groups differ for other reasons (cohort effect)
+@plot 0 6 0 5 | Learn it, then lose it (idea of Draganski, 2004) | months | change in grey matter / %
+curve v 0,0 1.5,1.6 3,3.4 4.5,2.4 6,1 | jugglers
+curve g 0,0 3,0.1 6,0 | no juggling
+note s 1.4,3.2 | practise
+note e 5,3.2 | stop
+@study Draganski et al. (2004) | juggling changes the brain
+Aim | can a new skill change an adult brain?
+Method | jugglers and non-jugglers scanned before, after 3 months, and 3 months after stopping
+Result | more grey matter in areas for seeing movement; it shrank again without practice
+So what | neuroplasticity: change goes both ways
+But | small sample; MRI shows size, not the reason
+@qa
+Which design is best for change? | Longitudinal, or a test before and after.
+What is a cohort effect? | A difference caused by when people were born, not by age.
+What does Draganski show about change? | The brain changes with practice and changes back.
+Name one change at the level of culture. | Acculturation, or changing gender roles.
+
+# c4 | 測 | Measurement | Concepts | Turning a feeling into a number
+@net 40 Operationalisation
+c | n | 14,20 | Stress | can't be seen
+b | v | 50,6 | Cortisol | in saliva
+s | m | 50,20 | A questionnaire | score 0 to 40
+o | a | 50,34 | Behaviour | hours of sleep
+d | s | 87,20 | Data | to compare
+c > b
+c > s
+c > o
+b > d
+s > d
+o > d
+@fig 38 Valid and reliable
+circ g- 18,14 11
+circ g- 18,14 5
+circ v* 17,13 0.9
+circ v* 19,14 0.9
+circ v* 18,15.5 0.9
+circ v* 17,15 0.9
+circ g- 50,14 11
+circ g- 50,14 5
+circ a* 57,7 0.9
+circ a* 58.5,8 0.9
+circ a* 57,9 0.9
+circ a* 59,6.5 0.9
+circ g- 82,14 11
+circ g- 82,14 5
+circ e* 75,9 0.9
+circ e* 90,12 0.9
+circ e* 80,22 0.9
+circ e* 84,8 0.9
+text v 18,30 | both
+text a 50,30 28 | reliable, not valid
+text e 82,30 | neither
+@table Ways to measure
+Tool | v:?Good | e:?Limit
+Self-report | shows thoughts | lies, poor memory
+Observation | real behaviour | observer bias
+fMRI | active areas, no radiation | slow, indirect, odd setting
+PET | shows neurotransmitters | radioactive, costly
+EEG | timing in milliseconds | poor on where
+Cortisol | objective | changes through the day
+@list Kinds of data
+m | {k:Quantitative}: numbers, easy to compare, thin on meaning.
+m | {k:Qualitative}: words, rich, harder to generalise.
+@qa
+What does operationalise mean? | Define a variable so that it can be measured.
+A scale always shows 2 kg too much. Reliable? Valid? | Reliable, not valid.
+One limit of fMRI? | It is correlational and measures blood flow, not thoughts.
+Why use two measures of stress? | Triangulation: each covers the other's weakness.
+
+# c5 | 視 | Perspective | Concepts | One behaviour, many windows
+@mind Depression from different windows
+v | Biological | serotonin, genes, cortisol
+m | Cognitive | negative triad, rumination
+f | Sociocultural | poverty, loss, no support
+n | The person | what it means to me
+a | Another culture | may show as pain or tiredness
+@table Emic and etic
+ | f:Emic | m:Etic
+View from | inside a culture | outside, comparing cultures
+Tools | interviews, local ideas | same test everywhere
+Risk | can't compare | may not fit (imposed etic)
+@table Great old debates
+Debate | One side | The other
+Nature or nurture | genes, brain | learning, culture
+Reduce or see the whole | one level explains it | all levels together
+Free will or determinism | we choose | causes decide for us
+Universal or relative | all humans alike | depends on culture
+@tip Strong answers mix windows
+Say what perspective A explains, what it {k:leaves out}, and how perspective B fills the gap. "Both together" is called an {k:interactionist} or {k:holistic} view.
+@qa
+Emic or etic: giving an American IQ test in Kenya? | Etic (an imposed etic).
+What does reductionist mean? | Explaining something complex with one simple level.
+Two perspectives on aggression? | Biological (testosterone, amygdala) and sociocultural (social learning).
+Why do participants' views matter? | They may understand the behaviour differently from the researcher.
+
+# c6 | 責 | Responsibility | Concepts | To the people studied, and to everyone after
+@fig 34 Ethics before, during, after
+rect m 4,8 26,19 2
+rect s 37,8 26,19 2
+rect v 70,8 26,19 2
+arrow k 30.5,15 36,15
+arrow k 63.5,15 69,15
+text m 17,12 24 | Before
+small k 17,20 24 | informed consent, parents for children
+text s 50,12 24 | During
+small k 50,20 24 | right to withdraw, no harm
+text v 83,12 24 | After
+small k 83,20 24 | debrief, privacy, withdraw data
+@table The rules
+Rule | ?Meaning
+Informed consent | know the aim and agree
+Right to withdraw | stop any time, no penalty
+Protection from harm | no more than in daily life
+Confidentiality, anonymity | names never shared
+Debriefing | tell the truth at the end
+Deception | only if needed, small, and explained after
+@study Milgram (1963) | how far will people obey?
+Aim | will ordinary people hurt others if told to?
+Method | 40 men told to give "shocks" to a learner; the shocks were fake
+Result | 65% went to 450 volts
+So what | the situation can beat a person's values
+But | deception, great stress, hard to withdraw; but 84% later said they were glad to have taken part
+@table Responsibility with results
+Danger | Better
+labels stick (stigma) | person first: "someone with depression"
+genes used to blame | say: risk, not fate
+sad findings sold as facts | show limits, replicate
+@list Animals
+a | {k:3 Rs}: replace, reduce, refine. Harm must be justified by the benefit.
+@qa
+List five ethical rules. | Consent, withdrawal, protection from harm, confidentiality, debriefing.
+When is deception allowed? | When the study can't be done otherwise, risk is low, and people are debriefed.
+Who consents for a child? | A parent or guardian, and the child should agree too.
+What are the 3 Rs? | Replacement, reduction, refinement.
+
+# a1 | 脳 | The brain | Approaches | Where in the head, and can it be rebuilt?
+@fig 60 A map of the brain, seen from the left
+blob s 14,34 16,20 28,9 42,6 48,20 46,32 34,36 22,40
+blob v 42,6 58,6 70,14 66,24 48,24 48,20
+blob n 70,14 80,24 80,36 70,38 66,30 66,24
+blob o 22,40 34,36 46,32 58,30 66,32 60,42 44,46 28,46
+blob e 62,42 72,39 80,42 76,50 66,50
+blob t 52,45 60,43 60,58 54,58
+lab s 28,22 10,8 20 | frontal lobe: planning, decisions, self-control
+lab v 56,14 62,1 22 | parietal: touch, space
+lab n 74,28 92,20 14 | occipital: seeing
+lab o 40,41 24,56 22 | temporal: hearing, memory, language
+lab e 72,45 92,50 14 | cerebellum: movement, balance
+lab t 56,54 74,58 18 | brain stem: breathing, heart
+@table Three deep parts to know
+Part | Job | m:?Study
+Hippocampus | new long-term memories, places | HM (Milner); Maguire (2000)
+Amygdala | fear, emotional memory | McGaugh and Cahill (1995)
+Prefrontal cortex | control, planning | addiction, adolescent risk
+@study Maguire et al. (2000) | London taxi drivers
+Aim | do people who navigate all day have different hippocampi?
+Method | MRI scans of 16 male taxi drivers compared with 50 controls
+Result | bigger back part of the hippocampus; more years driving, bigger still
+So what | the brain fits the job: localisation and neuroplasticity
+But | correlational: maybe such people become drivers; men only
+@fig 34 Neuroplasticity
+circ m 14,8 3
+circ m 14,24 3
+circ m 34,16 3
+line m 17,9 31,15
+line m 17,23 31,17
+arrow s 42,16 54,16
+circ v 66,8 3
+circ v 66,24 3
+circ v 88,16 3
+thick v 1.4 69,9 85,15
+dash g 69,23 85,17
+small s 48,11 | practice
+text m 24,31 | before
+text v 78,31 40 | used path grows, unused is pruned
+@list Words
+v | {k:Localisation}: a behaviour is linked to one area. True only in part: areas work in networks.
+v | {k:Synaptic pruning}: unused connections are lost, mostly in childhood and the teens.
+@qa
+Which area makes new long-term memories? | The hippocampus.
+What did HM lose? | The ability to form new explicit memories; old ones and skills mostly stayed.
+Why can't Maguire prove that driving changes the brain? | It is a correlation, not an experiment with random allocation.
+What is pruning? | Removing synapses that are not used.
+
+# a2 | 信 | Neurotransmitters and hormones | Approaches | Fast letters and slow letters
+@fig 58 A synapse
+blob m. 34,0 66,0 70,14 60,22 40,22 30,14
+blob v. 26,40 40,36 60,36 74,40 78,58 22,58
+circ s 42,10 4
+circ s 54,8 4
+circ s 60,15 3.6
+row s* 40,9 2.4,2 2 0.7
+row s* 53,7 2.4,2 2 0.7
+circ s* 44,28 0.9
+circ s* 50,26 0.9
+circ s* 55,30 0.9
+circ s* 48,32 0.9
+rect e* 41,35 5,3 1
+rect e* 54,35 5,3 1
+rect a* 32,17 4,4 1
+arrow a 38,30 35,23
+lab m 34,6 14,4 18 | sending neuron
+lab s 60,15 82,10 18 | vesicles full of neurotransmitter
+lab a 34,19 12,24 18 | reuptake pump: SSRIs block it
+lab e 57,36 82,32 18 | receptors: agonists fit, antagonists block
+lab v 68,50 88,52 14 | receiving neuron
+@table Four neurotransmitters
+Name | Linked to | ?Study or use
+Serotonin | mood, sleep | SSRIs for depression
+Dopamine | reward, wanting | addiction; Fisher et al. (2005) on love
+Acetylcholine | memory, muscles | low in Alzheimer's
+Noradrenaline | alertness, stress | fight or flight
+@table Hormones
+Name | From | Linked to
+Cortisol | adrenal cortex | long stress
+Adrenaline | adrenal medulla | quick stress, strong memories
+Oxytocin | pituitary | trust, bonding
+Testosterone | testes, ovaries | dominance, aggression
+@table Side by side
+ | m:Neurotransmitter | a:Hormone
+Travels | across a synapse | in the blood
+Speed | milliseconds | seconds to days
+Reach | next cell | whole body
+@study Fisher et al. (2005) | the brain in love
+Aim | which areas are active in early romantic love?
+Method | fMRI of 17 people while they looked at a photo of their partner or of a friend
+Result | more activity in dopamine-rich reward areas
+So what | love works like a motivation system
+But | small sample, one culture; activity isn't cause
+@qa
+What does an SSRI do? | Blocks reuptake of serotonin, so more stays in the synapse.
+Agonist or antagonist: a drug that blocks a receptor? | Antagonist.
+Which hormone is measured for stress? | Cortisol.
+Why is "low serotonin causes depression" too simple? | Drugs change serotonin at once but mood only after weeks, and many other factors matter.
+
+# a3 | 遺 | Genes and evolution | Approaches | A risk, not a fate
+@bars Shared genes
+v | Identical twins (MZ) | 100 | 
+m | Other twins (DZ), siblings | 50 | 
+s | Half siblings | 25 | 
+@tree What does a twin study tell us?
+Compare concordance rates
+> MZ much higher than DZ :: genes matter | v
+> MZ and DZ alike :: shared environment matters | f
+> MZ below 100% :: environment always plays a part | s
+@plot 0 4 0 50 | Gene and environment together (idea of Caspi, 2003) | stressful life events | risk of depression / %
+seg e 0,10 4,43
+seg s 0,10 4,33
+seg v 0,10 4,17
+note e 2.7,38 | two short alleles
+note s 3.3,24 | one short
+note v 3.3,11 | two long
+@study Caspi et al. (2003) | does a gene change how stress hits us?
+Aim | link between the 5-HTT gene, life events and depression
+Method | 847 New Zealanders followed to age 26; gene type and life events recorded
+Result | many life events plus short alleles: more depression. Without stress, no difference
+So what | gene-environment interaction
+But | later reviews don't always find it; self-report
+@steps Evolution of a behaviour
+v | Variation | people differ
+e | Pressure | danger, mates, food
+s | Selection | what helped survival was passed on
+m | Today | fear of snakes, disgust, bonding
+@study Buss (1989) | what do people want in a partner?
+Aim | are mate preferences universal?
+Method | survey of over 10 000 people in 37 cultures
+Result | women valued resources more, men youth and looks more; both put kindness very high
+So what | fits evolution
+But | culture may explain it too; self-report
+@qa
+Why compare MZ with DZ twins? | Both share an environment, but MZ share all genes, so a higher rate points to genes.
+What is a diathesis-stress view? | A vulnerability plus a stressful environment leads to the disorder.
+One weakness of evolutionary explanations? | Hard to test, and may ignore culture.
+What does epigenetics add? | Experience can switch genes on or off without changing the DNA.
+
+# a4 | 考 | The cognitive approach | Approaches | The mind as a processor that takes short cuts
+@net 24 Between stimulus and response
+i | g | 10,10 | Input | what we sense
+p | m | 38,10 | Mental process | attention, memory, thinking
+s | n | 66,10 | Schema | past knowledge
+o | v | 92,10 | Output | what we do
+i > p
+p = s
+s > o
+@cards 2 Two systems of thinking
+a | System 1 | fast, automatic, no effort ;; uses heuristics ;; good enough, but biased
+m | System 2 | slow, careful, tiring ;; uses logic ;; better, but lazy
+@fig 36 What a schema does
+circ n 50,17 12
+text n 50,17 22 | schema: "a restaurant"
+arrow m 14,8 36,13
+arrow m 14,27 36,22
+arrow v 63,13 85,8
+arrow v 63,22 85,27
+small m 10,4 24 | menu, tables
+small m 10,32 24 | someone brings food
+small v 88,4 24 | you expect to pay
+small v 88,32 24 | you "remember" a bill
+@table Useful ideas
+Idea | ?Meaning
+Assimilation | new information fits the schema
+Accommodation | the schema changes to fit
+Heuristic | mental short cut
+Anchoring | the first number pulls the answer
+Availability | easy to recall seems more common
+Confirmation bias | we look for what agrees with us
+@study Bartlett (1932) | War of the Ghosts
+Aim | how does culture change what we remember?
+Method | British participants read a Native American legend and retold it many times
+Result | shorter, more ordinary; canoes became boats
+So what | memory is rebuilt with schemas
+But | loose control, no standard instructions
+@qa
+What is a schema? | An organised mental framework from past experience.
+Which system answers 2 + 2? And 17 × 24? | System 1; System 2.
+What is a heuristic? | A quick rule of thumb that saves effort but can mislead.
+Why do cognitive psychologists use models? | Mental processes can't be seen, so a model makes a testable picture.
+
+# a5 | 社 | The sociocultural approach | Approaches | Nobody behaves alone
+@fig 40 Social identity theory
+circ f 22,16 11
+circ g 78,16 11
+row f* 17,12 5,0 3 1.4
+row f* 19.5,17 5,0 2 1.4
+row g* 73,12 5,0 3 1.4
+row g* 75.5,17 5,0 2 1.4
+arrow s 36,16 64,16
+text f 22,31 | us: the in-group
+text g 78,31 | them: the out-group
+small s 50,11 30 | we compare
+small k 50,37 90 | our group looks better, so our self-esteem goes up
+@steps The three steps
+m | Categorise | me, you, us, them
+f | Identify | take on the group's rules
+s | Compare | favour our side
+@cycle Learning by watching | Bandura's four conditions
+m | Attention | notice the model
+n | Retention | remember it
+v | Reproduction | be able to do it
+s | Motivation | a reward, for me or the model
+@study Bandura, Ross and Ross (1961) | the Bobo doll
+Aim | do children copy aggression?
+Method | 72 children (3 to 6) saw an aggressive adult, a calm adult or no model
+Result | the first group copied the hits and the words; boys copied male models more
+So what | social learning without reward
+But | odd toy, short term, ethics
+@table Culture in dimensions (Hofstede)
+ | m:Individualist | f:Collectivist
+I am | myself, unique | part of a group
+Conflict | say it | keep harmony
+Conform? | less | more
+Examples | USA, UK | China, Guatemala
+@table Learning a culture
+Word | ?Meaning
+Enculturation | learning your own culture as you grow
+Acculturation | changing when you meet another
+Cultural norms | rules shared by the group
+@qa
+What is social identity? | The part of the self that comes from group membership.
+Name Bandura's four conditions. | Attention, retention, reproduction, motivation.
+Berry's four acculturation strategies? | Integration, assimilation, separation, marginalisation.
+Why is "all collectivists conform" a bad sentence? | It is a stereotype (ecological fallacy): dimensions describe averages, not persons.
+
+# x1 | 圧 | Stress | Health and well-being | Good for a minute, bad for a year
+@net 78 The HPA axis
+s | e | 50,6 | Stressor | exam, danger
+h | n | 50,24 | Hypothalamus | CRH
+p | m | 50,42 | Pituitary | ACTH
+a | a | 50,60 | Adrenal glands | cortisol
+b | v | 12,42 | Body | sugar up, immune system down
+f | s | 88,42 | Brake | cortisol tells the brain to stop
+s > h
+h > p
+p > a
+a > b
+a > f
+f > h | negative feedback | s
+@plot 0 10 0 10 | How much stress is best? (Yerkes-Dodson) | arousal | performance
+curve v 0,1 2,4.5 4,8.2 5,9 6,8.2 8,4.5 10,1 | hard tasks fall sooner
+note m 1.5,7.5 | bored
+note e 8.6,7.5 | overwhelmed
+note s 5,5 | best
+@table Two ways to cope
+ | m:Problem-focused | f:Emotion-focused
+Does | changes the cause | changes the feeling
+Example | plan, ask for help | breathe, talk, exercise
+Best when | you have control | you have none
+@study Kiecolt-Glaser et al. (1995) | stress and healing
+Aim | does long stress slow healing?
+Method | 13 carers of relatives with dementia and 13 matched controls got the same small wound
+Result | carers took about 9 days longer (24%)
+So what | stress weakens immunity
+But | small, only women; carers may sleep and eat worse
+@table Three views
+View | Explains stress by
+Biological | HPA axis, cortisol
+Cognitive | appraisal: "is it a threat, can I cope?" (Lazarus and Folkman)
+Sociocultural | poverty, discrimination, support from others
+@qa
+Name the three parts of the HPA axis. | Hypothalamus, pituitary, adrenal glands.
+What are primary and secondary appraisal? | Is it a threat? Do I have what I need to cope?
+Which kind of coping suits an illness you can't change? | Emotion-focused.
+Why do carers heal slowly? | Chronic cortisol lowers the immune response.
+
+# x2 | 鬱 | Depression and its treatment | Health and well-being | More than sadness, and it can be treated
+@cycle The negative triad | Beck's cognitive model
+e | The self | "I am no good"
+n | The world | "Nothing works for me"
+m | The future | "It will never change"
+@table Why it happens
+ | v:Biological | m:Cognitive | f:Sociocultural
+Idea | genes, serotonin, cortisol | negative schemas, rumination | life events, poverty, isolation
+Study | Caspi (2003) | Beck; Nolen-Hoeksema | Brown and Harris (1978)
+Problem | cause or effect? | cause or effect? | not everybody falls ill
+@table How it is treated
+Treatment | Works on | v:Good | e:Limit
+SSRIs | reuptake of serotonin | quick to give, helps many | side effects, relapse when stopped
+CBT | thoughts and habits | skills that last | needs energy, time, money
+Group or family therapy | support | less alone | not for everyone
+Both | body and mind | often best | cost
+@study Brown and Harris (1978) | social roots of depression
+Aim | why do some women become depressed?
+Method | interviews with 458 women in London
+Result | life events mattered most for those with vulnerability factors: no close friend, three or more young children at home, no job, loss of their mother early
+So what | vulnerability model
+But | women only; memory of events
+@study March et al. (TADS, 2007) | which treatment for teenagers?
+Aim | compare fluoxetine, CBT and both
+Method | 327 adolescents followed for 36 weeks (first weeks with placebo control)
+Result | both together worked fastest; by the end all were near 80%
+So what | combine treatments
+But | US clinics; all volunteers
+@list Diagnosis: watch out
+e | {k:Validity}: is it the right label? {k:Reliability}: would two doctors agree?
+e | Culture changes the signs: more physical pain in some places.
+e | {k:Stigma}: a label can hurt; it can also open the door to help.
+@tip If this is about you
+If you feel low most days for two weeks, talk to someone you trust, a school counsellor or a doctor. It is common and it gets better with help.
+@qa
+The three parts of Beck's triad? | Self, world, future.
+What did TADS show at the end? | Combined treatment worked fastest; all three were similar later.
+Why might CBT fit a culture badly? | It focuses on individual thoughts and on questioning beliefs.
+Why use a placebo group? | To see how much of the effect is only expectation.
+
+# x3 | 癖 | Addiction, support and prevention | Health and well-being | A reward system that gets hijacked
+@cycle The loop | How a habit tightens
+s | Use | dopamine rush
+m | Learning | cues become triggers
+e | Tolerance | need more for the same
+n | Withdrawal | feel bad without it
+@plot 0 10 0 10 | Tolerance | times used | 
+curve e 0,9 2,7 4,5.2 6,4 8,3.2 10,2.8 | pleasure
+curve n 0,1 2,2.2 4,4 6,6 8,7.6 10,8.6 | craving
+@table Three views
+View | Why start, why stay?
+Biological | dopamine reward path; genes give perhaps half the risk
+Cognitive | "it relaxes me": expectancies, biases
+Sociocultural | friends, family, adverts, price
+@net 44 Two ways support helps
+s | f | 14,20 | Social support | 
+d | v | 50,6 | Direct effect | healthier every day
+b | m | 50,34 | Buffering | softens the blow of stress
+h | s | 86,20 | Better health | 
+s > d
+s > b
+d > h
+b > h
+@table Prevention
+Level | Example
+Whole population | tax, no adverts, smoke-free places
+Schools | saying-no skills, correct false norms
+People at risk | early support
+@list Evaluate a campaign
+e | Was there a {k:control group}? Was behaviour measured, or only attitude? How long did it last?
+e | {k:Health belief model}: we act if the danger feels real, the action helps, and nothing blocks us.
+@qa
+Which neurotransmitter drives reward? | Dopamine.
+What is tolerance? | Needing more for the same effect.
+Direct effect or buffering: support helps only when stressed? | Buffering.
+Why do scare campaigns often fail? | People deny the threat if they don't feel able to change.
+
+# x4 | 絆 | Attachment | Human development | A safe base to explore from
+@tree The Strange Situation: which type?
+The carer comes back. The child…
+> was upset, is soothed, plays again :: Secure (type B) | v
+> ignores or avoids the carer :: Insecure-avoidant (type A) | m
+> is angry and clings :: Insecure-resistant (type C) | e
+@plot 0 4 0 80 | Types across the world (average of 32 studies) | | %
+bare
+bar v 1 0.6 65
+bar m 2 0.6 21
+bar e 3 0.6 14
+note v 1,71 | secure 65
+note m 2,27 | avoidant 21
+note e 3,20 | resistant 14
+@study Ainsworth et al. (1978) | the Strange Situation
+Aim | how do babies differ in attachment?
+Method | about 100 US babies (12 to 18 months), eight short episodes with mother and stranger, watched through a mirror
+Result | about 70% secure, the rest avoidant or resistant
+So what | sensitive care builds security
+But | may not fit cultures where babies are never alone, or always independent
+@study Van IJzendoorn and Kroonenberg (1988) | is it the same everywhere?
+Aim | compare attachment across cultures
+Method | meta-analysis of 32 studies in 8 countries
+Result | secure most common everywhere; more avoidant in Germany, more resistant in Japan; bigger differences inside countries than between them
+So what | part universal, part cultural
+But | mostly Western samples and a Western test
+@cards 3 Theories
+v | Bowlby | innate, one main bond, a sensitive period ;; internal working model: a schema of love
+s | Harlow | baby monkeys chose the soft mother over the one with milk ;; comfort first
+f | Culture | who cares for the baby, and how, sets what is normal
+@qa
+What is a secure base? | The carer from whom the child explores and returns.
+Which type is upset and not soothed at reunion? | Resistant.
+What is an internal working model? | A mental picture of relationships from the first bond that guides later ones.
+Ethical problem with Harlow? | Lasting harm to the monkeys.
+
+# x5 | 育 | Cognitive development and identity | Human development | How thinking grows, and who am I?
+@pyramid Piaget's stages, youngest at the bottom
+n | Formal operational, 11+ | abstract ideas, hypotheses
+m | Concrete operational, 7 to 11 | logic with real things, conservation
+s | Preoperational, 2 to 7 | words, egocentric, no conservation
+v | Sensorimotor, 0 to 2 | senses, object permanence
+@fig 40 Conservation: is there the same amount?
+rect g- 10,8 12,20 1
+rect m* 10,16 12,12 1
+rect g- 28,8 12,20 1
+rect m* 28,16 12,12 1
+arrow s 46,18 56,18
+rect g- 64,4 6,24 1
+rect m* 64,8 6,20 1
+rect g- 78,8 12,20 1
+rect m* 78,16 12,12 1
+small s 51,13 | pour
+text v 25,34 | same
+text e 77,34 40 | a 5-year-old: "the tall one has more"
+@fig 42 Vygotsky: the zone of proximal development
+circ g- 34,20 19
+circ s 34,20 13
+circ v* 34,20 6.5
+lab v 34,20 74,8 26 | what I can do alone
+lab s 43,24 78,20 26 | what I can do with help: teach here
+lab g 50,27 74,33 26 | too hard for now
+@table Piaget or Vygotsky?
+ | m:Piaget | f:Vygotsky
+Child is | a little scientist | an apprentice
+Drives growth | own discovery | talk and culture
+Stages | yes, universal | no fixed stages
+Teacher | gives materials | scaffolds, then steps back
+@study Baron-Cohen, Leslie and Frith (1985) | Sally and Anne
+Aim | do autistic children understand false beliefs?
+Method | 20 autistic, 14 with Down syndrome, 27 other children: where will Sally look for her marble?
+Result | 80% of autistic children failed; about 85% of the others passed
+So what | theory of mind develops, and differs
+But | dolls don't think; some passed; language matters
+@table Marcia: four ways to be a teenager
+ | Has not explored | Has explored
+No commitment | Diffusion | Moratorium
+Commitment | Foreclosure | Achievement
+@list The teenage brain
+v | Reward areas mature before the {k:prefrontal cortex}: more risk, above all with friends watching.
+v | {k:Erikson}: the task of adolescence is identity against role confusion.
+@qa
+At which stage does conservation appear? | Concrete operational.
+What is scaffolding? | Help that fits the learner and is taken away bit by bit.
+What does the Sally-Anne task test? | Understanding a false belief (theory of mind).
+One criticism of Piaget? | He underestimated young children; tasks were confusing; culture was ignored.
+
+# x6 | 群 | Conformity and groups | Human relationships | Why we go along, and why groups clash
+@fig 40 Asch's lines: which matches?
+rect g 12,4 14,28 1
+rect g 38,4 46,28 1
+line k 19,10 19,28
+line m 48,18 48,28
+line s 61,10 61,28
+line e 74,5 74,28
+small k 48,35 | A
+small k 61,35 | B
+small k 74,35 | C
+text e 92,18 16 | the group says C
+@bars On the critical trials
+e | Went along | 37 | with a clearly wrong answer
+v | Stayed with their eyes | 63 | independent
+@study Asch (1951) | lines
+Aim | will people agree with a wrong majority?
+Method | one real participant among actors who all gave the wrong line
+Result | about 37% conformed on critical trials; about 75% at least once
+So what | normative influence is strong
+But | US male students, artificial, deception
+@cards 2 Two reasons to conform
+f | Normative | I want to be liked. ;; Public only: compliance.
+m | Informational | They may know better. ;; Private too: conversion.
+@table What makes it stronger?
+Factor | Effect
+Bigger group | up, until about 3 or 4 people
+One ally | falls sharply
+Harder task | up (informational)
+Collectivist culture | higher (Bond and Smith, 1996: 133 studies, 17 countries)
+@steps Robbers Cave (Sherif, 1954)
+f | Two groups form | 22 boys, own names and flags
+e | Compete | prizes, then insults and raids
+g | Just meeting | did not help
+v | Shared goals | fix the water, pull the truck: friends
+@tip Realistic conflict theory
+Fighting over the same {k:limited resource} makes prejudice. {k:Superordinate goals}, which need both groups, reduce it.
+@qa
+Normative or informational: you copy others in a strange restaurant? | Informational.
+What happened when one actor gave the right answer in Asch? | Conformity dropped sharply.
+What reduced conflict in Robbers Cave? | Superordinate goals.
+Why might conformity be good? | It keeps groups working together: in some cultures it is a virtue.
+
+# x7 | 縁 | Prejudice, helping and love | Human relationships | Us and them, helper and bystander, you and me
+@study Tajfel et al. (1971) | minimal groups
+Aim | what is the least it takes to favour your own group?
+Method | British schoolboys put in groups at random (told: by taste in Klee or Kandinsky), then gave points to others
+Result | they favoured their own group, even at a cost
+So what | categorising is enough: social identity theory
+But | artificial, boys, competitive culture
+@steps Will a bystander help? (Latané and Darley)
+m | Notice | something is wrong
+s | Interpret | is it an emergency? Others look calm
+e | Take responsibility | "someone else will"
+v | Know how | 
+o | Help | 
+@plot 0 5 0 100 | More bystanders, less help (Darley and Latané, 1968) | other people believed to be listening | helped before the fit ended / %
+bare
+bar v 1 0.7 85
+bar s 2.5 0.7 62
+bar e 4 0.7 31
+note v 1,91 | alone: 85
+note s 2.5,68 | one other: 62
+note e 4,37 | four others: 31
+@table Why do we help?
+Theory | ?Idea
+Kin selection | helping relatives spreads our genes
+Reciprocal altruism | I help you, you help me later
+Empathy-altruism (Batson) | feeling with someone gives selfless help
+Negative state relief | helping makes me feel better
+@table Love and staying together
+View | Study | Point
+Biological | Fisher (2005) | dopamine reward system
+Evolutionary | Buss (1989) | mate preferences
+Cognitive | attributions | happy pairs blame the situation, not the partner
+Communication | Gottman | criticism, contempt, defensiveness, stonewalling predict a break-up
+Sociocultural | arranged and love marriages | norms shape what love is for
+@list Reducing prejudice
+f | {k:Contact hypothesis} (Allport): equal status, shared goal, cooperation, support from authority.
+f | {k:Jigsaw classroom}: each child has one piece of the lesson.
+@qa
+What is diffusion of responsibility? | With more people, each feels less responsible.
+What did Tajfel's boys prefer? | A bigger gap over the other group, even if they got less.
+Allport's four conditions? | Equal status, common goals, cooperation, institutional support.
+One problem with the empathy-altruism idea? | Hard to prove that nobody helps for their own relief.
+
+# x8 | 憶 | Memory | Learning and cognition | Not a camera, a storyteller
+@net 48 The multi-store model (Atkinson and Shiffrin, 1968)
+i | g | 8,10 | Input | 
+s | s | 30,10 | Sensory | under 1 s to 2 s, huge
+t | m | 60,10 | Short-term | 7 ± 2 items, about 18 to 30 s
+l | v | 90,10 | Long-term | no limit, years
+f | e | 45,36 | Forgotten | 
+i > s
+s > t | attention | s
+t = l | rehearsal, retrieval | m
+s > f
+t > f
+@net 50 Working memory (Baddeley and Hitch, 1974)
+c | n | 50,8 | Central executive | the boss: attention
+p | m | 14,38 | Phonological loop | inner voice and ear
+e | s | 50,38 | Episodic buffer | joins it all, links to LTM
+v | v | 86,38 | Visuospatial sketchpad | inner eye
+c = p
+c = e
+c = v
+@plot 0 6 30 45 | Loftus and Palmer (1974): one verb changes the speed | verb in the question | mean guess / mph
+bare
+bar e 1 0.7 40.8
+bar a 2 0.7 39.3
+bar s 3 0.7 38.1
+bar v 4 0.7 34
+bar m 5 0.7 31.8
+note e 1,42 | smashed 40.8
+note a 2,40.4 | collided
+note s 3,39.2 | bumped
+note v 4,35.1 | hit
+note m 5,32.9 | contacted 31.8
+@study Loftus and Palmer (1974) | can a question rewrite a memory?
+Aim | effect of leading questions
+Method | 45 students saw car crash films; the verb changed. Then 150 more, asked a week later about broken glass
+Result | "smashed" gave higher speeds, and 32% "saw" glass that was not there (hit: 14%)
+So what | memory is reconstructed
+But | film, not real life; students who don't drive much
+@table Kinds of long-term memory
+Kind | Example | Area
+Episodic | my last birthday | hippocampus
+Semantic | Paris is in France | cortex
+Procedural | riding a bike | basal ganglia, cerebellum
+@study HM (Milner, from 1957) | a man who could not store the new
+Aim | what does the hippocampus do?
+Method | case study over 50 years after surgery for epilepsy: tests, interviews, later MRI
+Result | no new explicit memories; short-term fine; could still learn mirror drawing
+So what | separate stores; hippocampus moves STM to LTM
+But | one person; damage was wider than planned
+@list Emotion and memory
+e | {k:Flashbulb memory} (Brown and Kulik, 1977): vivid, about a shock. Neisser and Harsch (1992): after nearly 3 years people were sure, but often wrong.
+e | {k:Cognitive reappraisal}, sleep and spacing help real learning; rereading feels good but does little.
+@qa
+Capacity of short-term memory? | About 7 ± 2 items.
+Which part of working memory holds a phone number you repeat? | The phonological loop.
+How does HM support separate stores? | His short-term memory worked but nothing new went into long-term memory.
+Does confidence mean accuracy? | No, as Neisser and Harsch showed.
+
+# x9 | 決 | Decisions, learning, plastic brains | Learning and cognition | Short cuts, models and practice
+@fig 36 Framing: the same 600 people
+rect v 4,6 42,20 2
+rect e 54,6 42,20 2
+text v 25,11 38 | "200 will be saved"
+text e 75,11 38 | "400 will die"
+small v 25,20 38 | 72% choose this sure option
+small e 75,20 38 | only 22% choose it
+text s 50,31 90 | identical outcome, other words
+@mind Short cuts of the mind
+s | Anchoring | first number pulls you
+a | Availability | what comes to mind seems common
+m | Representative | looks like the type
+e | Loss aversion | losing hurts more than winning
+n | Peak-end | we judge by the best moment and the end
+@study Strack and Mussweiler (1997) | an absurd anchor
+Aim | does even a silly number pull a guess?
+Method | did Gandhi die before or after age 9 (or 140)? Now guess his age
+Result | mean guess 50 after 9, and 67 after 140
+So what | anchoring works even when impossible
+But | low stakes, students
+@table How we learn
+Kind | Works by | Example
+Classical conditioning | linking two signals | a bell means food
+Operant conditioning | reward and punishment | praise brings effort
+Social learning | watching a model | the Bobo doll
+Cognitive | schemas, attention | making sense of a text
+@steps Learning in the brain
+m | Practice | the same neurons fire
+s | Synapse stronger | long-term potentiation
+v | More branches | denser grey matter
+g | Unused | pruned
+@list Study smarter with psychology
+v | {k:Test yourself} (retrieval), {k:space} it, {k:mix} topics, {k:sleep}. That is why each page here ends with questions.
+@qa
+What percentage chose the sure option in the "die" frame? | 22%.
+Which bias: you fear planes after news of a crash? | Availability.
+Which learning needs no reward for the learner? | Social learning (the model's reward can be enough).
+What is long-term potentiation? | A synapse becomes stronger after repeated use.
+
+# r1 | 法 | Choosing a research method | Research | Every method sees something and misses something
+@tree Which method fits the aim?
+What do you want to know?
+> does X cause Y? :: Can you control X?
+>> yes :: Experiment | v
+>> no :: Quasi or natural experiment | a
+> do X and Y go together? :: Survey and correlation | m
+> what do people do? :: Observation | s
+> what does it mean to them? :: Interview or focus group | n
+> one rare case? :: Case study | e
+@table Good and bad
+Method | v:?Strength | e:?Limitation
+Lab experiment | control, cause | artificial
+Field experiment | natural | less control
+Observation | real behaviour | observer bias, privacy
+Interview | depth, meaning | slow, interviewer effect
+Focus group | people build on each other | some stay silent
+Survey | many people, quick | shallow, social desirability
+Case study | rich, rare | can't generalise
+Correlation | when you can't manipulate | no cause
+@table Kinds of observation and interview
+Pair | Difference
+Naturalistic, controlled | real place, or set up
+Overt, covert | they know, or don't
+Participant, non-participant | join in, or watch
+Structured, semi-structured | fixed questions, or a guide
+@fig 34 IV, DV, controls
+rect m 6,8 24,14 2
+rect v 70,8 24,14 2
+rect g 38,8 24,14 2
+arrow k 30.5,15 37,15
+arrow k 62.5,15 69,15
+text m 18,12 22 | IV
+small k 18,18 22 | what I change
+text g 50,12 22 | same for all
+small k 50,18 22 | controls
+text v 82,12 22 | DV
+small k 82,18 22 | what I measure
+text s 50,29 90 | anything else that changes with the IV is a confounding variable
+@qa
+Aim: "How do nurses feel about night work?" Method? | Semi-structured interview.
+What is a confounding variable? | One that changes with the IV and could explain the result.
+Why do a field experiment? | More natural behaviour (ecological validity).
+What are the null and research hypotheses? | Null: no effect or difference. Research: there is one.
+
+# r2 | 標 | Sampling and design | Research | Who, and in which group?
+@fig 48 Five ways to pick
+row g 5,8 4,0 5 1.4
+row g 5,13 4,0 5 1.4
+row g 5,18 4,0 5 1.4
+circ v* 9,8 1.6
+circ v* 21,13 1.6
+circ v* 5,18 1.6
+circ v* 17,18 1.6
+text v 13,26 | random
+row m 38,8 4,0 5 1.4
+row f 38,13 4,0 5 1.4
+row f 38,18 4,0 5 1.4
+circ m* 42,8 1.7
+circ m* 54,8 1.7
+circ f* 38,13 1.7
+circ f* 50,13 1.7
+circ f* 46,18 1.7
+circ f* 54,18 1.7
+text m 46,26 24 | stratified: same share
+row g 72,8 4,0 5 1.4
+row g 72,13 4,0 5 1.4
+row g 72,18 4,0 5 1.4
+circ a* 72,8 1.6
+circ a* 76,8 1.6
+circ a* 72,13 1.6
+circ a* 76,13 1.6
+text a 80,26 24 | opportunity: who is near
+circ n* 20,36 1.7
+circ n* 28,33 1.5
+circ n* 28,39 1.5
+circ n* 36,31 1.4
+circ n* 36,36 1.4
+line n 20,36 28,33
+line n 20,36 28,39
+line n 28,33 36,31
+line n 28,33 36,36
+text n 28,45 | snowball
+arrow e 62,33 70,36
+arrow e 62,40 70,37
+circ e* 60,33 1.5
+circ e* 60,40 1.5
+rect e 71,33 10,7 1
+text e 70,45 | volunteer
+@table Experimental designs
+Design | Each person does | v:Good | e:Bad
+Independent groups | one condition | no order effects | people differ
+Repeated measures | all conditions | fewer people, same person | order effects, guessing
+Matched pairs | one, with a twin partner | fairer groups | slow to match
+@fig 26 Counterbalancing
+rect m 14,4 14,7 1
+rect v 32,4 14,7 1
+rect v 14,15 14,7 1
+rect m 32,15 14,7 1
+text m 21,7.5 | A
+text v 39,7.5 | B
+text v 21,18.5 | B
+text m 39,18.5 | A
+text s 74,8 40 | half do A then B
+text s 74,18 40 | half do B then A: practice cancels out
+@list Words
+m | {k:Target population}: who you want to talk about. {k:Representative}: the sample looks like it.
+m | {k:Purposive}: chosen for a trait; normal in qualitative work.
+@qa
+You ask friends at lunch. Which sampling? | Opportunity.
+What is an order effect? | Practice, tiredness or boredom from doing one condition first.
+Which design avoids differences between people? | Repeated measures.
+Why is a volunteer sample biased? | Volunteers may be more motivated or interested.
+
+# r3 | 信 | Validity, reliability, credibility | Research | Can I believe it?
+@net 60 Is the study any good?
+q | s | 50,8 | Can I trust it? | 
+i | v | 16,28 | Internal validity | did the IV do it?
+e | m | 50,28 | External validity | does it hold elsewhere?
+r | a | 84,28 | Reliability | same again?
+c | e | 16,50 | Threats | confounds, demand characteristics
+p | n | 50,50 | Kinds | ecological, population
+t | o | 84,50 | Checks | test-retest, inter-rater
+q > i
+q > e
+q > r
+i > c
+e > p
+r > t
+@fig 38 The seesaw
+line k 14,24 86,14
+poly s 44,34 56,34 50,19
+circ v 20,16 6
+circ m 80,8 6
+text v 20,34 30 | more control: lab, internal validity
+text m 80,28 30 | more real: field, ecological validity
+@table For qualitative research
+Word | ?Meaning
+Credibility | findings match what participants meant
+Transferability | could fit other settings
+Reflexivity | the researcher thinks about their own influence
+Triangulation | more than one method, researcher, source or theory
+Member checking | participants read and confirm
+Thick description | enough detail of the context
+@qa
+What are demand characteristics? | Clues that make participants guess the aim and change behaviour.
+Two observers agree on 90% of codes. What is this? | High inter-rater reliability.
+Can a test be reliable but not valid? | Yes: the same wrong result every time.
+Name three kinds of triangulation. | Method, researcher, data (also theory).
+
+# r4 | 析 | Reading data | Research | Averages, spread, and "significant"
+@plot -4 10 0 0.45 | Same difference in means, different spread | score | 
+bare
+fn m 0.4*exp(-((x-2)^2)/2) | group A: SD 1
+fn e 0.4*exp(-((x-5)^2)/2) | group B: SD 1
+dfn g 0.16*exp(-((x-2)^2)/12.5) | wide: SD 2.5
+note s 3.5,0.42 | little overlap: a clear effect
+@table Describe the numbers
+Tool | Tells you | Use when
+Mean | average | no big outliers
+Median | middle | skewed or ranked data
+Mode | most common | categories
+Standard deviation | typical distance from the mean | with the mean
+Range | biggest − smallest | quick look
+@table Which graph?
+Data | Graph
+means of groups | bar chart
+two scores for each person | scatter graph
+one variable, many scores | histogram
+themes | table or map with quotes
+@fig 34 What p < 0.05 says
+rect g 10,8 80,7 1
+rect e* 10,8 4,7 1
+small e 12,20 | 5%
+text k 58,20 60 | if there were no real effect,
+text k 58,26 60 | results like these would come up less than 5% of the time
+@list Reading rules
+e | {k:Significant} is not the same as big or important: look at the {k:effect size}.
+e | p is {k:not} the chance that the study is wrong.
+e | {k:Error bars} that overlap a lot: the difference may be chance.
+@steps Thematic analysis
+m | Read | again and again
+s | Code | label small pieces
+v | Group | codes into themes
+o | Check | against all the data
+n | Write | with quotes
+@table Correlation in one look
+r | Means
++0.9 | strong: both rise
+−0.6 | medium: one rises, the other falls
+0.1 | almost none
+@qa
+Which average for 2, 3, 3, 4, 60? | The median (3): 60 is an outlier.
+SD of A is 2, of B is 9. What does this mean? | B's scores are much more spread out.
+p = 0.03. Reject the null at 5%? | Yes.
+r = −0.85 between sleep and stress. Say it in words. | People who sleep more tend to have much less stress; it doesn't show cause.
+
+# r5 | 実 | My class practicals | Research | Four small studies that are worth 20 marks
+@tiles Your four
+m | experiment | learning ; v | observation | development ; f | survey | relationships ; n | interview | health
+@table Fill this in for each one
+Box | ?What to have ready
+Aim | one sentence
+Method | why this one fits the aim
+Sample | how many, who, how chosen
+Procedure | five steps
+Ethics | consent, withdraw, debrief, privacy
+Result | what we saw
+One strength, one limit | with its effect
+Next time | one change and why
+@annot A model answer: how did bias affect your experiment?
+> {m:In our experiment on anchoring we asked classmates,} {e:which is an opportunity sample.} {n:Most were the same age and knew us, so they may have tried to help us, a demand characteristic.} {o:This could make the anchoring effect look bigger than it is.} {v:Random allocation to the two numbers kept other differences equal.}
+your detail | what you really did
+name it | the exact kind of bias
+how | the way it worked in your study
+effect | on the results
+defence | what limited it
+@table Match concepts to methods
+Concept | v:Experiment | m:Survey | n:Interview | a:Observation
+Bias | demand characteristics | social desirability | interviewer effect | observer bias
+Causality | can show it | no | no | no
+Measurement | DV clear | rating scales | words, themes | behaviour checklist
+Responsibility | deception | anonymity | sensitive topics | watching without consent
+@fig 36 Same aim, new method
+rect m 6,8 34,16 2
+rect v 60,8 34,16 2
+arrow s 41,16 59,16
+text m 23,13 32 | survey: stress and phones
+small k 23,20 32 | 30 people, scores
+text v 77,13 32 | interview instead
+small k 77,20 32 | 5 people, reasons
+text s 50,31 90 | gain: depth and meaning. Loss: numbers and generalising
+@tip Before the exam
+Write each practical on {k:one page} from memory. Tell the story aloud in one minute.
+@qa
+Which practical needs at least 10 people? | The survey.
+What four things belong to ethics? | Consent, right to withdraw, debriefing, confidentiality.
+Your survey becomes an interview. One gain, one loss? | Gain: depth. Loss: harder to generalise.
+How do you use a concept in Section A? | Name it, point to a detail of your own study, say its effect.

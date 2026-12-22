@@ -525,6 +525,7 @@ impl Pen<'_> {
             let axis = mixhex(&p.bg, &th.ink, 0.7);
             p.arrow(gx, ay, gx + gw + 8.0 * z, ay, &axis);
             p.arrow(ax, gy + gh, ax, gy - 6.0 * z, &axis);
+            let mut late = vec![];
             for (k, t) in &rows {
                 let Some(c) = k.get(1).map(|c| ink_of(c).0) else { continue };
                 let col = p.col(c);
@@ -590,11 +591,17 @@ impl Pen<'_> {
                                 _ => (8.0 * z, -r.h() / 2.0),
                             };
                             let tx = (x + dx).clamp(x0 - 6.0 * z, (x0 + iw - r.w + 6.0 * z).max(x0 - 6.0 * z));
-                            p.put(&r, tx, (y + dy).max(y0 - 4.0 * z), r.w, 0.0, 9, false, &col);
+                            late.push((r, tx, (y + dy).max(y0 - 4.0 * z), col));
                         }
                     }
                     _ => {}
                 }
+            }
+            // the words last, each on its own patch, so no line runs through them
+            for (r, x, y, col) in late {
+                let f = mixhex(&p.bg, &th.ink, 0.03);
+                p.c.rect(x - 1.0, y + 2.0 * z, x + r.w + 1.0, y + r.h() - 1.0 * z).fill(&f).outline("");
+                p.put(&r, x, y, r.w, 0.0, 9, false, &col);
             }
             p.put(&yl, (ax - 10.0 * z).clamp(x0, (x0 + iw - yl.w).max(x0)), y0 - 2.0 * z, yl.w, 0.0, 9, false, &th.grey);
             p.put(&xl, gx, gy + gh + 17.0 * z, gw, 1.0, 9, false, &th.grey);
@@ -655,7 +662,7 @@ impl Pen<'_> {
         let (z, th) = (self.z, self.k.th.clone());
         let iw = self.w - 28.0 * z;
         let (h, title) = b.arg.split_once(' ').unwrap_or((b.arg.as_str(), ""));
-        let hu: f64 = h.parse().unwrap_or(50.0);
+        let _ = h; // (the boxes themselves say how tall it is)
         let full = iw.min(760.0 * z);
         let s = full / 100.0;
         let sy = s.clamp(5.0 * z, 6.4 * z);
@@ -677,7 +684,7 @@ impl Pen<'_> {
                 ns.push(N { id: c[0].clone(), c: c[1].chars().next().unwrap_or('k'), x: (x * s).clamp(w / 2.0, full - w / 2.0), y: y * sy, w, h, t, s: st, sub: !sub.is_empty() });
             }
         }
-        let bottom = ns.iter().map(|n| n.y + n.h / 2.0).fold(hu * sy, f64::max);
+        let bottom = ns.iter().map(|n| n.y + n.h / 2.0).fold(0.0, f64::max);
         let above = ns.iter().map(|n| n.h / 2.0 - n.y).fold(0.0, f64::max);
         self.shell(title, bottom + above, |p, x0, y0| {
             let (ox, oy) = (x0 + (iw - full) / 2.0, y0 + above);
@@ -757,7 +764,7 @@ impl Pen<'_> {
         let nw = rows.iter().map(|r| self.rich(&r[0], 10, true, 120.0 * z).w).fold(0.0, f64::max) + 16.0 * z;
         // wide enough for the longest row, else smaller boxes
         let need = rows.iter().map(|r| r.get(1).map_or(0.0, |s| s.split_whitespace().map(|o| {
-            (match o.chars().nth(1) { Some('p') => 3.0, Some('d') => 5.0, _ => 1.0 }) + 0.6
+            (match o.chars().nth(1) { _ if o.starts_with('[') => 1.4, Some('p') => 3.0, Some('d') => 5.0, _ => 1.0 }) + 0.6
         }).sum::<f64>())).fold(1.0, f64::max);
         let q = ((iw - nw) / need).min(24.0 * z);
         let lh = self.fo.linespace(&self.font(8, false)) as f64;
@@ -772,10 +779,14 @@ impl Pen<'_> {
                     let at = *x;
                     let kind = o.chars().nth(1).unwrap_or('s');
                     let n = match kind { 'p' => 3, 'd' => 5, _ => 1 };
-                    *x += (n as f64 + 0.6) * q;
+                    *x += (if o.starts_with('[') { 1.4 } else { n as f64 } + 0.6) * q;
                     Some((at, kind, n, o.to_string()))
                 }) {
                     let (x, kind, n, o) = o;
+                    if o.starts_with('[') {
+                        p.write(&o, x, y + q * 0.15, 1.9 * q, 0.0, 11, true, &th.gold);
+                        continue;
+                    }
                     let e: usize = o[2..].parse().unwrap_or(0);
                     let c = match kind { 's' => 'm', 'p' => 'v', _ => 'a' };
                     for k in 0..n {
