@@ -369,6 +369,19 @@ fn main() {
         _ => {}
     }
     hub.layout(&fonts, w, h);
+    if t.world {
+        // WORLD_AT=hour,month,festive: another time than now
+        let v: Vec<f64> = std::env::var("WORLD_AT").unwrap_or_default().split(',').filter_map(|x| x.parse().ok()).collect();
+        let g = |i: usize, d: f64| v.get(i).copied().unwrap_or(d);
+        let hour = g(0, hh as f64 + mm as f64 / 60.0);
+        let sc = zenko_desktop::stage::scene_now(hour as u32, (hour.fract() * 60.0) as u32, g(1, month as f64) as u32, true, true, None,
+                                                 g(2, 0.0) as u8, &t.night);
+        let st = &hub.ui.ws[hub.ids.stage];
+        let mut stage = zenko_desktop::stage::Stage::new(st.w as usize, st.h as usize, zenko_desktop::stage::heading_h(hub.zk_f), sc,
+                                                         zenko_art::palette::hex_rgb(&t.paper), false);
+        let img = stage.still(&page, (0.0, 0.0));
+        hub.ui.scenery = Some(zenko_desktop::ui::Scenery { root: hub.ids.stage, img, clear: [t.paper.clone(), t.banner.clone()] });
+    }
     let t0 = std::time::Instant::now();
     let d = hub.ui.draw(&fonts, &t, 1.0);
     let t_draw = t0.elapsed();

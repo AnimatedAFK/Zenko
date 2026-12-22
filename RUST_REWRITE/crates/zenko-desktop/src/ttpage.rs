@@ -62,6 +62,10 @@ impl TtPage {
         let hb = th.banner.clone();
         let hdr = ui.frame(pg, &hb);
         ui.pack(hdr, Pack::default().fill(Fill::X));
+        if th.world {
+            // room for the bell tower, down to the horizon every page shares
+            ui.ws[hdr].pady = 24;
+        }
         let ic = ui.image_label(hdr, icon, &hb, 2);
         ui.pack(ic, Pack::default().side(Side::Left).padx(14, 8).pady(6, 6));
         let mid = ui.frame(hdr, &hb);

@@ -35,6 +35,8 @@ pub struct Theme {
     pub delbtn: String,
     /// the Dec 2026 website look (smooth metal buttons, display headings)
     pub shrine: bool,
+    /// the painted world shows behind the hub's pages (world.rs, stage.rs)
+    pub world: bool,
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -70,6 +72,7 @@ fn realm(night: &str, paper: &str, card: &str, ink: &str, grey: &str, acc: &str,
         donebtn: mixhex(card, "#5fd39a", 0.34),
         delbtn: mixhex(card, "#ff6b7d", 0.32),
         shrine: false,
+        world: false,
     }
 }
 
@@ -154,7 +157,13 @@ pub fn theme(cfg: &Cfg) -> Theme {
     let name = cfg.s("theme", "snow");
     let t = THEMES.iter().find(|(k, _)| *k == name).unwrap_or(&THEMES[0]).1;
     let acc = [th.acc.as_str(), th.accd.as_str(), th.gold.as_str(), th.glow.as_str()];
-    shrine_realm(&t, acc, &name)
+    let mut th = shrine_realm(&t, acc, &name);
+    if cfg.b("painted_world", false) {
+        th.world = true;
+        // the quiet text a step lighter: some of it lies on the scenery
+        th.grey = mixhex(&th.grey, &th.ink, 0.30);
+    }
+    th
 }
 
 fn theme_base(cfg: &Cfg) -> Theme {

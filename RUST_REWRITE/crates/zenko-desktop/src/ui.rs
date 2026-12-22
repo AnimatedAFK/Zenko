@@ -163,6 +163,8 @@ pub enum Draw {
     Clip(Option<(i32, i32, i32, i32)>),
     /// a Tk canvas's own drawing calls (canvasdraw.rs), its origin at (x, y)
     Tk { x: i32, y: i32, ops: Vec<crate::canvasdraw::TkOp> },
+    /// the painted scenery behind the hub's pages, its top left at (x, y)
+    Scene { x: i32, y: i32, img: std::rc::Rc<crate::stage::Still> },
 }
 
 /// what changed between two frames' draw lists, as one rectangle (x, y, w, h) in window coordinates: the clip
@@ -400,6 +402,16 @@ pub struct Ui {
     dbl: bool,
     dragging: bool,
     pack_n: u64,
+    /// the painted world behind the pages: the widget it fills, the picture, and the plain colours that let it through
+    pub scenery: Option<Scenery>,
+}
+
+/// (widgets under `root` whose colour is one of `clear` paint no background, as long as nothing solid lies between)
+#[derive(Clone, Debug)]
+pub struct Scenery {
+    pub root: usize,
+    pub img: std::rc::Rc<crate::stage::Still>,
+    pub clear: [String; 2],
 }
 
 /// tkUnix3d.c TkpGetShadows for a colour display: the (light, dark) bevel colours of a 3-D border on `bg`
@@ -1205,6 +1217,19 @@ impl Ui {
         }
     }
 
+    /// a widget inside a round_frame card
+    fn inside_card(&self, mut x: usize) -> bool {
+        loop {
+            if self.ws[x].zk_fill.is_some() {
+                return true;
+            }
+            match self.ws[x].parent {
+                Some(p) => x = p,
+                None => return false,
+            }
+        }
+    }
+
     fn under(&self, mut x: usize, root: usize) -> bool {
         loop {
             if x == root {
@@ -1297,7 +1322,7 @@ impl Ui {
 
     pub fn draw(&self, fonts: &dyn Fonts, t: &Theme, now: f64) -> Vec<Draw> {
         let mut out = vec![];
-        self.draw_w(fonts, t, now, 0, (0, 0, self.ws[0].w, self.ws[0].h), &mut out);
+        self.draw_w(fonts, t, now, 0, (0, 0, self.ws[0].w, self.ws[0].h), false, &mut out);
         out.push(Draw::Clip(None));
         out
     }
@@ -1308,13 +1333,13 @@ impl Ui {
         let (x1, y1) = (rect.0.max(0), rect.1.max(0));
         let (x2, y2) = ((rect.0 + rect.2).min(self.ws[0].w), (rect.1 + rect.3).min(self.ws[0].h));
         if x2 > x1 && y2 > y1 {
-            self.draw_w(fonts, t, now, 0, (x1, y1, x2 - x1, y2 - y1), &mut out);
+            self.draw_w(fonts, t, now, 0, (x1, y1, x2 - x1, y2 - y1), false, &mut out);
         }
         out.push(Draw::Clip(None));
         out
     }
 
-    fn draw_w(&self, fonts: &dyn Fonts, t: &Theme, now: f64, id: usize, clip: (i32, i32, i32, i32), out: &mut Vec<Draw>) {
+    fn draw_w(&self, fonts: &dyn Fonts, t: &Theme, now: f64, id: usize, clip: (i32, i32, i32, i32), open: bool, out: &mut Vec<Draw>) {
         let w = &self.ws[id];
         if !w.mapped {
             return;
@@ -1327,7 +1352,19 @@ impl Ui {
         }
         let me = (x1, y1, x2 - x1, y2 - y1);
         out.push(Draw::Clip(Some(me)));
-        out.push(Draw::Rect { x: ax, y: ay, w: w.w, h: w.h, color: w.bg.clone() });
+        // over the painted world a plain background is left out, and so are its children's until something solid
+        let sc = self.scenery.as_ref();
+        let clear = open && sc.is_some_and(|s| s.clear.contains(&w.bg));
+        // (a line of text in a card keeps the card's colour instead of a darker strip)
+        let clear = clear || (!open && sc.is_some_and(|s| s.clear[0] == w.bg) && w.parent.is_some_and(|p| self.inside_card(p))
+            && matches!(w.kind, Kind::Label { .. } | Kind::Check { .. }));
+        let below = (open && clear && w.zk_fill.is_none()) || sc.is_some_and(|s| s.root == id);
+        if !clear {
+            out.push(Draw::Rect { x: ax, y: ay, w: w.w, h: w.h, color: w.bg.clone() });
+        }
+        if let Some(s) = sc.filter(|s| s.root == id) {
+            out.push(Draw::Scene { x: ax, y: ay, img: s.img.clone() });
+        }
         if w.hl > 0 && !w.hlc.is_empty() && matches!(w.kind, Kind::Frame | Kind::Menu { .. }) {
             for (rx, ry, rw, rh) in [(ax, ay, w.w, w.hl), (ax, ay + w.h - w.hl, w.w, w.hl), (ax, ay, w.hl, w.h),
                                      (ax + w.w - w.hl, ay, w.hl, w.h)] {
@@ -1602,7 +1639,7 @@ impl Ui {
             }
         }
         for k in self.stack(id) {
-            self.draw_w(fonts, t, now, k, me, out);
+            self.draw_w(fonts, t, now, k, me, below, out);
         }
         out.push(Draw::Clip(Some(clip)));
     }
