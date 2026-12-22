@@ -18,13 +18,13 @@ use std::collections::HashSet;
 use std::sync::OnceLock;
 use zenko_art::palette::mixhex;
 
-const SRC: [(&str, &str); 10] = [
+const SRC: [(&str, &str); 11] = [
     ("french", include_str!("../data/french/1_basics.txt")), ("french", include_str!("../data/french/2_verbs.txt")),
     ("french", include_str!("../data/french/3_sentences.txt")), ("french", include_str!("../data/french/4_words.txt")),
     ("french", include_str!("../data/french/5_exam.txt")),
     ("bio", include_str!("../data/guides/bio.txt")), ("chem", include_str!("../data/guides/chem.txt")),
     ("math", include_str!("../data/guides/math.txt")), ("psych", include_str!("../data/guides/psych.txt")),
-    ("english", include_str!("../data/guides/english.txt"))];
+    ("english", include_str!("../data/guides/english.txt")), ("bible", include_str!("../data/guides/bible.txt"))];
 
 /// a subject's look: its name on the tab, its accent, how round its boxes are and what Zenko says beside the pages
 pub struct Style {
@@ -39,7 +39,7 @@ pub struct Style {
 
 const NOTE: &str = "Test me covers answers, labels and formulas: click one to check it. Quick checks are always covered.";
 
-pub const STYLES: [Style; 6] = [
+pub const STYLES: [Style; 7] = [
     Style { book: "french", name: "French", accent: "", round: 1.0,
             hello: "Bonjour~ Pick a page below. Read it, press Test me, then say it out loud with me!",
             note: "Same colours on every page. Click a loudspeaker to hear it. Test me covers the answers: click one to check it.",
@@ -59,6 +59,10 @@ pub const STYLES: [Style; 6] = [
     Style { book: "english", name: "English", accent: "#ffa27a", round: 0.0,
             hello: "Quill out! Read the marked-up passages first: that is what your own page should look like.",
             note: NOTE, try_: "Try one word, like \u{201c}tone\u{201d}, \u{201c}advert\u{201d} or \u{201c}thesis\u{201d}." },
+    Style { book: "bible", name: "Bible", accent: "#e9c274", round: 1.4,
+            hello: "Peace be with you. Pick a picture page, or open the page of the book you are reading.",
+            note: "Test me covers the answers: click one to check it. Click a verse or a chapter to open it.",
+            try_: "Try one word, like \u{201c}covenant\u{201d}, \u{201c}Paul\u{201d} or \u{201c}Passover\u{201d}." },
 ];
 
 pub fn style(book: &str) -> &'static Style {
@@ -87,11 +91,11 @@ pub struct Page {
     pub blocks: Vec<Block>,
 }
 
-pub const KINDS: [&str; 39] = ["h", "p", "tip", "warn", "table", "steps", "tiles", "swap", "tree", "timeline", "mind", "cards",
+pub const KINDS: [&str; 41] = ["h", "p", "tip", "warn", "table", "steps", "tiles", "swap", "tree", "timeline", "mind", "cards",
                                "conj", "boot", "house", "clocks", "scale", "pos", "sheet", "vocab", "ex", "stim", "bars", "verbs",
                                // guide/fig.rs
                                "list", "fig", "plot", "cycle", "net", "orb", "ptab", "math", "work", "venn", "pyramid", "annot", "study",
-                               "qa", "keys"];
+                               "qa", "keys", "refs", "chapters"];
 
 /// TeX names the pages may use, as the letters they stand for
 fn tex(s: &str) -> String {
@@ -150,6 +154,63 @@ fn parse(book: &'static str, src: &str, out: &mut Vec<Page>) {
     }
 }
 
+/// data/guides/bible_books.txt, one short entry for each of the 66 books, written out as pages: `= code | kanji |
+/// theme`, then `w who | when`, `c` the chapters (`letter from-to title ; ...`), `i` ideas (`letter Idea, detail ; ...`),
+/// `v` verses (`1:1 text ;; ...`), `b` its place in the whole story, `q question | answer`
+fn bible_books(src: &str) -> String {
+    let mut out = String::new();
+    let mut qs = String::new();
+    let (mut name, mut n) = ("", 0);
+    // `c text ; c text`: its letter, and the rest
+    let parts = |s: &'static str| s.split(" ; ").filter_map(|x| x.trim().split_once(' ')).collect::<Vec<_>>();
+    let src: &'static str = Box::leak(src.to_string().into_boxed_str());
+    for l in src.lines().chain(["="]) {
+        let (k, v) = l.split_once(' ').unwrap_or((l, ""));
+        match k {
+            "=" => {
+                if !qs.is_empty() {
+                    out += &format!("@qa\n{}", std::mem::take(&mut qs));
+                }
+                let c = cells(v);
+                if let Some(i) = (0..crate::bible::n_books()).find(|&i| crate::bible::book(i).0 == c[0]) {
+                    let b = crate::bible::book(i);
+                    (name, n) = (b.1, b.2);
+                    out += &format!("# b_{} | {} | {} | {} | {}\n", b.0, c[1], b.1, b.4, c[2]);
+                }
+            }
+            "w" => {
+                let c = cells(v);
+                out += &format!("@cards 2\ns | Written by | {}\na | When | {}\n", c[0], c[1]);
+            }
+            "c" => {
+                out += &format!("@chapters {n} {name}\n");
+                for (c, x) in parts(v) {
+                    let (r, title) = x.split_once(' ').unwrap_or((x, ""));
+                    out += &format!("{c} | {r} | {title}\n");
+                }
+            }
+            "i" => {
+                out += &format!("@mind {name}\n");
+                for (c, x) in parts(v) {
+                    let (a, b) = x.split_once(", ").unwrap_or((x, ""));
+                    out += &format!("{c} | {a} | {b}\n");
+                }
+            }
+            "v" => {
+                out += "@refs Verses to know: click one to open it\n";
+                for x in v.split(" ;; ") {
+                    let (r, t) = x.split_once(' ').unwrap_or((x, ""));
+                    out += &format!("{} {r} | {t}\n", if name == "Psalms" { "Psalm" } else { name });
+                }
+            }
+            "b" => out += &format!("@tip In the whole story\n{v}\n"),
+            "q" => qs += &format!("{v}\n"),
+            _ => {}
+        }
+    }
+    out
+}
+
 pub fn pages() -> &'static Vec<Page> {
     static P: OnceLock<Vec<Page>> = OnceLock::new();
     P.get_or_init(|| {
@@ -157,6 +218,7 @@ pub fn pages() -> &'static Vec<Page> {
         for (book, s) in SRC {
             parse(book, s, &mut v);
         }
+        parse("bible", &bible_books(include_str!("../data/guides/bible_books.txt")), &mut v);
         v
     })
 }
@@ -206,6 +268,11 @@ fn colour(c: char, th: &Theme) -> String {
     }
 }
 
+/// the colour a letter stands for on every page
+pub fn ink(c: char, th: &Theme) -> String {
+    colour(c, th)
+}
+
 /// a run of text in one colour ('\0' = the plain ink)
 type Seg = (String, char);
 
@@ -215,7 +282,7 @@ fn segs(s: &str) -> Vec<Seg> {
     // (a formula's or a script's own braces don't end the colour)
     let (mut i, mut cur, mut plain, mut deep) = (0, '\0', String::new(), 0);
     while i < ch.len() {
-        if cur == '\0' && ch[i] == '{' && i + 2 < ch.len() && ch[i + 2] == ':' {
+        if cur == '\0' && ch[i] == '{' && i + 2 < ch.len() && ch[i + 1].is_ascii_lowercase() && ch[i + 2] == ':' {
             if !plain.is_empty() {
                 out.push((std::mem::take(&mut plain), '\0'));
             }
@@ -294,6 +361,7 @@ pub fn search(book: &str, q: &str) -> Vec<(&'static Page, String)> {
                         // without the drawing marks: a verb's stem-ending, a timeline's "!80"
                         let t = plain(r);
                         let t = if t.starts_with('!') { t.split_once(' ').map_or("", |x| x.1).to_string() } else { t };
+                        let t = words_of(&b.kind, std::ptr::eq(r, &b.arg), &t);
                         let t = if matches!(b.kind.as_str(), "conj" | "boot") { t.replace('-', "") } else { t };
                         line = t.split('|').map(str::trim).filter(|c| c.chars().count() > 1).collect::<Vec<_>>().join("  \u{b7}  ");
                     }
@@ -315,6 +383,27 @@ pub fn search(book: &str, q: &str) -> Vec<(&'static Page, String)> {
         hits.retain(|h| h.0 <= -10);
     }
     hits.into_iter().map(|h| (h.2, h.3)).collect()
+}
+
+/// a line for a search result: without a drawing's places, sizes, shapes and colours ("lab o 40,41 24,56 memory")
+fn words_of(kind: &str, arg: bool, t: &str) -> String {
+    let place = |w: &str| w.contains(',') && w.split(',').all(|n| n.parse::<f64>().is_ok());
+    let num = |w: &str| w.parse::<f64>().is_ok();
+    let mut ws: Vec<&str> = t.split_whitespace().collect();
+    if kind == "fig" && !arg {
+        ws.remove(0);
+        if ws.first().is_some_and(|w| w.len() <= 2) {
+            ws.remove(0);
+        }
+        while ws.first().is_some_and(|w| place(w) || num(w)) {
+            ws.remove(0);
+        }
+    }
+    ws.retain(|w| !place(w));
+    if ws.first() == Some(&">") || (arg && ws.len() > 1 && num(ws[0])) {
+        ws.remove(0);
+    }
+    ws.join(" ")
 }
 
 /// the page's flashcards: (English side, French side) of its vocabulary and example sentences
@@ -341,7 +430,7 @@ pub enum Hit {
     Reveal(u32),
     /// read this French aloud
     Say(String),
-    /// open a page
+    /// open a page; "ref:John 3:16" opens that verse in the Bible window
     Go(String),
     /// show this verb in the verb explorer
     Verb(String),

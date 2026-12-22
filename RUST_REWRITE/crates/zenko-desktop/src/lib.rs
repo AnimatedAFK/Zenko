@@ -38,6 +38,7 @@ pub mod frwin;
 pub mod casio;
 pub mod web;
 pub mod biblefs;
+pub mod bibleview;
 pub mod biblewin;
 pub mod voice;
 pub mod unzip;

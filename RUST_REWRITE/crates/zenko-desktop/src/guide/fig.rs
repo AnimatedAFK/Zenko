@@ -146,6 +146,8 @@ impl Pen<'_> {
             "net" => self.net(b),
             "orb" => self.orb(b),
             "ptab" => self.ptab(b),
+            "refs" => self.refs(b),
+            "chapters" => self.chapters(b),
             "math" => self.math(b),
             "work" => self.work(b),
             "venn" => self.venn(b),
@@ -1060,7 +1062,7 @@ impl Pen<'_> {
         let h = if wide { ph.max(nt) } else { ph };
         // the sheet, with a torn-off shadow and a margin rule
         let fc = mixhex(&self.bg, "#000000", 0.35);
-        self.c.rect(4.0 * z, top + 5.0 * z, pw + 4.0 * z, top + h + 5.0 * z).fill(&fc).outline("");
+        self.c.rect(4.0 * z, top + 5.0 * z, (pw + 4.0 * z).min(w - 0.5), top + h + 5.0 * z).fill(&fc).outline("");
         self.c.rect(0.0, top, pw, top + h).fill(&cream).outline("");
         self.c.line(vec![26.0 * z, top, 26.0 * z, top + h]).fill("#e0a0a0").width(1.0);
         let mut marks: Vec<(char, f64, f64)> = vec![];
@@ -1196,6 +1198,75 @@ impl Pen<'_> {
         self.y += 8.0 * z;
     }
 
+    /// verses that open with a click: `John 3:16 | its words`
+    fn refs(&mut self, b: &Block) {
+        let (z, w, th) = (self.z, self.w, self.k.th.clone());
+        self.title(&b.arg);
+        for r in &b.rows {
+            let c = cells(r);
+            let tw = w - 44.0 * z;
+            let (a, t) = (self.rich(&c[0], 10, true, tw), {
+                self.serif = true;
+                let t = self.rich(c.get(1).map_or("", |s| s), 11, false, tw);
+                self.serif = false;
+                t
+            });
+            let (y, h) = (self.y, a.h() + t.h() + 15.0 * z);
+            let (f, e) = (mixhex(&self.bg, &th.gold, 0.07), mixhex(&self.bg, &th.gold, 0.3));
+            self.rr(0.0, y, w - 1.0, y + h, 9.0 * z, &f, &e);
+            self.c.rect(0.0, y + 9.0 * z, 3.5 * z, y + h - 9.0 * z).fill(&th.gold).outline("");
+            self.put(&a, 16.0 * z, y + 6.0 * z, tw, 0.0, 10, true, &th.gold);
+            self.serif = true;
+            self.put(&t, 16.0 * z, y + 9.0 * z + a.h(), tw, 0.0, 11, false, &th.ink);
+            self.serif = false;
+            self.arrow(w - 30.0 * z, y + h / 2.0, w - 14.0 * z, y + h / 2.0, &e);
+            self.hits.push(([0.0, y, w, y + h], Hit::Go(format!("ref:{}", c[0]))));
+            self.y += h + 7.0 * z;
+        }
+        self.y += 8.0 * z;
+    }
+
+    /// a book's chapters as numbered squares in the colours of its parts: `c | from-to | title`; a click opens one
+    fn chapters(&mut self, b: &Block) {
+        let (z, iw, th) = (self.z, self.w - 28.0 * self.z, self.k.th.clone());
+        let (n, name) = b.arg.split_once(' ').unwrap_or((&b.arg, ""));
+        let n: i64 = n.parse().unwrap_or(1);
+        let name = if name == "Psalms" { "Psalm" } else { name }.to_string();
+        let parts: Vec<(char, i64, i64, String, String)> = b.rows.iter().map(|r| {
+            let c = cells(r);
+            let (a, e) = c[1].split_once('-').unwrap_or((&c[1], &c[1]));
+            let a: i64 = a.parse().unwrap_or(1);
+            (c[0].chars().next().unwrap_or('k'), a, e.parse().unwrap_or(a), c[1].clone(), c.get(2).cloned().unwrap_or_default())
+        }).collect();
+        let gap = 5.0 * z;
+        let per = ((iw + gap) / (31.0 * z + gap)).floor().max(5.0);
+        let s = ((iw + gap) / per - gap).min(44.0 * z);
+        let rows = (n as f64 / per).ceil();
+        let gh = rows * (s + gap) + 8.0 * z;
+        let key: Vec<Rich> = parts.iter().map(|p| self.rich(&format!("{{k:{}}}  {}", p.3, p.4), 10, false, iw - 24.0 * z)).collect();
+        let h = gh + key.iter().map(|k| k.h() + 6.0 * z).sum::<f64>();
+        self.shell(if n == 1 { "One chapter" } else { "Every chapter: click one to read it" }, h, |p, x0, y0| {
+            let ft = p.font(9, true);
+            for i in 0..n {
+                let (x, y) = (x0 + (i as f64 % per) * (s + gap), y0 + (i as f64 / per).floor() * (s + gap));
+                let c = parts.iter().find(|q| (q.1..=q.2).contains(&(i + 1))).map_or('k', |q| q.0);
+                let col = colour(c, &th);
+                let (f, e) = (mixhex(&p.bg, &col, 0.24), mixhex(&p.bg, &col, 0.75));
+                p.rr(x, y, x + s, y + s, 6.0 * z, &f, &e);
+                p.c.text(x + s / 2.0, y + s / 2.0, &(i + 1).to_string()).fill(&th.ink).font(ft.clone());
+                p.hits.push(([x, y, x + s, y + s], Hit::Go(format!("ref:{name} {}", i + 1))));
+            }
+            let mut y = y0 + gh;
+            for (k, q) in key.iter().zip(&parts) {
+                let col = colour(q.0, &th);
+                p.rr(x0, y + 2.0 * z, x0 + 14.0 * z, y + 16.0 * z, 4.0 * z, &mixhex(&p.bg, &col, 0.5), &col);
+                p.put(k, x0 + 24.0 * z, y, iw, 0.0, 10, false, &th.ink);
+                p.hits.push(([x0, y, x0 + iw, y + k.h()], Hit::Go(format!("ref:{name} {}", q.1))));
+                y += k.h() + 6.0 * z;
+            }
+        });
+    }
+
     /// what the colours mean: `c | word`
     fn keys(&mut self, b: &Block) {
         let (z, w, th) = (self.z, self.w, self.k.th.clone());
@@ -1301,6 +1372,20 @@ impl Pen<'_> {
                 let q: Vec<P2> = [(0.0, 0.0), (10.0, -22.0), (26.0, -40.0), (44.0, -46.0), (40.0, -30.0), (24.0, -12.0), (6.0, -3.0)].iter().map(|a: &P2| (tx + a.0 * z, (ty + a.1 * z).max(2.0))).collect();
                 self.c.poly(flat(&smooth(&q, true))).fill(&gold(0.3)).outline(&gold(0.8)).width(1.5);
                 self.c.line(vec![tx, ty, tx + 36.0 * z, (ty - 40.0 * z).max(4.0)]).fill(&gold(0.8)).width(1.5);
+            }
+            "bible" => {
+                // a leaded window: arches of coloured glass round a light
+                let (cx, by) = (x0 + mw * 0.5, y0 + mh);
+                for (i, c) in ['m', 'e', 's', 'v', 'n', 'o', 'a'].iter().enumerate() {
+                    let u = (i as f64 - 3.0) / 3.0;
+                    let (px, hw, ph) = (cx + u * mw * 0.43, mw * 0.058, mh * (0.98 - 0.38 * u.abs()));
+                    let mut v = vec![(px - hw, by), (px - hw, by - ph + hw * 1.5)];
+                    v.extend((1..8).map(|k| { let a = std::f64::consts::PI * (1.0 - k as f64 / 8.0); (px + hw * a.cos(), by - ph + hw * 1.5 - a.sin() * hw * 1.5) }));
+                    v.extend([(px + hw, by - ph + hw * 1.5), (px + hw, by)]);
+                    self.c.poly(flat(&v)).fill(&shade(*c, 0.45 - 0.12 * u.abs())).outline(&gold(0.7)).width(1.5);
+                    self.c.line(vec![px - hw, by - ph * 0.45, px + hw, by - ph * 0.45]).fill(&gold(0.5)).width(1.5);
+                    self.c.line(vec![px, by, px, by - ph + 2.0]).fill(&gold(0.4)).width(1.0);
+                }
             }
             _ => {
                 // French: a ribbon in the three colours

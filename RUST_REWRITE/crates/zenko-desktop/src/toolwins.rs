@@ -6,6 +6,7 @@
 use std::cell::RefCell;
 use std::sync::Mutex;
 use serde_json::Value;
+use zenko_desktop::bibleview::Ask;
 use zenko_desktop::biblewin::{self, BibleFonts, BibleWin, OrigWant, Want};
 use zenko_desktop::casio::{self, Casio};
 use zenko_desktop::booklet::{self, Book, BookletWin};
@@ -180,6 +181,7 @@ pub fn open(c: &str, fox: &mut Companion, th: &Theme, font_ui: &str, dpi: f64) -
                     grk: pick(&["SBL Greek", "Gentium Plus", "Gentium", "Cambria", "Times New Roman", "Palatino Linotype", "Segoe UI"], font_ui),
                 };
                 let mut b = BibleWin::build(&mut ui, th, &f, &bf, &life["bible_pos"], cm10);
+                b.set_view(&mut ui, &life["bible_view"]);
                 first = Some(b.load_chapter(&mut ui));
                 t.bible = Some(b);
             }
@@ -570,9 +572,15 @@ fn life_set(fox: &mut Companion, k: &str, v: Value) {
 }
 
 fn save_pos() {
-    let p = T.with(|t| t.borrow().bible.as_ref().map(|b| b.pos_value()));
-    if let Some(p) = p {
-        crate::win::with_fox(move |fox, _| life_set(fox, "bible_pos", p));
+    let p = T.with(|t| t.borrow().bible.as_ref().map(|b| (b.pos_value(), b.sh.as_ref().map(|s| s.value()))));
+    if let Some((p, v)) = p {
+        crate::win::with_fox(move |fox, _| {
+            life_set(fox, "bible_pos", p);
+            // (Rust) the view, the letters' size and the guide's page
+            if let Some(v) = v {
+                life_set(fox, "bible_view", v);
+            }
+        });
     }
 }
 
@@ -963,6 +971,7 @@ fn bible_out(a: &[&str], fox: &mut Companion) {
     let mut orig: Option<OrigWant> = None;
     let mut word: Option<(usize, String, String)> = None;
     let mut refit_now = true;
+    let mouse = T.with(|t| t.borrow().mouse);
     // the two menu buttons open their menus on a click
     let menu = if a[0] == "click" {
         with_bible(|b, ui| match ui.hit(num(1), num(2)) {
@@ -974,6 +983,50 @@ fn bible_out(a: &[&str], fox: &mut Companion) {
         ""
     };
     let cmd = if menu.is_empty() { a[0] } else { menu };
+    // (Rust) the views, the picture pages and the scrollbars (bibleview.rs)
+    let ask = with_bible_f(|b, ui, fo| match cmd {
+        "click" if b.view_release() => Some(Ask::Nothing),
+        "click" => b.view_click(ui, num(1), num(2)),
+        "down" => b.view_press(ui, fo, num(1), num(2)).then_some(Ask::Nothing),
+        "motion" => {
+            let (x, y) = (num(1), num(2));
+            if let Some(h) = ui.hit(x, y).filter(|_| b.sh.is_some()) {
+                if b.sh.as_ref().is_some_and(|s| h == s.head || h == s.list.page || h == s.body.page) {
+                    ui.ws[h].hand = b.over_link(ui, x, y);
+                }
+            }
+            b.view_drag(ui, fo, y).then_some(Ask::Nothing)
+        }
+        "wheel" => {
+            let (mx, my) = mouse;
+            b.view_wheel(ui, mx, my, num(1)).then_some(Ask::Nothing)
+        }
+        "key" if num(1) == 13 && b.sh.as_ref().is_some_and(|s| ui.focus == Some(s.find)) => b.view_cmd(ui, "bible_find", ""),
+        "key" => b.view_key(ui, fo, num(1)).then_some(Ask::Nothing),
+        c => b.view_cmd(ui, c, a.get(1).copied().unwrap_or("")),
+    }).flatten();
+    if let Some(ask) = ask {
+        match ask {
+            Ask::Chapter(w) => {
+                save_pos();
+                run_chapter(w);
+            }
+            Ask::Save => save_pos(),
+            Ask::Cards(page) => {
+                let all = zenko_desktop::guide::cards(zenko_desktop::guide::page("bible", &page));
+                let have: std::collections::HashSet<String> = fox.life_now()["cards"].as_array().into_iter().flatten()
+                    .filter_map(|c| c["q"].as_str().map(String::from)).collect();
+                let new: Vec<_> = all.iter().filter(|c| !have.contains(&c.0)).collect();
+                for (q, a) in &new {
+                    let _ = fox.card_add(q, a);
+                }
+                let s = if new.is_empty() { "Already in your deck".to_string() } else { format!("{} cards added", new.len()) };
+                with_bible(|b, _| if let Some(v) = b.sh.as_mut() { v.note = s });
+            }
+            Ask::Nothing => {}
+        }
+        return refit(BI);
+    }
     match cmd {
         "bible_books" => {
             let items: Vec<crate::menu::Item> = BibleWin::book_menu().into_iter().map(|(tm, groups)| crate::menu::Item::Sub {
