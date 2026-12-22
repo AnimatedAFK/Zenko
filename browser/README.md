@@ -7,7 +7,12 @@ A fast everyday browser in Zenko's night-shrine style that talks to Zenko.
   Chromium's GPU compositor, so animations run at your screen's full refresh rate.
 - **Built by GitHub Actions** (`.github/workflows/browser.yml`): nothing to install on your PC.
 
-## 0.5.3 (this version)
+## 0.5.4 (this version)
+
+- Another new icon, so the three Zenko apps no longer look alike: a round gold compass badge with Zenko mid-dash
+  over the curve of the world, a trail of blue foxfire behind her and little browser windows floating past.
+
+## 0.5.3
 
 - A brand-new, detailed icon: Zenko (the same handmade fox as in the app) sitting on top of a blue and green
   globe with a vermilion orbit ribbon, under a bright day sky with clouds, in a gold-rimmed tile. It says "the

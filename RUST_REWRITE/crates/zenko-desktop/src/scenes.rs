@@ -14,6 +14,7 @@ use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows_sys::Win32::System::Power::{ES_CONTINUOUS, ES_DISPLAY_REQUIRED, ES_SYSTEM_REQUIRED, GetSystemPowerStatus,
                                         SYSTEM_POWER_STATUS, SetThreadExecutionState};
 use windows_sys::Win32::System::StationsAndDesktops::{CloseDesktop, DESKTOP_READOBJECTS, OpenInputDesktop};
+use windows_sys::Win32::UI::HiDpi::{DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2, SetThreadDpiAwarenessContext};
 use windows_sys::Win32::UI::Input::KeyboardAndMouse::{VK_ESCAPE, VK_SPACE};
 use windows_sys::Win32::UI::WindowsAndMessaging::*;
 use zenko_desktop::world::Scene;
@@ -241,6 +242,8 @@ unsafe extern "system" fn focus_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARA
 
 unsafe fn focus_run() {
     unsafe {
+        // real pixels on every screen, whatever its scaling
+        SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
         // the screen the pointer is on
         let mut p = POINT { x: 0, y: 0 };
         GetCursorPos(&mut p);
@@ -594,6 +597,9 @@ fn speed(on_battery: bool, big: bool) -> f64 {
 
 unsafe fn wall_run() {
     unsafe {
+        // the same scaling mode as Explorer's desktop: hanging a window in one with another mode makes Windows switch
+        // the whole app over
+        SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
         let mut tries = 0;
         'hang: while WALL_WANT.load(Relaxed) {
             let size = primary();
