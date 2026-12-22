@@ -544,3 +544,12 @@ The user tries ZenkoRust.exe on Windows and reports differences; then fix what t
   carry/peek/ledge still use the old sprite.
 - Tools: tools/framefox_build/ (README), tools/framefox_pack.py. Tests: tests/framefox.rs.
 - Next: user's look check on Windows; carry/peek/ledge and hub sidebar poses in the new art; outfits.
+
+## French oral practice (2026-12-22, new beyond zenko.py)
+- User picked it from a list of ideas (school mock oral 8-10 Feb 2027, final oral 1-3 Mar). Opens from the French book's "Oral practice" button (shrine look only), Ctrl+K, or "french oral" / "mock oral" in chat.
+- Modes: full mock (choose 1 of 2 pictures, 15 min of preparation, presentation, questions on the picture, general talk on another theme), quick 5 questions, one picture. She asks aloud, times each answer, then shows points, fixes, richer phrases and a spoken model answer. Report at the end; weak and unseen questions come first next time.
+- Files: src/oral.rs (bank, checks, records), src/oralwin.rs (window), toolwins.rs (host), ears.rs / voice.rs (French whisper), voicehost.rs (clips), data/oral/ (french.txt = all the text, 10 pictures, voice.bin), tests/oral.rs. hubshot page `oral`.
+- To change the text: edit data/oral/french.txt, then run tools/make_oral_voice.py (it re-records only changed lines). Pictures: tools/make_oral_scenes.py.
+- Decisions: the voice is pre-recorded (Supertonic 3, model OpenRAIL-M, code MIT), so no French Windows voice is needed. Answers are heard by offline whisper with a multilingual model, a one-time download; without it you type. The built-in check is rules only (tense, opinion, reason, linking words, length, common slips); "Ask Zenko" uses the online brain or Ollama. Its points are not IB marks. New dependency: lewton (Ogg Vorbis).
+- Problems: nothing here has run on real Windows (microphone, model download, playback). The Hugging Face download links couldn't be reached from the build machine.
+- Next: the user's Windows try; adding pictures and questions like the ones their teacher uses.

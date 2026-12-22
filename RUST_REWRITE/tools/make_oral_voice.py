@@ -16,10 +16,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "..", "crates", "zenko-desktop", "data", "oral")
 EXAMINER, STUDENT = 0, 7
 RATE = 22050
-# lines that came out slurred at the normal speed: (what the voice reads, speed)
+# lines that came out slurred at the normal speed: (what the voice reads, None for the text itself, speed)
 RETAKE = {
     "q:in5": ("Quelle musique écoute-tu ?", 0.8),
     "q:in8": ("Comment seront les villes dans vingt ans ?", 0.8),
+    "q:marche3": ("Qu'as tu acheté récemment ?", 0.88),
+    "m:velo3": (None, 0.88),
 }
 
 
@@ -63,7 +65,7 @@ def main(model, work):
         text = spoken(text)
         speed = 0.92
         if cid in RETAKE:
-            text, speed = RETAKE[cid]
+            text, speed = RETAKE[cid][0] or text, RETAKE[cid][1]
         key = hashlib.sha1((f"{who}|{text}" + (f"|{speed}" if cid in RETAKE else "")).encode()).hexdigest()[:16]
         ogg = os.path.join(work, key + ".ogg")
         if not os.path.exists(ogg):
