@@ -116,6 +116,8 @@ pub mod skin;
 pub mod dayscroll;
 pub mod booklet;
 pub mod syllabus;
+pub mod oral;
+pub mod oralwin;
 pub mod planpaste;
 pub use play::{Play, Pose, Prop};
 

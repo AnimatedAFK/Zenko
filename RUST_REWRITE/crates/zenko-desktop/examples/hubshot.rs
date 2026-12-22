@@ -179,6 +179,39 @@ fn main() {
         save(&out, w, h, &d, &fonts);
         return;
     }
+    if page == "oral" {
+        // the French oral (arg 6: steps split by ';': a command, "wait:<seconds>" or "said:<text>")
+        let tf = zenko_desktop::toolwin::ToolFonts { ui: font_ui.clone(), serif: "Georgia".into(), jp: "Zen Old Mincho".into() };
+        let mut ui = zenko_desktop::ui::Ui::new(&t.paper);
+        let mut life = serde_json::json!({});
+        for q in ["id1", "id2", "id3", "ex1", "pl1", "repas1", "cafe2"] {
+            zenko_desktop::oral::note(&mut life, q, (3, 5), "2026-12-22");
+        }
+        let ears = args.get(7).map(|s| s == "ears").unwrap_or(false);
+        let mut o = zenko_desktop::oralwin::OralWin::build(&mut ui, &t, &tf, 1.0, ears, "French mock oral in 48 days.", 7, &life);
+        let mut at = 0.0;
+        for c in args.get(6).map(|s| s.split(';').collect::<Vec<_>>()).unwrap_or_default() {
+            if let Some(s) = c.strip_prefix("wait:") {
+                let end = at + s.parse::<f64>().unwrap_or(0.0);
+                while at < end {
+                    at += 0.1;
+                    let _ = o.tick(&mut ui, at, &life);
+                }
+                o.level(&mut ui, 5000);
+            } else if let Some(s) = c.strip_prefix("said:") {
+                if let Some(a) = o.answers.iter().find(|a| a.waiting).map(|a| a.num) {
+                    let _ = o.heard(&mut ui, a, Ok(s.into()), at, &life);
+                }
+            } else {
+                let _ = o.cmd(&mut ui, c, at, &life);
+            }
+            o.fit(&mut ui, &fonts, w, h);
+        }
+        o.fit(&mut ui, &fonts, w, h);
+        let d = ui.draw(&fonts, &t, 1.0);
+        save(&out, w, h, &d, &fonts);
+        return;
+    }
     if page == "plan_paste" {
         let tf = zenko_desktop::toolwin::ToolFonts { ui: font_ui.clone(), serif: "Georgia".into(), jp: "Zen Old Mincho".into() };
         let mut ui = zenko_desktop::ui::Ui::new(&t.paper);

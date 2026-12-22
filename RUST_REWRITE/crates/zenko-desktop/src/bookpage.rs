@@ -625,6 +625,9 @@ impl BookPage {
         if th.shrine && is_subject(&key) && zenko_desktop_syl(&key) {
             tools.insert(0, ("\u{7db1}  Syllabus & flashcards \u{2197}".into(), format!("open_syllabus:{key}")));
         }
+        if th.shrine && key == "french" {
+            tools.insert(1, ("\u{8a71}  Oral practice \u{2197}".into(), "open_french_oral".into()));
+        }
         if !tools.is_empty() {
             let bar = ui.frame(host, &paper);
             ui.pack_before(bar, rule, Pack::default().fill(Fill::X).padx(28, 28).pady(0, 6));

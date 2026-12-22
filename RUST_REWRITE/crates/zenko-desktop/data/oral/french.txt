@@ -1,0 +1,342 @@
+// French oral practice (oral.rs). Every line of French here was written for Zenko; tools/make_oral_voice.py records it.
+//   @theme id | kanji | French | English
+//   @scene id | theme | French title | English title      (the picture is data/oral/<id>.png)
+//   * French | English          a word for the picture
+//   ? id | tense | question | English       then   > how to start       = a model answer
+//   = after a scene's words is its model presentation
+//   @say id | French | English              the examiner's own lines
+@say hello | Bonjour ! Choisis une photo. Ensuite, tu as quinze minutes pour te préparer. | Hello! Choose a photo. Then you have fifteen minutes to prepare.
+@say present | Bonjour ! Présente ta photo, s'il te plaît. | Hello! Present your photo, please.
+@say part2 | Merci. Maintenant, je vais te poser des questions sur ta photo. | Thank you. Now I'm going to ask you questions about your photo.
+@say part3 | Très bien. Maintenant, on va parler d'autres thèmes. | Very good. Now we're going to talk about other themes.
+@say end | Merci beaucoup, c'est fini. Bonne journée ! | Thank you very much, it's over. Have a nice day!
+
+@theme id | 我 | Identités | Identities
+? id1 | present | Parle-moi de ta famille. | Tell me about your family.
+> Dans ma famille, il y a...
+= Dans ma famille, il y a quatre personnes : mes parents, ma sœur et moi. Je m'entends très bien avec ma sœur parce qu'elle est drôle. Le dimanche, nous mangeons ensemble et nous parlons de la semaine.
+? id2 | present | Comment es-tu ? Décris ta personnalité. | What are you like? Describe your personality.
+> Je pense que je suis une personne...
+= Je pense que je suis une personne calme et sympathique. Mes amis disent que je suis drôle, mais je suis parfois timide avec les gens que je ne connais pas. Par exemple, je n'aime pas parler devant la classe.
+? id3 | present | Est-ce que tu manges sainement ? | Do you eat healthily?
+> J'essaie de..., mais parfois je...
+= J'essaie de manger sainement. Je mange des fruits tous les jours et je bois beaucoup d'eau. Mais parfois, le week-end, je mange une pizza avec mes amis parce que c'est délicieux !
+? id4 | past | Qu'est-ce que tu as mangé hier ? | What did you eat yesterday?
+> Hier matin, j'ai mangé... Le soir, ...
+= Hier matin, j'ai mangé du pain avec de la confiture. À midi, j'ai pris du riz et des légumes à la cantine. Le soir, mon père a préparé une soupe. C'était très bon.
+? id5 | present | Que fais-tu pour être en bonne santé ? | What do you do to be healthy?
+> Pour être en forme, je...
+= Pour être en forme, je fais du sport deux fois par semaine et je dors huit heures par nuit. À mon avis, le sommeil est très important, surtout avant un examen. Je voudrais aussi manger moins de sucre.
+? id6 | present | Décris ton meilleur ami ou ta meilleure amie. | Describe your best friend.
+> Mon meilleur ami s'appelle... Il est...
+= Mon meilleur ami s'appelle Sam. Il est grand et il a les cheveux noirs. Il est toujours gentil avec moi et nous aimons la même musique. Le week-end dernier, nous avons joué au basket ensemble.
+? id7 | past | Comment étais-tu quand tu étais petit ou petite ? | What were you like when you were little?
+> Quand j'étais petit(e), j'avais... et j'étais...
+= Quand j'avais six ans, j'étais très timide. J'avais les cheveux longs et je jouais toujours dans le jardin. Maintenant, je suis plus calme et je préfère lire ou écouter de la musique.
+? id8 | present | Quelles langues parles-tu ? Pourquoi apprends-tu le français ? | Which languages do you speak? Why are you learning French?
+> Je parle... et j'apprends le français parce que...
+= Je parle anglais et j'apprends le français depuis deux ans. J'aime cette langue parce qu'on la parle dans beaucoup de pays, comme le Canada et le Sénégal. Plus tard, je voudrais visiter Paris et parler avec les gens.
+
+@theme ex | 旅 | Expériences | Experiences
+? ex1 | past | Qu'est-ce que tu as fait le week-end dernier ? | What did you do last weekend?
+> Samedi, je suis allé(e)... et j'ai...
+= Samedi, j'ai fait mes devoirs le matin, puis je suis allé(e) au cinéma avec mes amis. Nous avons vu un film d'action et c'était génial. Dimanche, j'ai mangé chez mes grands-parents.
+? ex2 | present | Qu'est-ce que tu fais pendant ton temps libre ? | What do you do in your free time?
+> Pendant mon temps libre, j'aime...
+= Pendant mon temps libre, j'aime dessiner et écouter de la musique. Le mercredi, je joue aussi au football avec mon équipe. C'est important pour moi parce que ça me détend après les cours.
+? ex3 | past | Parle-moi de tes dernières vacances. | Tell me about your last holiday.
+> L'été dernier, je suis allé(e)...
+= L'été dernier, je suis allé(e) à la mer avec ma famille. Il faisait chaud et nous avons nagé tous les jours. J'ai aussi goûté du poisson, c'était délicieux. Le soir, nous jouions aux cartes.
+? ex4 | future | Qu'est-ce que tu vas faire pendant les prochaines vacances ? | What are you going to do in the next holidays?
+> Pendant les prochaines vacances, je vais...
+= Pendant les prochaines vacances, je vais rester chez moi parce que je dois réviser. Mais je vais aussi voir mes amis et je vais dormir ! En juillet, après les examens, nous allons faire un voyage.
+? ex5 | present | Quelle est ta fête préférée et pourquoi ? | What's your favourite celebration and why?
+> Ma fête préférée, c'est... parce que...
+= Ma fête préférée, c'est Noël parce que toute ma famille est ensemble. On décore la maison, on mange un grand repas et on chante. En France, on mange souvent une bûche, c'est un gâteau au chocolat.
+? ex6 | present | Décris une journée typique. | Describe a typical day.
+> Je me lève à... Ensuite, je...
+= Je me lève à six heures et demie et je prends mon petit-déjeuner. Ensuite, je vais au lycée en bus. Les cours finissent à trois heures. Le soir, je fais mes devoirs et je me couche à onze heures.
+? ex7 | conditional | Si tu pouvais voyager, où irais-tu ? | If you could travel, where would you go?
+> Si je pouvais voyager, j'irais...
+= Si je pouvais voyager, j'irais au Québec, au Canada. Je voudrais voir la neige et parler français avec les gens. Je mangerais aussi une poutine, c'est un plat avec des frites et du fromage.
+? ex8 | present | Préfères-tu les vacances à la mer ou à la montagne ? | Do you prefer holidays by the sea or in the mountains?
+> Je préfère... parce que c'est plus... que...
+= Je préfère la montagne parce que c'est plus calme que la plage. J'aime marcher dans la nature et l'air est pur. Cependant, ma sœur préfère la mer, donc nous changeons chaque année.
+
+@theme in | 機 | Ingéniosité humaine | Human ingenuity
+? in1 | present | Est-ce que tu utilises beaucoup ton portable ? | Do you use your phone a lot?
+> Oui, je l'utilise pour...
+= Oui, je l'utilise tous les jours pour parler avec mes amis et pour écouter de la musique. C'est pratique, mais je pense que je passe trop de temps devant l'écran. Le soir, je devrais l'éteindre.
+? in2 | present | Quel est le meilleur moyen de transport dans ta ville ? | What's the best means of transport in your town?
+> À mon avis, c'est... car c'est plus...
+= À mon avis, c'est le bus, car c'est moins cher que le taxi et c'est mieux pour l'environnement. Par contre, il est souvent en retard le matin. À Paris, les gens prennent surtout le métro.
+? in3 | present | Quels sont les avantages et les inconvénients des réseaux sociaux ? | What are the advantages and disadvantages of social media?
+> D'un côté..., de l'autre côté...
+= D'un côté, les réseaux sociaux sont utiles pour rester en contact avec sa famille. De l'autre côté, on perd beaucoup de temps et certaines personnes sont méchantes. Je pense qu'il faut faire attention.
+? in4 | past | Quel film as-tu vu récemment ? | What film have you seen recently?
+> J'ai vu... C'est l'histoire de...
+= Le mois dernier, j'ai vu un film français avec ma classe. C'est l'histoire d'un professeur et de ses élèves. J'ai bien aimé parce que c'était drôle et les acteurs étaient excellents.
+? in5 | present | Quelle musique écoutes-tu ? | What music do you listen to?
+> J'écoute surtout..., parce que ça me...
+= J'écoute surtout de la pop, parce que ça me donne de l'énergie. J'aime aussi Stromae, un chanteur belge qui chante en français. Quand je travaille, je préfère la musique calme.
+? in6 | past | Comment était la vie sans Internet, à ton avis ? | What was life like without the internet, in your opinion?
+> Avant, les gens...
+= Avant, les gens écrivaient des lettres et ils lisaient plus de livres. Ma grand-mère dit que la vie était plus simple. À mon avis, c'était plus calme, mais moins pratique pour étudier.
+? in7 | present | Est-ce que tu préfères lire un livre ou regarder un écran ? | Do you prefer reading a book or looking at a screen?
+> Je préfère..., car...
+= Je préfère lire un livre en papier, car c'est moins fatigant pour les yeux. En ce moment, je lis une histoire policière. Mais pour les séries, bien sûr, j'ai besoin d'un écran !
+? in8 | future | Comment seront les villes dans vingt ans ? | What will towns be like in twenty years?
+> Dans vingt ans, il y aura...
+= Dans vingt ans, il y aura plus de voitures électriques et moins de pollution. Les gens travailleront plus à la maison. J'espère qu'il y aura aussi plus d'arbres et de parcs dans les villes.
+
+@theme so | 社 | Organisation sociale | Social organization
+? so1 | present | Que penses-tu de ton lycée ? | What do you think of your school?
+> J'aime mon lycée parce que..., mais...
+= J'aime mon lycée parce que les professeurs sont gentils et j'ai beaucoup d'amis. Par contre, nous avons trop de devoirs. Ma matière préférée est la biologie, car c'est intéressant et utile.
+? so2 | conditional | Que voudrais-tu faire plus tard ? | What would you like to do later?
+> Plus tard, je voudrais...
+= Plus tard, je voudrais travailler dans un hôpital parce que j'aime aider les gens. D'abord, je vais aller à l'université pendant plusieurs années. Ce sera difficile, mais je suis très motivé(e).
+? so3 | present | Décris ton quartier. | Describe your neighbourhood.
+> Dans mon quartier, il y a... mais il n'y a pas de...
+= J'habite dans un quartier calme. Il y a un parc, des magasins et une petite boulangerie, mais il n'y a pas de cinéma. J'aime mon quartier parce que les voisins sont sympas.
+? so4 | present | Est-ce que tu portes un uniforme ? Qu'en penses-tu ? | Do you wear a uniform? What do you think of it?
+> Oui, je porte... Je pense que c'est...
+= Oui, je porte une chemise blanche et un pantalon bleu. Je pense que c'est pratique, car le matin je ne perds pas de temps. En France, en général, les élèves ne portent pas d'uniforme.
+? so5 | past | As-tu déjà aidé des gens ? | Have you ever helped people?
+> Oui, l'année dernière, j'ai aidé...
+= Oui, l'année dernière, j'ai aidé des enfants avec leurs devoirs. C'était un peu fatigant, mais j'ai appris à être patient. Je pense que les jeunes doivent aider les autres.
+? so6 | present | Est-ce que les jeunes doivent travailler pendant leurs études ? | Should young people work while they study?
+> À mon avis, c'est une bonne idée parce que...
+= À mon avis, c'est une bonne idée parce qu'on gagne de l'argent et on apprend beaucoup. Mais il ne faut pas travailler trop, car les études sont plus importantes. Le samedi, par exemple, c'est possible.
+? so7 | past | Comment était ton école primaire ? | What was your primary school like?
+> Mon école primaire était... Il y avait...
+= Mon école primaire était petite et il y avait un grand jardin. Je jouais avec mes amis pendant la récréation. J'avais une maîtresse très gentille qui racontait des histoires.
+? so8 | conditional | Si tu étais directeur ou directrice du lycée, que changerais-tu ? | If you were the head of the school, what would you change?
+> Si j'étais directeur, je changerais...
+= Je changerais les horaires, parce que les cours commencent trop tôt. Il y aurait moins de devoirs et plus de sport. Je voudrais aussi avoir de meilleurs repas à la cantine.
+
+@theme pl | 地 | Partage de la planète | Sharing the planet
+? pl1 | present | Que fais-tu pour protéger l'environnement ? | What do you do to protect the environment?
+> Chez moi, on... Je devrais aussi...
+= Chez moi, on trie les déchets et on éteint les lumières. Je vais souvent au lycée à pied ou en bus. Je devrais aussi utiliser moins de plastique, parce que c'est mauvais pour la mer.
+? pl2 | present | Quel temps fait-il dans ton pays ? | What's the weather like in your country?
+> En été, il fait... En hiver, il...
+= Dans mon pays, en été, il fait chaud et il pleut souvent. En hiver, il fait plus froid, mais il y a du soleil. Je préfère le printemps parce qu'il y a des fleurs partout.
+? pl3 | present | Quel est le plus grand problème pour la planète ? | What's the biggest problem for the planet?
+> Je pense que le plus grand problème, c'est...
+= Je pense que le plus grand problème, c'est le changement climatique. Il fait de plus en plus chaud et les animaux perdent leur habitat. Il faut prendre moins l'avion et planter des arbres.
+? pl4 | present | Préfères-tu habiter en ville ou à la campagne ? | Do you prefer living in town or in the country?
+> Je préfère... parce que... Par contre, ...
+= Je préfère habiter en ville parce qu'il y a plus de choses à faire. On peut aller au musée ou au restaurant. Par contre, la campagne est plus calme et l'air est moins pollué.
+? pl5 | present | Parle-moi de ton animal préféré. | Tell me about your favourite animal.
+> Mon animal préféré, c'est... Il est...
+= Mon animal préféré, c'est le renard. Il est petit, orange et très intelligent. Il habite dans la forêt, mais on peut aussi le voir en ville la nuit. Je trouve que c'est un animal magnifique.
+? pl6 | future | Que feras-tu pour la planète dans l'avenir ? | What will you do for the planet in the future?
+> Dans l'avenir, je...
+= Dans l'avenir, je mangerai moins de viande et j'achèterai des vêtements d'occasion. Je n'aurai pas de voiture, je prendrai le train ou le vélo. Ce sont de petites actions, mais elles sont importantes.
+? pl7 | present | Comment peut-on aider les gens pauvres ? | How can we help poor people?
+> On peut... Il faut aussi...
+= On peut donner de la nourriture, des vêtements ou un peu d'argent. Il faut aussi donner de son temps. En France, par exemple, les Restos du Cœur offrent des repas gratuits en hiver.
+? pl8 | past | As-tu vu un bel endroit dans la nature ? | Have you seen a beautiful place in nature?
+> Oui, une fois, j'ai visité... C'était...
+= Oui, l'année dernière, j'ai visité un parc national avec mon école. Nous avons marché pendant trois heures et j'ai vu des oiseaux. C'était magnifique et très calme. Je voudrais y retourner.
+
+@scene repas | id | Un repas en famille | A family meal
+* la table | table
+* partager | to share
+* la grand-mère | grandmother
+* le fromage | cheese
+* se parler | to talk to each other
+= Cette photo montre un repas en famille. Elle représente le thème des identités. La scène se passe dans une salle à manger, probablement le dimanche. Au centre, il y a une table avec du pain, du fromage et une salade. À gauche, on voit une grand-mère qui porte une robe violette. À table, il y a aussi deux enfants qui sourient. Je pense qu'ils sont contents parce qu'ils sont ensemble. En France, le repas du dimanche est une tradition importante. Dans ma famille, nous mangeons aussi ensemble le week-end.
+? repas1 | present | Où sont ces personnes et que font-elles ? | Where are these people and what are they doing?
+> Elles sont dans... et elles...
+= Elles sont dans une salle à manger. Elles mangent et elles parlent ensemble. À mon avis, c'est un repas de famille parce qu'il y a une grand-mère, des parents et des enfants.
+? repas2 | present | Est-ce que tu manges souvent en famille ? | Do you often eat with your family?
+> Oui, nous mangeons ensemble...
+= Oui, nous mangeons ensemble presque tous les soirs, vers huit heures. J'aime ce moment parce que nous parlons de notre journée. Mais pendant la semaine, mon père rentre parfois tard.
+? repas3 | past | Raconte un repas de fête dans ta famille. | Tell me about a special meal in your family.
+> Pour l'anniversaire de..., nous avons...
+= Pour l'anniversaire de ma mère, nous avons mangé au restaurant. Il y avait toute la famille et j'ai choisi du poulet avec du riz. Après, nous avons chanté et partagé un gâteau. C'était super.
+? repas4 | present | Pourquoi est-ce important de manger ensemble ? | Why is it important to eat together?
+> C'est important parce que...
+= C'est important parce qu'on peut parler sans téléphone et sans télévision. À table, on apprend aussi des traditions. En France, le repas est très important et il dure souvent longtemps.
+
+@scene foot | id | Du sport au parc | Sport in the park
+* le ballon | ball
+* courir | to run
+* une équipe | a team
+* en forme | fit
+* le parc | park
+= Sur cette photo, on voit des jeunes qui jouent au football dans un parc. Elle représente le thème des identités, surtout la santé et le bien-être. Au premier plan, il y a une fille qui porte un tee-shirt rouge. Elle est en train de courir avec le ballon. À droite, un garçon lève les bras. À l'arrière-plan, il y a des arbres et des immeubles. Il fait beau, donc je pense que c'est l'été. En France, le football est un sport très populaire. À mon avis, le sport est bon pour la santé et pour l'amitié.
+? foot1 | present | Que font les jeunes sur la photo ? | What are the young people in the photo doing?
+> Ils jouent...
+= Ils jouent au football dans un parc. La fille en rouge court avec le ballon et un garçon lève les bras. Ils ont l'air contents parce qu'ils sourient et qu'il fait beau.
+? foot2 | present | Quel sport fais-tu et pourquoi ? | Which sport do you do and why?
+> Je fais... parce que...
+= Je fais de la natation deux fois par semaine parce que ça me détend. J'aime aussi regarder le football à la télévision avec mon père. Cependant, je ne joue pas très bien !
+? foot3 | past | Quand as-tu fait du sport la dernière fois ? | When did you last do sport?
+> La dernière fois, c'était...
+= La dernière fois, c'était mardi au lycée. Nous avons joué au volley pendant une heure. Mon équipe a gagné et j'étais très content(e). Après, j'avais très faim !
+? foot4 | present | Le sport est-il important pour les jeunes ? | Is sport important for young people?
+> Oui, je trouve que...
+= Oui, je trouve que le sport est très important. D'abord, c'est bon pour la santé. Ensuite, on rencontre des amis et on apprend à travailler en équipe. Mais il faut aussi se reposer.
+
+@scene fete | ex | Le 14 juillet | Bastille Day
+* le feu d'artifice | fireworks
+* la foule | crowd
+* le drapeau | flag
+* la nuit | night
+* fêter | to celebrate
+= Cette photo montre une fête en France, le quatorze juillet. Elle représente le thème des expériences. La scène se passe à Paris, la nuit. À l'arrière-plan, on voit la tour Eiffel et un grand feu d'artifice rouge et jaune. Au premier plan, il y a beaucoup de gens qui regardent le ciel. Une personne porte un drapeau français. Je pense qu'ils sont heureux et un peu surpris. Le quatorze juillet est la fête nationale. Il y a aussi des bals et un défilé. Dans mon pays, nous avons aussi une fête nationale.
+? fete1 | present | Décris l'ambiance sur cette photo. | Describe the atmosphere in this photo.
+> Il y a beaucoup de..., l'ambiance est...
+= Il y a beaucoup de gens et l'ambiance est joyeuse. C'est la nuit, mais le ciel est plein de couleurs. Les gens regardent le feu d'artifice et ils prennent peut-être des photos.
+? fete2 | present | Quelle fête est importante dans ton pays ? | Which celebration is important in your country?
+> Dans mon pays, nous fêtons...
+= Dans mon pays, nous fêtons le Nouvel An avec toute la famille. On prépare des plats spéciaux et on porte de beaux vêtements. À minuit, il y a un feu d'artifice et on danse.
+? fete3 | past | Comment as-tu fêté ton dernier anniversaire ? | How did you celebrate your last birthday?
+> Pour mon anniversaire, j'ai...
+= Pour mon anniversaire, j'ai invité cinq amis chez moi. Nous avons mangé un gâteau au chocolat et nous avons regardé un film. Mes parents ont acheté un livre pour moi. C'était une belle journée.
+? fete4 | present | Pourquoi les traditions sont-elles importantes ? | Why are traditions important?
+> Les traditions sont importantes parce que...
+= Les traditions sont importantes parce qu'elles montrent notre culture et notre histoire. Pendant les fêtes, les enfants apprennent des chansons et des recettes. À mon avis, il faut les garder.
+
+@scene plage | ex | Des vacances à la mer | A seaside holiday
+* le sable | sand
+* se baigner | to swim, bathe
+* un parasol | sunshade
+* bronzer | to sunbathe
+* un bateau | boat
+= Sur cette photo, on voit des gens en vacances à la mer. Elle représente le thème des expériences, surtout les voyages. C'est l'été et il fait très chaud. Au premier plan, il y a un parasol rouge et blanc et une femme qui lit un livre. À droite, deux enfants jouent dans le sable. À l'arrière-plan, on voit un bateau sur la mer bleue. À mon avis, la famille est détendue parce qu'il n'y a pas d'école. En France, beaucoup de gens vont à la mer en août. Moi aussi, j'aime la plage, mais je préfère nager.
+? plage1 | present | Quel temps fait-il et que font les gens ? | What's the weather like and what are the people doing?
+> Il fait... Les gens...
+= Il fait beau et chaud, il n'y a pas de nuages. Une femme lit sous un parasol et les enfants jouent avec le sable. Au fond, il y a un bateau sur la mer.
+? plage2 | past | Où es-tu allé en vacances l'année dernière ? | Where did you go on holiday last year?
+> L'année dernière, je suis allé(e)...
+= L'année dernière, je suis allé(e) à la campagne chez mes cousins. Nous avons fait du vélo et nous avons nagé dans une rivière. Il faisait très beau et j'ai pris beaucoup de photos.
+? plage3 | present | Préfères-tu voyager avec ta famille ou avec tes amis ? | Do you prefer travelling with your family or your friends?
+> Je préfère voyager avec... parce que...
+= Je préfère voyager avec mes amis parce que nous aimons les mêmes activités. Mais avec ma famille, c'est moins cher et plus facile ! L'année prochaine, je vais partir avec mes parents.
+? plage4 | conditional | Comment seraient tes vacances idéales ? | What would your ideal holiday be like?
+> Mes vacances idéales seraient...
+= Mes vacances idéales seraient sur une île, comme la Martinique. Je voudrais nager le matin et découvrir la cuisine locale. Il ferait chaud et je n'aurais pas de devoirs !
+
+@scene cafe | in | Au café, chacun son écran | At the café, everyone on a screen
+* un écran | screen
+* envoyer un message | to send a message
+* être connecté | to be online
+* une terrasse | café terrace
+* s'ennuyer | to be bored
+= Cette photo représente le thème de l'ingéniosité humaine, surtout la technologie. La scène se passe à la terrasse d'un café, en France. Au centre, il y a trois amis à une table. Ils ont des boissons, mais ils ne parlent pas. À gauche, une fille envoie un message. À droite, un garçon regarde un ordinateur. On dirait qu'ils sont un peu tristes ou qu'ils s'ennuient. En France, le café est un endroit pour discuter. À mon avis, la technologie est utile, mais il faut aussi parler avec ses amis.
+? cafe1 | present | Que font les trois amis ? | What are the three friends doing?
+> Ils sont... mais ils...
+= Ils sont assis à la terrasse d'un café, mais ils ne parlent pas. Ils regardent tous un écran. Je trouve ça dommage parce qu'ils sont ensemble et qu'ils ne s'amusent pas.
+? cafe2 | present | Combien de temps passes-tu devant un écran ? | How much time do you spend in front of a screen?
+> Je passe environ...
+= Je passe environ quatre heures par jour devant un écran. J'utilise mon ordinateur pour mes devoirs et mon portable pour parler avec mes amis. C'est trop, donc je voudrais faire plus de sport.
+? cafe3 | past | Qu'est-ce que tu as fait sur Internet hier ? | What did you do on the internet yesterday?
+> Hier, j'ai...
+= Hier, j'ai cherché des informations pour un projet de biologie. Ensuite, j'ai regardé des vidéos et j'ai envoyé des messages à ma cousine qui habite loin. J'ai aussi écouté de la musique.
+? cafe4 | conditional | Pourrais-tu vivre une semaine sans téléphone ? | Could you live for a week without a phone?
+> Ce serait..., mais...
+= Ce serait difficile, mais je pense que je pourrais le faire. Je lirais plus et je dormirais mieux. Par contre, mes parents auraient peur parce qu'ils ne pourraient pas m'appeler.
+
+@scene velo | in | Se déplacer en ville | Getting around town
+* un vélo | bicycle
+* le tram | tram
+* un casque | helmet
+* la circulation | traffic
+* se déplacer | to get around
+= Sur cette photo, on voit les transports dans une ville française. Elle représente le thème de l'ingéniosité humaine. Au premier plan, il y a une femme qui fait du vélo. Elle porte un casque jaune et une veste bleue. Derrière elle, il y a un tramway vert avec des passagers. À gauche, une voiture attend au feu rouge. Je suppose que c'est le matin et que les gens vont au travail. En France, des villes comme Bordeaux et Strasbourg ont un tram moderne. À mon avis, le vélo est le meilleur transport parce qu'il ne pollue pas.
+? velo1 | present | Quels moyens de transport vois-tu ? | Which means of transport can you see?
+> Je vois... Il y a aussi...
+= Je vois un vélo, un tramway et une voiture. La femme à vélo porte un casque pour la sécurité. Il y a aussi des gens dans le tram qui vont peut-être au travail.
+? velo2 | present | Comment vas-tu au lycée ? | How do you get to school?
+> Je vais au lycée en..., ça prend...
+= Je vais au lycée en bus et ça prend vingt minutes. Parfois, quand il fait beau, je marche avec un ami. J'aime marcher parce que nous parlons et que c'est bon pour la santé.
+? velo3 | past | Parle-moi d'un long voyage que tu as fait. | Tell me about a long journey you've made.
+> J'ai pris... pour aller à...
+= Il y a deux ans, j'ai pris l'avion pour aller chez mon oncle. Le voyage a duré dix heures ! J'ai regardé deux films et j'ai dormi un peu. J'étais fatigué(e), mais c'était intéressant.
+? velo4 | present | Pourquoi y a-t-il trop de voitures en ville ? | Why are there too many cars in town?
+> Il y a trop de voitures parce que...
+= Il y a trop de voitures parce que les gens pensent que c'est plus rapide. Mais cela cause de la pollution et du bruit. Il faut créer plus de pistes cyclables et des bus moins chers.
+
+@scene classe | so | Dans la salle de classe | In the classroom
+* le tableau | board
+* lever la main | to raise one's hand
+* apprendre | to learn
+* un élève | pupil
+* la matière | school subject
+= Cette photo montre une salle de classe. Elle représente le thème de l'organisation sociale, surtout l'éducation. Au fond, il y a un professeur qui porte une cravate. Il est debout devant le tableau et il explique la leçon. Au premier plan, on voit trois élèves assis. Une fille lève la main parce qu'elle veut répondre. Un garçon écrit dans son cahier. On dirait que le cours est intéressant. En France, les élèves ne portent pas d'uniforme en général et ils passent le bac à dix-huit ans. Dans mon lycée, les classes sont plus petites.
+? classe1 | present | Décris le professeur et les élèves. | Describe the teacher and the pupils.
+> Le professeur est... Les élèves...
+= Le professeur est debout et il porte une chemise et une cravate. Il montre le tableau. Les élèves sont assis et ils écoutent. Une fille lève la main, donc elle a peut-être une question.
+? classe2 | present | Quelle est ta matière préférée et pourquoi ? | What's your favourite subject and why?
+> Ma matière préférée est... parce que...
+= Ma matière préférée est la chimie parce que j'adore faire des expériences. Le professeur explique bien et il est patient. Par contre, je trouve les maths plus difficiles que la biologie.
+? classe3 | past | Qu'est-ce que tu as appris au lycée cette semaine ? | What have you learned at school this week?
+> Cette semaine, j'ai appris...
+= Cette semaine, j'ai appris beaucoup de choses. En biologie, nous avons étudié le cœur. En français, nous avons parlé des vacances et j'ai appris de nouveaux verbes. C'était utile.
+? classe4 | future | Que vas-tu faire après le lycée ? | What are you going to do after school?
+> Après le lycée, je vais...
+= Après le lycée, je vais aller à l'université pour étudier les sciences. D'abord, je vais prendre deux mois de vacances et me reposer. Plus tard, je voudrais travailler à l'étranger.
+
+@scene marche | so | Au marché du quartier | At the local market
+* un marchand | stallholder
+* des légumes | vegetables
+* frais, fraîche | fresh
+* un panier | basket
+* faire les courses | to do the shopping
+= Sur cette photo, on voit un marché dans une petite ville française. Elle représente le thème de l'organisation sociale, surtout le quartier. Au centre, il y a un marchand qui porte un tablier vert. Il vend des tomates, des carottes et des pommes. À gauche, une femme avec un panier choisit des fruits. À droite, il y a un vieil homme avec un chapeau. Ils parlent ensemble et l'ambiance est agréable. En France, il y a souvent un marché une ou deux fois par semaine. Je pense que les produits sont plus frais qu'au supermarché.
+? marche1 | present | Qu'est-ce qu'on peut acheter dans ce marché ? | What can you buy at this market?
+> On peut acheter...
+= On peut acheter des fruits et des légumes, par exemple des tomates, des carottes et des pommes. Ils ont l'air frais et bons. La femme va peut-être préparer une salade ce soir.
+? marche2 | present | Où fais-tu les courses d'habitude ? | Where do you usually do the shopping?
+> D'habitude, je fais les courses...
+= D'habitude, je fais les courses au supermarché avec ma mère, le samedi matin. C'est pratique parce qu'il y a tout. Mais je préfère le marché, car on peut parler avec les marchands.
+? marche3 | past | Qu'as-tu acheté récemment ? | What have you bought recently?
+> La semaine dernière, j'ai acheté...
+= La semaine dernière, j'ai acheté un cadeau pour mon frère. J'ai choisi un tee-shirt bleu et il a coûté quinze euros. Mon frère était très content et il l'a porté tout de suite.
+? marche4 | conditional | Que voudrais-tu changer dans ton quartier ? | What would you like to change in your neighbourhood?
+> Dans mon quartier, je voudrais...
+= Dans mon quartier, je voudrais avoir plus de parcs et moins de voitures. Les enfants pourraient jouer dehors. Ce serait aussi bien d'avoir un marché, comme en France, pour rencontrer les voisins.
+
+@scene nature | pl | Nettoyer la nature | Cleaning up nature
+* les déchets | rubbish
+* ramasser | to pick up
+* trier | to sort
+* un bénévole | volunteer
+* une poubelle | bin
+= Cette photo représente le thème du partage de la planète, surtout l'environnement. On voit un groupe de jeunes bénévoles dans une forêt. Au premier plan, une fille porte des gants et elle ramasse une bouteille en plastique. À côté d'elle, un garçon tient un grand sac bleu. À droite, il y a une poubelle jaune et une poubelle verte. Je pense qu'ils veulent protéger la nature. En France, on met souvent le plastique et le papier dans la poubelle jaune. À mon avis, c'est une très bonne action et tout le monde peut aider.
+? nature1 | present | Pourquoi ces jeunes ramassent-ils des déchets ? | Why are these young people picking up rubbish?
+> Ils ramassent les déchets parce que...
+= Ils ramassent les déchets parce qu'ils veulent protéger la nature et les animaux. Le plastique reste dans la forêt pendant des années. Je pense qu'ils sont courageux et qu'ils travaillent bien ensemble.
+? nature2 | present | Est-ce que tu recycles chez toi ? | Do you recycle at home?
+> Oui, chez moi, nous...
+= Oui, chez moi, nous avons deux poubelles. Nous trions le papier, le verre et le plastique. C'est facile, mais certaines personnes ne le font pas parce qu'elles pensent que c'est ennuyeux.
+? nature3 | past | Qu'est-ce que ton lycée a fait pour l'environnement ? | What has your school done for the environment?
+> L'année dernière, mon lycée a...
+= L'année dernière, mon lycée a planté vingt arbres. J'ai participé avec ma classe et nous avons travaillé tout l'après-midi. Il faisait chaud, mais nous étions très fiers.
+? nature4 | future | Comment sera la planète dans cinquante ans ? | What will the planet be like in fifty years?
+> Dans cinquante ans, la planète sera...
+= Dans cinquante ans, il fera plus chaud et il y aura moins d'animaux sauvages. Mais je suis optimiste, parce que les jeunes font déjà beaucoup de choses. Nous utiliserons plus d'énergie solaire.
+
+@scene neige | pl | La montagne en hiver | The mountains in winter
+* la neige | snow
+* faire du ski | to ski
+* un chalet | chalet
+* un sapin | fir tree
+* il fait froid | it's cold
+= Sur cette photo, on voit la montagne en hiver. Elle représente le thème du partage de la planète, surtout le climat et la géographie. Au premier plan, il y a deux personnes qui font du ski. L'homme porte un manteau rouge et la femme porte un bonnet bleu. À gauche, on voit un petit chalet en bois et des sapins. À l'arrière-plan, il y a de grandes montagnes blanches. Il fait froid, mais il y a du soleil. Je pense que c'est dans les Alpes, en France ou en Suisse. Malheureusement, il y a moins de neige qu'avant à cause du climat.
+? neige1 | present | Décris le paysage et le temps. | Describe the landscape and the weather.
+> On voit... Il fait...
+= On voit de hautes montagnes, des sapins et un chalet. Il y a beaucoup de neige et il fait froid, mais le ciel est bleu. C'est un paysage magnifique et très calme.
+? neige2 | present | Quelle est ta saison préférée ? | What's your favourite season?
+> Ma saison préférée est... parce que...
+= Ma saison préférée est l'été parce qu'il fait beau et que je suis en vacances. Je peux sortir avec mes amis et manger des glaces. Je n'aime pas l'hiver, car il fait nuit trop tôt.
+? neige3 | past | As-tu déjà vu la neige ? | Have you ever seen snow?
+> Oui, j'ai vu... / Non, je n'ai jamais vu...
+= Non, je n'ai jamais vu la neige, parce qu'il fait trop chaud dans mon pays. L'année dernière, j'ai regardé les Jeux olympiques d'hiver à la télé et c'était impressionnant. Un jour, je voudrais apprendre à skier.
+? neige4 | present | Pourquoi y a-t-il moins de neige aujourd'hui ? | Why is there less snow today?
+> Il y a moins de neige à cause...
+= Il y a moins de neige à cause du changement climatique. Les voitures et les usines polluent l'air, et les températures montent. C'est un problème pour les villages de montagne qui ont besoin des touristes.

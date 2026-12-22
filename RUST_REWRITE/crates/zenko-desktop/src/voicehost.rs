@@ -336,14 +336,31 @@ pub fn play_beep(p: PathBuf) {
 /// her voice (a chirp or a spoken line) at the voice volume, apart from the music (Dec 2026); the scaled copy is
 /// played from memory and kept until the next one starts
 pub fn play_voice(p: &std::path::Path, asynch: bool) {
-    use windows_sys::Win32::Media::Audio::SND_MEMORY;
-    static KEEP: Mutex<Vec<Vec<u8>>> = Mutex::new(vec![]);
     let pct = zenko_desktop::sound::VOICE_PCT.load(std::sync::atomic::Ordering::Relaxed);
-    if pct == 0 {
+    // (Rust) her chirps wait while the French oral is asking or listening
+    if pct == 0 || ORAL.load(std::sync::atomic::Ordering::Relaxed) {
         return;
     }
     let Ok(raw) = std::fs::read(p) else { return };
-    let data = zenko_desktop::sound::scaled_wav(&raw, pct as f64 / 100.0);
+    play_mem(zenko_desktop::sound::scaled_wav(&raw, pct as f64 / 100.0), asynch);
+}
+
+/// (Rust) a French oral question is being asked or answered
+pub static ORAL: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// (Rust) an oral recording (WAV bytes), loud enough to follow whatever her chirps are set to; empty = stop
+pub fn play_oral(wav: &[u8]) {
+    if wav.is_empty() {
+        unsafe { PlaySoundW(std::ptr::null(), std::ptr::null_mut(), 0) };
+        return;
+    }
+    let pct = zenko_desktop::sound::VOICE_PCT.load(std::sync::atomic::Ordering::Relaxed).max(80);
+    play_mem(zenko_desktop::sound::scaled_wav(wav, pct as f64 / 100.0), true);
+}
+
+fn play_mem(data: Vec<u8>, asynch: bool) {
+    use windows_sys::Win32::Media::Audio::SND_MEMORY;
+    static KEEP: Mutex<Vec<Vec<u8>>> = Mutex::new(vec![]);
     let flags = SND_MEMORY | SND_NODEFAULT | if asynch { SND_ASYNC } else { 0 };
     if asynch {
         let mut k = KEEP.lock().unwrap();
