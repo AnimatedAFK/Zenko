@@ -37,6 +37,10 @@ What went wrong today?
 2-34 | o | Sounds, present, 20 topics | speak every day
 34-49 | p | Past, future, oral phrases | describe one photo a day
 49-94 | f | Text types and past papers | one writing task a week
+@qa
+What does Test me do? | It covers the answers. Click one to check it.
+How many parts does the exam have? | Four: Paper 1 (writing), Paper 2 reading, Paper 2 listening, and the oral.
+Best way to use a page? | Read it, cover it, say it aloud, then check.
 
 # sounds | 音 | Sounds and accents | First steps | What the letters really say, so that you can read aloud and catch words in the listening paper
 @table The five marks on letters
@@ -78,6 +82,11 @@ The verb ending {e:-ent} is silent: ils parl{e:ent} sounds just like il parl{e:e
 {m:Un} bon vin blanc | A good white wine (every word has a nasal sound)
 {s:Vous} {a:avez} {v:vu} la rue ? | Did you see the street? (ou and u)
 {s:Les enfants} {v:aiment} les animaux. | Children like animals. (two liaisons)
+@qa
+How do you say "ou" and "u" differently? | {k:ou} as in "food"; {k:u}: say "ee" with round lips.
+Do you hear the final letter in petit and parlent? | No: the t and the -ent are silent.
+Which sound do eau, au and ô make? | "Oh".
+What does the cedilla in ç do? | It makes the c sound like s: français.
 
 # numbers | 数 | Numbers, dates and time | First steps | You need them in every listening paper
 @vocab 0 to 20
@@ -160,6 +169,12 @@ t|in spring|{p:au} printemps, but {p:en} été, {p:en} automne, {p:en} hiver
 t|in 2027|{p:en} {t:2027}
 t|at 8 o'clock|{p:à} {t:huit heures}
 t|in the morning|{t:le matin}, {t:l'après-midi}, {t:le soir}
+@qa
+Say 75. | soixante-quinze (60 + 15)
+Say 92. | quatre-vingt-douze (4 × 20 + 12)
+How do you say "at half past three"? | à trois heures et demie
+Say "on 1 May". | le premier mai
+Write 16:45 in words, the 24-hour way. | seize heures quarante-cinq
 
 # gender | 性 | Masculine or feminine? | Nouns and little words | The ending of the word usually tells you
 @tree Guess the gender from the ending
@@ -192,6 +207,11 @@ most words | + {e:s} (silent) | un livre, des livre{e:s}
 irregular | | un œil, des yeux; monsieur, messieurs
 @tip
 Never learn "maison". Learn "{f:une} maison", and picture it in pink. Colour is a memory hook.
+@qa
+Masculine or feminine: la nation, le gâteau? | -tion is feminine, -eau is masculine.
+What is the plural of un journal? | des journaux
+What is the plural of un gâteau? | des gâteaux
+Which gender are most words in -age? | Masculine: le voyage, le fromage (but la plage, une image).
 
 # articles | 冠 | Articles: le, un, du | Nouns and little words | "The", "a" and "some": English often says nothing, French always puts a word
 @tree Which article do I need?
@@ -226,6 +246,12 @@ v|Je n'ai pas DE pain|only {v:de} (or {v:d'})
 @warn
 Exception: after {v:être} nothing changes. Ce {n:n'}est {n:pas} {m:un} problème.
 Jobs take no article: Ma mère est {w:une} médecin.
+@qa
+Say "I eat some bread". | Je mange du pain.
+Say "I don't eat any bread". | Je ne mange pas de pain.
+Say "I like music". | J'aime la musique. (Likes take le, la, les.)
+à + le becomes? | au
+de + les becomes? | des
 
 # possess | 所 | My, your, this | Nouns and little words | The little word agrees with the thing, not with the owner
 @table Possessives
@@ -251,6 +277,11 @@ Look at the THING, not at the owner
 @tip Whose is it?
 French has no 's. My sister's bike = the bike {p:of} my sister: {m:le vélo} {p:de} ma sœur.
 {v:C'est à} moi = it's mine. {v:C'est à} toi, à lui, à elle, à nous.
+@qa
+Say "my friend" (Anna). | mon amie (mon before a vowel sound)
+Say "their parents". | leurs parents
+Say "this man". | cet homme
+Son livre: his book or her book? | Both. The word follows the thing, not the owner.
 
 # adjectives | 形 | Adjectives | Nouns and little words | They change to match the noun, and most of them stand after it
 @steps How an adjective agrees
@@ -302,6 +333,11 @@ k|rose|pink
 k|marron (never changes)|brown
 k|orange (never changes)|orange
 k|violet / violette|purple
+@qa
+Make it feminine: un garçon heureux. | une fille heureuse
+Where do beau, petit, nouveau and vieux go? | Before the noun.
+Say "a white house". | une maison blanche
+Say "an old man". | un vieil homme
 
 # compare | 比 | Comparing | Nouns and little words | More, less, as much, the best: easy marks in the oral and in Paper 1
 @cards 3 Tom, Léa and how tall they are
@@ -328,6 +364,11 @@ Does it describe a thing or an action?
 @tiles The most, the least
 s|C'est|it's ; f|la ville|the city ; v|la plus|the most ; k|belle|beautiful ; p|du|in the ; m|monde|world
 = It's the most beautiful city in the world.
+@qa
+Say "She is taller than me". | Elle est plus grande que moi.
+Say "It's better". | C'est mieux. (With a noun: un meilleur film.)
+Say "as fast as". | aussi vite que
+Say "the biggest city". | la plus grande ville
 
 # adverbs | 副 | Adverbs | Nouns and little words | How, how often and how much
 @steps From adjective to adverb
@@ -357,3 +398,8 @@ t|de temps en temps|from time to time
 t|le week-end|at weekends
 t|tout de suite|straight away
 t|en ce moment|at the moment
+@qa
+Turn lent into an adverb. | lentement
+What is the adverb of bon? | bien
+Say "I often go to the cinema". | Je vais souvent au cinéma.
+Where does the adverb go in the passé composé? | Usually before the past participle: J'ai bien mangé.

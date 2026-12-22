@@ -95,13 +95,14 @@ pub const KINDS: [&str; 39] = ["h", "p", "tip", "warn", "table", "steps", "tiles
 
 /// TeX names the pages may use, as the letters they stand for
 fn tex(s: &str) -> String {
-    const T: [(&str, &str); 44] = [
+    const T: [(&str, &str); 46] = [
         ("times", "×"), ("div", "÷"), ("cdot", "·"), ("pm", "±"), ("mp", "∓"), ("left", ""), ("right", ""), ("approx", "≈"), ("neq", "≠"),
         ("leq", "≤"), ("geq", "≥"), ("le", "≤"), ("ge", "≥"), ("to", "→"), ("infty", "∞"), ("degree", "°"), ("circ", "°"), ("in", "∈"),
         ("cup", "∪"), ("cap", "∩"), ("therefore", "∴"), ("rightarrow", "→"), ("implies", "⇒"), ("alpha", "α"), ("beta", "β"), ("gamma", "γ"),
         ("delta", "δ"), ("Delta", "Δ"), ("theta", "θ"), ("lambda", "λ"), ("mu", "μ"), ("pi", "π"), ("rho", "ρ"), ("sigma", "σ"), ("Sigma", "Σ"),
-        ("phi", "φ"), ("chi", "χ"), ("psi", "ψ"), ("Psi", "Ψ"), ("omega", "ω"), ("rightleftharpoons", "⇌"), ("epsilon", "ε"), ("propto", "∝"), ("prime", "′")];
+        ("phi", "φ"), ("chi", "χ"), ("psi", "ψ"), ("Psi", "Ψ"), ("omega", "ω"), ("rightleftharpoons", "⇌"), ("epsilon", "ε"), ("propto", "∝"), ("prime", "′"), ("mid", " ǀ "), ("qquad", "\\quad\\quad ")];
     let mut out = String::new();
+    let s = s.replace("\\left(", "\\br{").replace("\\right)", "}");
     let mut it = s.split('\\');
     out.push_str(it.next().unwrap_or(""));
     for part in it {
@@ -135,10 +136,11 @@ fn parse(book: &'static str, src: &str, out: &mut Vec<Page>) {
         } else if !l.trim().is_empty()
             && let Some(b) = out.last_mut().and_then(|p| p.blocks.last_mut()) {
             let mut r = l.trim().to_string();
-            if r.contains('\\') {
+            // (every worked line of the maths book is maths)
+            if r.contains(['\\', '^']) || (book == "math" && b.kind == "work") {
                 // a worked line that is all maths needs no dollar signs
                 let (a, note) = r.split_once('|').map(|(a, n)| (a.trim(), format!(" | {}", n.trim()))).unwrap_or((r.as_str(), String::new()));
-                if b.kind == "work" && !b.rows.is_empty() && !a.contains('$') && a.contains('\\') {
+                if b.kind == "work" && !b.rows.is_empty() && !a.contains('$') && (book == "math" || a.contains(['\\', '^'])) {
                     r = format!("${a}${note}");
                 }
                 r = tex(&r);
@@ -386,6 +388,8 @@ struct Pen<'a> {
     /// how round the subject's boxes are (below 0: cut corners), and whether the words are in the serif face
     round: f64,
     serif: bool,
+    /// only the French pages can be heard
+    loud: bool,
 }
 
 /// a piece of a line: text in the main face (alt 0), in a face with Greek (1) or symbols (2), raised (3) or lowered
@@ -716,6 +720,9 @@ impl Pen<'_> {
 
     /// the little loudspeaker: a click reads `say` aloud
     fn speaker(&mut self, x: f64, y: f64, say: &str) {
+        if !self.loud {
+            return;
+        }
         let (z, g) = (self.z, self.k.th.gold.clone());
         self.c.poly(vec![x, y - 2.5 * z, x + 3.0 * z, y - 2.5 * z, x + 7.0 * z, y - 6.0 * z, x + 7.0 * z, y + 6.0 * z, x + 3.0 * z, y + 2.5 * z, x, y + 2.5 * z])
             .fill(&g).outline("");
@@ -1748,7 +1755,7 @@ impl Pen<'_> {
         let lw = |r: &Vec<String>| iw * val(r) / total;
         // a part too thin for its name: the names go in a list under the bar
         if rows.iter().any(|r| lw(r) < 74.0 * z) {
-            let words: Vec<String> = rows.iter().map(|r| format!("{{{}:{}}}: {}", r[0], r[1], [r[2].as_str(), r.get(3).map(|s| s.as_str()).unwrap_or("")].join(" ").trim())).collect();
+            let words: Vec<String> = rows.iter().map(|r| format!("{{{}:{}}}: {}", r[0], r[1], [r[2].as_str(), r.get(3).map(|s| s.as_str()).unwrap_or("")].join(", ").trim_end_matches(", "))).collect();
             let h: f64 = words.iter().map(|t| self.rich(t, 10, false, iw).h() + 3.0 * z).sum();
             self.shell(&b.arg, h + 38.0 * z, |p, x0, y0| {
                 let (mut x, mut y) = (x0, y0 + 36.0 * z);
@@ -1896,7 +1903,7 @@ pub fn draw(c: &mut Canvas, fo: &dyn Fonts, look: &Look, bg: &str, book: &str, i
         th.gold = sty.accent.into();
     }
     let look = &Look { th: &th, ui: look.ui, serif: look.serif, jp: look.jp, zk_f: zk };
-    let mut p = Pen { c, fo, k: look, st, bg: bg.into(), w, y: 4.0, z, hits: vec![], n: 0, round: sty.round, serif: false };
+    let mut p = Pen { c, fo, k: look, st, bg: bg.into(), w, y: 4.0, z, hits: vec![], n: 0, round: sty.round, serif: false, loud: book == "french" };
     if !st.query.is_empty() {
         let hits = search(book, &st.query);
         let n = hits.len();

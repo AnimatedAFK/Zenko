@@ -21,6 +21,10 @@ Theme | Topics
 {a:Partage de la planète} | climate, physical geography, the environment, global issues
 @tip
 The dates come from your own exam schedule. Your teacher has the official IB criteria: if anything here differs, the teacher's copy wins.
+@qa
+How long is Paper 1? | One hour, two texts.
+How long are Paper 2 reading and listening? | One hour of reading, 45 minutes of listening.
+How long is the oral? | 7 to 10 minutes, after 15 minutes of preparation.
 
 # p1plan | 筆 | Paper 1: the plan | Exam skills | One hour, two texts of 70 to 150 words, three choices for each
 @bars One hour, cut up (minutes)
@@ -59,6 +63,10 @@ a|Past|avoir or être? participle?
 f|Agreement|feminine -e, plural -s
 m|Le or la|does the article match?
 e|Accents|é in the participle: mang{e:é}
+@qa
+How many words per text? | 70 to 150.
+What do you decide first? | The text type, then tu or vous.
+What must you check at the end? | Every bullet answered, verbs, agreements, accents, word count.
 
 # texttypes | 紙 | Paper 1: text type models | Exam skills | Copy the skeleton, change the content. Each colour is one part the examiner looks for.
 @h Email or letter to a friend
@@ -125,6 +133,11 @@ t|Topic|Aujourd'hui, je vais vous parler du sport.
 v|Two or three points|Premièrement, ... Deuxièmement, ...
 a|Involve them|Est-ce que vous dormez assez ?
 f|Thanks|Merci de votre attention !
+@qa
+Which text types start with a name or greeting? | Letter, e-mail, postcard, invitation.
+End a formal letter. | Cordialement, or Veuillez agréer mes salutations distinguées.
+What does a blog need? | A title, a date, a personal voice, a question to the readers.
+What does an article need? | A headline, an introduction, paragraphs, a conclusion.
 
 # phrases | 金 | Golden phrases | Exam skills | Learn ten by heart and use them anywhere
 @table One for each kind of mark
@@ -146,6 +159,11 @@ What it shows | ?Phrase | Meaning
 {f:Ce qui me plaît, c'est}... | What I like is...
 {s:J'ai hâte de} te voir ! | I can't wait to see you!
 {n:Je n'en peux plus !} | I can't take any more!
+@qa
+Say "What's more...". | De plus, ...
+Say "I'm looking forward to seeing you". | J'ai hâte de te voir.
+Say "It's worth it". | Ça vaut la peine.
+Say "if I had the choice". | si j'avais le choix
 
 # mistakes | 誤 | Mistakes to hunt down | Exam skills | English habits that cost marks: the wrong one is struck through
 @table
@@ -168,6 +186,11 @@ n:Not this | v:?This | Why
 {w:sur lundi} | {v:lundi} | no word for "on"
 @tip
 Press "Test me" on this page once a week. When you get one wrong in your own writing, look for it here.
+@qa
+Fix: Je suis 16 ans. | J'ai 16 ans.
+Fix: J'ai allé. | Je suis allé(e).
+Fix: une problème | un problème
+Fix: Je écoute à la musique. | J'écoute de la musique. (or la musique)
 
 # reading | 読 | Paper 2: reading | Exam skills | One hour, three texts, 40 marks
 @steps For each text (about 20 minutes)
@@ -211,6 +234,10 @@ k|vrai / faux|true / false
 k|selon le texte|according to the text
 k|d'après l'auteur|according to the writer
 m|le but|purpose
+@qa
+What do you read first? | The questions and the title, before the text.
+What do you do with a word you don't know? | Look at its family, its place and the words around it, then go on.
+How do you justify an answer? | Copy the exact words from the text, no more than needed.
 
 # listening | 聴 | Paper 2: listening | Exam skills | 45 minutes, three recordings, 25 marks
 @steps Before, during, after
@@ -245,6 +272,10 @@ t|d'abord ... ensuite|first ... then
 n|malheureusement|unfortunately
 v|heureusement|luckily
 t|plutôt|rather
+@qa
+How many times do you hear each recording? | Twice.
+What do you do before it starts? | Read the questions and guess the words you may hear.
+Which numbers are easy to mix up? | For example deux and douze, trois and treize, six and seize.
 
 # oral | 話 | The oral: three parts | Exam skills | 15 minutes to prepare, then 7 to 10 minutes of speaking
 @steps What happens
@@ -275,6 +306,10 @@ v|Oui, j'aime le sport|answer
 p|parce que ça me détend.|reason
 s|Par exemple, je nage le samedi.|example
 t|Hier, j'ai fait du vélo et demain je vais courir.|other times
+@qa
+What are the three parts? | Present the picture, questions on it, then a talk about another theme.
+Do you see your picture before the exam? | No: you get it with 15 minutes to prepare.
+What do you do if you don't understand? | Ask: Pouvez-vous répéter, s'il vous plaît ?
 
 # picture | 絵 | The oral: describe the picture | Exam skills | One map, one order, the same phrases every time
 @stim Say where things are
@@ -308,6 +343,11 @@ un manteau (coat) | des chaussures (shoes)
 {p:À l'arrière-plan}, {v:il y a} {f:une grande fenêtre}. | In the background there's a big window.
 {p:À mon avis}, {s:c'est} {f:une fête} {p:parce que} {v:il y a} {m:un gâteau}. | In my opinion it's a party because there's a cake.
 {s:Cette photo} {o:me} {v:fait penser} {p:aux} repas de famille {p:en} France. | This photo makes me think of family meals in France.
+@qa
+Start a description. | Sur cette photo, il y a...
+Say "in the foreground, in the background". | au premier plan, à l'arrière-plan
+Say "It seems that...". | Il semble que... or On dirait que...
+What do you link the picture to? | The theme, and life in the French-speaking world.
 
 # examiner | 答 | The oral: questions and answers | Exam skills | The questions you'll be asked, with the first words of a good answer
 @table One set for each theme
@@ -334,6 +374,10 @@ What do you hear?
 {s:C'est} une bonne question. | That's a good question.
 {s:Je} {n:ne} {v:suis} {n:pas} sûr(e), {p:mais} {s:je} {v:crois} que... | I'm not sure, but I think that...
 {s:Je} {v:suis} tout à fait d'accord. | I completely agree.
+@qa
+How do you make an answer longer? | Answer, reason, example, opinion.
+Ask for time to think. | Laissez-moi réfléchir un instant.
+Give an answer in three tenses. | For example: D'habitude je..., hier j'ai..., demain je vais...
 
 # culture | 国 | The French-speaking world | Exam skills | Facts for part 1 of the oral: every picture needs one
 @mind La francophonie
@@ -359,3 +403,7 @@ o|Dans mon pays, c'est différent :|compare
 a|Personnellement, je préfère...|your opinion
 @tip Your own bridge
 Comparing with your own country is welcome, but the French-speaking fact is what the criterion asks for. Say that one first.
+@qa
+Name three countries outside Europe where French is spoken. | For example le Canada, le Sénégal, le Maroc.
+What is la Francophonie? | The world of French speakers, and the organisation of their countries.
+Why learn a few culture facts? | To link your oral picture to the French-speaking world.
