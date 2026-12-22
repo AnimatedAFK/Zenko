@@ -110,6 +110,7 @@ pub mod squareart;
 pub mod squarepage;
 pub mod squarelink;
 pub mod shrine;
+pub mod world;
 pub mod phone;
 pub mod skin;
 pub mod dayscroll;
