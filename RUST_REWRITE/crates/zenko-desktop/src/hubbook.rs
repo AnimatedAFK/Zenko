@@ -375,10 +375,45 @@ fn apply(x: &mut HubW, acts: Vec<Act>) {
     }
 }
 
+fn guide_note(x: &mut HubW, t: &str) {
+    if let Some(p) = x.nb.as_mut().and_then(|n| n.book.as_mut()) {
+        p.guide_note(&mut x.hub.ui, t);
+    }
+}
+
 fn run(x: &mut HubW, c: &str) {
     let parts: Vec<String> = c.split('\t').map(String::from).collect();
     let un = zenko_desktop::unix_now();
     match parts[0].as_str() {
+        "frg_say" if parts.len() == 2 => {
+            if !crate::speak::say_french(&parts[1]) {
+                guide_note(x, "No French voice on this PC yet. In Windows: Settings > Time & language > Language > add French (France) with its speech option, then restart Zenko.");
+            }
+        }
+        "frg_cards" if parts.len() == 2 => {
+            let all = zenko_desktop::frguide::cards(zenko_desktop::frguide::page(&parts[1]));
+            let n = crate::win::with_fox(|fox, _| {
+                let have: std::collections::HashSet<String> = fox.life_now()["cards"].as_array().into_iter().flatten()
+                    .filter_map(|c| c["q"].as_str().map(String::from)).collect();
+                let new: Vec<_> = all.iter().filter(|c| !have.contains(&c.0)).collect();
+                for (q, a) in &new {
+                    let _ = fox.card_add(q, a);
+                }
+                new.len()
+            }).unwrap_or(0);
+            // (the book's own copy of the deck follows)
+            let cards = crate::win::with_fox(|fox, _| fox.life_now()["cards"].clone()).unwrap_or(Value::Null);
+            if let Some(p) = x.nb.as_mut().and_then(|n| n.book.as_mut()) {
+                p.life["cards"] = cards;
+            }
+            guide_note(x, &if all.is_empty() {
+                "This page has no word list to turn into cards. Try a topic page.".to_string()
+            } else if n == 0 {
+                "These cards are already in your review deck.".to_string()
+            } else {
+                format!("{n} new cards in your review deck. Say \u{201c}review flashcards\u{201d} in chat to practise them.")
+            });
+        }
         "nb_mistake" if parts.len() == 4 => {
             let (sid, q, a) = (parts[1].clone(), parts[2].clone(), parts[3].clone());
             crate::win::with_fox(move |fox, _| fox.nb_mistake(un, &sid, &q, &a));
@@ -505,6 +540,11 @@ pub(super) fn click(x: &mut HubW, mx: i32, my: i32) -> bool {
         apply(x, acts);
         return true;
     }
+    let acts = x.nb.as_mut().unwrap().book.as_mut().and_then(|p| p.guide_click(&mut x.hub.ui, mx, my));
+    if let Some(acts) = acts {
+        apply(x, acts);
+        return true;
+    }
     false
 }
 
@@ -530,7 +570,7 @@ pub(super) fn motion(x: &mut HubW, mx: i32, my: i32) {
     }
     if let Some(p) = nb.book.as_mut() {
         p.hover(&mut x.hub.ui, over);
-        if over.is_some() {
+        if over.is_some() || p.guide_at(&x.hub.ui, mx, my).is_some() {
             x.cursor = IDC_HAND;
         }
     }

@@ -449,6 +449,19 @@ The user tries ZenkoRust.exe on Windows and reports differences; then fix what t
   time.monotonic/random.random only inside `_final`, and ends with zk_fit (a panel rebuilt there misses its Map scaling).
 - Cross-compile with `cargo build --release --target x86_64-pc-windows-gnu`.
 
+## French guide tab (2026-12-22, new beyond zenko.py)
+- User: "add more stuff for French ... colour coded, many visual stimuli (not pictures but arrows, flowcharts, diagrams) ... everything I ever need for French in a French tab in the study book".
+- The French book opens on "French guide" (63 pages); "Tutor & practice" is the old page, unchanged. Pages: basics 9, verbs 15 (with a verb explorer), sentences 9, IB words 19 (all 20 prescribed topics + false friends), exam 11. All text is original.
+- Files:
+  - data/french/*.txt: the content, in a small block format (documented at the top of src/frguide.rs). To add a page, add a `# id | kanji | Title | Group | subtitle` section; no code needed.
+  - src/frguide.rs: parser, layout and drawing on one canvas (24 block kinds: steps, tree, timeline, tiles, swap, mind, boot, house ...), search, flashcards, verb tenses.
+  - src/bookpage.rs `Guide` + `bk:frg:*` commands; src/hubbook.rs `frg_say` / `frg_cards`; src/speak.rs `say_french` (needs a French Windows voice); src/study.rs `verb_parts` (split out of conjugate_fr, same results).
+- Decisions: only with Theme.shrine, so the zenko.py goldens still match. One colour per job everywhere (masculine blue, feminine pink, subject gold, verb green, helper orange, ending coral, negative violet ...). A narrow page turns trees into indented lists and hides the blackboard.
+- Test me covers answers (click to open); the page and tab are remembered in life.book_state.french.
+- Tests: tests/frguide.rs (6: text format, every page at 4 widths with and without Test me, covers, search/cards, verbs, the tab by clicks). Preview: `FRG_FULL=1 hubshot out.png frg_<id> 1400 900` (FRG=test|tutor|find:word).
+- Limits: not run on real Windows yet; Paper 1's split of marks per task is from general knowledge (the page says the teacher's copy wins).
+- Next: user's look check; more model texts or topics as text sections.
+
 ## Exam prep: syllabus window + paste a plan (2026-12-19, new beyond zenko.py)
 - Done:
   - `src/syllabus.rs` + `data/syllabus/{bio,chem,math,psych,english,french}.txt`: one tool window ("syllabus") for the

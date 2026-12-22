@@ -1,0 +1,361 @@
+# exam | 試 | The exam at a glance | Exam skills | French ab initio SL, May 2027: what each part is worth
+@bars Your final grade: four equal quarters (%)
+s|Oral|25|30 marks, 7-10 minutes
+v|Paper 1: writing|25|30 marks, 1 hour
+o|Paper 2: reading|25|40 marks, 1 hour
+a|Paper 2: listening|25|25 marks, 45 minutes
+@timeline !2 Your dates
+34 | s | 8-10 February | mock oral
+49 | a | 1-3 March | final oral, 25% done
+92 | v | 17 May, afternoon | Paper 1 writing + Paper 2 reading
+98 | o | 18 May, morning | Paper 2 listening
+@cards 2 What earns the marks
+s|Oral (30)|{v:A Language}: 12;;{o:B1 Message, the picture}: 6;;{a:B2 Message, the conversation}: 6;;{f:C Interactive skills}: 6
+v|Paper 1 (two tasks, 15 each)|{v:A Language}: 6;;{o:B Message}: 6;;{f:C Conceptual understanding}: 3 (right text type, right register, right tone)
+@table The five themes: every text and every picture comes from one of them
+Theme | Topics
+{f:Identités} | personal attributes, relationships, eating and drinking, physical well-being
+{v:Expériences} | daily routine, leisure, holidays, festivals and celebrations
+{o:Ingéniosité humaine} | transport, entertainment, media, technology
+{s:Organisation sociale} | neighbourhood, education, the workplace, social issues
+{a:Partage de la planète} | climate, physical geography, the environment, global issues
+@tip
+The dates come from your own exam schedule. Your teacher has the official IB criteria: if anything here differs, the teacher's copy wins.
+
+# p1plan | 筆 | Paper 1: the plan | Exam skills | One hour, two texts of 70 to 150 words, three choices for each
+@bars One hour, cut up (minutes)
+s|Read + choose|5|both tasks
+o|Plan 1|4|5 ideas
+v|Write text 1|18|100-130 words
+a|Fix|3|
+o|Plan 2|4|5 ideas
+v|Write text 2|18|100-130 words
+a|Fix|3|
+f|Last look|5|verbs first
+@tree Which text type do I choose?
+Who reads it?
+> one friend or family member :: {v:email}, {v:letter}, {v:postcard}, {v:message}: use tu | v
+> only me :: {f:diary}: use je, feelings, past tense | f
+> anyone online :: {o:blog}, {o:forum post}, {o:social media post}: lively, ask questions | o
+> the public, a school, a town :: What for?
+>> to inform :: {a:article}, {a:report}: title, neutral tone | a
+>> to persuade or invite :: {s:leaflet}, {s:poster}, {s:speech}: orders with vous, slogans | s
+> an official person or company :: {n:formal letter or email}: vous, Madame, Monsieur | n
+@steps Plan with the bullet points
+s|Underline|every bullet: each one MUST be answered
+o|One idea + one detail|for each bullet
+t|Three times|something past, present and future
+p|Five links|de plus, cependant, parce que, donc, enfin
+f|One "wow" phrase|si j'étais..., il faut..., qui / que
+@table Tu or vous? Choose once, never mix
+ | v:tu | n:vous
+Who | friends, family, a child | adults you don't know, a group
+Your | ton, ta, tes | votre, vos
+Hello | Salut ! Coucou ! | Bonjour Madame,
+Ending | Bisous, À bientôt ! | Cordialement,
+@steps The three-minute check, in this order
+v|Verbs|right person? right tense?
+a|Past|avoir or être? participle?
+f|Agreement|feminine -e, plural -s
+m|Le or la|does the article match?
+e|Accents|é in the participle: mang{e:é}
+
+# texttypes | 紙 | Paper 1: text type models | Exam skills | Copy the skeleton, change the content. Each colour is one part the examiner looks for.
+@h Email or letter to a friend
+@sheet
+o|To and subject|À : lucas@mail.fr // Objet : Mes vacances !
+s|Greeting|Salut Lucas,
+t|Opening|Comment vas-tu ? Merci pour ton message !
+v|Body, one paragraph per bullet|La semaine dernière, je suis allé à Bruxelles avec ma famille. C'était super parce que...
+a|A question back|Et toi, qu'est-ce que tu as fait ?
+f|Closing|Écris-moi vite ! // Bisous,
+s|Name|Sam
+@h Formal letter or email
+@sheet
+o|Place and date|Lyon, le 17 mai 2027
+o|Subject|Objet : candidature pour un travail d'été
+s|Greeting|Madame, Monsieur,
+t|Why you write|Je vous écris parce que j'ai lu votre annonce.
+v|Body|Je suis sérieux et motivé. De plus, je parle trois langues.
+a|Polite request|Pourriez-vous m'envoyer plus d'informations ?
+f|Closing formula|Je vous prie d'agréer, Madame, Monsieur, mes salutations distinguées.
+s|Full name|Prénom Nom
+@h Blog post
+@sheet
+o|Blog name and date|Le blog de Maya // lundi 17 mai, 18 h 30
+s|Catchy title|Une semaine sans portable : mission impossible ?
+t|Hello, readers|Salut tout le monde !
+v|Your story and your opinion|Hier, j'ai décidé d'éteindre mon portable. Au début, c'était difficile...
+a|Talk to the reader|Et vous, est-ce que vous pourriez le faire ?
+f|Invite comments|Laissez vos commentaires ! À bientôt !
+@h Diary
+@sheet
+o|Date|Mardi 18 mai
+s|Greeting|Cher journal,
+v|What happened|Aujourd'hui, j'ai passé mon dernier examen.
+p|Feelings|J'étais très nerveux, mais maintenant je suis content !
+t|Tomorrow|Demain, je vais dormir jusqu'à midi.
+f|Closing|Bonne nuit, à demain !
+@h Article (school magazine)
+@sheet
+s|Title|Notre lycée devient vert
+o|By and date|Par Maya D., le 17 mai 2027
+t|First lines: who, what, where, when|Depuis lundi, les élèves de notre lycée trient leurs déchets.
+v|Paragraphs, with facts|D'abord, ... De plus, ...
+a|A quote|« C'est une excellente idée », dit la directrice.
+f|Conclusion|En conclusion, chacun peut aider la planète.
+@h Leaflet or poster
+@sheet
+s|Big title or slogan|Bougez plus, vivez mieux !
+t|A question|Vous êtes fatigué(e) ? Vous manquez d'énergie ?
+v|Short tips with orders|Marchez 30 minutes par jour. // Buvez de l'eau. // Ne sautez pas de repas.
+o|Useful details|Où ? Au gymnase. // Quand ? Samedi à 10 h. // Prix : gratuit !
+f|Contact|Pour plus d'informations : 01 23 45 67 89
+@h Review
+@sheet
+s|Title and stars|« Intouchables » : à voir absolument !
+o|What it is|C'est une comédie française de 2011.
+v|The story, without the end|Il s'agit d'un homme riche et de son aide.
+a|Good and bad|Les acteurs sont excellents. Par contre, c'est un peu long.
+f|Recommendation|Je recommande ce film à tous !
+@h Speech
+@sheet
+s|Greeting|Bonjour à tous et à toutes !
+t|Topic|Aujourd'hui, je vais vous parler du sport.
+v|Two or three points|Premièrement, ... Deuxièmement, ...
+a|Involve them|Est-ce que vous dormez assez ?
+f|Thanks|Merci de votre attention !
+
+# phrases | 金 | Golden phrases | Exam skills | Learn ten by heart and use them anywhere
+@table One for each kind of mark
+What it shows | ?Phrase | Meaning
+{f:imagining} | Si j'avais le temps, je ferais plus de sport. | If I had time, I'd do more sport.
+{o:relative} | C'est quelque chose que j'adore. | It's something I love.
+{a:near past} | Je viens de finir mes devoirs. | I've just finished my homework.
+{t:future with quand} | Quand je serai grand(e), je voyagerai. | When I'm grown up, I'll travel.
+{p:before doing} | Avant de sortir, je fais mes devoirs. | Before going out, I do my homework.
+{v:advice} | Il vaut mieux prendre le bus. | It's better to take the bus.
+{n:negative} | Je ne l'ai jamais fait, mais j'aimerais essayer. | I've never done it, but I'd like to try.
+{s:the more} | Plus on lit, plus on apprend. | The more you read, the more you learn.
+{o:pronoun} | J'y vais tous les étés. | I go there every summer.
+{a:time} | J'apprends le français depuis deux ans. | I've been learning French for two years.
+@ex Reactions
+{v:Quelle chance !} | How lucky!
+{n:Quel dommage !} | What a pity!
+{v:Ça vaut la peine !} | It's worth it!
+{f:Ce qui me plaît, c'est}... | What I like is...
+{s:J'ai hâte de} te voir ! | I can't wait to see you!
+{n:Je n'en peux plus !} | I can't take any more!
+
+# mistakes | 誤 | Mistakes to hunt down | Exam skills | English habits that cost marks: the wrong one is struck through
+@table
+n:Not this | v:?This | Why
+{w:Je suis 17 ans} | J'{v:ai} 17 ans | age uses avoir
+{w:Je suis froid} | J'{v:ai} froid | cold, hot, hungry: avoir
+{w:Je suis allant} | Je {v:vais} | no "am going" in French
+{w:J'ai allé} | Je {v:suis} allé(e) | the house of être
+{w:Je veux que aller} | Je veux {v:aller} | verb 2 stays in the infinitive
+{w:de le, de les} | {v:du, des} | they melt together
+{w:à le, à les} | {v:au, aux} | they melt together
+{w:un rouge voiture} | une voiture {v:rouge} | colours go after
+{w:je aime} | {v:j'}aime | drop the e before a vowel
+{w:plus bon} | {v:meilleur} | irregular
+{w:Je joue le foot} | Je joue {v:au} foot | jouer à + sport
+{w:beaucoup des amis} | beaucoup {v:d'}amis | quantity + de
+{w:J'écoute à la radio} | J'écoute {v:la} radio | écouter has no à
+{w:dans le matin} | {v:le} matin | no word for "in"
+{w:Je suis excité} | J'ai {v:hâte} | être excité has another meaning
+{w:sur lundi} | {v:lundi} | no word for "on"
+@tip
+Press "Test me" on this page once a week. When you get one wrong in your own writing, look for it here.
+
+# reading | 読 | Paper 2: reading | Exam skills | One hour, three texts, 40 marks
+@steps For each text (about 20 minutes)
+s|1. Title, pictures, layout|What type of text? What topic?
+o|2. The questions|Underline the key words
+v|3. Read quickly|the general idea; don't stop at new words
+a|4. Hunt|Questions follow the order of the text
+f|5. Check|spelling when you copy, one answer per box
+@table Question types and how to win them
+Question | What to do | Trap
+{o:Choose the right answer} | cross out what is false | two answers use words from the text
+{v:True or false + justify} | copy the exact words that prove it | no justification, no mark
+{a:Match the words} | same grammar: verb with verb, plural with plural | the first meaning you think of
+{f:Who or what is "il", "la", "y"?} | read the sentence BEFORE it | write the noun, not a sentence
+{s:Fill the gap} | noun, verb or little word? | agreement
+{t:Short answer} | few words, taken from the text | copying too much
+{p:Match headings to paragraphs} | find the main idea of each | one shared word is not enough
+@tree I don't know this word. What now?
+Does it look like an English word?
+> yes :: Does that meaning fit the sentence?
+>> yes :: Use it: {v:un hôpital}, {v:une forêt} | v
+>> no :: A false friend. Check that page. | n
+> no :: Can I see a word I know inside it?
+>> yes :: {a:ré}{v:chauff}{e:ement}: chaud is inside, so it's about heat | a
+>> no :: Read the words around it, guess noun or verb, move on | t
+@cards 4 Pieces of words that help
+a|re-|again: {a:re}faire, {a:re}venir
+n|in-, im-, dé-|not, undo: {n:in}juste, {n:im}possible
+f|-ment|-ly: rapide{f:ment}
+o|é- at the start|English s: {o:é}tudiant, {o:é}cole, {o:é}tat
+@vocab Words in the questions
+v|trouvez|find
+v|choisissez|choose
+v|complétez|complete
+v|reliez|match
+v|cochez|tick
+v|justifiez|justify
+m|le mot|word
+f|la phrase|sentence
+k|vrai / faux|true / false
+k|selon le texte|according to the text
+k|d'après l'auteur|according to the writer
+m|le but|purpose
+
+# listening | 聴 | Paper 2: listening | Exam skills | 45 minutes, three recordings, 25 marks
+@steps Before, during, after
+o|Before|Read the questions. Underline who, when, where, how much
+s|First time|The general idea: who speaks, what about
+v|Second time|Write the details, numbers and words
+a|After|Check spelling, never leave a blank
+@cards 3 Traps the speakers set
+n|They change their mind|"On part à huit heures... {n:non, plutôt} à neuf heures."
+a|They say it another way|The question says {a:bon marché}, the speaker says {a:pas cher}.
+t|They say two times or places|One is yesterday, one is tomorrow: listen to the verb.
+@table Sound the same, mean something else
+You hear | It can be | ?How to know
+il parle / ils parlent | he / they speak | listen for {l:les} or a name
+j'ai / j'aime | I have / I like | a noun with le after it: aime
+deux heures / douze heures | 2:00 / 12:00 | "deu-zeur" / "dou-zeur"
+six / dix | 6 / 10 | the first letter
+soixante / soixante-dix | 60 / 70 | wait for the end
+@steps A plan until May: 15 minutes, three times a week
+s|Weeks 1-4|slow French, with the text in front of you
+o|Weeks 5-8|the same, without the text first
+v|Weeks 9-12|normal speed, short news
+a|Then|past papers with a timer
+@vocab Words that signal an answer
+n|mais, par contre|the important part comes next
+v|surtout|especially
+n|sauf|except
+k|seulement, ne ... que|only
+k|presque|almost
+k|environ|about
+t|d'abord ... ensuite|first ... then
+n|malheureusement|unfortunately
+v|heureusement|luckily
+t|plutôt|rather
+
+# oral | 話 | The oral: three parts | Exam skills | 15 minutes to prepare, then 7 to 10 minutes of speaking
+@steps What happens
+s|Prepare: 15 min|Choose one of two pictures. Brief notes only, no dictionary
+o|Part 1: 1-2 min|You present the picture and link it to its theme and to the French-speaking world
+v|Part 2: follow-up|Questions about your picture and its theme
+a|Part 3: conversation|Questions on at least one other theme
+@bars The marks (30)
+v|A Language|12|range, accuracy, pronunciation
+o|B1 The picture|6|clear, relevant, linked to the culture
+a|B2 The conversation|6|developed answers
+f|C Interaction|6|you understand and keep it going
+@steps Use the 15 minutes
+s|2 min|Which picture gives me more to say?
+o|5 min|Who, where, what, weather, feelings
+p|3 min|The link to a French-speaking country
+v|3 min|My opinion + one past + one future
+t|2 min|Say the first sentence in my head
+@tree I'm stuck. What do I say?
+What's the problem?
+> I didn't understand :: {o:Pouvez-vous répéter, s'il vous plaît ?} | o
+> I don't know a word :: {v:C'est une chose qui...} / {v:C'est comme...} | v
+> I need time :: {a:C'est une bonne question... Voyons...} | a
+> I have no opinion :: {s:Ça dépend. D'un côté..., de l'autre...} | s
+> I made a mistake :: {f:Pardon, je veux dire...} (correcting yourself is good) | f
+@steps Never stop at one sentence: answer, reason, example, other time
+v|Oui, j'aime le sport|answer
+p|parce que ça me détend.|reason
+s|Par exemple, je nage le samedi.|example
+t|Hier, j'ai fait du vélo et demain je vais courir.|other times
+
+# picture | 絵 | The oral: describe the picture | Exam skills | One map, one order, the same phrases every time
+@stim Say where things are
+@steps The presentation in six moves (1-2 minutes)
+s|1. The theme|Cette photo montre... Elle représente le thème de l'environnement.
+m|2. The place|La scène se passe dans une ville, en été.
+v|3. The people|Au premier plan, il y a une femme qui porte un pull rouge.
+a|4. The action|Elle est en train de trier ses déchets.
+f|5. Feelings|Je pense qu'elle est contente parce qu'elle sourit.
+o|6. The culture|En France, beaucoup de villes ont des poubelles jaunes pour le recyclage.
+@tiles Three sentence machines
+v|On voit|we see ; m|un homme|noun ; p|qui|who ; v|porte|is wearing ; k|une veste bleue.|
+s|Elle|who ; a|est en train de|is in the middle of ; v|parler|infinitive ; o|au téléphone.|
+s|Il|who ; a|a l'air|looks, seems ; k|fatigué.|adjective
+@table Not sure? Say it with care
+Phrase | ?Meaning
+{a:peut-être} | maybe
+{a:Je suppose que} | I suppose that
+{a:Il semble que} | it seems that
+{a:On dirait} une école | it looks like a school
+{a:probablement} | probably
+@table Clothes and people
+m:Masculine | f:Feminine
+un pantalon (trousers) | une chemise (shirt)
+un pull (jumper) | une robe (dress)
+un tee-shirt | une jupe (skirt)
+un chapeau (hat) | une veste (jacket)
+un manteau (coat) | des chaussures (shoes)
+@ex A model start
+{s:Sur cette photo}, {v:on voit} {f:une famille} {p:qui} {v:mange} ensemble. | In this photo we see a family eating together.
+{p:À l'arrière-plan}, {v:il y a} {f:une grande fenêtre}. | In the background there's a big window.
+{p:À mon avis}, {s:c'est} {f:une fête} {p:parce que} {v:il y a} {m:un gâteau}. | In my opinion it's a party because there's a cake.
+{s:Cette photo} {o:me} {v:fait penser} {p:aux} repas de famille {p:en} France. | This photo makes me think of family meals in France.
+
+# examiner | 答 | The oral: questions and answers | Exam skills | The questions you'll be asked, with the first words of a good answer
+@table One set for each theme
+Theme | Question | ?Start your answer
+{f:Identités} | Parle-moi de ta famille. | Dans ma famille, il y a... Je m'entends bien avec...
+{f:Identités} | Est-ce que tu manges sainement ? | J'essaie de..., mais parfois je...
+{v:Expériences} | Qu'est-ce que tu as fait le week-end dernier ? | Samedi, je suis allé(e)... et j'ai...
+{v:Expériences} | Quelle fête préfères-tu ? | Ma fête préférée, c'est... parce que...
+{o:Ingéniosité} | Est-ce que tu utilises beaucoup ton portable ? | Oui, je l'utilise pour...
+{o:Ingéniosité} | Quel est le meilleur moyen de transport ? | À mon avis, c'est... car c'est plus...
+{s:Société} | Que penses-tu de ton lycée ? | D'un côté..., de l'autre...
+{s:Société} | Que voudrais-tu faire plus tard ? | Quand je serai adulte, je voudrais...
+{a:Planète} | Que fais-tu pour l'environnement ? | Chez moi, on... Je devrais aussi...
+{a:Planète} | Quel temps fait-il dans ton pays ? | En été, il fait... En hiver, il...
+@tree Listen to the verb: it tells you which tense to answer in
+What do you hear?
+> as-tu fait, es-tu allé, hier :: Answer in the {a:passé composé} | a
+> étais-tu, quand tu étais petit :: Answer in the {p:imparfait} | p
+> feras-tu, vas-tu faire, plus tard :: Answer in the {t:future} | t
+> voudrais-tu, si tu avais :: Answer in the {f:conditional} | f
+> fais-tu, aimes-tu :: Answer in the {v:present} | v
+@ex Give the question back (interaction marks)
+{s:Et vous}, qu'est-ce que vous en {v:pensez} ? | And what do you think about it?
+{s:C'est} une bonne question. | That's a good question.
+{s:Je} {n:ne} {v:suis} {n:pas} sûr(e), {p:mais} {s:je} {v:crois} que... | I'm not sure, but I think that...
+{s:Je} {v:suis} tout à fait d'accord. | I completely agree.
+
+# culture | 国 | The French-speaking world | Exam skills | Facts for part 1 of the oral: every picture needs one
+@mind La francophonie
+m|En Europe|la France, la Belgique, la Suisse, le Luxembourg, Monaco
+a|En Afrique|le Sénégal, la Côte d'Ivoire, le Cameroun, Madagascar
+s|Au Maghreb|le Maroc, l'Algérie, la Tunisie : beaucoup de gens y parlent français
+o|En Amérique|le Québec, Haïti, la Martinique, la Guadeloupe, la Guyane
+p|Dans l'océan|La Réunion, Mayotte, la Nouvelle-Calédonie, Tahiti
+v|Dans le monde|plus de 300 millions de francophones
+@table One fact for each theme
+Theme | ?France | ?Elsewhere
+{f:La nourriture} | la baguette est au patrimoine de l'UNESCO | la poutine au Québec
+{v:Les fêtes} | le 14 juillet : défilé et feux d'artifice | le Carnaval de Binche en Belgique
+{o:Les transports} | le TGV, un train très rapide | le métro de Montréal
+{o:Les médias} | le Festival de Cannes, en mai | la bande dessinée belge : Tintin
+{s:L'école} | le bac à la fin du lycée | le cégep au Québec, après le secondaire
+{s:La société} | les Restos du Cœur aident les pauvres | la Croix-Rouge est née en Suisse
+{a:La planète} | les sacs en plastique à usage unique sont interdits aux caisses | la Grande Muraille verte au Sahel
+@steps Link any picture to the culture
+s|Cette photo me fait penser|to a country or a custom
+v|En Belgique, par exemple,|one fact you know
+o|Dans mon pays, c'est différent :|compare
+a|Personnellement, je préfère...|your opinion
+@tip Your own bridge
+Comparing with your own country is welcome, but the French-speaking fact is what the criterion asks for. Say that one first.

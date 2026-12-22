@@ -1,0 +1,359 @@
+# start | 始 | Start here | First steps | How this guide works, the colour code, and the route to your exams
+@cards 3 One colour, one meaning, on every page
+m|{m:masculine}|{m:le} chat, {m:un} vélo, {m:beau}
+f|{f:feminine}|{f:la} maison, {f:une} idée, {f:belle}
+l|{l:plural}|{l:les} amis, {l:des} livres
+s|{s:subject}|who does it: {s:je}, {s:tu}, {s:elle}, {s:mes parents}
+v|{v:verb}|the action: {v:mang}, {v:parl}, {v:finir}
+a|{a:helper verb}|{a:avoir}, {a:être}, {a:aller} in front of another verb
+e|{e:ending}|the part that changes: parl{e:ons}, parl{e:ez}
+n|{n:negative}|{n:ne} ... {n:pas}, {n:jamais}, {n:rien}
+o|{o:object or pronoun}|{o:le}, {o:lui}, {o:y}, {o:en}
+p|{p:preposition or link}|{p:à}, {p:de}, {p:dans}, {p:parce que}
+t|{t:time word}|{t:hier}, {t:demain}, {t:souvent}
+w|{w:mistake}|struck through means never write it
+@steps How to use one page (about 20 minutes)
+o|Look|Read the diagram and follow the arrows
+v|Listen|Click a loudspeaker and say it aloud
+a|Test me|Press "Test me": the answers are covered, click one to check it
+f|Write|Write two sentences of your own with it
+s|Keep|"Add to flashcards" puts the page in your review deck
+@tree Not sure what to open?
+What went wrong today?
+> verb ending :: Which time?
+>> now :: The present: regular, boot and irregular verbs | v
+>> past :: Passé composé, then Passé composé or imparfait? | a
+>> future :: The two futures | t
+> little word :: Which one?
+>> le, un, du :: Articles | m
+>> le, lui, y, en :: Object pronouns | o
+>> à, en, dans :: Places and countries | p
+> no words :: The 20 topics (mind maps with vocabulary) | f
+> exam task :: The exam pages: writing, reading, listening, oral | s
+@timeline !2 Your French dates
+34 | s | 8-10 Feb | mock oral
+49 | a | 1-3 Mar | final oral
+95 | v | 17-18 May | Papers 1 and 2
+2-34 | o | Sounds, present, 20 topics | speak every day
+34-49 | p | Past, future, oral phrases | describe one photo a day
+49-94 | f | Text types and past papers | one writing task a week
+
+# sounds | 音 | Sounds and accents | First steps | What the letters really say, so that you can read aloud and catch words in the listening paper
+@table The five marks on letters
+Mark | Name | What it does | ?Example
+{e:é} | accent aigu | says "ay" | un {e:é}t{e:é}, caf{e:é}
+{e:è} {e:à} {e:ù} | accent grave | è says "eh"; à and ù only tell words apart | m{e:è}re, {e:à} (to) / a (has), o{e:ù} (where) / ou (or)
+{e:ê} {e:â} {e:î} {e:ô} {e:û} | accent circonflexe | often an old lost s: hospital, forest | h{e:ô}pital, for{e:ê}t
+{e:ë} {e:ï} | tréma | say both vowels separately | No{e:ë}l, na{e:ï}f
+{e:ç} | cédille | c says "s" before a, o, u | gar{e:ç}on, {e:ç}a
+@table Letters together
+You see | You say | ?Examples
+{v:ou} | oo | v{v:ou}s, r{v:ou}ge, j{v:ou}r
+{v:u} | say "ee" with lips for "oo" | t{v:u}, r{v:u}e, m{v:u}sique
+{v:oi} | wa | m{v:oi}, tr{v:oi}s, b{v:oi}re
+{v:au}, {v:eau}, {v:o} | oh | ch{v:au}d, b{v:eau}, vél{v:o}
+{v:ai}, {v:ei} | eh | m{v:ai}son, n{v:ei}ge
+{v:eu}, {v:œu} | like "er" with rounded lips | d{v:eu}x, s{v:œu}r
+{v:ch} | sh | {v:ch}at, {v:ch}aud
+{v:gn} | ny, as in canyon | monta{v:gn}e, Espa{v:gn}e
+{v:ill} | y | f{v:ill}e, fam{v:ill}e (but v{v:ill}e, m{v:ill}e say "eel")
+{v:qu} | k | {v:qu}i, musi{v:qu}e
+{v:h} | silent, always | l'{v:h}ôtel, {v:h}uit
+@cards 4 The nasal sounds: the n or m is not said, the air goes through your nose
+m|an, en, am, em|d{m:an}s, {m:en}f{m:an}t, t{m:em}ps
+f|on, om|b{f:on}, mais{f:on}, n{f:om}
+v|in, im, ain, ein, un|v{v:in}, p{v:ain}, m{v:ain}, {v:un}
+a|No nasal before a vowel|bon is nasal, bo{a:nn}e is not;;un is nasal, u{a:n}e is not
+@tree Do I say the last consonant?
+Is the last letter c, r, f or l? (CaReFuL)
+> yes :: Is it the -er of a verb?
+>> yes :: Silent r: parler says "parlay" | n
+>> no :: Say it: ave{v:c}, hive{v:r}, neu{v:f}, hôte{v:l} | v
+> no :: Does the next word start with a vowel or h?
+>> yes :: Link them (liaison): les{o:‿z‿}amis, vous{o:‿z‿}avez | o
+>> no :: Silent: peti{g:t}, gran{g:d}, troi{g:s}, parle{g:nt} | n
+@warn
+The verb ending {e:-ent} is silent: ils parl{e:ent} sounds just like il parl{e:e}. In the listening paper, look for the other clues: {s:ils ont}, {s:les}, {s:des}.
+@ex Say these aloud
+{m:Un} bon vin blanc | A good white wine (every word has a nasal sound)
+{s:Vous} {a:avez} {v:vu} la rue ? | Did you see the street? (ou and u)
+{s:Les enfants} {v:aiment} les animaux. | Children like animals. (two liaisons)
+
+# numbers | 数 | Numbers, dates and time | First steps | You need them in every listening paper
+@vocab 0 to 20
+k|zéro|0
+k|un / une|1
+k|deux|2
+k|trois|3
+k|quatre|4
+k|cinq|5
+k|six|6
+k|sept|7
+k|huit|8
+k|neuf|9
+k|dix|10
+k|onze|11
+k|douze|12
+k|treize|13
+k|quatorze|14
+k|quinze|15
+k|seize|16
+k|dix-sept|17
+k|dix-huit|18
+k|dix-neuf|19
+k|vingt|20
+@table The tens
+Number | ?French | How it's built
+20, 30, 40 | vingt, trente, quarante | vingt et un, vingt-deux
+50, 60 | cinquante, soixante | soixante et un, soixante-deux
+70 | {a:soixante}-{v:dix} | {a:60} + {v:10}
+80 | {a:quatre}-{v:vingts} | {a:4} x {v:20}
+90 | {a:quatre-vingt}-{v:dix} | {a:80} + {v:10}
+100, 200 | cent, deux cents | cent un, deux cent cinq
+1 000 | mille (never an s) | deux mille vingt-sept = 2027
+@tiles Build the hard ones like sums
+a|soixante|60 ; k|-| ; v|quinze|15
+= 75: sixty + fifteen
+a|quatre-vingt|4 x 20 ; k|-| ; v|quatre|4
+= 84
+a|quatre-vingt|4 x 20 ; k|-| ; v|dix-neuf|19
+= 99: eighty + nineteen
+@tip In the listening paper
+When you hear {a:soixante} or {a:quatre-vingt}, wait: the number may not be finished. {a:soixante}... {v:douze} is 72, not 60.
+@clocks What time is it? Green: et (past). Red: moins (to).
+3:00|Il est trois heures|3 o'clock
+3:10|trois heures dix|ten past
+3:15|trois heures et quart|quarter past
+3:30|trois heures et demie|half past
+3:40|quatre heures moins vingt|twenty to four
+3:45|quatre heures moins le quart|quarter to four
+12:00|midi / minuit|noon / midnight
+@tip The 24-hour clock
+Trains, cinemas and timetables say {t:quinze heures trente} (15:30). With the 24-hour clock use only numbers: never et quart or et demie.
+@tiles The date: no capital letters, no "of"
+p|le| ; t|lundi|day ; t|17|number ; t|mai|month ; t|2027|year
+= Monday 17 May 2027. The first is special: le premier mai.
+@vocab Days and months
+m|lundi|Monday
+m|mardi|Tuesday
+m|mercredi|Wednesday
+m|jeudi|Thursday
+m|vendredi|Friday
+m|samedi|Saturday
+m|dimanche|Sunday
+m|janvier|January
+m|février|February
+m|mars|March
+m|avril|April
+m|mai|May
+m|juin|June
+m|juillet|July
+m|août|August
+m|septembre|September
+m|octobre|October
+m|novembre|November
+m|décembre|December
+@cards 3 on, in, at
+t|on Monday|{t:lundi} (this Monday);;{t:le lundi} (every Monday)
+t|in May|{p:en} {t:mai}, {p:au} mois de {t:mai}
+t|in spring|{p:au} printemps, but {p:en} été, {p:en} automne, {p:en} hiver
+t|in 2027|{p:en} {t:2027}
+t|at 8 o'clock|{p:à} {t:huit heures}
+t|in the morning|{t:le matin}, {t:l'après-midi}, {t:le soir}
+
+# gender | 性 | Masculine or feminine? | Nouns and little words | The ending of the word usually tells you
+@tree Guess the gender from the ending
+What does the word end in?
+> -tion, -sion, -té :: {f:la} na{e:tion}, {f:la} télévi{e:sion}, {f:la} liber{e:té} | f
+> -ette, -elle, -esse, -ance, -ence, -ie :: {f:la} raqu{e:ette}, {f:la} jeun{e:esse}, {f:la} v{e:ie} | f
+> -age, -ment, -eau :: {m:le} voy{e:age}, {m:le} monu{e:ment}, {m:le} gât{e:eau} | m
+> -isme, -oir, a consonant :: {m:le} tour{e:isme}, {m:le} s{e:oir}, {m:le} spor{e:t} | m
+> -e and none of these :: More often feminine, but learn it with le or la | k
+@table The exceptions examiners love
+m:Masculine, looks feminine | f:Feminine, looks masculine
+{m:le} problème, {m:le} système, {m:le} programme | {f:la} main (hand)
+{m:le} musée, {m:le} lycée | {f:la} plage, {f:la} page, {f:l'}image
+{m:le} silence | {f:l'}eau, {f:la} peau (skin)
+{m:le} magazine | {f:la} fin (end), {f:la} faim (hunger)
+@table People and jobs
+m:Masculine | f:?Feminine | Change
+un étudiant | une étudiant{e:e} | + e
+un vend{e:eur} | une vend{e:euse} | -eur to -euse
+un ac{e:teur} | une ac{e:trice} | -teur to -trice
+un infirm{e:ier} | une infirm{e:ière} | -ier to -ière
+un musicie{e:n} | une musicie{e:nne} | double n + e
+un élève, un journaliste | une élève, une journaliste | no change
+@table The plural
+Ending | l:?Plural | Example
+most words | + {e:s} (silent) | un livre, des livre{e:s}
+-s, -x, -z | no change | un pays, des pays
+-eau, -eu | + {e:x} | un gâteau, des gâteau{e:x}; un jeu, des jeu{e:x}
+-al | {e:-aux} | un animal, des anim{e:aux}
+irregular | | un œil, des yeux; monsieur, messieurs
+@tip
+Never learn "maison". Learn "{f:une} maison", and picture it in pink. Colour is a memory hook.
+
+# articles | 冠 | Articles: le, un, du | Nouns and little words | "The", "a" and "some": English often says nothing, French always puts a word
+@tree Which article do I need?
+Do I like, love, prefer or hate it? (aimer, adorer, préférer, détester)
+> yes :: {m:le} {f:la} {o:l'} {l:les}: J'adore {m:le} chocolat. | s
+> no :: Is it one special thing we both know?
+>> yes :: {m:le} {f:la} {o:l'} {l:les}: {m:Le} prof est absent. | s
+>> no :: Can I count it?
+>>> yes :: {m:un} {f:une} {l:des}: J'ai {f:une} sœur. | v
+>>> no :: {m:du} {f:de la} {o:de l'}: Je bois {m:du} thé. | a
+@table All of them in one place
+ | m:Masculine | f:Feminine | o:Before a vowel or h | l:Plural
+the | {m:le} chat | {f:la} maison | {o:l'}ami, {o:l'}école | {l:les} amis
+a / some | {m:un} chat | {f:une} maison | un ami, une école | {l:des} amis
+some (part of it) | {m:du} pain | {f:de la} viande | {o:de l'}eau | {l:des} pâtes
+to the / at the (à +) | {m:au} parc | {f:à la} plage | {o:à l'}hôtel | {l:aux} toilettes
+of the / from the (de +) | {m:du} parc | {f:de la} plage | {o:de l'}hôtel | {l:des} magasins
+@tiles Two words that melt together
+p|à| ; k|+| ; m|le| ; k|=| ; o|au|au cinéma
+p|à| ; k|+| ; l|les| ; k|=| ; o|aux|aux États-Unis
+p|de| ; k|+| ; m|le| ; k|=| ; o|du|près du parc
+p|de| ; k|+| ; l|les| ; k|=| ; o|des|à côté des magasins
+@steps After a negative or a quantity, everything becomes de
+a|J'ai du pain|du, de la, des, un, une
+n|add ne ... pas|or beaucoup, trop, un kilo
+v|Je n'ai pas DE pain|only {v:de} (or {v:d'})
+@ex
+{s:Je} {n:n'}{v:ai} {n:pas} {p:de} frère. | I don't have a brother.
+{s:Elle} {v:mange} beaucoup {p:de} fruits. | She eats a lot of fruit.
+{s:Il y a} trop {p:d'}exercices. | There are too many exercises.
+{s:Je} {n:n'}{v:aime} {n:pas} {m:le} café. | I don't like coffee. (le stays: it's a liking)
+@warn
+Exception: after {v:être} nothing changes. Ce {n:n'}est {n:pas} {m:un} problème.
+Jobs take no article: Ma mère est {w:une} médecin.
+
+# possess | 所 | My, your, this | Nouns and little words | The little word agrees with the thing, not with the owner
+@table Possessives
+Owner | m:Masculine thing | f:Feminine thing | l:Plural things
+my | {m:mon} père | {f:ma} mère | {l:mes} parents
+your (tu) | {m:ton} vélo | {f:ta} chambre | {l:tes} amis
+his / her / its | {m:son} chien | {f:sa} maison | {l:ses} livres
+our | {m:notre} lycée | {f:notre} classe | {l:nos} profs
+your (vous) | {m:votre} nom | {f:votre} adresse | {l:vos} idées
+their | {m:leur} fils | {f:leur} fille | {l:leurs} enfants
+@tree Is it son or sa?
+Look at the THING, not at the owner
+> masculine :: {m:son} frère = his brother AND her brother | m
+> feminine :: Does it start with a vowel or h?
+>> no :: {f:sa} sœur = his sister AND her sister | f
+>> yes :: {m:son} amie, {m:mon} école, {m:ton} idée (easier to say) | m
+@table This, that, these
+ | Word | ?Example
+{m:masculine} | {m:ce} | {m:ce} livre
+{m:masculine} before a vowel or h | {m:cet} | {m:cet} homme, {m:cet} hôtel
+{f:feminine} | {f:cette} | {f:cette} ville
+{l:plural} | {l:ces} | {l:ces} photos
+@tip Whose is it?
+French has no 's. My sister's bike = the bike {p:of} my sister: {m:le vélo} {p:de} ma sœur.
+{v:C'est à} moi = it's mine. {v:C'est à} toi, à lui, à elle, à nous.
+
+# adjectives | 形 | Adjectives | Nouns and little words | They change to match the noun, and most of them stand after it
+@steps How an adjective agrees
+m|{m:un} pull vert|the starting form
+f|{f:une} robe vert{e:e}|+ e when it's feminine
+l|{l:des} pulls vert{e:s}|+ s when it's plural
+o|{l:des} robes vert{e:es}|+ es when it's both
+@table Adjectives with their own feminine
+Type | m:Masculine | f:?Feminine | Others like it
+ends in -e | jeune | jeune | calme, timide, rouge
+-eux | heur{e:eux} | heur{e:euse} | sérieux, paresseux, ennuyeux
+-if | sport{e:if} | sport{e:ive} | actif, créatif
+-er | ch{e:er} | ch{e:ère} | premier, dernier, étranger
+-en, -on, -el, -il | canadi{e:en} | canadi{e:enne} | bon, naturel, gentil (gentille)
+irregular | blanc, long, frais | blanche, longue, fraîche | sec, sèche; doux, douce
+@table The three that also change before a vowel
+m:Masculine | o:Before a vowel or h | f:Feminine | l:Plural
+un {m:beau} jardin | un {o:bel} hôtel | une {f:belle} plage | de {l:beaux} parcs
+un {m:nouveau} jeu | un {o:nouvel} ami | une {f:nouvelle} amie | de {l:nouveaux} jeux
+un {m:vieux} film | un {o:vieil} homme | une {f:vieille} ville | de {l:vieux} films
+@tree Before or after the noun?
+Is it a BAGS adjective? Beauty, Age, Goodness, Size
+> yes :: BEFORE: une {v:petite} maison, un {v:bon} film, une {v:jolie} photo | v
+> no :: AFTER: une voiture {a:rouge}, un film {a:intéressant}, un ami {a:français} | a
+@cards 4 The BAGS list
+f|Beauty|beau, joli
+m|Age|jeune, vieux, nouveau
+v|Goodness|bon, mauvais, meilleur, gentil
+a|Size|petit, grand, gros, long
+@scale How strong is it?
+pas du tout|not at all
+un peu|a bit
+assez|quite
+très|very
+trop|too
+@ex
+{s:Ma meilleure amie} {v:est} {f:intelligente} et {f:sportive}. | My best friend is clever and sporty.
+{s:C'est} {f:une grande ville} {f:moderne}. | It's a big modern city.
+{s:Mes parents} {v:sont} {l:gentils} mais {l:stricts}. | My parents are kind but strict.
+@vocab Colours
+k|noir / noire|black
+k|blanc / blanche|white
+k|gris / grise|grey
+k|rouge|red
+k|bleu / bleue|blue
+k|vert / verte|green
+k|jaune|yellow
+k|rose|pink
+k|marron (never changes)|brown
+k|orange (never changes)|orange
+k|violet / violette|purple
+
+# compare | 比 | Comparing | Nouns and little words | More, less, as much, the best: easy marks in the oral and in Paper 1
+@cards 3 Tom, Léa and how tall they are
+v|plus ... que|{s:Tom} est {v:plus} grand {p:que} Léa.;;Tom is taller than Léa.
+a|aussi ... que|{s:Tom} est {a:aussi} grand {p:que} Léa.;;Tom is as tall as Léa.
+n|moins ... que|{s:Tom} est {n:moins} grand {p:que} Léa.;;Tom is less tall than Léa.
+@tiles Build a comparison
+s|Le train|thing 1 ; v|est|verb ; a|plus|more / less / as ; k|rapide|adjective (agrees with thing 1) ; p|que|than ; o|le bus|thing 2
+= The train is faster than the bus.
+@table With nouns and verbs
+Comparing | More | Same | Less
+a quality | {v:plus} cher {p:que} | {a:aussi} cher {p:que} | {n:moins} cher {p:que}
+a quantity | {v:plus de} voitures {p:que} | {a:autant de} voitures {p:que} | {n:moins de} voitures {p:que}
+an action | il travaille {v:plus que} moi | il travaille {a:autant que} moi | il travaille {n:moins que} moi
+@table The rebels
+Word | ?Better / worse | ?The best / the worst
+bon (adjective) | {v:meilleur(e)} | {v:le meilleur}, {v:la meilleure}
+bien (adverb) | {v:mieux} | {v:le mieux}
+mauvais | {n:pire} (or plus mauvais) | {n:le pire}
+@tree Meilleur or mieux?
+Does it describe a thing or an action?
+> a thing :: {v:meilleur}: Ce film est {v:meilleur}. | v
+> an action :: {a:mieux}: Elle chante {a:mieux}. | a
+@tiles The most, the least
+s|C'est|it's ; f|la ville|the city ; v|la plus|the most ; k|belle|beautiful ; p|du|in the ; m|monde|world
+= It's the most beautiful city in the world.
+
+# adverbs | 副 | Adverbs | Nouns and little words | How, how often and how much
+@steps From adjective to adverb
+m|lent|masculine: slow
+f|lent{e:e}|feminine
+v|lente{e:ment}|+ ment: slowly
+@table Watch these
+Adjective | ?Adverb | Meaning
+vrai | vrai{e:ment} | really (ends in a vowel: no extra e)
+réc{a:ent} | réc{e:emment} | recently
+const{a:ant} | const{e:amment} | constantly
+bon | {v:bien} | well
+mauvais | {v:mal} | badly
+rapide | {v:vite} or rapidement | quickly
+@scale How often? Put it right after the verb: je mange souvent au resto.
+ne ... jamais|never
+rarement|rarely
+parfois|sometimes
+souvent|often
+toujours|always
+@vocab Useful time phrases
+t|tous les jours|every day
+t|une fois par semaine|once a week
+t|deux fois par mois|twice a month
+t|d'habitude|usually
+t|de temps en temps|from time to time
+t|le week-end|at weekends
+t|tout de suite|straight away
+t|en ce moment|at the moment

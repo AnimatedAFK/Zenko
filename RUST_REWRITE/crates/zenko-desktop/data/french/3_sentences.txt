@@ -1,0 +1,260 @@
+# order | 順 | Building a sentence | Sentences | The order of the blocks, and how to make a short sentence longer
+@tiles The basic order
+t|Le samedi|when ; s|ma famille|who ; v|mange|does ; o|une pizza|what ; p|au restaurant|where ; p|avec des amis|with whom
+= On Saturdays my family eats a pizza at the restaurant with friends.
+@steps Grow a sentence: each arrow adds marks
+k|Je joue au foot.|short and safe
+t|{t:Le week-end}, je joue au foot|+ when
+p|{p:avec mes amis}|+ with whom
+o|{p:parce que} c'est amusant|+ why
+f|{p:mais} hier, j'ai joué au tennis|+ contrast and another tense
+@tiles Where the small words go
+s|Je| ; v|mange| ; t|souvent|adverb after the verb ; k|des fruits|
+s|J'| ; a|ai| ; t|bien|between the two ; v|mangé|
+= Short adverbs (bien, mal, déjà, beaucoup, trop) go between avoir and the participle.
+@tree C'est or il est?
+What comes after it?
+> a noun (un, le, mon...) :: {v:C'est} un prof. {v:Ce sont} mes amis. | v
+> an adjective :: About what?
+>> a whole idea :: {v:C'est} intéressant ! | v
+>> one person or thing :: {a:Il est} grand. {a:Elle est} belle. | a
+> a job with no article :: {a:Il est} médecin. | a
+
+# negative | 否 | Negatives | Sentences | A sandwich: two slices of bread around the verb
+@tiles The sandwich
+s|Je|who ; n|ne|bread ; v|mange|filling: the verb ; n|pas|bread ; k|de viande|
+= I don't eat meat. Before a vowel, ne becomes n'.
+@table Change the second slice
+Second slice | ?Meaning | Example
+{n:pas} | not | Je {n:ne} fume {n:pas}.
+{n:plus} | no longer, not any more | Il {n:n'}habite {n:plus} ici.
+{n:jamais} | never | Elle {n:n'}arrive {n:jamais} en retard.
+{n:rien} | nothing | Je {n:ne} comprends {n:rien}.
+{n:personne} | nobody | Je {n:ne} connais {n:personne}.
+{n:que} | only | Je {n:n'}ai {n:que} dix euros.
+{n:ni ... ni} | neither ... nor | Je {n:n'}aime {n:ni} le thé {n:ni} le café.
+@tiles In every tense: hug the conjugated verb
+s|Je| ; n|n'| ; a|ai| ; n|pas| ; v|mangé|
+= past: around avoir
+s|Je| ; n|ne| ; a|vais| ; n|pas| ; v|manger|
+= future: around aller
+s|Je| ; n|ne| ; o|le| ; v|mange| ; n|pas|
+= with a pronoun: ne, pronoun, verb, pas
+k|Je préfère| ; n|ne pas| ; v|sortir|
+= in front of an infinitive the two slices stay together
+@tip In a negative, un, une, du, de la, des become de
+J'ai {m:un} chat. Je {n:n'}ai {n:pas} {p:de} chat.
+Nobody and nothing can start the sentence: {n:Personne ne} parle. {n:Rien n'}est facile.
+
+# questions | 問 | Asking questions | Sentences | Three ways to ask the same thing, and all the question words
+@cards 3 "Do you like sport?" in three styles
+v|1. Your voice goes up|{s:Tu} {v:aimes} le sport ?;;with friends, in a chat
+a|2. Est-ce que|{a:Est-ce que} {s:tu} {v:aimes} le sport ?;;always correct: use it when unsure
+o|3. Swap the verb|{v:Aimes}-{s:tu} le sport ?;;formal letters, interviews
+@swap Style 3: the verb and the subject change places
+s|Vous*1| ; v|avez*2| ; k|un stylo ?|
+v|Avez*2| ; k|-| ; s|vous*1| ; k|un stylo ?|
+= With il or elle after a vowel, add t: A-t-il un stylo ? Aime-t-elle Paris ?
+@mind Question words
+s|Qui ?|who? Qui est-ce ?
+t|Quand ?|when? Quand pars-tu ?
+p|Où ?|where? Où habites-tu ?
+o|Que ? / Qu'est-ce que ?|what? Qu'est-ce que tu fais ?
+v|Pourquoi ?|why? The answer starts with parce que.
+a|Comment ?|how? Comment vas-tu ?
+n|Combien (de) ?|how much, how many? Combien de frères as-tu ?
+f|Quel / quelle ?|which? Quel âge as-tu ?
+@tiles Build a question with a question word
+o|Où|question word ; a|est-ce que| ; s|tu| ; v|habites ?|
+= Where do you live?
+@table Quel agrees
+m:Masculine | f:Feminine | l:Masculine plural | o:Feminine plural
+{m:quel} jour ? | {f:quelle} heure ? | {l:quels} films ? | {o:quelles} matières ?
+@ex Questions the oral examiner asks
+{o:Qu'est-ce que} tu fais {t:le week-end} ? | What do you do at the weekend?
+{o:Quelle} est ta matière préférée ? | What's your favourite subject?
+{o:Pourquoi} est-ce important ? | Why is it important?
+{o:Qu'est-ce que} tu as fait {t:pendant les vacances} ? | What did you do in the holidays?
+{o:Qu'est-ce que} tu feras {t:après tes examens} ? | What will you do after your exams?
+{o:Quel} est ton avis sur les réseaux sociaux ? | What's your opinion on social media?
+
+# pronouns | 代 | Object pronouns | Sentences | Replace the noun, then move it in front of the verb
+@swap Two moves: replace, then jump
+s|Je| ; v|mange| ; o|la pomme*1|
+s|Je| ; o|la*1| ; v|mange|
+= I eat the apple. I eat it.
+s|Je| ; v|parle| ; o|à Marie*1|
+s|Je| ; o|lui*1| ; v|parle|
+= I speak to Marie. I speak to her.
+s|Je| ; v|vais| ; p|au cinéma*1|
+s|J'| ; o|y*1| ; v|vais|
+= I go to the cinema. I go there.
+s|Je| ; v|mange| ; a|du pain*1|
+s|J'| ; o|en*1| ; v|mange|
+= I eat some bread. I eat some.
+@tree Which pronoun?
+What stands between the verb and the noun?
+> nothing :: {o:le, la, l', les}: Je regarde la télé. Je {o:la} regarde. | o
+> à :: A person or a place?
+>> person :: {f:lui} (one), {f:leur} (several): Je {f:lui} téléphone. | f
+>> place or thing :: {p:y}: J'{p:y} vais. J'{p:y} pense. | p
+> de, du, des, a number :: {a:en}: J'{a:en} veux deux. | a
+@table All of them
+s:Person | o:Direct (whom, what) | f:Indirect (to whom) | v:Alone, after a preposition
+I | me (m') | me (m') | moi
+you | te (t') | te (t') | toi
+he | le (l') | lui | lui
+she | la (l') | lui | elle
+we | nous | nous | nous
+you | vous | vous | vous
+they | les | leur | eux, elles
+@tiles Where it stands
+s|Je| ; n|ne| ; o|le| ; v|vois| ; n|pas|
+= negative: inside the sandwich
+s|Je| ; o|l'| ; a|ai| ; v|vu|
+= past: in front of avoir
+s|Je| ; a|vais| ; o|le| ; v|voir|
+= two verbs: in front of the infinitive
+v|Regarde| ; k|-| ; o|le|
+= an order: after the verb
+@cards 3 The strong pronouns: moi, toi, lui, elle, nous, vous, eux, elles
+p|after a preposition|avec {o:moi}, pour {o:toi}, chez {o:lui}, sans {o:eux}
+s|for emphasis|{o:Moi}, je préfère le thé.
+v|after c'est and que|C'est {o:moi}. Il est plus grand que {o:toi}.
+@warn
+{w:J'aime lui.} Say {v:Je l'aime}. aider, écouter, attendre, regarder and chercher take a direct object: Je {o:l'}aide.
+téléphoner, parler, répondre and demander take à: Je {f:lui} téléphone.
+
+# relative | 繋 | Qui, que, où | Sentences | Glue two short sentences into one good one
+@swap From two sentences to one
+s|J'ai un ami.| ; o|Il*1| ; v|habite à Lyon.|
+s|J'ai un ami| ; p|qui*1| ; v|habite à Lyon.|
+= I have a friend who lives in Lyon.
+s|C'est un livre.| ; v|J'adore| ; o|ce livre.*1|
+s|C'est un livre| ; p|que*1| ; v|j'adore.|
+= It's a book (that) I love.
+@tree Qui, que, où or dont?
+What comes straight after it?
+> a verb :: {p:qui}: la fille {p:qui} {v:chante} | p
+> a person: je, tu, Paul :: {o:que} (qu'): le film {o:que} {s:je} regarde | o
+> it's a place or a time :: {t:où}: la ville {t:où} j'habite, le jour {t:où} je suis né(e) | t
+> the verb needs de :: {f:dont}: le livre {f:dont} je parle | f
+@tip
+{p:qui} never becomes qu'. {o:que} becomes {o:qu'} before a vowel: le film {o:qu'}elle aime.
+One qui and one que in Paper 1 already show complex sentences.
+@ex
+{s:C'est} {f:une ville} {p:qui} {v:est} très vivante. | It's a city that is very lively.
+{s:Le sport} {o:que} {s:je} {v:préfère}, c'est la natation. | The sport I prefer is swimming.
+{s:Voici} {f:la plage} {t:où} {s:nous} {a:sommes} {v:allés}. | Here's the beach where we went.
+
+# links | 橋 | Linking words | Sentences | The bridges between ideas. Use five in every Paper 1 task.
+@steps Tell it in order
+t|d'abord|first
+t|ensuite, puis|then, next
+t|après|after that
+t|enfin, finalement|finally
+@mind What do you want to do with your idea?
+v|Add|et, aussi, de plus (moreover), en plus
+n|Contrast|mais, par contre, cependant (however), pourtant (yet)
+a|Give a reason|parce que, car, à cause de (bad), grâce à (good)
+o|Give a result|donc, alors, c'est pourquoi (that's why)
+s|Give an example|par exemple, comme (like), surtout (especially)
+f|Give two sides|d'un côté ... de l'autre côté
+t|Say when|quand, pendant que (while), avant, après
+p|Finish|pour conclure, en résumé, en conclusion
+@table Upgrade the simple word
+Level 3 | ?Level 6 | Example
+et | {v:de plus} | {v:De plus}, c'est bon pour la santé.
+mais | {v:cependant} | {v:Cependant}, c'est cher.
+parce que | {v:car} | Je reste ici {v:car} il pleut.
+donc | {v:c'est pourquoi} | {v:C'est pourquoi} je recycle.
+@cards 2 parce que or à cause de?
+v|parce que + a sentence|{v:parce qu'}{s:il} pleut
+a|à cause de + a noun|{a:à cause de} {f:la} pluie, {a:à cause du} bruit
+
+# timewords | 刻 | For, since, ago | Sentences | Four little words that English mixes up
+@timeline
+20 | a | il y a trois ans | three years ago: J'ai commencé il y a trois ans.
+74 | t | dans trois ans | in three years: Je finirai dans trois ans.
+20-50 | v | depuis trois ans | for, and still going on: J'étudie depuis trois ans.
+3-17 | p | pendant deux ans | for, and finished: J'ai habité ici pendant deux ans.
+@tree Which one?
+Is it still true now?
+> yes :: {v:depuis} + PRESENT: {v:J'habite} ici {v:depuis} 2020. | v
+> no :: Do I say how long, or when?
+>> how long :: {p:pendant}: J'ai dormi {p:pendant} huit heures. | p
+>> when, in the past :: {a:il y a}: Je suis arrivé {a:il y a} une heure. | a
+>> when, in the future :: {t:dans}: Je pars {t:dans} une heure. | t
+@warn
+{w:J'ai étudié le français depuis deux ans.} It's still true, so use the present: {v:J'étudie} le français {v:depuis} deux ans.
+
+# places | 所 | Places and countries | Sentences | In, on, under, to, from
+@pos Where is the ball?
+on|sur|on
+under|sous|under
+in|dans|in
+front|devant|in front of
+behind|derrière|behind
+beside|à côté de|next to
+between|entre|between
+near|près de|near
+far|loin de|far from
+opposite|en face de|opposite
+left|à gauche de|to the left of
+right|à droite de|to the right of
+above|au-dessus de|above
+around|autour de|around
+@tree "To" or "in" a place
+What kind of place is it?
+> a city :: {p:à}: {p:à} Paris, {p:à} Londres | p
+> a person's home, a shop person :: {o:chez}: {o:chez} moi, {o:chez} le médecin | o
+> a country or a region :: What gender?
+>> feminine (ends in e) :: {f:en}: {f:en} France, {f:en} Inde, {f:en} Belgique | f
+>> masculine :: {m:au}: {m:au} Canada, {m:au} Maroc, {m:au} Sénégal | m
+>> starts with a vowel :: {f:en}: {f:en} Iran, {f:en} Haïti | f
+>> plural :: {l:aux}: {l:aux} États-Unis, {l:aux} Pays-Bas | l
+@table Going to and coming from
+Place | To, in | ?From
+Paris | {p:à} Paris | {p:de} Paris
+la France | {f:en} France | {f:de} France
+le Canada | {m:au} Canada | {m:du} Canada
+les États-Unis | {l:aux} États-Unis | {l:des} États-Unis
+@cards 3 Getting around
+v|en (inside it)|{v:en} voiture, {v:en} bus, {v:en} train, {v:en} avion
+a|à (on it)|{a:à} pied, {a:à} vélo, {a:à} cheval
+o|Directions|tournez {o:à gauche};;tournez {o:à droite};;allez {o:tout droit};;prenez {o:la première rue}
+
+# opinions | 意 | Opinions and reasons | Sentences | An opinion with a reason earns more than any single fact
+@tiles The opinion machine
+a|À mon avis,|opener ; s|le recyclage|topic ; v|est|verb ; k|essentiel|adjective ; p|parce que|reason ; o|ça protège la nature|because...
+= In my opinion, recycling is essential because it protects nature.
+@table Ways to start an opinion
+Opener | ?Meaning
+{a:Je pense que} | I think that
+{a:Je crois que} | I believe that
+{a:Je trouve que} | I find that
+{a:À mon avis}, {a:selon moi} | in my opinion
+{a:Pour moi} | for me
+{a:Il me semble que} | it seems to me that
+@scale Liking, from cold to warm
+je déteste|I hate
+je n'aime pas|I don't like
+ça va|it's OK
+j'aime bien|I quite like
+j'aime beaucoup|I like a lot
+j'adore|I love
+@cards 2 Adjectives to give a reason
+v|Positive|génial (great), passionnant (exciting);;utile (useful), enrichissant (enriching);;agréable (pleasant), efficace (effective)
+n|Negative|ennuyeux (boring), inutile (useless);;dangereux, stressant;;injuste (unfair), décevant (disappointing)
+@steps A full answer in four moves
+a|Opinion|Je pense que les réseaux sociaux sont utiles
+p|Reason|parce qu'on peut parler avec sa famille.
+s|Example|Par exemple, je parle avec mes cousins tous les jours.
+n|Other side|Cependant, on perd beaucoup de temps.
+@vocab Agree or not
+v|Je suis d'accord|I agree
+n|Je ne suis pas d'accord|I disagree
+k|Ça dépend|it depends
+v|Tu as raison|you're right
+n|Tu as tort|you're wrong
+k|C'est vrai, mais...|it's true, but...

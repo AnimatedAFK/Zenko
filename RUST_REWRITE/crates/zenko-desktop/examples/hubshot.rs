@@ -252,6 +252,29 @@ fn main() {
             up.fit(&mut hub.ui, &fonts, &t, &f, hub.zk_f, w, h);
             up.tick(&mut hub.ui, &t, &d);
         }
+        // the French book's guide: frg_<page>; FRG = "test", "tutor" or "find:word"
+        p if p.starts_with("frg_") => {
+            let mut d = fox.book_data("french");
+            (d.jp, d.serif, d.jpg, d.now) = ("Zen Old Mincho".into(), "Georgia".into(), "IPAGothic".into(), now);
+            let opt = std::env::var("FRG").unwrap_or_default();
+            d.life["book_state"]["french"] = serde_json::json!({"page": p[4..], "tab": if opt == "tutor" { "tutor" } else { "guide" }});
+            let mut bp = zenko_desktop::bookpage::BookPage::build(&mut hub.ui, pg, &t, &font_ui, cm10, d, zenko_sound::mt::PyRandom::new(1));
+            hub.layout(&fonts, w, h);
+            if let Some(g) = bp.guide.as_mut() {
+                g.st.test = opt == "test";
+                g.st.query = opt.strip_prefix("find:").unwrap_or("").into();
+            }
+            bp.fit(&mut hub.ui, &fonts, pg, hub.zk_f, w, h);
+            println!("{} page height {:?}", p, bp.guide.as_ref().map(|g| g.drawn.h));
+            // FRG_FULL: only the drawn page, whole
+            if std::env::var("FRG_FULL").is_ok() && let Some(g) = &bp.guide {
+                let (gw, gh) = (hub.ui.ws[g.cv].w, g.drawn.h);
+                let ops = zenko_desktop::canvasdraw::render(hub.ui.ws[g.cv].tk_canvas().unwrap(), &fonts);
+                let bg = zenko_desktop::ui::Draw::Rect { x: 0, y: 0, w: gw + 20, h: gh, color: bp.page.clone() };
+                save(&out, gw + 20, gh, &[bg, zenko_desktop::ui::Draw::Tk { x: 10, y: 0, ops }], &fonts);
+                return;
+            }
+        }
         _ => {}
     }
     hub.layout(&fonts, w, h);
