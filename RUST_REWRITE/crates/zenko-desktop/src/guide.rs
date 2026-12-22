@@ -282,7 +282,7 @@ fn segs(s: &str) -> Vec<Seg> {
     // (a formula's or a script's own braces don't end the colour)
     let (mut i, mut cur, mut plain, mut deep) = (0, '\0', String::new(), 0);
     while i < ch.len() {
-        if cur == '\0' && ch[i] == '{' && i + 2 < ch.len() && ch[i + 2] == ':' {
+        if cur == '\0' && ch[i] == '{' && i + 2 < ch.len() && ch[i + 1].is_ascii_lowercase() && ch[i + 2] == ':' {
             if !plain.is_empty() {
                 out.push((std::mem::take(&mut plain), '\0'));
             }
@@ -361,6 +361,7 @@ pub fn search(book: &str, q: &str) -> Vec<(&'static Page, String)> {
                         // without the drawing marks: a verb's stem-ending, a timeline's "!80"
                         let t = plain(r);
                         let t = if t.starts_with('!') { t.split_once(' ').map_or("", |x| x.1).to_string() } else { t };
+                        let t = words_of(&b.kind, std::ptr::eq(r, &b.arg), &t);
                         let t = if matches!(b.kind.as_str(), "conj" | "boot") { t.replace('-', "") } else { t };
                         line = t.split('|').map(str::trim).filter(|c| c.chars().count() > 1).collect::<Vec<_>>().join("  \u{b7}  ");
                     }
@@ -382,6 +383,27 @@ pub fn search(book: &str, q: &str) -> Vec<(&'static Page, String)> {
         hits.retain(|h| h.0 <= -10);
     }
     hits.into_iter().map(|h| (h.2, h.3)).collect()
+}
+
+/// a line for a search result: without a drawing's places, sizes, shapes and colours ("lab o 40,41 24,56 memory")
+fn words_of(kind: &str, arg: bool, t: &str) -> String {
+    let place = |w: &str| w.contains(',') && w.split(',').all(|n| n.parse::<f64>().is_ok());
+    let num = |w: &str| w.parse::<f64>().is_ok();
+    let mut ws: Vec<&str> = t.split_whitespace().collect();
+    if kind == "fig" && !arg {
+        ws.remove(0);
+        if ws.first().is_some_and(|w| w.len() <= 2) {
+            ws.remove(0);
+        }
+        while ws.first().is_some_and(|w| place(w) || num(w)) {
+            ws.remove(0);
+        }
+    }
+    ws.retain(|w| !place(w));
+    if ws.first() == Some(&">") || (arg && ws.len() > 1 && num(ws[0])) {
+        ws.remove(0);
+    }
+    ws.join(" ")
 }
 
 /// the page's flashcards: (English side, French side) of its vocabulary and example sentences

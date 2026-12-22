@@ -322,6 +322,10 @@ fn main() {
                 g.st.query = opt.strip_prefix("find:").unwrap_or("").into();
             }
             bp.fit(&mut hub.ui, &fonts, pg, hub.zk_f, w, h);
+            if std::env::var("FRG_LIST").is_ok() {
+                bp.command(&mut hub.ui, "bk:frg:wide");
+                bp.fit(&mut hub.ui, &fonts, pg, hub.zk_f, w, h);
+            }
             println!("{} page height {:?}", p, bp.guide.as_ref().map(|g| g.drawn.h));
             // FRG_FULL: only the drawn page, whole
             if std::env::var("FRG_FULL").is_ok() && let Some(g) = &bp.guide {

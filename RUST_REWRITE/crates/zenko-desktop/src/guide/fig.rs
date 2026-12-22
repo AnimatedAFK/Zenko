@@ -1062,7 +1062,7 @@ impl Pen<'_> {
         let h = if wide { ph.max(nt) } else { ph };
         // the sheet, with a torn-off shadow and a margin rule
         let fc = mixhex(&self.bg, "#000000", 0.35);
-        self.c.rect(4.0 * z, top + 5.0 * z, pw + 4.0 * z, top + h + 5.0 * z).fill(&fc).outline("");
+        self.c.rect(4.0 * z, top + 5.0 * z, (pw + 4.0 * z).min(w - 0.5), top + h + 5.0 * z).fill(&fc).outline("");
         self.c.rect(0.0, top, pw, top + h).fill(&cream).outline("");
         self.c.line(vec![26.0 * z, top, 26.0 * z, top + h]).fill("#e0a0a0").width(1.0);
         let mut marks: Vec<(char, f64, f64)> = vec![];

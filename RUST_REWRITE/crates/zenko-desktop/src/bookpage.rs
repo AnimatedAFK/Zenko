@@ -177,7 +177,7 @@ pub struct BookPage {
     /// (Rust) the subject's guide tab, when it's the one showing
     pub guide: Option<Guide>,
     /// the right page's frame
-    rightp: usize,
+    pub rightp: usize,
 }
 
 /// the study guide's widgets and what it shows (guide.rs draws it)
@@ -194,6 +194,12 @@ pub struct Guide {
     tools: usize,
     pub wide: usize,
     pub hide: bool,
+    /// the buttons over the page (its tools, and Back / Next); a small window shows the page, or (peek) the list with
+    /// its own button back
+    bars: (usize, usize),
+    shut: usize,
+    pub narrow: bool,
+    pub peek: bool,
 }
 
 /// the study guide only comes with the website look (the goldens show zenko.py's book)
@@ -675,6 +681,8 @@ impl BookPage {
         let find = crate::pagekit::tt_entry(ui, row, "", 18, &th, &faces);
         ui.pack(find, Pack::default().side(Side::Left).fill(Fill::X).expand());
         let tools = Self::frame(ui, lbody, &page, Pack::default().fill(Fill::X));
+        let shut = self.field_btn(ui, tools, "\u{2039}  Back to the page", "bk:frg:wide", 9, 10, 2);
+        ui.pack(shut, Pack::default().anchor(Anchor::W).pady(4, 4));
         let mut nav = vec![];
         let mut group = "";
         for p in crate::guide::of(&self.key) {
@@ -694,9 +702,13 @@ impl BookPage {
         // (they stay in sight while the page scrolls)
         let bar = ui.frame(self.rightp, &page);
         ui.pack_before(bar, self.rsc.boxf, Pack::default().fill(Fill::X).padx(22, 22).pady(12, 6));
+        // the page takes whatever room there is, however wide its buttons are
+        (ui.ws[self.rightp].propagate, ui.ws[self.rightp].opt_w) = (false, 80);
+        let (host, bar) = (bar, Self::frame(ui, bar, &page, Pack::default().side(Side::Left)));
+        let turn = Self::frame(ui, host, &page, Pack::default().side(Side::Right));
         let test = self.field_btn(ui, bar, "Test me: off", "bk:frg:test", 9, 10, 2);
         ui.pack(test, Pack::default().side(Side::Left));
-        let b = self.field_btn(ui, bar, "Add to flashcards", "bk:frg:cards", 9, 10, 2);
+        let b = self.field_btn(ui, bar, "+ Flashcards", "bk:frg:cards", 9, 10, 2);
         ui.pack(b, Pack::default().side(Side::Left).padx(8, 0));
         let wide = self.field_btn(ui, bar, "Hide list", "bk:frg:wide", 9, 10, 2);
         ui.pack(wide, Pack::default().side(Side::Left).padx(8, 0));
@@ -704,9 +716,9 @@ impl BookPage {
             let b = self.field_btn(ui, bar, t, c, 9, 8, 2);
             ui.pack(b, Pack::default().side(Side::Left).padx(x, 0));
         }
-        let b = self.field_btn(ui, bar, "Next page  \u{203a}", "bk:frg:step:1", 9, 10, 2);
+        let b = self.field_btn(ui, turn, "Next page  \u{203a}", "bk:frg:step:1", 9, 10, 2);
         ui.pack(b, Pack::default().side(Side::Right));
-        let b = self.field_btn(ui, bar, "\u{2039}  Back", "bk:frg:step:-1", 9, 10, 2);
+        let b = self.field_btn(ui, turn, "\u{2039}  Back", "bk:frg:step:-1", 9, 10, 2);
         ui.pack(b, Pack::default().side(Side::Right).padx(0, 8));
         let note = self.lbl(ui, rbody, sty.note, &th.grey, &f, 8, false, false);
         Self::set_wrap(ui, note, 0, true, true);
@@ -717,7 +729,7 @@ impl BookPage {
         let own = &self.life["book_state"]["guide"];
         let st = crate::guide::State { size: own["size"].as_f64().unwrap_or(0.0), ..Default::default() };
         let hide = own["wide"].as_bool().unwrap_or(false);
-        self.guide = Some(Guide { cv, find, test, note, nav, page: at, st, drawn: Default::default(), tools, wide, hide });
+        self.guide = Some(Guide { cv, find, test, note, nav, page: at, st, drawn: Default::default(), tools, wide, hide, shut, bars: (bar, turn), narrow: false, peek: false });
         self.guide_mark(ui);
     }
 
@@ -742,13 +754,14 @@ impl BookPage {
         }
         let t = if g.st.test { "Test me: on" } else { "Test me: off" };
         Self::set_text(ui, g.test, t);
-        Self::set_text(ui, g.wide, if g.hide { "Show list" } else { "Hide list" });
+        Self::set_text(ui, g.wide, if g.hide || g.narrow { "Show list" } else { "Hide list" });
     }
 
     /// open a page of the guide, from its top
     fn guide_open(&mut self, ui: &mut Ui, id: &str) -> Vec<Act> {
         let Some(g) = self.guide.as_mut() else { return vec![] };
         g.page = crate::guide::page(&self.key, id).id.clone();
+        g.peek = false;
         g.st.shown.clear();
         g.st.query.clear();
         let (note, id) = (g.note, g.page.clone());
@@ -794,8 +807,14 @@ impl BookPage {
             }
             "find" => {
                 g.st.query = Self::entry_text(ui, g.find).trim().to_string();
+                g.peek = false;
                 ui.ws[self.rsc.cv].yoff = 0;
                 self.guide_mark(ui);
+                vec![]
+            }
+            // (a small window has room for one of them at a time)
+            "wide" if g.narrow => {
+                g.peek = !g.peek;
                 vec![]
             }
             "wide" => {
@@ -854,6 +873,7 @@ impl BookPage {
             let look = crate::guide::Look { th: &self.th, ui: &self.ui_font, serif: &self.d.serif, jp: &self.d.jp, zk_f };
             g.drawn = crate::guide::draw(canvas_of(ui, g.cv), fonts, &look, &self.page, &self.key, &g.page, &g.st, w);
             ui.ws[g.cv].opt_h = g.drawn.h;
+            Self::set_wrap(ui, g.note, w, true, true);
             ui.layout_at(fonts, pw, ph);
             if self.rsc.sync(ui) {
                 ui.layout_at(fonts, pw, ph);
@@ -2155,11 +2175,22 @@ impl BookPage {
         ui.layout_at(fonts, pw, ph);
         let iw = ui.ws[self.inner].w;
         ui.ws[self.left].opt_w = 360.max(440.min((iw as f64 * 0.42) as i32));
-        if let Some(g) = &self.guide {
-            // a small window: the list alone, so the diagrams keep their room
-            let small = iw < 780;
-            ui.ws[self.left].opt_w = if g.hide { 1 } else if small { 224 } else { 374 };
+        if let Some(g) = self.guide.as_mut() {
+            // a smaller window: a slimmer list; a small one: the page, or the list in its place
+            let small = iw < 900;
+            g.narrow = iw < 720;
+            let left = if g.narrow { if g.peek { iw - 14 } else { 1 } } else if g.hide { 1 } else if small { 250 } else { 374 };
+            let peek = g.narrow && g.peek;
+            (ui.ws[self.left].opt_w, ui.ws[self.rightp].opt_w) = (left, if peek { 1 } else { 80 });
             ui.ws[self.teach.cv].opt_h = if small { 1 } else { 196 };
+            let (a, b) = g.bars;
+            let two = !peek && ui.ws[a].rw + ui.ws[b].rw + 20 > iw - left - 54;
+            for (id, side, y) in [(a, Side::Left, 0), (b, Side::Right, 6)] {
+                let k = ui.ws[id].pack.take().unwrap_or_default();
+                ui.ws[id].pack = Some(if two { k.side(Side::Top).anchor(Anchor::W).pady(y, 0) } else { k.side(side).anchor(Anchor::Center).pady(0, 0) });
+            }
+            ui.ws[g.shut].pack = peek.then(|| Pack::default().anchor(Anchor::W).pady(4, 4));
+            self.guide_mark(ui);
         }
         ui.layout_at(fonts, pw, ph);
         self.draw_rule(ui);
