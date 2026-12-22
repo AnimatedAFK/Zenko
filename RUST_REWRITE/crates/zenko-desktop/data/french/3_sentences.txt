@@ -19,6 +19,10 @@ What comes after it?
 >> a whole idea :: {v:C'est} intéressant ! | v
 >> one person or thing :: {a:Il est} grand. {a:Elle est} belle. | a
 > a job with no article :: {a:Il est} médecin. | a
+@qa
+Put in order: souvent / au parc / je / vais | Je vais souvent au parc.
+Say "Yesterday I ate at my grandma's". | Hier, j'ai mangé chez ma grand-mère.
+Name three ways to make a sentence longer. | Add when, where, with whom, a reason (parce que) or an opinion.
 
 # negative | 否 | Negatives | Sentences | A sandwich: two slices of bread around the verb
 @tiles The sandwich
@@ -45,6 +49,11 @@ k|Je préfère| ; n|ne pas| ; v|sortir|
 @tip In a negative, un, une, du, de la, des become de
 J'ai {m:un} chat. Je {n:n'}ai {n:pas} {p:de} chat.
 Nobody and nothing can start the sentence: {n:Personne ne} parle. {n:Rien n'}est facile.
+@qa
+Say "I never eat meat". | Je ne mange jamais de viande.
+Say "Nobody came". | Personne n'est venu.
+Say "There is nothing left". | Il n'y a plus rien.
+Where do ne and pas go in the passé composé? | Around the helper verb: je n'ai pas mangé.
 
 # questions | 問 | Asking questions | Sentences | Three ways to ask the same thing, and all the question words
 @cards 3 "Do you like sport?" in three styles
@@ -77,6 +86,11 @@ m:Masculine | f:Feminine | l:Masculine plural | o:Feminine plural
 {o:Qu'est-ce que} tu as fait {t:pendant les vacances} ? | What did you do in the holidays?
 {o:Qu'est-ce que} tu feras {t:après tes examens} ? | What will you do after your exams?
 {o:Quel} est ton avis sur les réseaux sociaux ? | What's your opinion on social media?
+@qa
+Three ways to ask "Do you like sport?" | Tu aimes le sport ? Est-ce que tu aimes le sport ? Aimes-tu le sport ?
+Say "What are you doing?" | Qu'est-ce que tu fais ?
+Say "Why?", "Where?", "When?" | Pourquoi ? Où ? Quand ?
+Say "Which film?" | Quel film ?
 
 # pronouns | 代 | Object pronouns | Sentences | Replace the noun, then move it in front of the verb
 @swap Two moves: replace, then jump
@@ -124,6 +138,11 @@ v|after c'est and que|C'est {o:moi}. Il est plus grand que {o:toi}.
 @warn
 {w:J'aime lui.} Say {v:Je l'aime}. aider, écouter, attendre, regarder and chercher take a direct object: Je {o:l'}aide.
 téléphoner, parler, répondre and demander take à: Je {f:lui} téléphone.
+@qa
+Replace: Je regarde la télé. | Je la regarde.
+Replace: Je parle à mes parents. | Je leur parle.
+Replace: Je vais à Paris. | J'y vais.
+Replace: Je mange du pain. | J'en mange.
 
 # relative | 繋 | Qui, que, où | Sentences | Glue two short sentences into one good one
 @swap From two sentences to one
@@ -146,6 +165,11 @@ One qui and one que in Paper 1 already show complex sentences.
 {s:C'est} {f:une ville} {p:qui} {v:est} très vivante. | It's a city that is very lively.
 {s:Le sport} {o:que} {s:je} {v:préfère}, c'est la natation. | The sport I prefer is swimming.
 {s:Voici} {f:la plage} {t:où} {s:nous} {a:sommes} {v:allés}. | Here's the beach where we went.
+@qa
+Join: J'ai un ami. Il parle français. | J'ai un ami qui parle français.
+Join: C'est un livre. J'adore ce livre. | C'est un livre que j'adore.
+Join: C'est la ville. J'habite dans cette ville. | C'est la ville où j'habite.
+What comes after qui, and after que? | qui + a verb; que + a subject
 
 # links | 橋 | Linking words | Sentences | The bridges between ideas. Use five in every Paper 1 task.
 @steps Tell it in order
@@ -171,6 +195,11 @@ donc | {v:c'est pourquoi} | {v:C'est pourquoi} je recycle.
 @cards 2 parce que or à cause de?
 v|parce que + a sentence|{v:parce qu'}{s:il} pleut
 a|à cause de + a noun|{a:à cause de} {f:la} pluie, {a:à cause du} bruit
+@qa
+Say "however". | cependant (or pourtant)
+Say "so", "therefore". | donc, alors
+Say "first, then, finally". | d'abord, ensuite, enfin
+Say "because of the rain". | à cause de la pluie
 
 # timewords | 刻 | For, since, ago | Sentences | Four little words that English mixes up
 @timeline
@@ -187,6 +216,11 @@ Is it still true now?
 >> when, in the future :: {t:dans}: Je pars {t:dans} une heure. | t
 @warn
 {w:J'ai étudié le français depuis deux ans.} It's still true, so use the present: {v:J'étudie} le français {v:depuis} deux ans.
+@qa
+Say "I have lived here for two years" (still true). | J'habite ici depuis deux ans.
+Say "two years ago". | il y a deux ans
+Say "I studied for three hours" (finished). | J'ai étudié pendant trois heures.
+Which tense after depuis for something still going on? | The present.
 
 # places | 所 | Places and countries | Sentences | In, on, under, to, from
 @pos Where is the ball?
@@ -223,6 +257,11 @@ les États-Unis | {l:aux} États-Unis | {l:des} États-Unis
 v|en (inside it)|{v:en} voiture, {v:en} bus, {v:en} train, {v:en} avion
 a|à (on it)|{a:à} pied, {a:à} vélo, {a:à} cheval
 o|Directions|tournez {o:à gauche};;tournez {o:à droite};;allez {o:tout droit};;prenez {o:la première rue}
+@qa
+Say "in Paris, in France, in Canada, in the United States". | à Paris, en France, au Canada, aux États-Unis
+Say "I come from Spain". | Je viens d'Espagne.
+Say "under the table, on the chair". | sous la table, sur la chaise
+Say "opposite the station". | en face de la gare
 
 # opinions | 意 | Opinions and reasons | Sentences | An opinion with a reason earns more than any single fact
 @tiles The opinion machine
@@ -258,3 +297,8 @@ k|Ça dépend|it depends
 v|Tu as raison|you're right
 n|Tu as tort|you're wrong
 k|C'est vrai, mais...|it's true, but...
+@qa
+Give three ways to start an opinion. | Je pense que, à mon avis, je trouve que
+Say "It's too expensive but useful". | C'est trop cher mais utile.
+Say "I agree". | Je suis d'accord.
+What turns an opinion into a good one? | A reason: parce que, car, puisque.

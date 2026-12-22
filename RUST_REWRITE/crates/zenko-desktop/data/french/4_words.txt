@@ -49,6 +49,11 @@ f|l'amitié|friendship
 {s:Je} {o:m'}{v:entends} bien {p:avec} mes parents {p:parce qu'}ils {v:sont} ouverts. | I get on well with my parents because they are open-minded.
 {s:Un bon ami}, {v:c'est} quelqu'un {p:qui} {v:écoute}. | A good friend is someone who listens.
 {t:Quand j'étais petit(e)}, {s:j'}{p:étais} très timide. | When I was little, I was very shy.
+@qa
+Say "I am sixteen years old". | J'ai seize ans.
+Say "She has long black hair". | Elle a les cheveux longs et noirs.
+Say "I get on well with my brother". | Je m'entends bien avec mon frère.
+Give three words for a good character. | For example gentil, drôle, travailleur.
 
 # t_food | 食 | Eating and drinking | The 20 topics | Meals, tastes, restaurants and eating well
 @mind Manger et boire
@@ -97,6 +102,11 @@ t|Payer|L'addition, s'il vous plaît.
 {s:Je} {v:prends} {m:du} café et {l:des} tartines {t:le matin}. | I have coffee and slices of bread in the morning.
 {v:Il faut} manger cinq fruits et légumes {t:par jour}. | You must eat five fruit and vegetables a day.
 {s:Au Sénégal}, {s:le plat national} {v:est} le thiéboudienne. | In Senegal the national dish is thieboudienne (fish and rice).
+@qa
+Order politely: "I would like the soup". | Je voudrais la soupe, s'il vous plaît.
+Say "I'm hungry and thirsty". | J'ai faim et soif.
+Say "a kilo of apples". | un kilo de pommes
+Ask for the bill. | L'addition, s'il vous plaît.
 
 # t_health | 体 | Physical well-being | The 20 topics | The body, being ill, staying in shape
 @mind Être en forme
@@ -129,6 +139,11 @@ v|garder la forme|to stay fit
 {s:J'}{v:ai} mal {f:à la} tête {t:depuis} deux jours. | I've had a headache for two days.
 {p:Pour} rester en forme, {s:je} {v:fais} du vélo. | To stay fit, I cycle.
 {s:Tu} {a:devrais} {v:boire} plus d'eau. | You should drink more water.
+@qa
+Say "I have a headache". | J'ai mal à la tête.
+Say "I feel tired". | Je me sens fatigué(e).
+Give one piece of health advice. | For example: Il faut dormir huit heures.
+Say "to stay fit". | rester en forme
 
 # t_routine | 日 | Daily routine | The 20 topics | A normal day, the house and helping at home
 @steps Ma journée
@@ -160,6 +175,11 @@ f|la fenêtre|window
 {t:D'habitude}, {s:je} {o:me} {v:lève} {p:à} six heures et demie. | I usually get up at half past six.
 {t:Hier}, {s:je} {o:me} {a:suis} {v:couché(e)} {t:tard}. | Yesterday I went to bed late.
 {s:Mon frère} {n:ne} {v:range} {n:jamais} {f:sa} chambre. | My brother never tidies his room.
+@qa
+Say "I have breakfast at seven". | Je prends le petit déjeuner à sept heures.
+Say "I do the dishes". | Je fais la vaisselle.
+Say "Then I go to bed". | Ensuite, je me couche.
+Say "I tidy my room". | Je range ma chambre.
 
 # t_leisure | 遊 | Leisure | The 20 topics | Free time, sport, music and invitations
 @tree Jouer or faire?
@@ -197,6 +217,11 @@ t|Le rendez-vous|On se retrouve à 18 h devant le cinéma ?
 @ex
 {s:Je} {v:joue} {p:au} basket {t:depuis} cinq ans. | I've been playing basketball for five years.
 {s:Le sport} {o:que} {s:je} {v:préfère}, c'est le volley. | The sport I prefer is volleyball.
+@qa
+Say "I play football" and "I play the guitar". | Je joue au foot. Je joue de la guitare.
+Say "Do you want to come with me?" | Tu veux venir avec moi ?
+Refuse politely. | Désolé(e), je ne peux pas, je dois...
+Say "in my free time". | pendant mon temps libre
 
 # t_holidays | 旅 | Holidays | The 20 topics | Travel, weather and telling a holiday story
 @steps Tell the story of a holiday
@@ -232,6 +257,11 @@ v|visiter|to visit a place
 {t:Pendant les vacances}, {s:je} {a:suis} {v:resté(e)} chez moi. | During the holidays I stayed at home.
 {t:L'année prochaine}, {s:nous} {a:allons} {v:visiter} {m:le} Maroc. | Next year we're going to visit Morocco.
 {p:Si} {s:j'}{p:avais} de l'argent, {s:j'}{f:irais} au Québec. | If I had money, I'd go to Quebec.
+@qa
+Say "Last summer I went to the seaside". | L'été dernier, je suis allé(e) au bord de la mer.
+Say "The weather was nice". | Il faisait beau.
+Say "It was unforgettable". | C'était inoubliable.
+Say "We stayed in a hotel". | Nous sommes restés dans un hôtel. (or Nous avons logé)
 
 # t_festivals | 祭 | Festivals and celebrations | The 20 topics | Your traditions and those of French-speaking countries
 @timeline !- Fêtes de l'année en France, from January to December
@@ -268,6 +298,11 @@ s|La fête nationale belge|le 21 juillet, à Bruxelles
 @ex
 {s:Diwali} {v:est} {f:la fête des lumières} {f:indienne}. | Diwali is the Indian festival of lights.
 {t:À Noël}, {s:ma famille} {o:se} {v:réunit} chez mes grands-parents. | At Christmas my family gets together at my grandparents'.
+@qa
+Say "We celebrate the New Year". | Nous fêtons le Nouvel An.
+What is le 14 juillet? | The French national day.
+Say "to give presents". | offrir des cadeaux
+Say "Happy birthday!" | Joyeux anniversaire ! (or Bon anniversaire !)
 
 # t_transport | 車 | Transport | The 20 topics | Getting around, comparing and buying a ticket
 @mind Se déplacer
@@ -302,6 +337,11 @@ v|descendre de|to get off
 {s:Je} {f:voudrais} {m:un aller-retour} {p:pour} Lyon, s'il vous plaît. | I'd like a return ticket to Lyon, please.
 {p:À} quelle heure {v:part} {m:le prochain train} ? | What time does the next train leave?
 {s:Je} {v:vais} {p:au} lycée {p:à} pied {p:parce que} {v:c'est} écologique. | I walk to school because it's green.
+@qa
+Say "by train, by bike". | en train, à vélo
+Buy a return ticket to Lyon. | Je voudrais un aller-retour pour Lyon, s'il vous plaît.
+Say "The train is late". | Le train est en retard.
+Say "Public transport pollutes less". | Les transports en commun polluent moins.
 
 # t_entertainment | 楽 | Entertainment | The 20 topics | Films, music, series, books and saying what you think
 @steps Review a film in five moves
@@ -337,6 +377,11 @@ v|recommander|to recommend
 @ex
 {v:Il s'agit d'}{f:une} fille {p:qui} {v:voyage} seule. | It's about a girl who travels alone.
 {s:Le film} {p:était} {p:un peu} long {p:mais} {s:la musique} {p:était} magnifique. | The film was a bit long but the music was wonderful.
+@qa
+Say "It's about a boy who..." | Il s'agit d'un garçon qui... (or Ça parle de...)
+Say "I recommend this film". | Je recommande ce film.
+Say "a series, a novel, an actor". | une série, un roman, un acteur
+Say "the ending is surprising". | La fin est surprenante.
 
 # t_media | 報 | Media | The 20 topics | News, television, social media and advertising
 @mind Les médias
@@ -365,6 +410,11 @@ v|vérifier|to check
 @ex
 {p:D'un côté}, {s:les réseaux sociaux} {v:sont} utiles ; {p:de l'autre}, ils {v:sont} dangereux. | On the one hand social media is useful; on the other it's dangerous.
 {s:Je} {v:passe} {n:trop de} temps devant {m:mon} écran. | I spend too much time in front of my screen.
+@qa
+Say "I read the news online". | Je lis les informations en ligne.
+Say "fake news". | les fausses informations (or les infox)
+Say "social media". | les réseaux sociaux
+Give one danger of social media. | For example le harcèlement en ligne, or perdre du temps.
 
 # t_technology | 機 | Technology | The 20 topics | Phones, the internet and artificial intelligence
 @mind La technologie
@@ -393,6 +443,11 @@ v|se connecter|to log in
 {p:Grâce à} {o:Internet}, {s:on} {v:peut} étudier partout. | Thanks to the internet we can study anywhere.
 {s:Je} {n:ne} {f:pourrais} {n:pas} vivre {p:sans} mon portable. | I couldn't live without my phone.
 {t:À l'avenir}, {s:les robots} {t:feront} le ménage. | In the future robots will do the housework.
+@qa
+Say "my mobile phone". | mon portable
+Say "Artificial intelligence can help". | L'intelligence artificielle peut aider.
+Say "to download". | télécharger
+Say "I can't live without my phone". | Je ne peux pas vivre sans mon portable.
 
 # t_neighbourhood | 町 | Neighbourhood | The 20 topics | Your town, shops and giving directions
 @tiles Give directions
@@ -433,6 +488,11 @@ m|les soldes|the sales
 @ex
 {s:J'}{v:habite} {p:dans} {m:un quartier} {p:où} {v:il y a} beaucoup de jeunes. | I live in an area where there are lots of young people.
 {v:Il n'y a} {n:rien} {p:à} faire {t:le soir}. | There is nothing to do in the evening.
+@qa
+Say "Turn left, then go straight on". | Tournez à gauche, puis allez tout droit.
+Ask where the bank is. | Où est la banque, s'il vous plaît ?
+Say "There are many shops". | Il y a beaucoup de magasins.
+Say "There is no cinema". | Il n'y a pas de cinéma.
 
 # t_education | 学 | Education | The 20 topics | Subjects, rules, exams and plans
 @mind Le lycée
@@ -467,6 +527,11 @@ k|faible en|weak in
 @ex
 {s:Je} {v:suis} {v:fort(e)} {p:en} biologie {p:mais} {n:faible} {p:en} chimie. | I'm good at biology but weak in chemistry.
 {t:Si} {s:je} {v:réussis} {m:mes} examens, {s:j'}{t:irai} à l'université. | If I pass my exams, I'll go to university.
+@qa
+Say "My favourite subject is biology". | Ma matière préférée est la biologie.
+Say "to pass an exam" and "to sit an exam". | réussir un examen; passer un examen
+Say "You must not use your phone in class". | On ne doit pas utiliser son portable en classe.
+Say "My teacher is strict but fair". | Mon prof est strict mais juste.
 
 # t_work | 働 | The workplace | The 20 topics | Jobs, applying and future plans
 @mind Le travail
@@ -499,6 +564,11 @@ v|postuler|to apply
 {t:L'été dernier}, {s:j'}{a:ai} {v:travaillé} {p:dans} {m:un café}. | Last summer I worked in a café.
 {s:Je} {f:voudrais} {v:devenir} médecin {p:pour} aider les gens. | I'd like to become a doctor to help people.
 {s:Je} {v:parle} trois langues et {s:je} {v:suis} motivé(e). | I speak three languages and I'm motivated.
+@qa
+Say "I would like to become a doctor". | Je voudrais devenir médecin. (no un)
+Say "a part-time job". | un travail à temps partiel
+Say "I worked in a shop". | J'ai travaillé dans un magasin.
+Start a formal letter. | Madame, Monsieur,
 
 # t_society | 社 | Social issues | The 20 topics | Fairness, poverty, volunteering
 @mind Problèmes et solutions
@@ -532,6 +602,11 @@ k|injuste|unfair
 {s:Tout le monde} {v:a} {m:le droit} {p:à} l'éducation. | Everyone has the right to education.
 {v:Il faut} lutter {p:contre} {m:le racisme}. | We must fight against racism.
 {s:Les Restos du Cœur} {v:donnent} {l:des repas} {p:aux} pauvres. | The Restos du Coeur give meals to poor people.
+@qa
+Say "poverty" and "equality". | la pauvreté, l'égalité
+Say "homeless people". | les sans-abri
+Say "I do volunteer work". | Je fais du bénévolat.
+Say "Everyone has the right to..." | Tout le monde a le droit de...
 
 # t_climate | 天 | Climate and geography | The 20 topics | The climate and the shape of the land
 @mind Le climat et la nature
@@ -566,6 +641,11 @@ m|le paysage|landscape
 @ex
 {t:En hiver}, {v:il fait} {m:moins vingt degrés} au Québec. | In winter it's minus twenty degrees in Quebec.
 {f:L'inondation} {a:a} {v:détruit} {l:des maisons}. | The flood destroyed some houses.
+@qa
+Say "It's snowing" and "It's windy". | Il neige. Il y a du vent.
+Say "in the north, in the south". | au nord, au sud
+Say "global warming". | le réchauffement climatique
+Say "a mountain, a river, the sea". | une montagne, une rivière (or un fleuve), la mer
 
 # t_environment | 緑 | The environment | The 20 topics | Problems, causes and what we do about them
 @tree Que faire pour la planète ?
@@ -603,6 +683,11 @@ v|réduire|to reduce
 {s:On} {f:devrait} {v:utiliser} {p:moins de} plastique. | We should use less plastic.
 {p:Si} {s:nous} {n:ne} {v:faisons} {n:rien}, {s:la mer} {t:montera}. | If we do nothing, the sea will rise.
 {t:Chez moi}, {s:nous} {v:trions} {m:nos déchets}. | At home we sort our rubbish.
+@qa
+Say "to recycle" and "to throw away". | recycler, jeter
+Say "We must save water". | Il faut économiser l'eau.
+Say "plastic pollutes the oceans". | Le plastique pollue les océans.
+Give one eco-friendly habit with je. | For example: Je vais à l'école à pied.
 
 # t_global | 世 | Global issues | The 20 topics | War, migration, hunger and working together
 @mind Les enjeux mondiaux
@@ -631,6 +716,11 @@ v|améliorer|to improve
 {s:Des millions de personnes} {n:n'}{v:ont} {n:pas} {p:d'}eau potable. | Millions of people have no drinking water.
 {s:Les réfugiés} {a:ont} {v:quitté} leur pays {p:à cause de} la guerre. | The refugees left their country because of the war.
 {p:À mon avis}, {s:les pays riches} {f:devraient} aider {o:davantage}. | In my opinion rich countries should help more.
+@qa
+Say "war" and "peace". | la guerre, la paix
+Say "hunger in the world". | la faim dans le monde
+Say "Refugees leave their country". | Les réfugiés quittent leur pays.
+Say "We have to work together". | Il faut travailler ensemble.
 
 # falsefriends | 偽 | False friends and mix-ups | The 20 topics | Words that lie: the reading paper loves them
 @table They look English, but they are not
@@ -666,3 +756,8 @@ an | year (counting) | année | year (the whole of it)
 Who or what do you visit?
 > a place :: {v:visiter}: Je visite le Louvre. | v
 > a person :: {a:rendre visite à} or {a:aller voir}: Je vais voir ma tante. | a
+@qa
+What does la librairie mean? | The bookshop. (Library: la bibliothèque)
+What does rester mean? | To stay. (To rest: se reposer)
+What does actuellement mean? | At the moment. (Actually: en fait)
+Say "I visited my aunt". | J'ai rendu visite à ma tante. (visiter is for places)

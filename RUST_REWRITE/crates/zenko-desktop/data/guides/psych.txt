@@ -927,7 +927,7 @@ So what | separate stores; hippocampus moves STM to LTM
 But | one person; damage was wider than planned
 @list Emotion and memory
 e | {k:Flashbulb memory} (Brown and Kulik, 1977): vivid, about a shock. Neisser and Harsch (1992): after nearly 3 years people were sure, but often wrong.
-e | {k:Cognitive reappraisal}, sleep and spacing help real learning; rereading feels good but does little.
+e | {k:Testing yourself}, sleep and spacing help real learning; rereading feels good but does little.
 @qa
 Capacity of short-term memory? | About 7 ± 2 items.
 Which part of working memory holds a phone number you repeat? | The phonological loop.

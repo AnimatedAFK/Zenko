@@ -25,6 +25,10 @@ a | Check | click it open
 n | Answer | the questions at the end
 @tip Diagrams are marks
 IB asks you to draw, label and annotate. Copy one drawing a day from memory onto paper.
+@qa
+Name the four themes, A to D. | Unity and diversity, form and function, interaction and interdependence, continuity and change.
+Name the four levels. | Molecules, cells, organisms, ecosystems.
+What should you do with every drawing? | Cover the labels, name them aloud, then draw it from memory.
 
 # exam | 試 | Answering biology questions | Start here | Command terms decide how much you write
 @table Command terms

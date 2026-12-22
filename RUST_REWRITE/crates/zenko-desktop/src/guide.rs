@@ -388,6 +388,8 @@ struct Pen<'a> {
     /// how round the subject's boxes are (below 0: cut corners), and whether the words are in the serif face
     round: f64,
     serif: bool,
+    /// only the French pages can be heard
+    loud: bool,
 }
 
 /// a piece of a line: text in the main face (alt 0), in a face with Greek (1) or symbols (2), raised (3) or lowered
@@ -718,6 +720,9 @@ impl Pen<'_> {
 
     /// the little loudspeaker: a click reads `say` aloud
     fn speaker(&mut self, x: f64, y: f64, say: &str) {
+        if !self.loud {
+            return;
+        }
         let (z, g) = (self.z, self.k.th.gold.clone());
         self.c.poly(vec![x, y - 2.5 * z, x + 3.0 * z, y - 2.5 * z, x + 7.0 * z, y - 6.0 * z, x + 7.0 * z, y + 6.0 * z, x + 3.0 * z, y + 2.5 * z, x, y + 2.5 * z])
             .fill(&g).outline("");
@@ -1898,7 +1903,7 @@ pub fn draw(c: &mut Canvas, fo: &dyn Fonts, look: &Look, bg: &str, book: &str, i
         th.gold = sty.accent.into();
     }
     let look = &Look { th: &th, ui: look.ui, serif: look.serif, jp: look.jp, zk_f: zk };
-    let mut p = Pen { c, fo, k: look, st, bg: bg.into(), w, y: 4.0, z, hits: vec![], n: 0, round: sty.round, serif: false };
+    let mut p = Pen { c, fo, k: look, st, bg: bg.into(), w, y: 4.0, z, hits: vec![], n: 0, round: sty.round, serif: false, loud: book == "french" };
     if !st.query.is_empty() {
         let hits = search(book, &st.query);
         let n = hits.len();
