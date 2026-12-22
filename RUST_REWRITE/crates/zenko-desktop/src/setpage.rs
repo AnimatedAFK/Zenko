@@ -926,6 +926,8 @@ impl SetPage {
                                 ("Opening scene the first time this window opens", "opening_scene")] {
                 b.check(c, text, key, true);
             }
+            let p = b.btn(c, "Play the opening scene", "set_opening", Some(&th.start), None, 9, 10, 2);
+            b.ui.pack(p, Pack::default().anchor(Anchor::W).padx(14, 14).pady(4, 2));
         }
         let l = b.lbl(c, "Study alerts and reminders are said in", &th.grey, 9);
         b.ui.set_anchor(l, Anchor::W);

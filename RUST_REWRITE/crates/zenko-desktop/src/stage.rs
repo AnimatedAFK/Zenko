@@ -18,12 +18,29 @@ pub struct Still {
     pub h: usize,
     pub px: Vec<u8>,
     pub bgr: bool,
+    pub place: String,
     id: u64,
 }
 
 impl PartialEq for Still {
     fn eq(&self, o: &Still) -> bool {
         self.id == o.id
+    }
+}
+
+impl Still {
+    /// the picture pulled to another size (a stand-in while the window's edge is dragged)
+    pub fn stretch(&self, w: usize, h: usize) -> Still {
+        let (w, h) = (w.max(1), h.max(1));
+        let cols: Vec<usize> = (0..w).map(|x| x * self.w / w * 4).collect();
+        let mut px = vec![0u8; w * h * 4];
+        for (y, row) in px.chunks_exact_mut(w * 4).enumerate() {
+            let s = &self.px[y * self.h / h * self.w * 4..][..self.w * 4];
+            for (d, c) in row.chunks_exact_mut(4).zip(&cols) {
+                d.copy_from_slice(&s[*c..*c + 4]);
+            }
+        }
+        Still { w, h, px, bgr: self.bgr, place: self.place.clone(), id: NEXT.fetch_add(1, Ordering::Relaxed) }
     }
 }
 
@@ -46,11 +63,13 @@ pub struct Stage {
     sky: Option<Arc<Layer>>,
     veil: Option<Arc<Layer>>,
     worlds: Vec<Arc<World>>,
+    /// a place being painted on another thread, before it is needed
+    soon: Option<(String, std::thread::JoinHandle<World>)>,
 }
 
 impl Stage {
     pub fn new(w: usize, h: usize, heading: f32, scene: Scene, paper: [u8; 3], bgr: bool) -> Stage {
-        Stage { view: View::tab(w.max(1), h.max(1), heading.min(h.max(1) as f32 * 0.4).max(40.0), bgr), scene, paper, sky: None, veil: None, worlds: vec![] }
+        Stage { view: View::tab(w.max(1), h.max(1), heading.min(h.max(1) as f32 * 0.4).max(40.0), bgr), scene, paper, sky: None, veil: None, worlds: vec![], soon: None }
     }
 
     /// the size, the hour or the theme changed: true when the pictures have to be painted again
@@ -67,14 +86,29 @@ impl Stage {
         self.view
     }
 
+    /// paint a place on another thread: it is probably shown next
+    pub fn ahead(&mut self, place: &str) {
+        if self.worlds.iter().any(|w| w.place == place) || self.soon.as_ref().is_some_and(|s| s.0 == place || !s.1.is_finished()) {
+            return;
+        }
+        let sky = self.sky();
+        let (p, v, s) = (place.to_string(), self.view, self.scene.clone());
+        self.soon = Some((p.clone(), std::thread::spawn(move || world::paint_place(&p, &v, &s, &sky))));
+    }
+
+    fn sky(&mut self) -> Arc<Layer> {
+        self.sky.get_or_insert_with(|| world::paint_sky(&self.view, &self.scene)).clone()
+    }
+
     fn world(&mut self, place: &str) -> Arc<World> {
         if let Some(i) = self.worlds.iter().position(|w| w.place == place) {
             let w = self.worlds.remove(i);
             self.worlds.push(w.clone());
             return w;
         }
-        let sky = self.sky.get_or_insert_with(|| world::paint_sky(&self.view, &self.scene)).clone();
-        let w = Arc::new(world::paint_place(place, &self.view, &self.scene, &sky));
+        let ready = if self.soon.as_ref().is_some_and(|s| s.0 == place) { self.soon.take().and_then(|s| s.1.join().ok()) } else { None };
+        let sky = self.sky();
+        let w = Arc::new(ready.unwrap_or_else(|| world::paint_place(place, &self.view, &self.scene, &sky)));
         self.worlds.push(w.clone());
         if self.worlds.len() > KEEP {
             self.worlds.remove(0);
@@ -92,7 +126,7 @@ impl Stage {
         let v = self.view;
         let mut px = vec![0u8; v.w * v.h * 4];
         self.frame(place, None, cam, &mut px, v.w * 4);
-        Rc::new(Still { w: v.w, h: v.h, px, bgr: v.bgr, id: NEXT.fetch_add(1, Ordering::Relaxed) })
+        Rc::new(Still { w: v.w, h: v.h, px, bgr: v.bgr, place: place.into(), id: NEXT.fetch_add(1, Ordering::Relaxed) })
     }
 
     /// one moving frame into `buf`: the place, or the glide (from another place, +1 to the right / -1 to the left,

@@ -1293,7 +1293,8 @@ fn fireworks(c: &mut Cv) {
 /// where the sun or moon stands: it crosses the sky from left to right, high at noon and midnight
 pub fn sky_light(hour: f64, v: &View) -> (f32, f32, f32) {
     let t = if (6.0..18.0).contains(&hour) { (hour - 6.0) / 12.0 } else { ((hour - 18.0).rem_euclid(24.0)) / 12.0 } as f32;
-    let x = v.w as f32 * (0.40 + 0.50 * t);
+    // (behind a tab it keeps to the right, clear of the heading's words)
+    let x = v.w as f32 * if v.horizon < v.h as f32 * 0.45 { 0.60 + 0.31 * t } else { 0.40 + 0.50 * t };
     let y = v.horizon * (0.88 - 0.62 * (t * std::f32::consts::PI).sin());
     (x, y, v.horizon * 0.105)
 }
@@ -1475,10 +1476,11 @@ pub fn paint_veil(v: &View, s: &Scene, paper: Rgb) -> Layer {
     let mut c = Cv::new(v, &p, 0.0);
     let (w, h, hz, m) = (c.w, c.h, v.horizon, v.margin as f32);
     let day = 1.0 - p.dark;
-    let stops = vec![GradientStop::new(0.0, rgba(paper, 0.62 + 0.16 * day)), GradientStop::new(0.45, rgba(paper, 0.46 + 0.16 * day)),
+    let stops = vec![GradientStop::new(0.0, rgba(paper, 0.74 + 0.10 * day)), GradientStop::new(0.58, rgba(paper, 0.62 + 0.16 * day)),
+                     GradientStop::new(0.80, rgba(paper, 0.28 + 0.10 * day)),
                      GradientStop::new(1.0, rgba(paper, 0.0))];
-    if let (Some(sh), Some(r)) = (LinearGradient::new(Point::from_xy(0.0, 0.0), Point::from_xy(w * 0.66, 0.0), stops, SpreadMode::Pad,
-                                                      Transform::identity()), Rect::from_ltrb(-m, -m, w * 0.66, hz)) {
+    if let (Some(sh), Some(r)) = (LinearGradient::new(Point::from_xy(0.0, 0.0), Point::from_xy(w * 0.80, 0.0), stops, SpreadMode::Pad,
+                                                      Transform::identity()), Rect::from_ltrb(-m, -m, w * 0.80, hz)) {
         let mut paint = Paint::default();
         paint.shader = sh;
         c.pm.fill_path(&PathBuilder::from_rect(r), &paint, FillRule::Winding, c.tr, None);
