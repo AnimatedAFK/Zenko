@@ -1,21 +1,73 @@
-//! The French guide (new in the Rust app): the French study book's second tab. Every page is a text file section in
-//! data/french/*.txt made of small blocks (flowcharts, timelines, sentence tiles, mind maps, verb boots, tables...)
-//! that this file lays out and draws on one tall canvas, colour-coded the same way everywhere (see `colour`).
+//! The study guides (new in the Rust app): the first tab of every subject's study book. Every page is a section of a
+//! text file in data/french or data/guides, made of small blocks (flowcharts, timelines, graphs, labelled figures,
+//! cycles, mind maps, tables...) that this file lays out and draws on one tall canvas, in the subject's own look.
 //!
 //! The text format: `# id | kanji | Title | Group | subtitle` starts a page, `@kind argument` starts a block, the
-//! lines under it are its rows. `{m:le}` colours a word (m masculine, f feminine, v verb ... `{w:}` is a mistake,
-//! struck through); in a verb form `parl-ons` the part after the hyphen is the ending.
+//! lines under it are its rows. `{m:le}` colours a word (m blue, f pink, v green ... `{w:}` is a mistake, struck
+//! through); `$\\frac{a}{b}$` is a formula (guide/maths.rs); in a verb form `parl-ons` the part after the hyphen is
+//! the ending. The blocks for figures, graphs and formulas are in guide/fig.rs.
+
+mod fig;
+mod maths;
 
 use crate::theme::Theme;
 use crate::tkcanvas::Canvas;
 use crate::ui::{Font, Fonts};
+use maths::{MBox, Op, Setter};
 use std::collections::HashSet;
 use std::sync::OnceLock;
 use zenko_art::palette::mixhex;
 
-const SRC: [&str; 5] = [include_str!("../data/french/1_basics.txt"), include_str!("../data/french/2_verbs.txt"),
-                        include_str!("../data/french/3_sentences.txt"), include_str!("../data/french/4_words.txt"),
-                        include_str!("../data/french/5_exam.txt")];
+const SRC: [(&str, &str); 10] = [
+    ("french", include_str!("../data/french/1_basics.txt")), ("french", include_str!("../data/french/2_verbs.txt")),
+    ("french", include_str!("../data/french/3_sentences.txt")), ("french", include_str!("../data/french/4_words.txt")),
+    ("french", include_str!("../data/french/5_exam.txt")),
+    ("bio", include_str!("../data/guides/bio.txt")), ("chem", include_str!("../data/guides/chem.txt")),
+    ("math", include_str!("../data/guides/math.txt")), ("psych", include_str!("../data/guides/psych.txt")),
+    ("english", include_str!("../data/guides/english.txt"))];
+
+/// a subject's look: its name on the tab, its accent, how round its boxes are and what Zenko says beside the pages
+pub struct Style {
+    pub book: &'static str,
+    pub name: &'static str,
+    accent: &'static str,
+    round: f64,
+    pub hello: &'static str,
+    pub note: &'static str,
+    pub try_: &'static str,
+}
+
+const NOTE: &str = "Test me covers answers, labels and formulas: click one to check it. Quick checks are always covered.";
+
+pub const STYLES: [Style; 6] = [
+    Style { book: "french", name: "French", accent: "", round: 1.0,
+            hello: "Bonjour~ Pick a page below. Read it, press Test me, then say it out loud with me!",
+            note: "Same colours on every page. Click a loudspeaker to hear it. Test me covers the answers: click one to check it.",
+            try_: "Try one French or English word, like \u{201c}negative\u{201d}, \u{201c}weather\u{201d} or \u{201c}aller\u{201d}." },
+    Style { book: "bio", name: "Biology", accent: "#8fdc9a", round: 1.7,
+            hello: "Kon! My field notebook is open. Pick a page, then press Test me and label the drawings from memory!",
+            note: NOTE, try_: "Try one word, like \u{201c}enzyme\u{201d}, \u{201c}mitosis\u{201d} or \u{201c}ATP\u{201d}." },
+    Style { book: "chem", name: "Chemistry", accent: "#76c8ff", round: -1.0,
+            hello: "Goggles on~ Every page has a map or a graph. Learn the picture first, the words follow!",
+            note: NOTE, try_: "Try one word, like \u{201c}entropy\u{201d}, \u{201c}buffer\u{201d} or \u{201c}alkene\u{201d}." },
+    Style { book: "math", name: "Maths", accent: "#f2cf6b", round: 0.25,
+            hello: "Chalk ready! Look at the graph, cover the formula with Test me, then try the worked steps yourself.",
+            note: NOTE, try_: "Try one word, like \u{201c}derivative\u{201d}, \u{201c}normal\u{201d} or \u{201c}sequence\u{201d}." },
+    Style { book: "psych", name: "Psychology", accent: "#c9a4ff", round: 2.2,
+            hello: "Kon~ Studies are cards here: name one, say what they did and found, then open it to check!",
+            note: NOTE, try_: "Try one word, like \u{201c}memory\u{201d}, \u{201c}Asch\u{201d} or \u{201c}bias\u{201d}." },
+    Style { book: "english", name: "English", accent: "#ffa27a", round: 0.0,
+            hello: "Quill out! Read the marked-up passages first: that is what your own page should look like.",
+            note: NOTE, try_: "Try one word, like \u{201c}tone\u{201d}, \u{201c}advert\u{201d} or \u{201c}thesis\u{201d}." },
+];
+
+pub fn style(book: &str) -> &'static Style {
+    STYLES.iter().find(|s| s.book == book).unwrap_or(&STYLES[0])
+}
+
+pub fn has(book: &str) -> bool {
+    STYLES.iter().any(|s| s.book == book)
+}
 
 #[derive(Debug, Clone)]
 pub struct Block {
@@ -26,6 +78,7 @@ pub struct Block {
 
 #[derive(Debug, Clone)]
 pub struct Page {
+    pub book: &'static str,
     pub id: String,
     pub kanji: String,
     pub title: String,
@@ -34,16 +87,46 @@ pub struct Page {
     pub blocks: Vec<Block>,
 }
 
-pub const KINDS: [&str; 24] = ["h", "p", "tip", "warn", "table", "steps", "tiles", "swap", "tree", "timeline", "mind", "cards",
-                               "conj", "boot", "house", "clocks", "scale", "pos", "sheet", "vocab", "ex", "stim", "bars", "verbs"];
+pub const KINDS: [&str; 39] = ["h", "p", "tip", "warn", "table", "steps", "tiles", "swap", "tree", "timeline", "mind", "cards",
+                               "conj", "boot", "house", "clocks", "scale", "pos", "sheet", "vocab", "ex", "stim", "bars", "verbs",
+                               // guide/fig.rs
+                               "list", "fig", "plot", "cycle", "net", "orb", "ptab", "math", "work", "venn", "pyramid", "annot", "study",
+                               "qa", "keys"];
 
-fn parse(src: &str, out: &mut Vec<Page>) {
+/// TeX names the pages may use, as the letters they stand for
+fn tex(s: &str) -> String {
+    const T: [(&str, &str); 44] = [
+        ("times", "×"), ("div", "÷"), ("cdot", "·"), ("pm", "±"), ("mp", "∓"), ("left", ""), ("right", ""), ("approx", "≈"), ("neq", "≠"),
+        ("leq", "≤"), ("geq", "≥"), ("le", "≤"), ("ge", "≥"), ("to", "→"), ("infty", "∞"), ("degree", "°"), ("circ", "°"), ("in", "∈"),
+        ("cup", "∪"), ("cap", "∩"), ("therefore", "∴"), ("rightarrow", "→"), ("implies", "⇒"), ("alpha", "α"), ("beta", "β"), ("gamma", "γ"),
+        ("delta", "δ"), ("Delta", "Δ"), ("theta", "θ"), ("lambda", "λ"), ("mu", "μ"), ("pi", "π"), ("rho", "ρ"), ("sigma", "σ"), ("Sigma", "Σ"),
+        ("phi", "φ"), ("chi", "χ"), ("psi", "ψ"), ("Psi", "Ψ"), ("omega", "ω"), ("rightleftharpoons", "⇌"), ("epsilon", "ε"), ("propto", "∝"), ("prime", "′")];
+    let mut out = String::new();
+    let mut it = s.split('\\');
+    out.push_str(it.next().unwrap_or(""));
+    for part in it {
+        let n = part.find(|c: char| !c.is_ascii_alphabetic()).unwrap_or(part.len());
+        match T.iter().find(|t| t.0 == &part[..n]) {
+            Some(t) => {
+                out.push_str(t.1);
+                out.push_str(part[n..].strip_prefix(' ').unwrap_or(&part[n..]));
+            }
+            None => {
+                out.push('\\');
+                out.push_str(part);
+            }
+        }
+    }
+    out
+}
+
+fn parse(book: &'static str, src: &str, out: &mut Vec<Page>) {
     for line in src.lines() {
         let l = line.trim_end();
         if let Some(h) = l.strip_prefix("# ") {
             let p = cells(h);
             let g = |i: usize| p.get(i).cloned().unwrap_or_default();
-            out.push(Page { id: g(0), kanji: g(1), title: g(2), group: g(3), sub: g(4), blocks: vec![] });
+            out.push(Page { book, id: g(0), kanji: g(1), title: g(2), group: g(3), sub: g(4), blocks: vec![] });
         } else if let Some(b) = l.strip_prefix('@') {
             let (k, a) = b.split_once(' ').unwrap_or((b, ""));
             if let Some(p) = out.last_mut() {
@@ -51,7 +134,16 @@ fn parse(src: &str, out: &mut Vec<Page>) {
             }
         } else if !l.trim().is_empty()
             && let Some(b) = out.last_mut().and_then(|p| p.blocks.last_mut()) {
-            b.rows.push(l.trim().to_string());
+            let mut r = l.trim().to_string();
+            if r.contains('\\') {
+                // a worked line that is all maths needs no dollar signs
+                let (a, note) = r.split_once('|').map(|(a, n)| (a.trim(), format!(" | {}", n.trim()))).unwrap_or((r.as_str(), String::new()));
+                if b.kind == "work" && !b.rows.is_empty() && !a.contains('$') && a.contains('\\') {
+                    r = format!("${a}${note}");
+                }
+                r = tex(&r);
+            }
+            b.rows.push(r);
         }
     }
 }
@@ -60,22 +152,28 @@ pub fn pages() -> &'static Vec<Page> {
     static P: OnceLock<Vec<Page>> = OnceLock::new();
     P.get_or_init(|| {
         let mut v = vec![];
-        for s in SRC {
-            parse(s, &mut v);
+        for (book, s) in SRC {
+            parse(book, s, &mut v);
         }
         v
     })
 }
 
-pub fn page(id: &str) -> &'static Page {
-    pages().iter().find(|p| p.id == id).unwrap_or(&pages()[0])
+/// one book's pages, in order
+pub fn of(book: &str) -> Vec<&'static Page> {
+    pages().iter().filter(|p| p.book == book).collect()
+}
+
+/// a page of `book`; its first page when there's no such id
+pub fn page(book: &str, id: &str) -> &'static Page {
+    pages().iter().find(|p| p.book == book && p.id == id).or_else(|| pages().iter().find(|p| p.book == book)).unwrap_or(&pages()[0])
 }
 
 /// the page before / after, going round at the ends
-pub fn step(id: &str, by: i32) -> &'static str {
-    let n = pages().len() as i32;
-    let i = pages().iter().position(|p| p.id == id).unwrap_or(0) as i32;
-    &pages()[(i + by).rem_euclid(n) as usize].id
+pub fn step(book: &str, id: &str, by: i32) -> &'static str {
+    let ps = of(book);
+    let i = ps.iter().position(|p| p.id == id).unwrap_or(0) as i32;
+    &ps[(i + by).rem_euclid(ps.len() as i32) as usize].id
 }
 
 fn cells(s: &str) -> Vec<String> {
@@ -112,7 +210,8 @@ type Seg = (String, char);
 fn segs(s: &str) -> Vec<Seg> {
     let mut out: Vec<Seg> = vec![];
     let ch: Vec<char> = s.chars().collect();
-    let (mut i, mut cur, mut plain) = (0, '\0', String::new());
+    // (a formula's or a script's own braces don't end the colour)
+    let (mut i, mut cur, mut plain, mut deep) = (0, '\0', String::new(), 0);
     while i < ch.len() {
         if cur == '\0' && ch[i] == '{' && i + 2 < ch.len() && ch[i + 2] == ':' {
             if !plain.is_empty() {
@@ -122,7 +221,11 @@ fn segs(s: &str) -> Vec<Seg> {
             i += 3;
             continue;
         }
-        if cur != '\0' && ch[i] == '}' {
+        if cur != '\0' && ch[i] == '{' {
+            deep += 1;
+        } else if cur != '\0' && ch[i] == '}' && deep > 0 {
+            deep -= 1;
+        } else if cur != '\0' && ch[i] == '}' {
             out.push((std::mem::take(&mut plain), cur));
             cur = '\0';
             i += 1;
@@ -139,6 +242,15 @@ fn segs(s: &str) -> Vec<Seg> {
 
 /// the words alone, without the colour marks (for the search, the voice and the flashcards)
 pub fn plain(s: &str) -> String {
+    let t = coded(s);
+    if !t.contains(['$', '^', '_']) {
+        return t;
+    }
+    t.split('$').enumerate().map(|(i, x)| if i % 2 == 1 { maths::flat(x) } else { x.replace("^{", "^").replace("_{", "").replace('}', "") }).collect()
+}
+
+/// without the colour marks, but with the formulas as they are written
+fn coded(s: &str) -> String {
     segs(s).into_iter().map(|x| x.0).collect()
 }
 
@@ -158,13 +270,13 @@ pub fn fold(s: &str) -> String {
 }
 
 /// the pages with every word of `q`, best first (title, then how often), with the line that matched
-pub fn search(q: &str) -> Vec<(&'static Page, String)> {
+pub fn search(book: &str, q: &str) -> Vec<(&'static Page, String)> {
     let words: Vec<String> = fold(q).split_whitespace().map(String::from).collect();
     if words.is_empty() {
         return vec![];
     }
     let mut hits = vec![];
-    for (i, p) in pages().iter().enumerate() {
+    for (i, p) in of(book).into_iter().enumerate() {
         let title = fold(&format!("{} {}", p.title, p.sub));
         let mut line = String::new();
         let (mut score, mut all, mut exact) = (0i32, title.clone(), false);
@@ -212,6 +324,8 @@ pub fn cards(p: &Page) -> Vec<(String, String)> {
             match b.kind.as_str() {
                 "vocab" if c.len() >= 3 => out.push((format!("French for: {}", plain(&c[2])), plain(&c[1]))),
                 "ex" if c.len() >= 2 => out.push((format!("Say in French: {}", plain(&c[1])), plain(&c[0]))),
+                "qa" if c.len() >= 2 => out.push((coded(&c[0]), coded(&c[1]))),
+                "math" if c.len() >= 2 && !c[1].is_empty() => out.push((format!("Formula: {}", coded(&c[1])), format!("${}$", c[0].trim_start_matches('?')))),
                 _ => {}
             }
         }
@@ -239,6 +353,14 @@ pub struct State {
     pub verb: String,
     /// a search instead of a page
     pub query: String,
+    /// the letters' size against the app's (0: the usual)
+    pub size: f64,
+}
+
+impl State {
+    pub fn scale(&self) -> f64 {
+        if self.size > 0.0 { self.size } else { 1.2 }
+    }
 }
 
 pub struct Look<'a> {
@@ -261,22 +383,100 @@ struct Pen<'a> {
     z: f64,
     hits: Vec<([f64; 4], Hit)>,
     n: u32,
+    /// how round the subject's boxes are (below 0: cut corners), and whether the words are in the serif face
+    round: f64,
+    serif: bool,
 }
 
-/// words laid out on lines: (x, text, colour letter), the widest line and one line's height
+/// a piece of a line: text in the main face (alt 0), in a face with Greek (1) or symbols (2), raised (3) or lowered
+/// (4), or a formula
+enum Bit {
+    Text(String, u8),
+    Math(MBox),
+}
+
+struct Item {
+    x: f64,
+    c: char,
+    b: Bit,
+}
+
+/// a line: its width, its pieces, its top and its baseline below that
+struct Line {
+    w: f64,
+    items: Vec<Item>,
+    y: f64,
+    base: f64,
+}
+
+/// words laid out on lines, the widest line and a plain line's height
 struct Rich {
-    lines: Vec<(f64, Vec<(f64, String, char)>)>,
+    lines: Vec<Line>,
     w: f64,
     lh: f64,
+    h: f64,
 }
 
 impl Rich {
     fn h(&self) -> f64 {
-        self.lines.len() as f64 * self.lh
+        self.h
     }
 }
 
+/// which face a sign needs (the app's own has no Greek and few symbols), and the sign as it's drawn there
+fn face_of(c: char) -> (u8, char) {
+    const UP: &str = "\u{2070}\u{b9}\u{b2}\u{b3}\u{2074}\u{2075}\u{2076}\u{2077}\u{2078}\u{2079}\u{207a}\u{207b}\u{207f}";
+    const LO: &str = "\u{2080}\u{2081}\u{2082}\u{2083}\u{2084}\u{2085}\u{2086}\u{2087}\u{2088}\u{2089}\u{208a}\u{208b}\u{2099}";
+    const PLAIN: &str = "0123456789+\u{2212}n";
+    let at = |t: &str| t.chars().position(|x| x == c).and_then(|i| PLAIN.chars().nth(i));
+    if let Some(p) = at(UP) {
+        return (3, p);
+    }
+    if let Some(p) = at(LO) {
+        return (4, p);
+    }
+    match c {
+        '\u{394}' | '\u{3c0}' | '\u{3bc}' | '\u{3a9}' => (0, c),
+        '\u{370}'..='\u{3ff}' => (1, c),
+        '\u{221a}' | '\u{221e}' | '\u{222b}' | '\u{2248}' | '\u{2260}' | '\u{2264}' | '\u{2265}' | '\u{2211}' | '\u{2212}' | '\u{2202}' => (0, c),
+        '\u{2190}'..='\u{23ff}' | '\u{25a0}'..='\u{27ff}' | '\u{2032}' | '\u{211d}' => (2, c),
+        _ => (0, c),
+    }
+}
+
+/// a word in runs of one face; `^{..}` and `_{..}` are raised and lowered
+fn runs(t: &str) -> Vec<(String, u8)> {
+    let mut out: Vec<(String, u8)> = vec![];
+    let ch: Vec<char> = t.chars().collect();
+    let (mut i, mut over) = (0, 0u8);
+    while i < ch.len() {
+        if over == 0 && matches!(ch[i], '^' | '_') && ch.get(i + 1) == Some(&'{') {
+            over = if ch[i] == '^' { 3 } else { 4 };
+            i += 2;
+            continue;
+        }
+        if over > 0 && ch[i] == '}' {
+            over = 0;
+            i += 1;
+            continue;
+        }
+        let (a, c) = face_of(ch[i]);
+        let a = if over > 0 { over } else { a };
+        match out.last_mut() {
+            Some(l) if l.1 == a => l.0.push(c),
+            _ => out.push((c.to_string(), a)),
+        }
+        i += 1;
+    }
+    out
+}
+
 fn round_rect(x1: f64, y1: f64, x2: f64, y2: f64, r: f64) -> Vec<f64> {
+    if r < 0.0 {
+        // cut corners
+        let r = (-r).min((x2 - x1) / 2.0).min((y2 - y1) / 2.0);
+        return vec![x1 + r, y1, x2 - r, y1, x2, y1 + r, x2, y2 - r, x2 - r, y2, x1 + r, y2, x1, y2 - r, x1, y1 + r];
+    }
     let r = r.min((x2 - x1) / 2.0).min((y2 - y1) / 2.0).max(0.0);
     let mut p = vec![];
     for (cx, cy, a0) in [(x2 - r, y1 + r, -90.0f64), (x2 - r, y2 - r, 0.0), (x1 + r, y2 - r, 90.0), (x1 + r, y1 + r, 180.0)] {
@@ -290,7 +490,7 @@ fn round_rect(x1: f64, y1: f64, x2: f64, y2: f64, r: f64) -> Vec<f64> {
 
 impl Pen<'_> {
     fn font(&self, size: i32, bold: bool) -> Font {
-        Font::new(self.k.ui, crate::hubside::zk_size(self.k.zk_f, size), bold)
+        Font::new(if self.serif { self.k.serif } else { self.k.ui }, crate::hubside::zk_size(self.k.zk_f, size), bold)
     }
 
     fn col(&self, c: char) -> String {
@@ -301,84 +501,154 @@ impl Pen<'_> {
         mixhex(&self.bg, &self.col(c), t)
     }
 
+    /// the main face at a size, or one of the faces beside it (see `Bit`)
+    fn face(&self, main: &Font, alt: u8) -> Font {
+        let mut f = main.clone();
+        match alt {
+            1 => f.family = "Segoe UI".into(),
+            2 => f.family = "Segoe UI Symbol".into(),
+            3 | 4 => f.size = ((f.size as f64 * 0.74).round() as i32).max(6),
+            _ => {}
+        }
+        f
+    }
+
+    fn maths(&self, tex: &str, size: i32) -> MBox {
+        let f = self.k.zk_f;
+        Setter { fo: self.fo, size: &|n| crate::hubside::zk_size(f, n) }.set(tex, size)
+    }
+
     /// `s` wrapped to `maxw`, coloured words bold; a coloured ending stays glued to its stem
     fn rich(&self, s: &str, size: i32, bold: bool, maxw: f64) -> Rich {
         let (fr, fb) = (self.font(size, bold), self.font(size, true));
-        let wd = |t: &str, c: char| self.fo.width(if c == '\0' { &fr } else { &fb }, t) as f64;
-        let sp = wd(" ", '\0');
-        let mut lines = vec![];
-        let mut wmax = 0.0f64;
+        let wt = |t: &str, c: char, a: u8| self.fo.width(&self.face(if c == '\0' { &fr } else { &fb }, a), t) as f64;
+        let wb = |b: &Bit, c: char| match b {
+            Bit::Text(t, a) => wt(t, c, *a),
+            Bit::Math(m) => m.w,
+        };
+        let sp = wt(" ", '\0', 0);
+        let lh = self.fo.linespace(&fb) as f64 + 1.0;
+        let asc = self.fo.metrics(&fb).0 as f64;
+        let mut lines: Vec<Line> = vec![];
+        let (mut wmax, mut top) = (0.0f64, 0.0f64);
+        let mut push = |w: f64, items: Vec<Item>| {
+            let (mut a, mut d) = (asc, lh - asc);
+            for i in &items {
+                if let Bit::Math(m) = &i.b {
+                    a = a.max(m.asc + 2.0);
+                    d = d.max(m.desc + 2.0);
+                }
+            }
+            wmax = wmax.max(w);
+            lines.push(Line { w, items, y: top, base: a });
+            top += a + d;
+        };
         for para in s.split("//") {
-            // the words, each a few glued segments
-            let mut words: Vec<Vec<Seg>> = vec![vec![]];
-            for (t, c) in segs(para.trim()) {
-                for (i, part) in t.split(' ').enumerate() {
-                    if i > 0 && !words.last().unwrap().is_empty() {
-                        // French puts a space inside « », and before ? ! : ; but a line never breaks there
-                        let last = words.last_mut().unwrap();
-                        if part.starts_with(['?', '!', ':', ';', '»']) || last.last().is_some_and(|l| l.0.ends_with('«')) {
-                            last.push((format!(" {part}"), c));
-                            continue;
+            // the words, each a few glued pieces
+            let mut words: Vec<Vec<(Bit, char)>> = vec![vec![]];
+            for (k, chunk) in para.trim().split('$').enumerate() {
+                if k % 2 == 1 {
+                    words.last_mut().unwrap().push((Bit::Math(self.maths(chunk, size + 1)), '\0'));
+                    continue;
+                }
+                for (t, c) in segs(chunk) {
+                    for (i, part) in t.split(' ').enumerate() {
+                        let mut part = part.to_string();
+                        if i > 0 && !words.last().unwrap().is_empty() {
+                            // French puts a space inside \u{ab} \u{bb}, and before ? ! : ; but a line never breaks there
+                            let last = words.last().unwrap();
+                            if part.starts_with(['?', '!', ':', ';', '\u{bb}'])
+                                || last.last().is_some_and(|l| matches!(&l.0, Bit::Text(t, _) if t.ends_with('\u{ab}'))) {
+                                part.insert(0, ' ');
+                            } else {
+                                words.push(vec![]);
+                            }
                         }
-                        words.push(vec![]);
-                    }
-                    if !part.is_empty() {
-                        words.last_mut().unwrap().push((part.to_string(), c));
+                        for (r, a) in runs(&part) {
+                            words.last_mut().unwrap().push((Bit::Text(r, a), c));
+                        }
                     }
                 }
             }
             words.retain(|w| !w.is_empty());
-            let mut line: Vec<(f64, String, char)> = vec![];
+            let mut line: Vec<Item> = vec![];
             let mut x = 0.0;
             for w in words {
-                let ww: f64 = w.iter().map(|(t, c)| wd(t, *c)).sum();
+                let ww: f64 = w.iter().map(|(b, c)| wb(b, *c)).sum();
                 if !line.is_empty() && x + sp + ww > maxw {
-                    wmax = wmax.max(x);
-                    lines.push((x, std::mem::take(&mut line)));
+                    push(x, std::mem::take(&mut line));
                     x = 0.0;
                 }
                 let mut gap = !line.is_empty();
-                for (t, c) in w {
-                    match line.last_mut() {
+                for (b, c) in w {
+                    if let Bit::Text(t, a) = &b
+                        && let Some(Item { x: lx, c: lc, b: Bit::Text(lt, la) }) = line.last_mut()
+                        && *lc == c && la == a && (!gap || *a == 0) {
                         // the same colour goes on: one text item, so its spacing is the font's own
-                        Some(l) if l.2 == c => {
-                            if gap {
-                                l.1.push(' ');
-                            }
-                            l.1.push_str(&t);
-                            x = l.0 + wd(&l.1, c);
+                        if gap {
+                            lt.push(' ');
                         }
-                        _ => {
-                            if gap {
-                                x += sp;
-                            }
-                            let at = x;
-                            x += wd(&t, c);
-                            line.push((at, t, c));
+                        lt.push_str(t);
+                        x = *lx + wt(lt, c, *a);
+                    } else {
+                        if gap {
+                            x += sp;
                         }
+                        let at = x;
+                        x += wb(&b, c);
+                        line.push(Item { x: at, c, b });
                     }
                     gap = false;
                 }
             }
-            wmax = wmax.max(x);
-            lines.push((x, line));
+            push(x, line);
         }
-        Rich { lines, w: wmax, lh: self.fo.linespace(&fb) as f64 + 1.0 }
+        Rich { lines, w: wmax, lh, h: top }
+    }
+
+    /// a formula with its baseline at y
+    fn put_math(&mut self, m: &MBox, x: f64, y: f64, ink: &str) {
+        for o in &m.ops {
+            match o {
+                Op::Text(dx, dy, t, f, c) => {
+                    let col = if *c == '\0' { ink.to_string() } else { self.col(*c) };
+                    let a = self.fo.metrics(f).0 as f64;
+                    self.c.text(x + dx, y + dy - a, t).anchor("nw").fill(&col).font(f.clone());
+                }
+                Op::Line(p, w, c) => {
+                    let col = if *c == '\0' { ink.to_string() } else { self.col(*c) };
+                    self.c.line(p.chunks(2).flat_map(|q| [x + q[0], y + q[1]]).collect()).fill(&col).width(*w);
+                }
+            }
+        }
     }
 
     /// draw laid out text; `al` 0 left, 0.5 centred, 1 right in the width `w`
     fn put(&mut self, r: &Rich, x: f64, y: f64, w: f64, al: f64, size: i32, bold: bool, ink: &str) {
         let (fr, fb) = (self.font(size, bold), self.font(size, true));
-        for (i, (lw, line)) in r.lines.iter().enumerate() {
-            let x0 = x + ((w - lw) * al).max(0.0);
-            let ly = y + i as f64 * r.lh;
-            for (dx, t, c) in line {
-                let col = if *c == '\0' { ink.to_string() } else { self.col(*c) };
-                let f = if *c == '\0' { &fr } else { &fb };
-                self.c.text(x0 + dx, ly, t).anchor("nw").fill(&col).font(f.clone());
-                if *c == 'w' {
-                    let tw = self.fo.width(f, t) as f64;
-                    self.c.line(vec![x0 + dx, ly + r.lh * 0.55, x0 + dx + tw, ly + r.lh * 0.55]).fill(&col).width(1.0);
+        let asc = self.fo.metrics(&fb).0 as f64;
+        for l in &r.lines {
+            let x0 = x + ((w - l.w) * al).max(0.0);
+            let (ly, base) = (y + l.y, y + l.y + l.base);
+            for it in &l.items {
+                let col = if it.c == '\0' { ink.to_string() } else { self.col(it.c) };
+                match &it.b {
+                    Bit::Math(m) => self.put_math(m, x0 + it.x, base, &col),
+                    Bit::Text(t, alt) => {
+                        let f = self.face(if it.c == '\0' { &fr } else { &fb }, *alt);
+                        // every face stands on the line's baseline; the raised and lowered ones off it
+                        let ty = match alt {
+                            0 => base - asc,
+                            3 => base - self.fo.metrics(&f).0 as f64 - asc * 0.3,
+                            4 => base - self.fo.metrics(&f).0 as f64 + asc * 0.16,
+                            _ => base - self.fo.metrics(&f).0 as f64,
+                        };
+                        self.c.text(x0 + it.x, ty, t).anchor("nw").fill(&col).font(f.clone());
+                        if it.c == 'w' {
+                            let tw = self.fo.width(&f, t) as f64;
+                            self.c.line(vec![x0 + it.x, ly + r.lh * 0.55, x0 + it.x + tw, ly + r.lh * 0.55]).fill(&col).width(1.0);
+                        }
+                    }
                 }
             }
         }
@@ -391,7 +661,7 @@ impl Pen<'_> {
     }
 
     fn rr(&mut self, x1: f64, y1: f64, x2: f64, y2: f64, r: f64, fill: &str, edge: &str) {
-        self.c.poly(round_rect(x1, y1, x2, y2, r)).fill(fill).outline(edge);
+        self.c.poly(round_rect(x1, y1, x2, y2, r * self.round)).fill(fill).outline(edge);
     }
 
     /// an arrow head at (x, y) pointing along (dx, dy)
@@ -422,8 +692,14 @@ impl Pen<'_> {
 
     /// Test me: is the next answer still covered? Draws the cover over it when it is.
     fn cover(&mut self, x: f64, y: f64, w: f64, h: f64) -> bool {
+        let on = self.st.test;
+        self.cover_if(on, x, y, w, h)
+    }
+
+    /// the same, covered when `on` (a quick check always is)
+    fn cover_if(&mut self, on: bool, x: f64, y: f64, w: f64, h: f64) -> bool {
         self.n += 1;
-        if !self.st.test || self.st.shown.contains(&self.n) {
+        if !on || self.st.shown.contains(&self.n) {
             return false;
         }
         let n = self.n;
@@ -524,8 +800,21 @@ impl Pen<'_> {
             "stim" => self.stim(b, iw),
             "bars" => self.bars(b, iw),
             "verbs" => self.verbs(b),
-            _ => {}
+            _ => self.block2(b),
         }
+    }
+
+    /// the way on, at the end of a page
+    fn next(&mut self, to: &Page) {
+        let (z, w, th) = (self.z, self.w, self.k.th.clone());
+        let t = self.rich(&format!("Next: {}", to.title), 11, true, w * 0.8);
+        let (bw, bh, y) = (t.w + 58.0 * z, t.h() + 14.0 * z, self.y + 4.0 * z);
+        let (x, f, e) = (w - bw - 1.0, mixhex(&self.bg, &th.gold, 0.14), mixhex(&self.bg, &th.gold, 0.6));
+        self.rr(x, y, x + bw, y + bh, 9.0 * z, &f, &e);
+        self.put(&t, x + 16.0 * z, y + 7.0 * z, bw, 0.0, 11, true, &th.gold);
+        self.arrow(x + bw - 32.0 * z, y + bh / 2.0, x + bw - 13.0 * z, y + bh / 2.0, &th.gold);
+        self.hits.push(([x, y, x + bw, y + bh], Hit::Go(to.id.clone())));
+        self.y = y + bh + 6.0 * z;
     }
 
     fn table(&mut self, b: &Block) {
@@ -1146,7 +1435,7 @@ impl Pen<'_> {
                     let (fx, fy) = (gx + (i / 3) as f64 * half + 8.0 * z, gy + (i % 3) as f64 * lh + 4.0 * z);
                     let r = self.rich(fm, sz, false, 1e9);
                     // Test me covers the verb, not who does it
-                    let sub = r.lines[0].1.iter().find(|s| s.2 != 's').map(|s| s.0).unwrap_or(0.0);
+                    let sub = r.lines[0].items.iter().find(|s| s.c != 's').map(|s| s.x).unwrap_or(0.0);
                     self.put(&r, fx, fy, gw, 0.0, sz, false, &self.col('v'));
                     if self.st.test && !self.st.shown.contains(&(self.n + 1)) {
                         let bg = if boot && (i < 3 || i == 5) { self.tint('a', 0.22) } else { f.clone() };
@@ -1457,6 +1746,25 @@ impl Pen<'_> {
         let val = |r: &Vec<String>| r.get(2).and_then(|v| v.parse::<f64>().ok()).unwrap_or(1.0);
         let total: f64 = rows.iter().map(val).sum::<f64>().max(1.0);
         let lw = |r: &Vec<String>| iw * val(r) / total;
+        // a part too thin for its name: the names go in a list under the bar
+        if rows.iter().any(|r| lw(r) < 74.0 * z) {
+            let words: Vec<String> = rows.iter().map(|r| format!("{{{}:{}}}: {}", r[0], r[1], [r[2].as_str(), r.get(3).map(|s| s.as_str()).unwrap_or("")].join(" ").trim())).collect();
+            let h: f64 = words.iter().map(|t| self.rich(t, 10, false, iw).h() + 3.0 * z).sum();
+            self.shell(&b.arg, h + 38.0 * z, |p, x0, y0| {
+                let (mut x, mut y) = (x0, y0 + 36.0 * z);
+                for (r, t) in rows.iter().zip(&words) {
+                    let c = r[0].chars().next().unwrap_or('k');
+                    let (f, e) = (p.tint(c, 0.45), p.col(c));
+                    p.c.rect(x + 1.0, y0, x + lw(r) - 1.0, y0 + 28.0 * z).fill(&f).outline(&e);
+                    if lw(r) > 26.0 * z {
+                        p.write(&r[2], x, y0 + 5.0 * z, lw(r), 0.5, 11, true, &th.ink);
+                    }
+                    x += lw(r);
+                    y += p.write(t, x0, y, iw, 0.0, 10, false, &th.ink) + 3.0 * z;
+                }
+            });
+            return;
+        }
         let h = rows.iter().map(|r| self.rich(&r[1], 9, true, lw(r) - 8.0 * z).h() + self.rich(r.get(3).map(|s| s.as_str()).unwrap_or(""), 8, false, lw(r) - 8.0 * z).h())
             .fold(0.0, f64::max);
         self.shell(&b.arg, h + 38.0 * z, |p, x0, y0| {
@@ -1575,33 +1883,43 @@ impl Drawn {
 }
 
 /// draw a page (or the search for `st.query`) on the canvas, `w` pixels wide
-pub fn draw(c: &mut Canvas, fo: &dyn Fonts, look: &Look, bg: &str, id: &str, st: &State, w: i32) -> Drawn {
+pub fn draw(c: &mut Canvas, fo: &dyn Fonts, look: &Look, bg: &str, book: &str, id: &str, st: &State, w: i32) -> Drawn {
     *c = Canvas::default();
-    let z = crate::hubside::zk_size(look.zk_f, 10) as f64 / 10.0;
-    let mut p = Pen { c, fo, k: look, st, bg: bg.into(), w: w as f64, y: 4.0, z, hits: vec![], n: 0 };
-    let th = look.th;
+    let zk = look.zk_f * st.scale();
+    let z = crate::hubside::zk_size(zk, 10) as f64 / 10.0;
+    // on a wide screen the page keeps a readable width, in the middle
+    let full = w as f64;
+    let w = full.min(1080.0 * z);
+    let sty = style(book);
+    let mut th = look.th.clone();
+    if !sty.accent.is_empty() {
+        th.gold = sty.accent.into();
+    }
+    let look = &Look { th: &th, ui: look.ui, serif: look.serif, jp: look.jp, zk_f: zk };
+    let mut p = Pen { c, fo, k: look, st, bg: bg.into(), w, y: 4.0, z, hits: vec![], n: 0, round: sty.round, serif: false };
     if !st.query.is_empty() {
-        let hits = search(&st.query);
+        let hits = search(book, &st.query);
         let n = hits.len();
         let y = p.y;
-        p.y += p.write(&format!("{n} page{} with \u{201c}{}\u{201d}", if n == 1 { "" } else { "s" }, st.query.replace(['{', '}'], "")), 0.0, y, w as f64, 0.0, 13, true, &th.ink) + 12.0 * z;
+        p.y += p.write(&format!("{n} page{} with \u{201c}{}\u{201d}", if n == 1 { "" } else { "s" }, st.query.replace(['{', '}'], "")), 0.0, y, w, 0.0, 13, true, &th.ink) + 12.0 * z;
         if n == 0 {
             let y = p.y;
-            p.y += p.write("Try one French or English word, like \u{201c}negative\u{201d}, \u{201c}weather\u{201d} or \u{201c}aller\u{201d}.", 0.0, y, w as f64, 0.0, 10, false, &th.grey);
+            p.y += p.write(sty.try_, 0.0, y, w, 0.0, 10, false, &th.grey);
         }
         for (pg, line) in hits {
-            let r = p.rich(&crate::mdtext::clip(&line, 150).replace(['{', '}'], ""), 9, false, w as f64 - 28.0 * z);
-            let t = p.rich(&pg.title, 11, true, w as f64 - 28.0 * z);
+            let r = p.rich(&crate::mdtext::clip(&line, 150).replace(['{', '}'], ""), 9, false, w - 28.0 * z);
+            let t = p.rich(&pg.title, 11, true, w - 28.0 * z);
             let (y, h) = (p.y, r.h() + t.h() + 16.0 * z);
             let f = mixhex(bg, &th.gold, 0.08);
-            p.rr(0.0, y, w as f64 - 1.0, y + h, 8.0 * z, &f, &th.line);
-            p.put(&t, 14.0 * z, y + 7.0 * z, w as f64, 0.0, 11, true, &th.gold);
-            p.put(&r, 14.0 * z, y + 9.0 * z + t.h(), w as f64, 0.0, 9, false, &th.ink);
-            p.hits.push(([0.0, y, w as f64, y + h], Hit::Go(pg.id.clone())));
+            p.rr(0.0, y, w - 1.0, y + h, 8.0 * z, &f, &th.line);
+            p.put(&t, 14.0 * z, y + 7.0 * z, w, 0.0, 11, true, &th.gold);
+            p.put(&r, 14.0 * z, y + 9.0 * z + t.h(), w, 0.0, 9, false, &th.ink);
+            p.hits.push(([0.0, y, w, y + h], Hit::Go(pg.id.clone())));
             p.y += h + 8.0 * z;
         }
     } else {
-        let pg = page(id);
+        let pg = page(book, id);
+        p.motif(book);
         let kf = Font::new(look.jp, crate::hubside::zk_size(look.zk_f, 26), false);
         let kw = fo.width(&kf, &pg.kanji) as f64;
         let y = p.y;
@@ -1610,11 +1928,28 @@ pub fn draw(c: &mut Canvas, fo: &dyn Fonts, look: &Look, bg: &str, id: &str, st:
         let tf = Font::new(look.serif, crate::hubside::zk_size(look.zk_f, 17), false);
         p.c.text(tx, y, &pg.title).anchor("nw").fill(&th.ink).font(tf.clone());
         let th_ = fo.linespace(&tf) as f64;
-        let sh = p.write(&pg.sub, tx, y + th_ + 1.0, w as f64 - tx, 0.0, 9, false, &th.grey);
+        let sh = p.write(&pg.sub, tx, y + th_ + 1.0, w - tx, 0.0, 9, false, &th.grey);
         p.y += (th_ + sh).max(fo.linespace(&kf) as f64) + 14.0 * z;
         for b in &pg.blocks {
             p.block(b);
         }
+        p.next(page(book, step(book, id, 1)));
     }
-    Drawn { h: (p.y + 20.0 * z) as i32, hits: p.hits }
+    let h = p.y + 20.0 * z;
+    if full > w {
+        let dx = ((full - w) / 2.0).floor();
+        for it in &mut p.c.items {
+            for (i, v) in it.coords.iter_mut().enumerate() {
+                if i % 2 == 0 {
+                    *v += dx;
+                }
+            }
+        }
+        for r in &mut p.hits {
+            (r.0[0], r.0[2]) = (r.0[0] + dx, r.0[2] + dx);
+        }
+        p.w = full;
+    }
+    p.paper(book, h);
+    Drawn { h: h as i32, hits: p.hits }
 }

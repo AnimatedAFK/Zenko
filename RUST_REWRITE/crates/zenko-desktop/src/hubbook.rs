@@ -390,8 +390,8 @@ fn run(x: &mut HubW, c: &str) {
                 guide_note(x, "No French voice on this PC yet. In Windows: Settings > Time & language > Language > add French (France) with its speech option, then restart Zenko.");
             }
         }
-        "frg_cards" if parts.len() == 2 => {
-            let all = zenko_desktop::frguide::cards(zenko_desktop::frguide::page(&parts[1]));
+        "frg_cards" if parts.len() == 3 => {
+            let all = zenko_desktop::guide::cards(zenko_desktop::guide::page(&parts[1], &parts[2]));
             let n = crate::win::with_fox(|fox, _| {
                 let have: std::collections::HashSet<String> = fox.life_now()["cards"].as_array().into_iter().flatten()
                     .filter_map(|c| c["q"].as_str().map(String::from)).collect();

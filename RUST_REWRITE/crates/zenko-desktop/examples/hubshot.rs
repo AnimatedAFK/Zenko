@@ -29,7 +29,8 @@ impl Faces2 {
             ("zo", format!("{a}ZenOldMincho-Bold.ttf")),
             ("ls", format!("{s}liberation/LiberationSans-Regular.ttf")), ("lsb", format!("{s}liberation/LiberationSans-Bold.ttf")),
             ("lr", format!("{s}liberation/LiberationSerif-Regular.ttf")), ("lrb", format!("{s}liberation/LiberationSerif-Bold.ttf")),
-            ("lm", format!("{s}liberation/LiberationMono-Regular.ttf")),
+            ("lm", format!("{s}liberation/LiberationMono-Regular.ttf")), ("li", format!("{s}liberation/LiberationSerif-Italic.ttf")),
+            ("dj", format!("{s}dejavu/DejaVuSans.ttf")),
             ("jp", "/usr/share/fonts/opentype/ipafont-gothic/ipag.ttf".into()),
         ];
         Faces2 { files: list.iter().filter_map(|(k, p)| load(p).map(|f| (k.to_string(), f))).collect() }
@@ -45,7 +46,9 @@ impl Faces2 {
         } else if fam.contains("old mincho") {
             "zo"
         } else if fam.contains("georgia") || fam.contains("serif") || fam.contains("cambria") || fam.contains("mincho") {
-            if f.bold { "lrb" } else { "lr" }
+            if f.italic { "li" } else if f.bold { "lrb" } else { "lr" }
+        } else if fam.contains("symbol") {
+            "dj"
         } else if fam.contains("consol") || fam.contains("mono") || fam.contains("courier") {
             "lm"
         } else if fam.contains("gothic") || fam.contains("meiryo") {
@@ -64,7 +67,7 @@ impl Faces2 {
     fn pick<'a>(&'a self, f: &Font, ch: char) -> (&'a FontVec, PxScale) {
         let mut ft = self.key(f);
         if ft.glyph_id(ch).0 == 0 && !ch.is_whitespace() {
-            ft = self.files.get("jp").unwrap_or(ft);
+            ft = self.files.get("dj").filter(|d| d.glyph_id(ch).0 != 0).or(self.files.get("jp")).unwrap_or(ft);
         }
         let em = Self::px(f);
         let upem = ft.units_per_em().unwrap_or(1000.0);
@@ -254,13 +257,16 @@ fn main() {
         }
         // the French book's guide: frg_<page>; FRG = "test", "tutor" or "find:word"
         p if p.starts_with("frg_") => {
-            let mut d = fox.book_data("french");
+            let bk = std::env::var("FRG_BOOK").unwrap_or("french".into());
+            let mut d = fox.book_data(&bk);
             (d.jp, d.serif, d.jpg, d.now) = ("Zen Old Mincho".into(), "Georgia".into(), "IPAGothic".into(), now);
             let opt = std::env::var("FRG").unwrap_or_default();
-            d.life["book_state"]["french"] = serde_json::json!({"page": p[4..], "tab": if opt == "tutor" { "tutor" } else { "guide" }});
+            d.life["book_state"][&bk] = serde_json::json!({"page": p[4..], "tab": if opt == "tutor" { "tutor" } else { "guide" }});
             let mut bp = zenko_desktop::bookpage::BookPage::build(&mut hub.ui, pg, &t, &font_ui, cm10, d, zenko_sound::mt::PyRandom::new(1));
             hub.layout(&fonts, w, h);
             if let Some(g) = bp.guide.as_mut() {
+                g.st.size = std::env::var("FRG_SIZE").ok().and_then(|v| v.parse().ok()).unwrap_or(0.0);
+                g.hide = std::env::var("FRG_WIDE").is_ok();
                 g.st.test = opt == "test";
                 g.st.query = opt.strip_prefix("find:").unwrap_or("").into();
             }
