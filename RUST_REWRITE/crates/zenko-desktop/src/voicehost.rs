@@ -259,7 +259,12 @@ pub fn speak(fox: &mut Companion, text: &str) {
     let conv = crate::ears::conv_on();
     crate::ears::on_speak(text.split_whitespace().count());
     let c = &fox.cfg;
-    if (c.b("voice_muted", false) || c.s("speak_mode", "voice") == "off") && !conv {
+    if c.b("voice_muted", false) {
+        // muted means muted, in a voice chat too: she answers in the chat and listens again straight away
+        crate::ears::speak_end(mono());
+        return;
+    }
+    if c.s("speak_mode", "voice") == "off" && !conv {
         return;
     }
     if c.s("talk_voice", "english") == "voicevox" {
@@ -274,7 +279,7 @@ pub fn speak(fox: &mut Companion, text: &str) {
             if secs < 0.0 {
                 // VOICEVOX isn't running: the Windows voice
                 post(move |fox, _| {
-                    if fox.cfg.s("speak_mode", "voice") != "off" || crate::ears::conv_on() {
+                    if !fox.cfg.b("voice_muted", false) && (fox.cfg.s("speak_mode", "voice") != "off" || crate::ears::conv_on()) {
                         sapi(&fox.cfg, &t);
                     }
                 });
@@ -326,7 +331,7 @@ pub fn play_beep(p: PathBuf) {
     let t0 = mono();
     std::thread::spawn(move || {
         std::thread::sleep(std::time::Duration::from_secs_f64(0.3));
-        if state().said > t0 - 0.8 {
+        if state().said > t0 - 0.8 || zenko_desktop::sound::SOUNDS_MUTED.load(std::sync::atomic::Ordering::Relaxed) {
             return;
         }
         play_voice(&p, true);
@@ -402,7 +407,7 @@ thread_local! {
 }
 
 fn jp_voice_on(c: &Cfg) -> bool {
-    c.b("sound", true) && c.b("jp_voice", true) && !c.b("voice_muted", false) && c.s("voice_clips", "synth") == "voicevox"
+    c.b("jp_voice", true) && !c.b("voice_muted", false) && c.s("voice_clips", "synth") == "voicevox"
         && state().alive
 }
 
@@ -456,13 +461,38 @@ pub fn poll() -> Option<Bub> {
     if due { PEND.with(|q| q.borrow_mut().take()).map(show) } else { None }
 }
 
-/// voice_mute(on): her spoken lines stop (pet/boop clips keep playing)
-pub fn set_muted(on: bool) {
-    state().muted = on;
-    if on {
-        vv_hush();
+/// a mute button, wherever it was pressed: the setting, then whatever of that kind is playing right now stops.
+/// The three share nothing but Windows' one PlaySound channel, so a mute only cuts what belongs to it.
+pub fn mute(fox: &mut Companion, which: zenko_desktop::sound::Mute, off: bool) {
+    which.set(&mut fox.cfg, off);
+    mute_changed(fox);
+}
+
+thread_local! {
+    static WAS: std::cell::Cell<Option<[bool; 3]>> = const { std::cell::Cell::new(None) };
+}
+
+/// on every app frame: a mute that changed (a button, the menu, the chat, Settings) takes effect at once
+pub fn mute_changed(fox: &mut Companion) {
+    let is = zenko_desktop::sound::mutes(&fox.cfg);
+    zenko_desktop::sound::sync_voice(&fox.cfg);
+    let was = WAS.with(|w| w.replace(Some(is))).unwrap_or(is);
+    state().muted = is[1];
+    if is[1] && !was[1] {
+        let talking = mono() < state().until;
+        state().vv_gen += 1;
         state().jp_gen += 1;
+        crate::speak::hush();
+        if talking {
+            vv_hush();
+            state().until = 0.0;
+        }
+        crate::ears::speak_end(mono());
     }
+    if is[0] && !was[0] && mono() >= state().until && !ORAL.load(std::sync::atomic::Ordering::Relaxed) {
+        unsafe { PlaySoundW(std::ptr::null(), std::ptr::null_mut(), 0) };
+    }
+    fox.music_sync();
 }
 
 /// every frame: the background jobs' answers, and z17_vv_check every 30 s (first at 2.5 s)
@@ -471,7 +501,6 @@ pub fn tick(fox: &mut Companion, t: f64) {
     for j in jobs {
         j(fox, t);
     }
-    state().muted = fox.cfg.b("voice_muted", false);
     if NEXT_CHECK.with(|c| c.get()) == 0.0 {
         NEXT_CHECK.with(|c| c.set(t + 2.5));
     }

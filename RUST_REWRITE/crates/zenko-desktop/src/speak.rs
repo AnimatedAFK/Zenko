@@ -110,6 +110,11 @@ fn run(name: String, rate: i32, rx: std::sync::mpsc::Receiver<String>) {
         let speak: unsafe extern "system" fn(P, *const u16, u32, *mut u32) -> i32 = std::mem::transmute(vt(v, 20));
         let set_volume: unsafe extern "system" fn(P, u16) -> i32 = std::mem::transmute(vt(v, 30));
         for item in rx {
+            if item.is_empty() {
+                // hush(): what is being said stops
+                speak(v, [0u16].as_ptr(), 1 | 2, std::ptr::null_mut());
+                continue;
+            }
             // the voice volume (Dec 2026), checked before every line
             set_volume(v, zenko_desktop::sound::VOICE_PCT.load(std::sync::atomic::Ordering::Relaxed).min(100) as u16);
             let w = wide(&item);
@@ -203,6 +208,17 @@ pub fn say_french(text: &str) -> bool {
         *g = None;
     }
     true
+}
+
+/// her speech was muted: the line being said stops now (a natural voice's helper is closed; it opens again when needed)
+pub fn hush() {
+    let mut g = SPK.lock().unwrap();
+    let Some(((voice, _), tx)) = g.as_ref() else { return };
+    if voice.starts_with("piper:") {
+        *g = None;
+    } else {
+        let _ = tx.send(String::new());
+    }
 }
 
 /// Speaker.say(text, voice, speed, pitch)

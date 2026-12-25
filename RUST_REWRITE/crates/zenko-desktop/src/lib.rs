@@ -88,6 +88,7 @@ pub mod brainflow;
 pub mod nbbrain;
 pub mod eyes;
 pub mod files;
+pub mod filetalk;
 pub mod food;
 pub mod remarkable;
 pub mod routes17;
@@ -210,7 +211,12 @@ pub fn update_config(cfg: &mut Cfg, f: impl Fn(&mut Value)) {
     f(&mut v);
     let dir = data_dir();
     let _ = std::fs::create_dir_all(&dir);
-    let _ = std::fs::write(dir.join("config.json"), py_json_ascii(&v));
+    // (written beside it, then swapped in: a crash or a power cut half way can't leave you with no settings)
+    let (p, tmp) = (dir.join("config.json"), dir.join("config.json.part"));
+    let s = py_json_ascii(&v);
+    if std::fs::write(&tmp, &s).is_err() || std::fs::rename(&tmp, &p).is_err() {
+        let _ = std::fs::write(&p, &s);
+    }
 }
 
 /// Read one of Zenko's data files fresh, change it and write it back the way zenko.py does (a .part file, then

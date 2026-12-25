@@ -413,32 +413,44 @@ fn finish_slide(x: &mut HubW) {
     }
 }
 
-/// the title bar's voice button: her chirps and spoken lines on / off (the chat's mute switch, voice_muted); the
-/// background music and interface sounds carry on
-pub(self) fn voice_toggle(x: &mut HubW) {
-    let muted = crate::win::with_fox(|fox, _| {
-        let m = !fox.cfg.b("voice_muted", false);
-        zenko_desktop::update_config(&mut fox.cfg, |v| v["voice_muted"] = m.into());
-        zenko_desktop::sound::sync_voice(&fox.cfg);
-        m
-    }).unwrap_or(false);
-    crate::voicehost::set_muted(muted);
-    voice_show(x, !muted);
-    relayout(x);
+/// a mute button (the title bar's, the chat's, Settings'): only that one changes
+pub(self) fn mute_toggle(x: &mut HubW, which: zenko_desktop::sound::Mute) {
+    crate::win::with_fox(|fox, _| {
+        let off = !which.muted(&fox.cfg);
+        crate::voicehost::mute(fox, which, off);
+    });
+    if mutes_sync(x) {
+        relayout(x);
+    }
 }
 
-/// the voice button and the chat's mute button showing whether her voice is on
-fn voice_show(x: &mut HubW, on: bool) {
-    x.hub.voice_on = on;
-    x.hub.voice_draw();
+/// the buttons and switches showing the mutes as they are (the fox's menu and the chat change them too)
+fn mutes_sync(x: &mut HubW) -> bool {
+    let Some(m) = crate::win::with_fox(|fox, _| zenko_desktop::sound::mutes(&fox.cfg)) else { return false };
+    if !x.hub.set_muted(m) {
+        return false;
+    }
+    for w in x.hub.ui.ws.iter_mut() {
+        if let Kind::Check { on, cmd, .. } = &mut w.kind {
+            if let Some(k) = cmd.strip_prefix("set_chk:mute_") {
+                if let Some(i) = zenko_desktop::sound::MUTES.iter().position(|q| q.key() == k) {
+                    *on = m[i];
+                }
+            } else if cmd == "set_chk:bgm" {
+                *on = !m[2];
+            }
+        }
+    }
+    let on = !m[1];
     if let Some(cp) = x.chat.as_ref() {
         let th = x.hub.t.clone();
         if let Kind::Button { text, color, fg, .. } = &mut x.hub.ui.ws[cp.mute].kind {
-            *text = if on { "Mute" } else { "Unmute" }.into();
+            *text = zenko_desktop::chatpage::mute_text(&th, on).into();
             *color = if on { th.start.clone() } else { th.acc.clone() };
             *fg = if on { th.ink.clone() } else { th.onacc.clone() };
         }
     }
+    true
 }
 
 /// hub_after_show: the chat's entry takes the keyboard
@@ -1199,7 +1211,7 @@ fn chat_cmd(x: &mut HubW, cmd: &str) {
     } else if cmd == "chat_mute" {
         // voice_mute(): her voice off / on, and the button says which (the title bar's voice button too)
         let _ = mute;
-        voice_toggle(x);
+        mute_toggle(x, zenko_desktop::sound::Mute::Speech);
     } else if cmd == "chat_mic" {
         crate::win::with_fox(|fox, t| crate::ears::voice_toggle(fox, t));
     } else if cmd == "chat_talk" {
@@ -1556,8 +1568,8 @@ pub fn open(page: Option<&str>, init: HubInit) {
         let mut ctx = init.ctx.clone();
         ctx.zk_f = hub.zk_f;
         hub.side.page = Some(page.unwrap_or("home").into());
-        hub.voice_on = !crate::win::with_fox(|fox, _| fox.cfg.b("voice_muted", false)).unwrap_or(false);
-        hub.voice_draw();
+        hub.muted = crate::win::with_fox(|fox, _| zenko_desktop::sound::mutes(&fox.cfg)).unwrap_or_default();
+        hub.mutes_draw();
         hub.side.draw(&ctx);
         hub.side_sync();
         hub.tip_update(0.0);
@@ -1956,6 +1968,9 @@ fn step(x: &mut HubW) -> bool {
         }
     }
     x.hub.tip_update(n);
+    if mutes_sync(x) {
+        relayout(x);
+    }
     // the page change: the new page fades in as it rises, easing out (website --e-out), at the full frame rate
     if let Some(sl) = &x.slide {
         let t = ((n - sl.t0) / x.slide_s.unwrap_or(PAGE_IN_S).min(PAGE_IN_S)).min(1.0);
@@ -2058,10 +2073,10 @@ fn hover(x: &mut HubW, mx: i32, my: i32) {
         x.hub.pill_hover = ph;
         x.hub.pill_draw(&x.fonts);
     }
-    let vh = part == "voice";
-    if vh != x.hub.voice_hover {
-        x.hub.voice_hover = vh;
-        x.hub.voice_draw();
+    let mh = part.strip_prefix("mute").and_then(|i| i.parse::<usize>().ok());
+    if mh != x.hub.mute_hover {
+        x.hub.mute_hover = mh;
+        x.hub.mutes_draw();
     }
     let key = if part == "side" {
         let (_, ay) = x.hub.ui.abs(x.hub.ids.side_cv);
@@ -2352,7 +2367,9 @@ unsafe extern "system" fn proc_(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) ->
                     match part {
                         "min" | "max" | "close" => act = Some(part),
                         "pill" if !moved => palette_open(x),
-                        "voice" if !moved => voice_toggle(x),
+                        "mute0" | "mute1" | "mute2" if !moved => {
+                            mute_toggle(x, zenko_desktop::sound::MUTES[part.as_bytes()[4] as usize - 48])
+                        }
                         "side" if !moved => {
                             let (_, ay) = x.hub.ui.abs(x.hub.ids.side_cv);
                             if let Some(k) = x.hub.side.key_at(my - ay, x.ctx.nav_compact) {
@@ -2539,7 +2556,7 @@ fn palette_open(x: &mut HubW) {
     }
     let (fox, session) = crate::win::with_fox(|f, _| (f.fox_name(), f.session.is_some()))
         .unwrap_or_else(|| ("Zenko".into(), false));
-    let mut its = items(&ItemsIn { nav_all: &nav, visible: &visible, cards: &cards, session, fox: &fox });
+    let mut its = items(&ItemsIn { nav_all: &nav, visible: &visible, cards: &cards, session, mutes: true, fox: &fox });
     // (Rust) the syllabus windows and the plan paster
     for k in zenko_desktop::syllabus::KEYS {
         if let Some(sj) = zenko_desktop::syllabus::subject(k) {
@@ -2648,7 +2665,8 @@ fn palette_tick(x: &mut HubW, n: f64) -> bool {
         }
         dirty = true;
     }
-    if n >= x.prebuild_at && !busy(x) && !x.minimized {
+    if n >= x.prebuild_at && !busy(x) && !x.minimized
+        && crate::win::with_fox(|fox, _| fox.cfg.b("prebuild_pages", true)).unwrap_or(true) {
         x.prebuild_at = n + 0.2;
         if let Some(p) = PREBUILD.iter().find(|p| !x.pages.iter().any(|(k, _)| k == *p) && page_built(p)) {
             page_frame(x, p);

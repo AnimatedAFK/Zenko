@@ -63,6 +63,16 @@ impl Companion {
         self.events.push(Ev::Bgm(if on { Some((track, vol)) } else { None }));
     }
 
+    /// (Rust) music_apply whenever a setting it reads changed (the Settings page, the menu and the mute buttons only
+    /// saved the setting, so the music carried on); nothing before music_apply first ran
+    pub fn music_sync(&mut self) {
+        if self.music.bgm_state.is_some() {
+            let n = self.trace.len();
+            self.music_apply();
+            self.trace.truncate(n);
+        }
+    }
+
     /// music_apply 300 ms after a session starts or ends
     pub fn music_apply_soon(&mut self, now: f64) {
         self.later(now + 0.3, Later::MusicApply);

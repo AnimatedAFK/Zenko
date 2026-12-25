@@ -40,6 +40,10 @@ pub enum Job {
     Files(Box<crate::files::FilesJob>),
     /// gym_food_add's online lookup
     Food(Box<crate::food::FoodJob>),
+    /// "summarise that file"
+    Sum(Box<crate::filetalk::SumJob>),
+    /// flashcards from a notes file
+    Cards(Box<crate::filetalk::CardsJob>),
 }
 
 #[derive(Clone, Debug)]
@@ -56,6 +60,7 @@ pub enum JobOut {
     Pull(String, Result<String, String>),
     Src(crate::sources::SrcRes),
     Food(Box<crate::food::FoodJob>, crate::food::FoodRes),
+    CardsFile(crate::filetalk::CardsRes),
 }
 
 fn rand_pick(rng: &mut zenko_sound::mt::PyRandom, v: &[&str]) -> String {
@@ -76,6 +81,8 @@ impl Job {
                 let r = crate::food::food_job(&j);
                 JobOut::Food(j, r)
             }
+            Job::Sum(j) => JobOut::Reply(crate::filetalk::sum_job(&j)),
+            Job::Cards(j) => JobOut::CardsFile(crate::filetalk::cards_job(&j)),
             Job::Src(j) => JobOut::Src(crate::sources::src_job(&j)),
             Job::Pull(n) => {
                 let r = crate::pull::pull_run(&n);
@@ -384,6 +391,7 @@ impl Companion {
             JobOut::Food(j, r) => self.food_done(now, &j, r),
             JobOut::Files(r) => self.files_done(now, r),
             JobOut::Pull(n, r) => self.pull_fin(now, &n, r),
+            JobOut::CardsFile(r) => self.cards_file_done(now, r),
             JobOut::Src(r) => self.src_done(now, r),
             JobOut::Shot(r) => self.shot_finish(now, r),
             JobOut::Screen(m, r) => self.screen_finish(now, &m, r),

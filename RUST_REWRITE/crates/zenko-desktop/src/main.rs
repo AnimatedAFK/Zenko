@@ -530,7 +530,7 @@ mod win {
         app.fox.events.extend(due);
         let evs: Vec<Ev> = app.fox.events.drain(..).collect();
         let sc = SoundCfg::from(&app.fox.cfg);
-        zenko_desktop::sound::sync_voice(&app.fox.cfg);
+        crate::voicehost::mute_changed(&mut app.fox);
         for e in evs {
             match e {
                 Ev::Say { text, secs, choices } => {
@@ -557,6 +557,7 @@ mod win {
                 Ev::Bgm(None) => crate::bgm::stop(),
                 Ev::Media(k) => crate::bgm::media_key(&k),
                 Ev::Speak(text) => crate::voicehost::speak(&mut app.fox, &text),
+                Ev::SayAloud(_) if app.fox.cfg.b("voice_muted", false) => {}
                 Ev::SayAloud(text) => {
                     let c = &app.fox.cfg;
                     crate::speak::say(&text, &c.s("tts_voice", ""), c.f("tts_speed", 0.0) as i64, c.f("tts_pitch", 0.0) as i64);
@@ -976,6 +977,9 @@ mod win {
         } else if c == "speak_test" {
             // speak_test: the voice says hello with the chosen voice and speed
             let c = &app.fox.cfg;
+            if c.b("voice_muted", false) {
+                return app.fox.say("My speech is muted. Press the Speech button at the top to hear me~", 5.0);
+            }
             let name = app.fox.user_short();
             let text = format!("Kon kon! Hi {}! This is how I sound. Ready to focus?", if name.is_empty() { "there" } else { &name });
             crate::speak::say(&text, &c.s("tts_voice", ""), c.f("tts_speed", 0.0) as i64, c.f("tts_pitch", 0.0) as i64);
@@ -984,7 +988,7 @@ mod win {
             // (Rust) anything else the hub asks for is one of the app's own commands (the palette's Talk and Export
             // timetable as PDF, the Notes page's reMarkable button): these used to stop here and do nothing
             let c = if c == "talk" { "conv_start" } else { c };
-            if matches!(c, "conv_start" | "export_pdf" | "rm_window") || c.starts_with("music_preset:")
+            if matches!(c, "conv_start" | "export_pdf" | "rm_window") || c.starts_with("mute:") || c.starts_with("music_preset:")
                 || (c.starts_with("open_") && !c.starts_with("open_hub")) {
                 run_command(app, c);
             }
@@ -1105,8 +1109,12 @@ mod win {
         } else if let Some(n) = c.strip_prefix("mode:") {
             update_config(&mut fox.cfg, |v| v["mode"] = n.into());
         } else if let Some(k) = c.strip_prefix("toggle:") {
-            let on = !fox.cfg.b(k, true);
+            // (the wallpaper is off unless it was switched on, so its tick has to start from off too)
+            let on = !fox.cfg.b(k, k != "live_wallpaper");
             update_config(&mut fox.cfg, |v| v[k] = on.into());
+        } else if let Some(m) = c.strip_prefix("mute:").and_then(zenko_desktop::sound::Mute::from_key) {
+            let off = !m.muted(&fox.cfg);
+            crate::voicehost::mute(fox, m, off);
         } else if let Some(rest) = c.strip_prefix("close:") {
             let (kind, site) = rest.split_once(':').unwrap_or((rest, ""));
             let ok = close_distraction(kind);
@@ -1164,6 +1172,14 @@ mod win {
         } else if c == "wotd" {
             let m = fox.extra_route_pub(t, "word of the day").unwrap_or_default();
             fox.fox_reply(t, &m);
+        } else if c == "autostart" {
+            let on = !crate::install::autostart_enabled();
+            let ok = crate::install::set_autostart(on).is_ok();
+            fox.say(match (ok, on) {
+                (true, true) => "I'll start with Windows from now on~",
+                (true, false) => "Okay, I won't start with Windows any more.",
+                _ => "Uu~ Windows didn't let me change that (a school PC may block it).",
+            }, 5.0);
         } else if c == "edit_settings" {
             // save_config, then os.startfile(CONFIG_PATH): Notepad opens it
             update_config(&mut fox.cfg, |_| {});
@@ -1178,6 +1194,10 @@ mod win {
             if let Some(dir) = fox.export_pdf(t, day) {
                 crate::toolwins::open_url(&dir);
             }
+        } else if c.starts_with("summarise_file:") {
+            fox.summarise_file(t);
+        } else if c == "update_check_now" {
+            crate::install::check_now(fox, false, false);
         } else if c == "quit" {
             unsafe { DestroyWindow(app.hwnd) };
         }
@@ -1421,7 +1441,6 @@ mod win {
             lm.push(check(lab, &format!("toggle:{key}"), c.b(key, true)));
         }
         lm.push(check("Living shrine wallpaper", "toggle:live_wallpaper", c.b("live_wallpaper", false)));
-        lm.push(check("Background music", "toggle:bgm", c.b("bgm", true)));
         m.push(sub("Daily life", lm));
         m.push(Item::Sep);
         let size = c.f("size", 4.0) as i64;
@@ -1434,11 +1453,13 @@ mod win {
         let mode = c.s("mode", "mixed");
         m.push(sub("Fox mood", [("Gentle", "gentle"), ("Mixed (kind, then savage)", "mixed"), ("Savage", "savage")]
             .iter().map(|(l, v)| radio(*l, &format!("mode:{v}"), mode == *v)).collect()));
-        m.push(check("Sound", "toggle:sound", c.b("sound", true)));
+        for (k, m_) in ["sounds", "speech", "music"].iter().zip(zenko_desktop::sound::MUTES) {
+            m.push(check(&format!("Mute her {k}"), &format!("mute:{k}"), m_.muted(c)));
+        }
         m.push(check("Nag me even without a session", "toggle:watch_without_session", c.b("watch_without_session", true)));
         m.push(check("Auto-close distractions (in a session)", "toggle:auto_close", c.b("auto_close", true)));
         m.push(check("Fox looks at my mouse", "toggle:look_at_mouse", c.b("look_at_mouse", true)));
-        m.push(Item::Check { label: "Start with Windows".into(), cmd: String::new(), on: false, enabled: false });
+        m.push(check("Start with Windows", "autostart", crate::install::autostart_enabled()));
         m.push(Item::Sep);
         m.push(check("Internet lookups (weather, search...)", "toggle:web_enabled", c.b("web_enabled", true)));
         m.push(cmd("Smart brain (offline AI) setup...", "open_brain"));
@@ -1582,7 +1603,8 @@ mod win {
             crate::gdi::load_fonts();
             crate::net::register();
             let t0 = Instant::now();
-            let cfg = Cfg::load();
+            let mut cfg = Cfg::load();
+            zenko_desktop::sound::migrate_mutes(&mut cfg);
             let family = if cfg.s("bubble_font", "app") == "app" {
                 crate::gdi::app_font(&cfg)
             } else {

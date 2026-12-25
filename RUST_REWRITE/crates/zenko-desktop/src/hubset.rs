@@ -8,6 +8,7 @@ use zenko_desktop::setpage::{HOTKEYS, PIPER_VOICES, RULE_SITES, SetData, SetPage
 
 fn data(x: &HubW) -> SetData {
     let mut d = crate::win::with_fox(|fox, _| fox.set_data()).unwrap_or_default();
+    d.autostart = crate::install::autostart_enabled();
     d.font_ui = x.hub.font_ui.clone();
     let pages = x.pages.len();
     // (zenko.py also counts its pre-drawn picture cache here; the port draws the art as it goes and keeps none)
@@ -272,19 +273,30 @@ pub(super) fn cmd(x: &mut HubW, c: &str) {
                 say(&format!("Internet lookups are {}.", if on { "on" } else { "off" }), 4.0);
             }
             "autostart" => {
-                // (the preview leaves Start with Windows to the Zenko you use: it would take over its Run entry)
-                if let Kind::Check { on, .. } = &mut x.hub.ui.ws.iter_mut().find(|w| matches!(&w.kind,
-                    Kind::Check { cmd, .. } if cmd == c)).unwrap().kind {
-                    *on = false;
+                let r = crate::install::set_autostart(on);
+                if r.is_err() {
+                    for w in x.hub.ui.ws.iter_mut() {
+                        if let Kind::Check { on: o, cmd, .. } = &mut w.kind && cmd == c {
+                            *o = !on;
+                        }
+                    }
                 }
-                say("This preview leaves Start with Windows to your normal Zenko.", 4.0);
+                say(match (r.is_ok(), on) {
+                    (true, true) => "I'll start with Windows from now on~",
+                    (true, false) => "Okay, I won't start with Windows any more.",
+                    _ => "Uu~ Windows didn't let me change that (a school PC may block it).",
+                }, 5.0);
             }
-            "voice_on" => {
-                // Settings > Fox's voice: her chirps and spoken lines (the title bar's voice button is the same switch)
-                let muted = crate::win::with_fox(|fox, _| fox.cfg.b("voice_muted", false)).unwrap_or(false);
-                if muted == on {
-                    super::voice_toggle(x);
+            "mute_sounds" | "mute_speech" | "mute_music" => {
+                // Settings > Sound: the same three switches as the title bar's buttons
+                if let Some(m) = zenko_desktop::sound::Mute::from_key(&key[5..])
+                    && crate::win::with_fox(|fox, _| m.muted(&fox.cfg)) == Some(!on) {
+                    super::mute_toggle(x, m);
                 }
+            }
+            "planner" => {
+                cfg_set(key, json!(on));
+                crate::win::with_fox(|fox, _| fox.replan());
             }
             "square_on" => {
                 cfg_set(key, json!(on));
@@ -327,8 +339,14 @@ pub(super) fn cmd(x: &mut HubW, c: &str) {
                     rebuild(x);
                     return;
                 }
-                "speak_mode" => {
+                "plan_session" | "plan_day_cap" => {
+                    // (the study plan is made again with it, as zenko.py does; it used to wait for another change)
                     cfg_set(key, v);
+                    crate::win::with_fox(|fox, _| fox.replan());
+                }
+                "sound_volume" => {
+                    cfg_set(key, v);
+                    crate::win::with_fox(|fox, _| fox.events.push(zenko_desktop::Ev::Beep { kind: "hello".into(), variety: false }));
                 }
                 "voice_engine" => {
                     cfg_set(key, v);
@@ -529,7 +547,10 @@ fn button(x: &mut HubW, b: &str) {
             });
         }
         "clear_art" => {
-            crate::win::with_fox(|fox, _| fox.say("Picture cache cleared. I'll redraw everything as I need it~", 6.0));
+            crate::win::with_fox(|fox, _| {
+                fox.look_changed();
+                fox.say("Picture cache cleared. I'll redraw everything as I need it~", 6.0)
+            });
         }
         "export_pdf" => {
             crate::win::with_fox(|fox, _| fox.events.push(zenko_desktop::Ev::Command("export_pdf".into())));

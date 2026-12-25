@@ -270,6 +270,7 @@ impl SetPage {
         let right = b.ui.frame(outer, &th.paper);
         b.ui.pack(right, Pack::default().side(Side::Left).fill(Fill::Both).expand().padx(8, 0));
         p.appearance(&mut b, left, d);
+        p.sound(&mut b, left);
         p.focus(&mut b, left);
         p.music(&mut b, right);
         p.internet(&mut b, right);
@@ -385,8 +386,12 @@ impl SetPage {
         b.label(c, "Fox mood when you slack");
         let mode = b.get("mode", "gentle");
         b.radios(c, &[("Gentle", "gentle"), ("Mixed", "mixed"), ("Savage", "savage")], "mode", &mode, 's', &mut self.radios);
-        b.check(c, "Fox looks at my mouse", "follow_mouse", true);
-        b.check(c, "Zenko's sounds (greetings, nudges, bells)", "sounds", true);
+        // (these three used to save to names nothing reads: look_var, sound_var and watch_var are look_at_mouse, sound and
+        // watch_without_session)
+        b.check(c, "Fox looks at my mouse", "look_at_mouse", true);
+        if !b.th.shrine {
+            b.check(c, "Zenko's sounds (greetings, nudges, bells)", "sound", true);
+        }
         b.check(c, "Interface sounds (soft taps, plucks and chimes)", "ui_sounds", true);
         b.label(c, "Sound volume");
         let vol = match b.cfg.get("sound_volume") { Some(v) if truthy(v) => s_of(v), _ => "2".into() };
@@ -409,11 +414,29 @@ impl SetPage {
         }
     }
 
+    /// (Rust) the three mutes in one place, the same switches as the title bar's buttons
+    fn sound(&mut self, b: &mut B, left: usize) {
+        if !b.th.shrine {
+            return;
+        }
+        let th = b.th;
+        let c = self.card(b, left, "Sound: mute one thing at a time", (12, 0));
+        let cfg = crate::Cfg::from(b.cfg.clone());
+        for (m, text) in crate::sound::MUTES.into_iter().zip(["Mute her sounds (chirps, bells, taps)",
+                                                             "Mute her speech (everything she says out loud)",
+                                                             "Mute her music (the background music)"]) {
+            let cb = b.chk(c, text, m.muted(&cfg), &format!("set_chk:mute_{}", m.key()));
+            b.ui.pack(cb, Pack::default().fill(Fill::X).padx(14, 14));
+        }
+        let l = b.note(c, "The Sounds, Speech and Music buttons at the top of this window do the same.", &th.grey, 9, false, 420);
+        b.ui.pack(l, Pack::default().fill(Fill::X).padx(16, 16).pady(2, 12));
+    }
+
     fn focus(&mut self, b: &mut B, left: usize) {
         let th = b.th;
         let c = self.card(b, left, "Focus and breaks", (12, 0));
-        b.check(c, "Nag me even without a session", "watch_always", false);
-        b.check(c, "Auto-close distractions during a session", "auto_close", false);
+        b.check(c, "Nag me even without a session", "watch_without_session", true);
+        b.check(c, "Auto-close distractions during a session", "auto_close", true);
         b.check(c, "Start a break when a session finishes", "auto_break_after_session", true);
         let r = b.row(c, 14, (6, 10));
         for (text, key, default) in [("Rest reminder every", "break_after_minutes", "50"), ("min  \u{b7}  break length", "break_minutes", "5")] {
@@ -588,12 +611,7 @@ impl SetPage {
         let th = b.th;
         let c = self.card(b, left, "Fox's voice", (12, 0));
         if th.shrine {
-            // Dec 2026: one switch and one loudness for her voice alone (chirps and spoken lines); the background
-            // music has its own volume under Music
-            let on = !b.flag("voice_muted", false);
-            let cb = b.chk(c, "Zenko's voice (her chirps and spoken lines)", on, "set_chk:voice_on");
-            b.ui.pack(cb, Pack::default().fill(Fill::X).padx(14, 14));
-            b.label(c, "Voice volume (the background music keeps its own)");
+            b.label(c, "How loud she is (the background music keeps its own volume)");
             let vv = match b.cfg.get("voice_volume") { Some(v) if truthy(v) => s_of(v), _ => "45".into() };
             b.radios(c, &[("Whisper", "20"), ("Soft", "45"), ("Medium", "70"), ("Full", "100")], "voice_volume", &vv, 'i',
                      &mut self.radios);
@@ -706,7 +724,10 @@ impl SetPage {
 
     fn window(&mut self, b: &mut B, right: usize) {
         let c = self.card(b, right, "Window", (12, 0));
-        b.check(c, "Borderless window with rounded corners", "borderless", true);
+        // (this window is always borderless here, so the switch did nothing: only zenko.py's look keeps the row)
+        if !b.th.shrine {
+            b.check(c, "Borderless window with rounded corners", "borderless", true);
+        }
         b.check(c, "Battery meter on the fox's tail (warns when low)", "battery_on_tail", true);
         b.check(c, "Dates in files are day-first (05/12 = 5 December)", "date_day_first", true);
         b.check(c, "Drifting snow, petals or fireflies in the sidebar", "sidebar_particles", true);
@@ -961,7 +982,10 @@ impl SetPage {
         let c = self.card(b, left, "Pixel art and fonts", (12, 0));
         let cb = b.check(c, "High-resolution pixel art (same designs, smoother edges, many more pixels)", "hd_art", true);
         let _ = cb;
-        b.check(c, "Shrine-style titles (Zen Old Mincho for page and card titles)", "title_font", true);
+        // (the website look has its own title fonts, so the switch did nothing with it)
+        if !b.th.shrine {
+            b.check(c, "Shrine-style titles (Zen Old Mincho for page and card titles)", "title_font", true);
+        }
         let l = b.note(c, "The app font is Zen Maru Gothic: soft and round, made in Japan, and easy to read. Pick another \
                            one under Look > Font. Both fonts are free (SIL Open Font License) and come inside Zenko, so \
                            nothing gets installed on your PC.", &th.grey, 9, false, 560);

@@ -296,7 +296,8 @@ fn main() {
         nav_compact: false, zk_f: hub.zk_f, hd: true, pins: vec![], linked: false, scene: String::new(),
     };
     hub.side.page = Some(page.clone());
-    hub.voice_draw();
+    hub.muted = zenko_desktop::sound::mutes(&cfg);
+    hub.mutes_draw();
     hub.side.draw(&ctx);
     hub.side_sync();
     hub.tip_update(0.0);
