@@ -76,9 +76,64 @@ pub enum Ev {
     Update(Value),
 }
 
+/// A tab's page. Tabs restored from last time start as `None` and open their page the first time they are shown,
+/// so starting with forty tabs costs no more than starting with one.
+struct Page(Option<WebView>);
+
+impl Page {
+    fn get(&self) -> Option<&WebView> {
+        self.0.as_ref()
+    }
+    fn set_bounds(&self, r: Rect) -> Option<()> {
+        self.0.as_ref()?.set_bounds(r).ok()
+    }
+    fn set_visible(&self, on: bool) -> Option<()> {
+        self.0.as_ref()?.set_visible(on).ok()
+    }
+    fn focus(&self) -> Option<()> {
+        self.0.as_ref()?.focus().ok()
+    }
+    fn load_url(&self, u: &str) -> Option<()> {
+        self.0.as_ref()?.load_url(u).ok()
+    }
+    fn reload(&self) -> Option<()> {
+        self.0.as_ref()?.reload().ok()
+    }
+    fn go_back(&self) -> Option<()> {
+        self.0.as_ref()?.go_back().ok()
+    }
+    fn go_forward(&self) -> Option<()> {
+        self.0.as_ref()?.go_forward().ok()
+    }
+    fn can_go_back(&self) -> bool {
+        self.0.as_ref().and_then(|w| w.can_go_back().ok()).unwrap_or(false)
+    }
+    fn can_go_forward(&self) -> bool {
+        self.0.as_ref().and_then(|w| w.can_go_forward().ok()).unwrap_or(false)
+    }
+    fn url(&self) -> Option<String> {
+        self.0.as_ref()?.url().ok()
+    }
+    fn evaluate_script(&self, js: &str) -> Option<()> {
+        self.0.as_ref()?.evaluate_script(js).ok()
+    }
+    fn print(&self) -> Option<()> {
+        self.0.as_ref()?.print().ok()
+    }
+    fn open_devtools(&self) {
+        if let Some(w) = &self.0 {
+            w.open_devtools();
+        }
+    }
+    #[cfg(windows)]
+    fn memory(&self, l: MemoryUsageLevel) -> Option<()> {
+        self.0.as_ref()?.set_memory_usage_level(l).ok()
+    }
+}
+
 struct Tab {
     id: u32,
-    wv: WebView,
+    wv: Page,
     url: String,
     title: String,
     icon: String,
@@ -145,6 +200,8 @@ struct SavedTab {
     last_used: u64,
     #[serde(default)]
     scroll: f64,
+    #[serde(default)]
+    icon: String,
 }
 
 struct App {
@@ -189,6 +246,10 @@ struct App {
     win_focused: bool,
     ext_tried: bool,
     focus_pause: Option<Instant>,
+    /// what the frame was last told, so an unchanged state is not sent (and drawn) again
+    last_state: String,
+    last_link: String,
+    hist_saved: Instant,
 }
 
 // ---------------------------------------------------------------- built-in pages (zenko://...)
@@ -238,6 +299,9 @@ fn nice_url(u: &str) -> String {
     }
     u.to_string()
 }
+fn is_outlook(h: &str) -> bool {
+    h.starts_with("outlook.") || h.contains("outlook.office")
+}
 fn is_ours(u: &str) -> bool {
     u.starts_with("http://zenko.localhost/") || u.starts_with("https://zenko.localhost/")
 }
@@ -259,6 +323,14 @@ fn keep_as_popup(u: &str) -> bool {
     ]
     .iter()
     .any(|k| l.contains(k))
+}
+
+fn zoom_step(now: f64, d: f64) -> f64 {
+    if d == 0.0 {
+        1.0
+    } else {
+        (((now + d) * 10.0).round() / 10.0).clamp(0.3, 3.0)
+    }
 }
 
 const CONTENT_JS: &str = include_str!("../ui/content.js");
@@ -381,7 +453,7 @@ impl App {
         let Some(wv) = self.build_page(id, url, self.content, false, profile) else { return 0 };
         let tab = Tab {
             id,
-            wv,
+            wv: Page(Some(wv)),
             url: url.to_string(),
             title: if url == NEWTAB { "New tab".into() } else { url.to_string() },
             icon: String::new(),
@@ -421,6 +493,60 @@ impl App {
         id
     }
 
+    /// A tab from last time. Pinned tabs, and Outlook when it chimes for new mail, open now; the rest open when shown.
+    fn restore_tab(&mut self, t: &SavedTab) -> u32 {
+        let id = self.next_id;
+        self.next_id += 1;
+        let mail = self.rp["outlookSound"].as_bool().unwrap_or(true) && is_outlook(&guard::host(&t.url));
+        let now = t.pinned || mail;
+        let wv = if now { self.build_page(id, &t.url, self.content, false, &t.profile) } else { None };
+        let awake = wv.is_some();
+        self.tabs.push(Tab {
+            id,
+            wv: Page(wv),
+            url: t.url.clone(),
+            title: t.title.clone(),
+            icon: t.icon.clone(),
+            loading: awake,
+            audio: false,
+            muted: false,
+            hidden_at: Some(Instant::now()),
+            level: if awake { 0 } else { 2 },
+            door: None,
+            pinned: t.pinned,
+            space: t.space.clone(),
+            group: t.group.clone(),
+            parent: 0,
+            last_used: if t.last_used == 0 { unix_now() } else { t.last_used },
+            profile: t.profile.clone(),
+            blocked: 0,
+            blocked_hosts: vec![],
+            text: String::new(),
+            scroll: t.scroll,
+            restore_scroll: t.scroll,
+        });
+        id
+    }
+
+    /// Open the page of a restored tab that has not been shown yet.
+    fn wake(&mut self, id: u32) {
+        let Some(i) = self.index(id) else { return };
+        if self.tabs[i].wv.get().is_some() {
+            return;
+        }
+        let (url, profile, r) = (self.tabs[i].url.clone(), self.tabs[i].profile.clone(), self.rect_for(id));
+        let Some(wv) = self.build_page(id, &url, r, false, &profile) else { return };
+        let t = &mut self.tabs[i];
+        #[cfg(windows)]
+        if t.muted {
+            win::mute(&wv, true);
+        }
+        t.wv = Page(Some(wv));
+        t.level = 0;
+        t.loading = true;
+        t.door = Some(Instant::now());
+    }
+
     fn index(&self, id: u32) -> Option<usize> {
         self.tabs.iter().position(|t| t.id == id)
     }
@@ -455,9 +581,17 @@ impl App {
         }
     }
 
+    fn peek_rect(&self) -> Rc4 {
+        let c = self.content;
+        Rc4 { x: c.x + c.w * 0.08, y: c.y + c.h * 0.05, w: c.w * 0.84, h: c.h * 0.9 }
+    }
+
     /// Put every page where it belongs: shown tabs visible in their place, the rest hidden.
     fn place(&mut self) {
         let shown = self.shown_ids();
+        for &id in &shown {
+            self.wake(id);
+        }
         let rects: Vec<(u32, Rc4)> = shown.iter().map(|&i| (i, self.rect_for(i))).collect();
         let overlay = self.overlay;
         for t in self.tabs.iter_mut() {
@@ -466,7 +600,7 @@ impl App {
                 let _ = t.wv.set_visible(!overlay && t.door.is_none());
                 #[cfg(windows)]
                 if t.level > 0 {
-                    let _ = t.wv.set_memory_usage_level(MemoryUsageLevel::Normal);
+                    let _ = t.wv.memory(MemoryUsageLevel::Normal);
                 }
                 t.level = 0;
                 t.hidden_at = None;
@@ -476,8 +610,7 @@ impl App {
             }
         }
         if let Some(p) = &self.peek {
-            let c = self.content;
-            let _ = p.set_bounds(rect(Rc4 { x: c.x + c.w * 0.08, y: c.y + c.h * 0.05, w: c.w * 0.84, h: c.h * 0.9 }));
+            let _ = p.set_bounds(rect(self.peek_rect()));
             let _ = p.set_visible(!overlay);
         }
     }
@@ -529,7 +662,7 @@ impl App {
                 c.parent = t.parent;
             }
         }
-        if remember && t.url != NEWTAB {
+        if remember && nice_url(&t.url) != NEWTAB {
             self.closed.push(t.url.clone());
             if self.closed.len() > 30 {
                 self.closed.remove(0);
@@ -573,7 +706,7 @@ impl App {
             .collect();
         let (back, fwd) = self
             .active_tab()
-            .map(|t| (t.wv.can_go_back().unwrap_or(false), t.wv.can_go_forward().unwrap_or(false)))
+            .map(|t| (t.wv.can_go_back(), t.wv.can_go_forward()))
             .unwrap_or((false, false));
         let split = self.split.map(|(a, b)| json!([a, b])).unwrap_or(Value::Null);
         let (blocked, bhosts) = self.active_tab().map(|t| (t.blocked, t.blocked_hosts.clone())).unwrap_or_default();
@@ -591,7 +724,11 @@ impl App {
                         "max": self.window.is_maximized(), "space": self.space, "split": split, "peek": self.peek.is_some(),
                         "blocked": blocked, "blockedHosts": bhosts, "adsOff": ads_off, "focus": focus,
                         "archived": self.archived.len(), "battery": self.battery});
-        self.ui(&format!("zb.state({})", st));
+        let st = st.to_string();
+        if st != self.last_state {
+            self.ui(&format!("zb.state({})", st));
+            self.last_state = st;
+        }
         self.tell_zenko();
     }
 
@@ -703,15 +840,14 @@ impl App {
                 for id in self.shown_ids() {
                     let r = self.rect_for(id);
                     if let Some(i) = self.index(id) {
-                        if self.tabs[i].door.is_none() {
-                            win::capture(&self.tabs[i].wv, &format!("page|{}|{}|{}|{}", r.x, r.y, r.w, r.h), self.proxy.clone());
+                        if let (None, Some(wv)) = (self.tabs[i].door, self.tabs[i].wv.get()) {
+                            win::capture(wv, &format!("page|{}|{}|{}|{}", r.x, r.y, r.w, r.h), self.proxy.clone());
                             self.shots_wanted += 1;
                         }
                     }
                 }
                 if let Some(p) = &self.peek {
-                    let c = self.content;
-                    let r = Rc4 { x: c.x + c.w * 0.08, y: c.y + c.h * 0.05, w: c.w * 0.84, h: c.h * 0.9 };
+                    let r = self.peek_rect();
                     win::capture(p, &format!("peek|{}|{}|{}|{}", r.x, r.y, r.w, r.h), self.proxy.clone());
                     self.shots_wanted += 1;
                 }
@@ -733,7 +869,9 @@ impl App {
                 }
             }
             let f = self.focused;
-            if f == PANEL_ID && self.panel_open {
+            if let Some(p) = &self.peek {
+                let _ = p.focus(); // focusing the tab behind it would close the peek
+            } else if f == PANEL_ID && self.panel_open {
                 if let Some(p) = &self.panel {
                     let _ = p.focus();
                 }
@@ -778,7 +916,8 @@ impl App {
         let _ = self.chrome.focus();
     }
 
-    fn save(&mut self) {
+    /// `last` = the program is closing (or restarting), so everything has to reach the disk now.
+    fn save(&mut self, last: bool) {
         let s = Session {
             tabs: self
                 .tabs
@@ -792,6 +931,7 @@ impl App {
                     profile: t.profile.clone(),
                     last_used: t.last_used,
                     scroll: t.scroll,
+                    icon: t.icon.clone(),
                 })
                 .collect(),
             active: self.index(self.active).unwrap_or(0),
@@ -810,7 +950,8 @@ impl App {
                 let _ = std::fs::rename(&tmp, self.data_file("session.json"));
             }
         }
-        if self.hist_dirty {
+        if self.hist_dirty && (last || self.hist_saved.elapsed() > Duration::from_secs(60)) {
+            self.hist_saved = Instant::now();
             history::save(&self.data_file("history.json"), &self.hist);
             self.hist_dirty = false;
         }
@@ -834,11 +975,13 @@ impl App {
             #[cfg(windows)]
             {
                 if t.level == 0 && secs > 120 {
-                    let _ = t.wv.set_memory_usage_level(MemoryUsageLevel::Low);
+                    let _ = t.wv.memory(MemoryUsageLevel::Low);
                     t.level = 1;
                 }
                 if t.level == 1 && secs > sleep_after * 60 {
-                    win::suspend(&t.wv);
+                    if let Some(w) = t.wv.get() {
+                        win::suspend(w);
+                    }
                     t.level = 2;
                     changed = true;
                 }
@@ -858,6 +1001,8 @@ impl App {
             return;
         }
         let now = unix_now();
+        let before = self.archived.len();
+        let mut moved = false;
         let shown = self.shown_ids();
         let old: Vec<u32> = self
             .tabs
@@ -866,6 +1011,7 @@ impl App {
             .map(|t| t.id)
             .collect();
         for id in old {
+            moved = true;
             if let Some(i) = self.index(id) {
                 let t = &self.tabs[i];
                 if t.url != NEWTAB && !is_ours(&t.url) {
@@ -880,6 +1026,7 @@ impl App {
                             profile: t.profile.clone(),
                             last_used: now,
                             scroll: t.scroll,
+                            icon: String::new(),
                         },
                     );
                 }
@@ -887,6 +1034,10 @@ impl App {
             }
         }
         self.archived.truncate(200);
+        if moved || self.archived.len() != before {
+            self.ui(&format!("zb.archivedList({})", json!(self.archived)));
+            self.changed();
+        }
     }
 
     /// Time on each site today (only while this window is in front).
@@ -917,7 +1068,7 @@ impl App {
             g.ads = v["ads"].as_bool().unwrap_or(true);
             g.ads_off = list("adsOff").into_iter().collect();
             g.clean = v["clean"].as_bool().unwrap_or(true);
-            g.focus = v["focus"].as_bool().unwrap_or(false);
+            g.focus = v["focus"].as_bool().unwrap_or(false) && self.focus_pause.is_none();
             g.focus_block = list("focusBlock");
             g.focus_only = if v["focusOnlyMode"].as_bool().unwrap_or(false) { list("focusOnly") } else { vec![] };
             g.focus_allow = list("focusAllow");
@@ -955,17 +1106,17 @@ impl App {
             "preload": self.rp["preload"].as_bool().unwrap_or(true),
             "drafts": self.rp["drafts"].as_bool().unwrap_or(true),
             "inthinking": h.ends_with("inthinking.net") || h.ends_with("inthinking.co.uk"),
-            "outlook": self.rp["outlookSound"].as_bool().unwrap_or(true) && (h.starts_with("outlook.") || h.contains("outlook.office")),
+            "outlook": self.rp["outlookSound"].as_bool().unwrap_or(true) && is_outlook(&h),
             "scroll": t.restore_scroll,
         });
         let _ = t.wv.evaluate_script(&format!("window.__zb&&__zb.tweak({})", cfg));
         #[cfg(windows)]
-        {
+        if let Some(w) = t.wv.get() {
             if let Some(z) = site["zoom"].as_f64() {
-                win::zoom(&t.wv, z);
+                win::zoom(w, z);
             }
             if cfg["outlook"] == true && !t.muted {
-                win::mute(&t.wv, true);
+                win::mute(w, true);
             }
         }
     }
@@ -978,8 +1129,7 @@ impl App {
 
     fn open_peek(&mut self, url: &str) {
         self.close_peek();
-        let c = self.content;
-        let r = Rc4 { x: c.x + c.w * 0.08, y: c.y + c.h * 0.05, w: c.w * 0.84, h: c.h * 0.9 };
+        let r = self.peek_rect();
         let profile = self.active_tab().map(|t| t.profile.clone()).unwrap_or_default();
         self.peek = self.build_page(PEEK_ID, url, r, !self.overlay, &profile);
         if let Some(p) = &self.peek {
@@ -1072,13 +1222,17 @@ impl App {
     }
 
     /// The Zenko link light and Zenko's calendar for the toolbar.
-    fn link_tick(&self) {
+    fn link_tick(&mut self) {
         let installed = bridge::foxbuddy_dir().is_some();
         let (v, live) = bridge::zenko_link().unwrap_or((Value::Null, false));
         let d = json!({"installed": installed, "linked": live, "version": v["version"], "name": v["name"],
                        "deadlines": v["deadlines"], "today": v["today"],
                        "session": if live { v["session"].clone() } else { Value::Null }});
-        self.ui(&format!("zb.link({})", d));
+        let d = d.to_string();
+        if d != self.last_link {
+            self.ui(&format!("zb.link({})", d));
+            self.last_link = d;
+        }
     }
 
     fn page_info(&self, id: u32) -> (String, String, String) {
@@ -1187,8 +1341,8 @@ impl App {
             }
             "savePage" => {
                 #[cfg(windows)]
-                if let Some(i) = self.index(id) {
-                    win::snapshot(&self.tabs[i].wv, id, self.proxy.clone());
+                if let Some(w) = self.index(id).and_then(|i| self.tabs[i].wv.get()) {
+                    win::snapshot(w, id, self.proxy.clone());
                 }
             }
             _ => {}
@@ -1233,6 +1387,8 @@ impl App {
         let n = |k: &str| v.get(k).and_then(|x| x.as_u64()).unwrap_or(0) as u32;
         match s("c").as_str() {
             "ready" => {
+                self.last_state.clear();
+                self.last_link.clear();
                 self.changed();
                 let f = self.data_file("import.json");
                 let mut rep = std::fs::read_to_string(&f).ok().and_then(|t| serde_json::from_str::<Value>(&t).ok()).unwrap_or(Value::Null);
@@ -1333,7 +1489,9 @@ impl App {
                 if self.downloads.iter().any(|d| d["path"] == p) {
                     let mut c = std::process::Command::new("explorer");
                     if s("c") == "showPath" {
-                        c.arg(format!("/select,{}", p));
+                        // explorer wants the quotes after the comma; the usual quoting breaks paths with spaces
+                        #[cfg(windows)]
+                        std::os::windows::process::CommandExt::raw_arg(&mut c, format!("/select,\"{}\"", p));
                     } else {
                         c.arg(&p);
                     }
@@ -1428,7 +1586,10 @@ impl App {
                 let cmd = s("a");
                 self.menu(id, &cmd, &url);
             }
-            "linkNow" => self.link_tick(),
+            "linkNow" => {
+                self.last_link.clear();
+                self.link_tick();
+            }
             "page" => {
                 let a = self.active;
                 let url = self.active_tab().map(|t| t.url.clone()).unwrap_or_default();
@@ -1436,7 +1597,7 @@ impl App {
                 self.menu(a, &cmd, &url);
             }
             "importEdge" => {
-                self.save();
+                self.save(true);
                 let mut a = vec![format!("--wait-parent={}", std::process::id()), "--import-edge".to_string()];
                 if v["close"].as_bool().unwrap_or(false) {
                     a.push("--close-edge".into());
@@ -1465,7 +1626,7 @@ impl App {
             "home" => {
                 let u = bridge::shrine_url();
                 match self.active_tab() {
-                    Some(t) if t.url != NEWTAB || !v["newtab"].as_bool().unwrap_or(false) => {
+                    Some(t) if nice_url(&t.url) != NEWTAB || !v["newtab"].as_bool().unwrap_or(false) => {
                         let _ = t.wv.load_url(&u);
                         let _ = t.wv.focus();
                     }
@@ -1513,8 +1674,9 @@ impl App {
                 let id = n("id");
                 let Some(at) = self.index(id) else { return };
                 let right = s("c") == "closeRight";
+                let space = self.tabs[at].space.clone();
                 let gone: Vec<u32> =
-                    self.tabs.iter().enumerate().filter(|(i, t)| t.id != id && !t.pinned && (!right || *i > at)).map(|(_, t)| t.id).collect();
+                    self.tabs.iter().enumerate().filter(|(i, t)| t.id != id && !t.pinned && t.space == space && (!right || *i > at)).map(|(_, t)| t.id).collect();
                 if !gone.is_empty() {
                     self.activate(id);
                 }
@@ -1524,8 +1686,8 @@ impl App {
             }
             "stop" => {
                 #[cfg(windows)]
-                if let Some(t) = self.active_tab() {
-                    win::stop(&t.wv);
+                if let Some(w) = self.active_tab().and_then(|t| t.wv.get()) {
+                    win::stop(w);
                 }
             }
             "move" => {
@@ -1544,7 +1706,9 @@ impl App {
                     let t = &mut self.tabs[i];
                     t.muted = !t.muted;
                     #[cfg(windows)]
-                    win::mute(&t.wv, t.muted);
+                    if let Some(w) = t.wv.get() {
+                        win::mute(w, t.muted);
+                    }
                     self.changed();
                 }
             }
@@ -1591,12 +1755,17 @@ impl App {
                     let _ = t.wv.print();
                 }
             }
+            // f = exactly this zoom, d = one step in or out from where this page is now (0 = back to 100%)
             "zoom" => {
-                if let Some(t) = self.active_tab() {
-                    #[cfg(windows)]
-                    win::zoom(&t.wv, v["f"].as_f64().unwrap_or(1.0));
-                    #[cfg(not(windows))]
-                    let _ = t.wv.zoom(v["f"].as_f64().unwrap_or(1.0));
+                #[cfg(windows)]
+                if let Some(w) = self.active_tab().and_then(|t| t.wv.get()) {
+                    if let Some(f) = v["f"].as_f64() {
+                        win::zoom(w, f);
+                    } else {
+                        let f = zoom_step(win::zoom_now(w), v["d"].as_f64().unwrap_or(0.0));
+                        win::zoom(w, f);
+                        self.ui(&format!("zb.toast(\"Zoom {}%\")", (f * 100.0).round()));
+                    }
                 }
             }
             "revealed" => {
@@ -1624,7 +1793,7 @@ impl App {
                     self.changed();
                 }
                 "close" => {
-                    self.save();
+                    self.save(true);
                     *flow = ControlFlow::Exit;
                 }
                 "drag" => {
@@ -1647,7 +1816,7 @@ impl App {
             },
             "update" => updater::start(self.proxy.clone(), true),
             "restart" => {
-                self.save();
+                self.save(true);
                 if let Ok(exe) = std::env::current_exe() {
                     let _ = std::process::Command::new(exe).arg(format!("--wait-parent={}", std::process::id())).spawn();
                 }
@@ -1766,7 +1935,9 @@ fn main() {
         let od = dir.join("open");
         let _ = std::fs::create_dir_all(&od);
         let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0);
-        let _ = std::fs::write(od.join(format!("{}.txt", nanos)), if args.is_empty() { "focus".to_string() } else { args.join("\n") });
+        let tmp = od.join(format!("{}.part", nanos));
+        let _ = std::fs::write(&tmp, if args.is_empty() { "focus".to_string() } else { args.join("\n") });
+        let _ = std::fs::rename(&tmp, od.join(format!("{}.txt", nanos)));
         return;
     }
     let rp: Value = std::fs::read_to_string(dir.join("rprefs.json")).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or(json!({}));
@@ -1885,6 +2056,9 @@ fn main() {
         win_focused: true,
         ext_tried: false,
         focus_pause: None,
+        last_state: String::new(),
+        last_link: String::new(),
+        hist_saved: Instant::now(),
     };
     app.apply_prefs(&rp);
     if let Some(t) = std::fs::read_to_string(dir.join("time.json")).ok().and_then(|t| serde_json::from_str::<Value>(&t).ok()) {
@@ -1904,18 +2078,7 @@ fn main() {
     app.space = saved.space.clone();
     let mut ids = vec![];
     for t in saved.tabs.iter().take(80) {
-        let id = app.new_tab_in(&t.url, false, &t.profile, 0);
-        if let Some(i) = app.index(id) {
-            let x = &mut app.tabs[i];
-            x.title = t.title.clone();
-            x.pinned = t.pinned;
-            x.space = t.space.clone();
-            x.group = t.group.clone();
-            x.last_used = if t.last_used == 0 { unix_now() } else { t.last_used };
-            x.scroll = t.scroll;
-            x.restore_scroll = t.scroll;
-        }
-        ids.push(id);
+        ids.push(app.restore_tab(t));
     }
     for a in &args {
         let u = if a.contains("://") { a.clone() } else { format!("file:///{}", a.replace('\\', "/")) };
@@ -1928,8 +2091,10 @@ fn main() {
         let base = home.split(['?', '#']).next().unwrap_or("").trim_end_matches('/').to_string();
         match app.tabs.iter().find(|t| t.url.starts_with(&base)).map(|t| t.id) {
             Some(id) => {
-                if let Some(t) = app.tabs.iter().find(|t| t.id == id) {
-                    let _ = t.wv.load_url(&home);
+                if let Some(t) = app.tabs.iter_mut().find(|t| t.id == id) {
+                    if t.wv.load_url(&home).is_none() {
+                        t.url = home.clone(); // not open yet: activate opens it there
+                    }
                 }
                 app.activate(id);
             }
@@ -1957,7 +2122,7 @@ fn main() {
             Event::NewEvents(StartCause::Init) => {}
             Event::WindowEvent { event: WindowEvent::CloseRequested, window_id, .. } => {
                 if window_id == main_id {
-                    app.save();
+                    app.save(true);
                     *flow = ControlFlow::Exit;
                 } else {
                     app.popouts.retain(|(w, _)| w.id() != window_id);
@@ -1965,6 +2130,7 @@ fn main() {
             }
             Event::WindowEvent { event: WindowEvent::Focused(f), window_id, .. } if window_id == main_id => {
                 app.win_focused = f;
+                app.ui(&format!("zb.front({f})"));
             }
             Event::WindowEvent { event: WindowEvent::Resized(sz), window_id, .. } => {
                 if window_id == main_id {
@@ -1987,7 +2153,7 @@ fn main() {
                         app.panel_title = t;
                         app.tell_zenko();
                     } else if let Some(i) = app.index(id) {
-                        if let Ok(u) = app.tabs[i].wv.url() {
+                        if let Some(u) = app.tabs[i].wv.url() {
                             app.tabs[i].url = u;
                         }
                         history::set_title(&mut app.hist, &app.tabs[i].url, &t);
@@ -2009,7 +2175,11 @@ fn main() {
                         app.tabs[i].loading = started;
                         app.tabs[i].url = url;
                         if started {
-                            app.tabs[i].icon.clear();
+                            let t = &mut app.tabs[i];
+                            t.icon.clear();
+                            t.text.clear();
+                            t.blocked = 0;
+                            t.blocked_hosts.clear();
                         }
                         app.changed();
                     }
@@ -2023,7 +2193,9 @@ fn main() {
                     app.new_tab_in(&u, true, &pr, parent);
                 }
                 Ev::Key(k) => {
-                    if app.peek.is_some() && k == "27" {
+                    if app.overlay && k == "27" {
+                        app.ui("zb.esc()");
+                    } else if app.peek.is_some() && k == "27" {
                         app.close_peek();
                     } else if app.peek.is_some() && k == "C+13" {
                         app.peek_to_tab();
@@ -2066,7 +2238,11 @@ fn main() {
                 }
                 Ev::Menu(id, cmd, data) => app.menu(id, &cmd, &data),
                 Ev::CtxMenu(id, x, y, list) => {
-                    let r = app.rect_for(id);
+                    let r = match id {
+                        PANEL_ID => app.panel_rect,
+                        PEEK_ID => app.peek_rect(),
+                        _ => app.rect_for(id),
+                    };
                     let k = app.window.scale_factor().max(0.5);
                     app.ui(&format!("zb.ctx({id},{},{},{list})", r.x + x / k, r.y + y / k));
                 }
@@ -2133,7 +2309,7 @@ fn main() {
             }
             // links handed over by a second start
             if let Ok(d) = std::fs::read_dir(app.data_file("open")) {
-                for e in d.flatten() {
+                for e in d.flatten().filter(|e| e.path().extension().is_some_and(|x| x == "txt")) {
                     let txt = std::fs::read_to_string(e.path()).unwrap_or_default();
                     let _ = std::fs::remove_file(e.path());
                     for l in txt.lines().map(|l| l.trim()).filter(|l| !l.is_empty() && *l != "focus") {
@@ -2165,7 +2341,7 @@ fn main() {
                 }
             }
             if app.dirty && app.last_save.elapsed() > Duration::from_secs(4) {
-                app.save();
+                app.save(false);
             }
             app.sleep_tick();
             let slow: Vec<u32> = app
@@ -2182,4 +2358,28 @@ fn main() {
             }
         }
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn zoom_steps() {
+        assert_eq!(zoom_step(1.0, 0.1), 1.1);
+        assert_eq!(zoom_step(1.25, -0.1), 1.2);
+        assert_eq!(zoom_step(3.0, 0.1), 3.0);
+        assert_eq!(zoom_step(0.8, 0.0), 1.0);
+    }
+    #[test]
+    fn new_tab_addresses() {
+        // WebView2 reports our pages with their real address; the shell must still know them as the new tab
+        assert_eq!(nice_url("http://zenko.localhost/newtab"), NEWTAB);
+        assert_eq!(nice_url("http://zenko.localhost/newtab.html"), NEWTAB);
+        assert!(is_outlook("outlook.office.com") && !is_outlook("google.com"));
+    }
+    #[test]
+    fn old_sessions_still_open() {
+        let s: Session = serde_json::from_str(r#"{"tabs":[{"url":"https://a.com","title":"A"}],"active":0,"panel":false}"#).unwrap();
+        assert_eq!(s.tabs[0].icon, "");
+    }
 }

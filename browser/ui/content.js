@@ -65,15 +65,17 @@
 
   // ---------------------------------------------------------------- YouTube: skip ads + sponsor segments
   function ytAds() {
+    let own = null;   // your own sound and speed, put back when the ad ends (YouTube plays both in one player)
     setInterval(() => {
       const p = document.querySelector(".html5-video-player");
       if (!p) return;
       const v = p.querySelector("video");
       if (p.classList.contains("ad-showing") && v) {
+        if (!own) own = { muted: v.muted, rate: v.playbackRate };
         v.muted = true;
         if (isFinite(v.duration)) v.currentTime = Math.max(v.currentTime, v.duration - 0.1);
         v.playbackRate = 16;
-      }
+      } else if (own && v) { v.muted = own.muted; v.playbackRate = own.rate; own = null; }
       const skip = document.querySelector(".ytp-ad-skip-button, .ytp-ad-skip-button-modern, .ytp-skip-ad-button, button[id^='skip-button']");
       if (skip) skip.click();
       document.querySelectorAll("ytd-ad-slot-renderer, ytd-promoted-sparkles-web-renderer, #player-ads, ytd-in-feed-ad-layout-renderer").forEach((e) => { e.style.display = "none"; });
@@ -311,4 +313,7 @@
   function hello() { post({ t: "hello" }); icon(); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", hello); else hello();
   addEventListener("load", () => { setTimeout(icon, 300); setTimeout(text, 2500); });
+  // sites that change page without loading (YouTube, InThinking...): read the new page too
+  let nt = 0;
+  if (window.navigation) navigation.addEventListener("currententrychange", () => { clearTimeout(nt); nt = setTimeout(text, 2500); });
 })();
