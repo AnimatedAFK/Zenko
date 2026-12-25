@@ -10,7 +10,8 @@
   try { const m = JSON.parse(localStorage.getItem(MEMO) || 'null'); if (m && m.base) { base = m.base; rev = m.rev || ''; port = m.port || null; } } catch (e) {}
   // Browsers may ask before a page reaches this PC, so only look for Zenko once you have asked to link
   // (or in Zenko Browser, whose home button adds ?from=zenko-browser).
-  let auto = !!base || /[?&]from=zenko/.test(location.search);
+  // A phone is never on the same machine as Zenko: there relay.js does the syncing instead.
+  let auto = !Z.mobile && (!!base || /[?&]from=zenko/.test(location.search));
   const memo = () => { try { localStorage.setItem(MEMO, JSON.stringify({ base, rev, port })); } catch (e) {} };
 
   const shared = () => { const o = {}; for (const k in S) if (!LOCAL.includes(k)) o[k] = S[k]; return JSON.parse(JSON.stringify(o)); };
@@ -114,11 +115,13 @@
     state: () => state,
     linked: () => state === 'linked',
     port: () => port,
-    chip: () => state === 'linked' ? `<span class="sync-chip on" data-tip="Every change here appears in Zenko on this PC, and the other way round"><i></i>Live with Zenko</span>`
+    LOCAL, shared,
+    chip: () => Z.mobile ? (Z.relay ? Z.relay.chip() : '') : state === 'linked' ? `<span class="sync-chip on" data-tip="Every change here appears in Zenko on this PC, and the other way round"><i></i>Live with Zenko</span>`
       : state === 'pending' ? `<span class="sync-chip wait"><i></i>Allow it in Zenko</span>`
       : ['unpaired', 'idle', 'none'].includes(state) ? `<button class="sync-chip link" data-pair><i></i>Link with Zenko</button>`
       : state === 'lost' ? `<span class="sync-chip off"><i></i>Zenko is closed</span>` : '',
     async pair() {
+      if (Z.mobile) return Z.phone && Z.phone.pairSheet();
       auto = true;
       if (!port) await look();
       if (!port) return Z.toast('Zenko is not open', 'Open Zenko on this PC (version zenko24 or newer), then try again.', 'info');

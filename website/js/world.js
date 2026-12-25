@@ -317,6 +317,7 @@ void main(){vec2 fc=gl_FragCoord.xy;vec2 uv=fc/R;float asp=R.x/R.y;vec2 p=vec2(u
   function draw(now) {
     if (!running) return;
     requestAnimationFrame(draw);
+    if (S.settings.perf === 'balanced' && now - last < 30) return; // balanced: half the frames, the same calm motion, half the battery
     const still = Z.reduced(); const dt = Math.min(50, now - last); last = now; frame++;
     if (!vw || (still && frame % 30 !== 1 && !W._dirty)) return; // still mode: a quiet repaint twice a second
     W._dirty = false;
@@ -433,8 +434,8 @@ void main(){vec2 fc=gl_FragCoord.xy;vec2 uv=fc/R;float asp=R.x/R.y;vec2 p=vec2(u
   }, { passive: true });
   addEventListener('click', (e) => { if (W._gateHot && state.hall === 'home' && scrollY < innerHeight * 0.5) { Z.sfx('gate'); location.hash = '#/sanctuary'; W._gateHot = false; document.body.style.cursor = ''; } });
   if (window.DeviceOrientationEvent && !Z.fine) addEventListener('deviceorientation', (e) => { if (e.gamma == null) return; mx = Z.clamp(e.gamma / 40, -0.5, 0.5); my = Z.clamp((e.beta - 45) / 60, -0.5, 0.5); }, { passive: true });
-  let rT; addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(resize, 160); });
-  document.addEventListener('visibilitychange', () => { running = !document.hidden; if (running) { last = performance.now(); requestAnimationFrame(draw); } });
+  let rT; addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() => { if (Z.mobile && innerWidth === vw && Math.abs(innerHeight - vh) < 420) return; resize(); }, 160); });
+  document.addEventListener('visibilitychange', () => { const was = running; running = !document.hidden; if (running && !was) { last = performance.now(); requestAnimationFrame(draw); } });
 
   W.init = () => { if (!initGL()) skyCv.getContext('2d'); resize(); requestAnimationFrame(draw); };
   W.rebuild = resize;
