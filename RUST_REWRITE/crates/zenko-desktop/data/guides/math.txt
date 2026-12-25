@@ -1,0 +1,1341 @@
+# start | 図 | The map of maths | Start | Five topics that keep meeting
+@net 70 How the five topics connect
+f | o | 50,32 | 2 Functions | the centre of everything
+n | m | 14,8 | 1 Number and algebra | sequences, logs, binomial
+t | s | 86,8 | 3 Geometry and trig | triangles, waves
+s | n | 14,58 | 4 Statistics | data, chance
+c | e | 86,58 | 5 Calculus | change and area
+n = f | exponents and logs | m
+t = f | sin and cos graphs | s
+f = c | slopes and areas | e
+s = c | areas under curves | n
+n = s | binomial | n
+@keys One colour, one job, on every page
+m | the given curve or number
+e | the answer, tangent, "careful"
+s | key idea
+v | a second curve, good
+o | area, output
+n | probability
+@bars Where the marks are
+e | Paper 1 | 40 | 90 min, 80 marks, no calculator
+v | Paper 2 | 40 | 90 min, 80 marks, calculator
+g | Exploration | 20 | your IA
+@steps How to use a page
+s | Look | the picture first
+m | Formula | know which ones are in the booklet
+o | Cover the example | press Test me
+v | Do it on paper | then click it open
+n | Quick check | at the end
+@tip Paper 1 is about exact answers
+Leave {k:√3}, {k:π}, {k:ln 2} and fractions. Paper 2 wants {k:3 significant figures}.
+@qa
+Which paper allows a calculator? | Paper 2.
+How many significant figures if none are given? | 3 (or exact).
+What does "hence" mean? | Use the part you just did.
+
+# exam | 試 | Answering maths questions | Start | Marks are for method, so show it
+@table Command terms
+Word | ?What to do
+Write down | no working needed
+Find | show some working
+Show that | the answer is given: every step counts, never start from it
+Hence | use the last result
+Hence or otherwise | the last result is the quick way
+Sketch | shape, intercepts, asymptotes, turning points labelled
+Prove | general steps, no numbers
+@tree I'm stuck. What now?
+What does the question give me?
+> a rate or slope :: differentiate | e
+> a total or area :: integrate | o
+> a right angle :: SOHCAHTOA or Pythagoras | s
+> a triangle with no right angle :: sine or cosine rule | s
+> a power with x up there :: take logs | m
+> "given that" in probability :: P(A given B) formula | n
+@table What the letters in the mark scheme mean
+Letter | ?Meaning
+M | method: earned even if the number is wrong
+A | accuracy: right answer after the method
+R | reason
+AG | answer given: "show that"
+FT | follow through: your own wrong value used correctly
+@list Common traps
+e | Calculator in {k:degrees} when the question is in radians.
+e | Rounding too early: keep the full number, round at the end.
+e | Forgetting {k:+ C}.
+e | $(a+b)^2$ is not $a^2+b^2$.
+e | $\sqrt{x^2} = \abs{x}$, not x.
+e | Losing solutions by dividing by x or sin x. Factorise instead.
+@qa
+A "show that" part is too hard. What now? | Skip it and use the given answer in the next part.
+What is an M mark? | A method mark.
+Why not round in the middle? | The error grows and the final answer may be wrong.
+
+# gdc | 計 | Your calculator in Paper 2 | Start | Which menu for which question
+@table Casio fx-CG50: where to go
+I want to | Menu | ?Then
+Solve f(x) = 0 | Graph | draw, G-Solv, ROOT
+Where two curves meet | Graph | G-Solv, INTSECT
+Maximum or minimum | Graph | G-Solv, MAX or MIN
+An area | Graph | G-Solv, ∫dx
+A slope at a point | Run-Matrix | OPTN, CALC, d/dx
+A quadratic or cubic | Equation | Polynomial
+Mean, SD, regression | Statistics | CALC, REG
+Binomial | Statistics | DIST, BINM: Bpd exactly, Bcd up to
+Normal | Statistics | DIST, NORM: Ncd area, InvN value
+Loans and savings | Financial | Compound Interest
+@tree Which distribution key?
+What do you know?
+> n and p, a count :: Exactly k or a range?
+>> exactly :: Binomial Pd | n
+>> range :: Binomial Cd | n
+> mean and SD :: Area or value?
+>> want an area :: Normal Cd | m
+>> have the area :: Inverse Normal | o
+@list Write this down too
+s | The {k:equation} you solved, or a {k:sketch} with the window. Not calculator words.
+s | For finance: N, I%, PV, PMT, FV. Money you {k:pay out is negative}.
+s | {k:At least 3} means 1 − P(X ≤ 2).
+@tip Check the angle mode
+SHIFT, MENU (Set Up), Angle: {k:Rad} for calculus and most trig graphs.
+@qa
+P(X ≥ 4) with binomial Cd? | Lower 4, upper n, or 1 − P(X ≤ 3).
+You know the area to the left is 0.9. Which key? | Inverse Normal.
+Sign of PV when you put money in a bank? | Negative.
+
+# m11 | 数 | 1.1 Scientific notation and rounding | 1 Number and algebra | Big and small numbers, kept tidy
+@math The form
+a \times 10^k \quad 1 \leq a < 10 | k is a whole number
+\text{% error} = \abs{\frac{v_A - v_E}{v_E}} \times 100 | A approximate, E exact
+@fig 26 Moving the point
+text m 22,6 40 | 45 300 = 4.53 × 10⁴
+text e 76,6 40 | 0.00062 = 6.2 × 10^{−4}
+carrow m 34,15 28,20 22,20 14,15
+carrow e 64,15 72,20 80,20 88,15
+small m 24,23 | 4 places left: +4
+small e 76,23 | 4 places right: −4
+@table Rounding
+Number | 3 s.f. | 2 d.p.
+0.045678 | 0.0457 | 0.05
+12.3456 | 12.3 | 12.35
+98765 | 98800 | 98765.00
+@work Multiply without a calculator
+Find (3 × 10⁵) × (4 × 10⁻²).
+12 \times 10^3 | multiply the numbers, add the powers
+1.2 \times 10^4 | a must be under 10
+@work Percentage error
+A length of 8.0 m is measured as 7.7 m.
+\abs{\frac{7.7 - 8.0}{8.0}} \times 100 | exact value on the bottom
+= 3.75 % | always positive
+@qa
+Write 0.0305 in scientific notation. | 3.05 × 10⁻².
+(6 × 10⁴) ÷ (2 × 10⁶)? | 3 × 10⁻².
+Is 24 × 10³ in the right form? | No: 2.4 × 10⁴.
+Round 0.0050949 to 3 s.f. | 0.00509.
+
+# m12 | 等 | 1.2 Arithmetic sequences | 1 Number and algebra | Add the same step each time
+@plot 0 7 0 20 | A straight row of dots | n | uₙ
+pt m 1,3 r | 3
+pt m 2,6 r | 6
+pt m 3,9 r | 9
+pt m 4,12 r | 12
+pt m 5,15 r | 15
+pt m 6,18 r | 18
+dfn g 3*x 0.6 6.4 | common difference d = 3
+@math In the booklet
+u_n = u_1 + (n-1)d | the nth term
+S_n = \frac{n}{2} \left( 2u_1 + (n-1)d \right) = \frac{n}{2} (u_1 + u_n) | the sum of n terms
+@fig 40 Why the sum works: two staircases make a rectangle
+rect m* 20,30 6,4 0
+rect m* 26,26 6,8 0
+rect m* 32,22 6,12 0
+rect m* 38,18 6,16 0
+rect m* 44,14 6,20 0
+rect s 20,10 6,20 0
+rect s 26,10 6,16 0
+rect s 32,10 6,12 0
+rect s 38,10 6,8 0
+rect s 44,10 6,4 0
+text k 76,14 40 | height: u₁ + uₙ
+text k 76,20 40 | width: n
+text s 76,28 40 | one half of the rectangle is Sₙ
+@math Sigma
+\sum_{k=1}^{n} (3k+2) | start at k = 1, stop at n, add every term. Here u₁ = 5, d = 3
+@work Two terms given
+u₃ = 11 and u₇ = 27. Find d, u₁ and S₂₀.
+4d = 27 - 11 = 16, \quad d = 4 | four steps between
+u_1 = 11 - 2 \times 4 = 3 | go back two
+S_{20} = \frac{20}{2} (6 + 19 \times 4) = 820 | sum formula
+@list Where it appears
+s | Simple interest, seats in rows, a fixed raise every year. "Increases by the same {k:amount}".
+@qa
+u₁ = 5, d = −2. Find u₁₀. | 5 + 9(−2) = −13.
+Sum of the first 100 whole numbers? | 5050.
+How do you show a sequence is arithmetic? | u₂ − u₁ = u₃ − u₂.
+Which term of 4, 7, 10, … is 64? | 4 + 3(n − 1) = 64, so n = 21.
+Σ from k = 1 to 4 of 2k? | 20.
+
+# m13 | 比 | 1.3 Geometric sequences | 1 Number and algebra | Multiply by the same ratio
+@plot 0 7 0 70 | Growth and decay | n | uₙ
+curve m 1,2 2,4 3,8 4,16 5,32 6,64 | r = 2
+curve v 1,60 2,30 3,15 4,7.5 5,3.75 6,1.9 | r = ½
+pt m 1,2
+pt m 2,4
+pt m 3,8
+pt m 4,16
+pt m 5,32
+pt m 6,64
+pt v 1,60
+pt v 2,30
+pt v 3,15
+pt v 4,7.5
+pt v 5,3.75
+pt v 6,1.9
+@math In the booklet
+u_n = u_1 r^{n-1} | r = any term ÷ the one before
+S_n = \frac{u_1 (r^n - 1)}{r - 1} = \frac{u_1 (1 - r^n)}{1 - r} | r ≠ 1
+S_\infty = \frac{u_1}{1 - r} \quad \abs{r} < 1 | it only settles if r is between −1 and 1
+@fig 42 Halves that fill a square: ½ + ¼ + ⅛ + … = 1
+rect m 34,3 17,34 0
+rect s 51,3 17,17 0
+rect v 51,20 8.5,17 0
+rect e 59.5,20 8.5,8.5 0
+rect n 59.5,28.5 4.25,8.5 0
+rect o 63.75,28.5 4.25,4.25 0
+text m 42.5,20 | ½
+text s 59.5,11 | ¼
+text v 55.2,28.5 | ⅛
+small e 63.7,24 | 1/16
+@tree Arithmetic or geometric?
+Look at two neighbours
+> same difference :: arithmetic: d = u₂ − u₁ | m
+> same ratio :: geometric: r = u₂ ÷ u₁ | v
+> neither :: something else | g
+@work Infinite sum
+12, 8, 16/3, … Find the sum to infinity.
+r = \frac{8}{12} = \frac{2}{3} | less than 1, so it converges
+S_\infty = \frac{12}{1 - \frac{2}{3}} = 36 | dividing by one third is times 3
+@work How many terms?
+Smallest n with 2 × 3ⁿ⁻¹ > 1000?
+3^{n-1} > 500 | divide by 2
+n - 1 > \frac{\ln 500}{\ln 3} = 5.66 | take logs
+n = 7 | next whole number
+@qa
+u₁ = 5, r = 2. Find u₆. | 5 × 2⁵ = 160.
+When does S∞ exist? | When $\abs{r} < 1$.
+S₄ of 1, 3, 9, 27? | 40.
+u₂ = 6, u₅ = 48. Find r. | r³ = 8, so r = 2.
+A ball bounces to 60% of its height. What is r? | 0.6.
+
+# m14 | 金 | 1.4 Money: interest and depreciation | 1 Number and algebra | Geometric sequences in a suit
+@plot 0 20 1000 3000 | 1000 at 5% | years | value
+fn g 1000+50*x | simple interest
+fn v 1000*1.05^x | compound interest
+note v 15.5,2550 | interest on interest
+@math In the booklet
+FV = PV \left( 1 + \frac{r}{100k} \right)^{kn} | r% a year, k times a year, n years
+V = PV \left( 1 - \frac{r}{100} \right)^{n} | depreciation: losing r% a year
+@table k is how often it is added
+Added | k
+yearly | 1
+half-yearly | 2
+quarterly | 4
+monthly | 12
+@work Monthly interest
+2000 at 6% a year, compounded monthly, for 5 years.
+2000 \left( 1 + \frac{6}{1200} \right)^{60} | k = 12, kn = 60
+= 2697.70 | two decimals for money
+@work How long to double?
+3% a year, compounded yearly.
+1.03^n = 2 | the amount does not matter
+n = \frac{\ln 2}{\ln 1.03} = 23.4 | so 24 full years
+@steps On the finance solver
+s | N | number of payments
+m | I% | yearly rate
+e | PV | negative if you pay in
+o | PMT | 0 if no regular payment
+v | FV | what you get
+@list Inflation
+s | {k:Real value} = value ÷ (1 + inflation rate)ⁿ. At 4% interest and 3% inflation the real gain is about 1%.
+@qa
+A car worth 20 000 loses 15% a year. Value after 3 years? | 20 000 × 0.85³ = 12 282.50.
+Multiplier for a 7% rise? | 1.07.
+Which grows more: 6% yearly or 6% monthly compounding? | Monthly.
+What is k for quarterly? | 4.
+
+# m15 | 対 | 1.5 Exponents and logarithms | 1 Number and algebra | A log asks: what power?
+@fig 26 The same fact, two ways
+big m 26,10 | $2^3 = 8$
+arrow s 42,8 58,8
+arrow s 58,13 42,13
+big o 78,10 | $\log_2 8 = 3$
+small g 26,20 | base 2, power 3
+small g 78,20 | "2 to what power is 8?"
+@cards 2 The laws
+m | Exponents | $a^m \times a^n = a^{m+n}$ ;; $a^m \div a^n = a^{m-n}$ ;; $(a^m)^n = a^{mn}$ ;; $a^0 = 1, \quad a^{-n} = \frac{1}{a^n}$ ;; $a^{\frac{m}{n}} = \sqrt[n]{a^m}$
+o | Logarithms | $\log xy = \log x + \log y$ ;; $\log \frac{x}{y} = \log x - \log y$ ;; $\log x^m = m \log x$ ;; $\log_a a = 1, \quad \log_a 1 = 0$ ;; $\log_a x = \frac{\ln x}{\ln a}$
+@plot -4 6 -4 6 | Mirror images in y = x | x | y
+fn m exp(x) -4 1.79 | eˣ
+fn o ln(x) 0.019 6 | ln x
+dfn g x | y = x
+pt m 0,1 l | (0, 1)
+pt o 1,0 d | (1, 0)
+@work Solve with logs
+Solve 5 × 2ˣ = 60.
+2^x = 12 | get the power alone
+x \ln 2 = \ln 12 | log both sides, bring the power down
+x = \frac{\ln 12}{\ln 2} = 3.58 | exact form is fine in Paper 1
+@work A hidden quadratic
+Solve e²ˣ − 5eˣ + 6 = 0.
+u = e^x \quad \text{so} \quad u^2 - 5u + 6 = 0 | spot the square
+u = 2 \quad \text{or} \quad u = 3 | factorise
+x = \ln 2 \quad \text{or} \quad x = \ln 3 | go back to x
+@warn Not a law
+$\log(x + y)$ is {k:not} $\log x + \log y$. And log needs a positive number: always check your answers.
+@qa
+log₃ 81? | 4.
+Write 2 log 5 + log 4 as one log. | log 100 = 2 (base 10).
+Simplify 27^(2/3). | 9.
+Solve ln x = 4. | x = e⁴.
+Solve log₂(x) + log₂(x − 2) = 3. | x² − 2x = 8, x = 4 (−2 is not allowed).
+
+# m16 | 証 | 1.6 Proof and the binomial theorem | 1 Number and algebra | Pascal's triangle does the counting
+@fig 44 Pascal's triangle
+text k 50,4 | 1
+text k 45,10 | 1
+text k 55,10 | 1
+text k 40,16 | 1
+text e 50,16 | 2
+text k 60,16 | 1
+text k 35,22 | 1
+text e 45,22 | 3
+text e 55,22 | 3
+text k 65,22 | 1
+text k 30,28 | 1
+text e 40,28 | 4
+text e 50,28 | 6
+text e 60,28 | 4
+text k 70,28 | 1
+text k 25,34 | 1
+text e 35,34 | 5
+text e 45,34 | 10
+text e 55,34 | 10
+text e 65,34 | 5
+text k 75,34 | 1
+line s 46.5,23.5 49,26.5
+line s 53.5,23.5 51,26.5
+lab s 50,28 86,18 20 | 3 + 3 = 6: add the two above
+small g 12,28 | n = 4
+small g 12,34 | n = 5
+@math In the booklet
+(a+b)^n = \sum_{r=0}^{n} \text{ }^nC_r a^{n-r} b^r | powers of a go down, powers of b go up
+\text{ }^nC_r = \frac{n!}{r!(n-r)!} | choose r out of n
+@work One term only
+Find the coefficient of x³ in (2 + 3x)⁵.
+\text{ }^5C_3 (2)^2 (3x)^3 | the power on x is r = 3
+10 \times 4 \times 27 x^3 | cube the 3 as well
+1080 | the coefficient, without x³
+@steps How to write a proof
+m | Start with one side | usually the messy one
+s | Change it step by step | expand, factorise, common bottom
+v | Reach the other side | 
+e | Finish | LHS = RHS, or QED
+@work Prove the sum of two odd numbers is even
+Let them be 2m + 1 and 2n + 1.
+(2m+1) + (2n+1) = 2m + 2n + 2 | m and n are integers
+= 2(m+n+1) | a multiple of 2, so even
+@list Useful starts
+s | Even 2n. Odd 2n + 1. Next numbers n, n + 1, n + 2. Squares (2n)² = 4n².
+s | {k:≡} means true for every value: an identity.
+@qa
+⁶C₂? | 15.
+Expand (1 + x)³. | 1 + 3x + 3x² + x³.
+Term in x² of (1 − 2x)⁴? | 6 × 4x² = 24x².
+How many terms has (a + b)⁹? | 10.
+Why is showing three examples not a proof? | It doesn't cover every case.
+
+# m21 | 線 | 2.1 Straight lines | 2 Functions | Slope and one point is all you need
+@plot -4 6 -4 8 | Slope is rise over run | x | y
+fn m 2*x-1 | y = 2x − 1
+seg s 1,1 3,1
+seg e 3,1 3,5
+note s 2,0.4 | run 2
+note e 4.1,3 | rise 4
+pt m 1,1
+pt m 3,5
+pt o 0,-1 l | c = −1
+@math Forms
+y = mx + c | slope m, crosses the y-axis at c
+y - y_1 = m(x - x_1) | best when you have a point
+m = \frac{y_2 - y_1}{x_2 - x_1} | from two points
+ax + by + d = 0 | integers, no fractions
+@plot -4 6 -4 6 | Parallel and perpendicular | x | y
+fn m 0.5*x+2 | m = ½
+fn v 0.5*x-1 | parallel: same slope
+fn e -2*x+4 | perpendicular: slopes multiply to −1
+@work Perpendicular bisector
+A(1, 2), B(5, 4).
+\text{midpoint} \left( \frac{1+5}{2}, \frac{2+4}{2} \right) = (3, 3) | average the coordinates
+m_{AB} = \frac{4-2}{5-1} = \frac{1}{2} \quad \text{so} \quad m = -2 | flip and change the sign
+y - 3 = -2(x - 3) | through the midpoint
+@qa
+Slope through (2, 3) and (6, 11)? | 2.
+Slope perpendicular to 3/4? | −4/3.
+Where does 2x + 3y = 12 cross the axes? | (6, 0) and (0, 4).
+Slope of a horizontal line? Of a vertical one? | 0; undefined (x = k).
+
+# m22 | 関 | 2.2 Functions, domain, inverse | 2 Functions | A machine with one answer per input
+@net 24 Two machines in a row: (f ∘ g)(x) = f(g(x))
+x | m | 8,10 | x | input
+g | s | 34,10 | g first | the inside one
+f | e | 64,10 | then f | 
+y | o | 92,10 | f(g(x)) | output
+x > g
+g > f | g(x) | s
+f > y
+@plot -3 7 -3 7 | An inverse is a mirror | x | y
+fn m (x+3)^0.5 -3 7 | f(x) = √(x + 3)
+fn o x^2-3 0 3.17 | f⁻¹(x) = x² − 3, x ≥ 0
+dfn g x | y = x
+@table Domain and range
+Function | Domain | Range
+√x | x ≥ 0 | y ≥ 0
+1/x | x ≠ 0 | y ≠ 0
+ln x | x > 0 | all real
+eˣ | all real | y > 0
+x² | all real | y ≥ 0
+sin x | all real | −1 ≤ y ≤ 1
+@steps Find an inverse
+m | Write y = f(x) | 
+s | Swap x and y | 
+o | Solve for y | that is f⁻¹(x)
+v | Domain | range of f becomes the domain of f⁻¹
+@work Inverse
+f(x) = 2x + 1 over x − 3. Find f⁻¹.
+x = \frac{2y+1}{y-3} | swapped
+xy - 3x = 2y + 1 \quad \text{so} \quad y(x-2) = 3x+1 | collect the y terms
+f^{-1}(x) = \frac{3x+1}{x-2}, \quad x \neq 2 | done
+@list Tests
+s | {k:Vertical line test}: it is a function if a vertical line meets it once at most.
+s | {k:Horizontal line test}: one-to-one, so it has an inverse. If not, cut the domain.
+s | f(f⁻¹(x)) = x always. f⁻¹(x) is {k:not} 1/f(x).
+@qa
+f(x) = x², g(x) = x + 1. Find (f ∘ g)(2). | f(3) = 9.
+Domain of ln(x − 4)? | x > 4.
+If f(2) = 7, what is f⁻¹(7)? | 2.
+Why has x² (all x) no inverse? | It is not one-to-one: 2 and −2 both give 4.
+Range of x² + 5? | y ≥ 5.
+
+# m23 | 放 | 2.3 Quadratics | 2 Functions | One curve, three ways to write it
+@plot -2 6 -5 8 | y = (x − 1)(x − 3) | x | y
+fn m (x-1)*(x-3) | parabola
+pt v 1,0 l | root 1
+pt v 3,0 r | root 3
+pt e 2,-1 d | vertex (2, −1)
+pt s 0,3 r | c = 3
+vline g 2 | axis x = 2
+@table Three forms
+Form | Shows you
+ax² + bx + c | y-intercept c; a > 0 smile, a < 0 frown
+a(x − p)(x − q) | roots p and q
+a(x − h)² + k | vertex (h, k)
+@math In the booklet
+x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a} | roots
+x = - \frac{b}{2a} | axis of symmetry
+\Delta = b^2 - 4ac | the discriminant
+@plot -3 9 -3 8 | The discriminant decides | x | y
+fn v (x+1)^2-2 -3 1.9 | Δ > 0: two roots
+fn s (x-3)^2 0.2 5.8 | Δ = 0: one (touches)
+fn e (x-7)^2+2 4.7 9 | Δ < 0: none
+@work Complete the square
+x² − 6x + 5
+(x - 3)^2 - 9 + 5 | half of −6, then take away its square
+(x - 3)^2 - 4 | vertex (3, −4)
+@work Find k
+kx² + 4x + k = 0 has two different real roots.
+16 - 4k^2 > 0 | Δ > 0
+k^2 < 4 | divide by 4
+-2 < k < 2, \quad k \neq 0 | k = 0 is not a quadratic
+@tree Solving ax² + bx + c = 0
+Can you see factors?
+> yes :: factorise, each bracket = 0 | v
+> no :: Paper 1 or 2?
+>> Paper 1 :: formula or complete the square | m
+>> Paper 2 :: polynomial solver | o
+@qa
+Roots of x² − 5x + 6? | 2 and 3.
+Vertex of 2(x + 1)² − 8? | (−1, −8).
+Δ of x² + x + 1? What does it mean? | −3: no real roots.
+Axis of y = x² + 8x? | x = −4.
+Solve x² < 9. | −3 < x < 3.
+
+# m24 | 漸 | 2.4 Rational, exponential, log graphs | 2 Functions | Lines the curve never touches
+@plot -5 7 -6 8 | y = (2x + 1)/(x − 1) | x | y
+fn m (2*x+1)/(x-1) -5 0.6 | 
+fn m (2*x+1)/(x-1) 1.45 7 | curve
+vline e 1 | x = 1
+hline e 2 | y = 2
+pt v -0.5,0 u | (−½, 0)
+pt v 0,-1 l | (0, −1)
+@math Reading (ax + b)/(cx + d)
+x = - \frac{d}{c} | vertical asymptote: bottom = 0
+y = \frac{a}{c} | horizontal asymptote
+@plot -4 5 -4 7 | Exponentials and logs | x | y
+fn m 2^x -4 2.8 | 2ˣ
+fn v 0.5^x -2.8 5 | (½)ˣ
+fn o ln(x)/ln(2) 0.07 5 | log₂ x
+pt s 0,1 r | (0, 1)
+pt s 1,0 d | (1, 0)
+@math Growth and decay
+N = N_0 e^{kt} | k > 0 grows, k < 0 decays
+t_{\frac{1}{2}} = \frac{\ln 2}{\abs{k}} | half-life or doubling time
+@work Cooling tea
+T = 20 + 60e^{−0.1t}. When is it 40 °C?
+20 = 60 e^{-0.1t} | take away 20 first
+e^{-0.1t} = \frac{1}{3} | divide
+t = 10 \ln 3 = 11.0 | minutes. It never goes under 20: the asymptote
+@list Sketching: always show
+s | Asymptotes as {k:dashed lines with equations}, intercepts, the right shape at the ends.
+@qa
+Asymptotes of y = 3/(x + 2) − 1? | x = −2 and y = −1.
+Horizontal asymptote of 5eˣ + 4? | y = 4.
+Where does y = ln(x − 3) cross the x-axis? | (4, 0).
+Horizontal asymptote of (6x − 1)/(2x + 5)? | y = 3.
+
+# m25 | 移 | 2.5 Moving graphs | 2 Functions | Inside changes x, outside changes y
+@table What each change does
+Write | m:?It does | Watch out
+f(x) + b | up b | 
+f(x − a) | right a | minus goes right
+p f(x) | vertical stretch, factor p | 
+f(qx) | horizontal stretch, factor 1/q | squashes if q > 1
+−f(x) | reflect in the x-axis | 
+f(−x) | reflect in the y-axis | 
+@plot -5 7 -3 8 | Shift | x | y
+fn m x^2/2 -4 4 | f(x)
+fn v (x-3)^2/2 -1 7 | f(x − 3): right 3
+fn s x^2/2+3 -3.1 3.1 | f(x) + 3: up 3
+@plot 0 6.3 -3 3 | Stretch | x | y
+radians
+fn m sin(x) | sin x
+fn e 2*sin(x) | 2 sin x: taller
+fn v sin(2*x) | sin 2x: half the width
+@plot -4 4 -4 4 | Reflect | x | y
+fn m exp(x)/2 -4 2 | f(x)
+fn e -exp(x)/2 -4 2 | −f(x)
+fn v exp(-x)/2 -2 4 | f(−x)
+@work In order
+Describe y = 2f(x − 1) + 3 from y = f(x).
+\text{right 1} | inside the bracket
+\text{vertical stretch by 2} | multiply first
+\text{up 3} | then add
+@work Follow a point
+(4, 6) is on y = f(x). Where is it on y = 3f(2x)?
+\left( \frac{4}{2}, 3 \times 6 \right) | x halves, y triples
+(2, 18) | done
+@qa
+Move y = x² left 2 and down 5. | y = (x + 2)² − 5.
+What does f(x/3) do? | Horizontal stretch, factor 3.
+(1, 5) on f. On −f(x)? | (1, −5).
+Horizontal asymptote of f is y = 2. For f(x) − 6? | y = −4.
+
+# m26 | 解 | 2.6 Solving with the calculator | 2 Functions | Draw it, then read it
+@plot -3 4 -3 9 | Solve eˣ = 5 − x² | x | y
+fn m exp(x) -3 2.2 | y = eˣ
+fn v 5-x^2 -2.8 2.8 | y = 5 − x²
+pt e -2.211,0.11 u | x = −2.21
+pt e 1.241,3.46 r | x = 1.24
+@steps The routine
+m | Two graphs | one for each side
+s | Window | see all the crossings
+o | Intersect | read x
+v | Write | 3 s.f. and the equation
+@table Name the feature
+On the graph | ?Meaning
+Zero, root, x-intercept | f(x) = 0
+y-intercept | f(0)
+Local maximum or minimum | turning point
+Asymptote | a line it gets close to
+Intersection | f(x) = g(x)
+@list Inequalities
+s | f(x) > g(x): the x values where f is {k:above} g. Here eˣ < 5 − x² for −2.21 < x < 1.24.
+s | Give {k:all} solutions in the interval. Zoom out to look for more.
+@qa
+How do you turn f(x) = g(x) into a "root" problem? | Draw f(x) − g(x) and find where it is 0.
+What must you write beside a calculator answer? | The equation or a sketch.
+To how many figures? | 3 s.f.
+
+# m31 | 立 | 3.1 Solids and distance | 3 Geometry and trig | Hunt for the right angle inside
+@fig 48 A line through a box
+line k 16,38 50,38
+line k 50,38 66,26
+line k 50,38 50,18
+line k 16,38 16,18
+line k 16,18 50,18
+line k 16,18 32,6
+line k 50,18 66,6
+line k 32,6 66,6
+line k 66,6 66,26
+dash g 16,38 32,26
+dash g 32,26 66,26
+dash g 32,26 32,6
+line s 16,38 66,26
+thick e 1 16,38 66,6
+line o 66,26 66,6
+lab e 41,22 24,30 14 | space diagonal
+lab s 45,31 48,45 18 | diagonal of the floor
+lab o 66,16 84,14 16 | height
+lab v 22,36 8,46 22 | angle with the floor is here
+@math Distances
+d = \sqrt{(x_1-x_2)^2 + (y_1-y_2)^2 + (z_1-z_2)^2} | Pythagoras twice
+M = \left( \frac{x_1+x_2}{2}, \frac{y_1+y_2}{2}, \frac{z_1+z_2}{2} \right) | midpoint
+@table Volumes and areas (booklet)
+Solid | Volume | Surface
+Prism | base × height | add the faces
+Cylinder | πr²h | 2πrh + 2πr²
+Pyramid | ⅓ base × h | add the faces
+Cone | ⅓πr²h | πrl + πr²
+Sphere | 4/3 πr³ | 4πr²
+@fig 40 The cone's hidden triangle
+ell m- 30,32 16,4
+line m 14,32 30,6
+line m 46,32 30,6
+dash s 30,6 30,32
+line o 30,32 46,32
+lab s 30,20 12,16 12 | height h
+lab o 38,32 42,38 12 | radius r
+lab m 38,19 56,14 14 | slant l
+text e 78,20 36 | $l^2 = r^2 + h^2$
+@work Angle with the base
+A square pyramid has base side 6 and height 4. Find the angle between a sloping edge and the base.
+\text{half the diagonal} = \frac{6\sqrt{2}}{2} = 4.243 | from the centre to a corner
+\tan \theta = \frac{4}{4.243} | opposite over adjacent
+\theta = 43.3 \degree | right triangle: height, half diagonal, edge
+@qa
+Distance from (1, 2, 3) to (3, 5, 9)? | √(4 + 9 + 36) = 7.
+Midpoint of (0, 4, −2) and (6, 0, 4)? | (3, 2, 1).
+Volume of a sphere of radius 3? | 36π.
+Slant height of a cone with r = 5, h = 12? | 13.
+
+# m32 | 三 | 3.2 Triangles | 3 Geometry and trig | Three tools, one decision
+@tree Which rule?
+Is there a right angle?
+> yes :: SOHCAHTOA or Pythagoras | v
+> no :: Do you know a side AND the angle facing it?
+>> yes :: Sine rule | m
+>> no :: Cosine rule: two sides and the angle between, or three sides | e
+@fig 40 Name it like this
+poly m. 14,34 62,34 46,8
+text e 11,36 | A
+text e 65,36 | B
+text e 46,4 | C
+text s 38,38 | c
+text s 58,20 | a
+text s 26,19 | b
+text g 84,20 26 | side a faces angle A
+@math In the booklet
+\frac{a}{\sin A} = \frac{b}{\sin B} = \frac{c}{\sin C} | sine rule
+c^2 = a^2 + b^2 - 2ab \cos C | cosine rule: C is between a and b
+\cos C = \frac{a^2 + b^2 - c^2}{2ab} | to find an angle
+\text{Area} = \frac{1}{2} ab \sin C | two sides and the angle between
+@fig 40 The ambiguous case: two triangles fit
+line k 10,34 80,34
+line m 10,34 50,8
+line e 50,8 36,34
+line e 50,8 64,34
+lab e 40,26 24,14 14 | short side fits here
+lab v 60,26 80,14 14 | and here
+text s 50,38 90 | sin θ = sin(180° − θ): check both angles
+small k 14,30 | A
+@fig 34 Bearings: clockwise from north, three digits
+line m 24,28 24,4
+line e 24,28 44,14
+curve s 24,16 28,15.5 32,19 34,21
+text m 24,1 | N
+text s 34,10 | 055°
+line m 66,28 66,4
+line e 66,28 50,18
+curve s 66,18 73,20 76,28 72,35 62,34 57,26 58,23
+text m 66,1 | N
+text s 86,28 | 302°
+@work Cosine then sine
+AB = 7, AC = 5, angle A = 60°. Find BC and the area.
+BC^2 = 49 + 25 - 70 \cos 60 \degree = 39 | cos 60° = ½
+BC = \sqrt{39} = 6.24 | exact is fine
+\text{Area} = \frac{1}{2} \times 7 \times 5 \times \frac{\sqrt{3}}{2} = 15.2 | sin 60°
+@qa
+You know three sides. Which rule for an angle? | Cosine rule.
+Area with sides 8, 6 and angle 30° between? | 12.
+sin B = 0.5 in a triangle. Possible B? | 30° or 150°.
+Bearing of A from B is 070°. Of B from A? | 250°.
+Angle of elevation: measured from where? | From the horizontal, up.
+
+# m33 | 弧 | 3.3 Radians, arcs, sectors | 3 Geometry and trig | An angle measured in radii
+@fig 44 One radian
+circ m- 30,22 18
+line e 30,22 48,22
+line e 30,22 40,7
+curve s 48,22 47.4,16.5 45,11.6 40,7
+text s 52,12 | r
+text e 39,25 | r
+text o 36,17 | 1 rad
+text k 78,14 40 | arc = radius: that angle is 1 radian
+text k 78,24 40 | whole circle = 2π rad
+text s 78,32 40 | 1 rad ≈ 57.3°
+@table Learn by heart
+Degrees | 0 | 30 | 45 | 60 | 90 | 180 | 360
+Radians | 0 | π/6 | π/4 | π/3 | π/2 | π | 2π
+@math In the booklet (θ in radians)
+l = r \theta | arc length
+A = \frac{1}{2} r^2 \theta | sector area
+A = \frac{1}{2} r^2 (\theta - \sin \theta) | segment: sector minus triangle
+@fig 40 Sector and segment
+circ g- 26,20 17
+poly o* 26,20 38,8 40,10.4 41.6,13.4 42.7,16.6 43,20 42.7,23.4 41.6,26.6 40,29.6 38,32
+circ g- 74,20 17
+line m 86,8 86,32
+line m 74,20 86,8
+line m 74,20 86,32
+curve e 86,8 89.5,13 91,20 89.5,27 86,32
+text o 26,39 | sector: a slice of pie
+text e 74,39 | segment: the crust piece
+@work Perimeter of a sector
+r = 6 cm, θ = 1.2.
+l = 6 \times 1.2 = 7.2 | arc
+P = 7.2 + 6 + 6 = 19.2 \text{ cm} | don't forget the two radii
+@work Segment
+r = 10, θ = π/3.
+\frac{1}{2} \times 100 \left( \frac{\pi}{3} - \frac{\sqrt{3}}{2} \right) | sin of π/3
+= 9.06 | small, as expected
+@qa
+Turn 150° into radians. | 5π/6.
+Turn 3π/4 into degrees. | 135°.
+Arc for r = 4, θ = π/2? | 2π.
+Sector area 25 with r = 5. Find θ. | 2 radians.
+
+# m34 | 円 | 3.4 The unit circle and identities | 3 Geometry and trig | cos is across, sin is up
+@fig 62 The unit circle
+circ g- 40,30 24
+line g 12,30 68,30
+line g 40,2 40,58
+line m 40,30 57,18
+dash e 57,18 57,30
+line o 40,30 57,30
+circ s* 57,18 1.6
+circ s* 23,18 1.6
+circ s* 23,42 1.6
+circ s* 57,42 1.6
+lab s 57,18 82,10 22 | (cos θ, sin θ)
+lab o 49,30 84,34 18 | cos θ: across
+lab e 57,24 84,22 18 | sin θ: up
+small k 71,30 | 0
+small k 40,0 | π/2
+small k 8,30 | π
+small k 40,60 | 3π/2
+big v 48,10 | A
+big v 30,10 | S
+big v 30,50 | T
+big v 48,50 | C
+text v 86,50 26 | who is positive: All, Sin, Tan, Cos
+@table Exact values: Paper 1 loves these
+θ | 0 | π/6 | π/4 | π/3 | π/2
+sin | 0 | ½ | √2/2 | √3/2 | 1
+cos | 1 | √3/2 | √2/2 | ½ | 0
+tan | 0 | 1/√3 | 1 | √3 | none
+@fig 36 Where they come from
+poly m. 12,30 40,30 40,2
+text k 26,33 | 1
+text k 43,16 | 1
+text e 22,14 | √2
+text s 19,27 | 45°
+poly v. 60,30 76,30 76,2
+text k 68,33 | 1
+text k 80,16 | √3
+text e 65,14 | 2
+text s 65,27 | 60°
+text s 73,8 | 30°
+@math Identities (booklet)
+\sin^2 \theta + \cos^2 \theta = 1 | Pythagoras on the unit circle
+\tan \theta = \frac{\sin \theta}{\cos \theta} | slope of the radius
+\sin 2\theta = 2 \sin \theta \cos \theta | double angle
+\cos 2\theta = \cos^2 \theta - \sin^2 \theta = 2\cos^2 \theta - 1 = 1 - 2\sin^2 \theta | three versions: pick the useful one
+@work Find the other one
+sin θ = 3/5 and θ is obtuse. Find cos θ and sin 2θ.
+\cos^2 \theta = 1 - \frac{9}{25} = \frac{16}{25} | identity
+\cos \theta = - \frac{4}{5} | second quadrant: negative
+\sin 2\theta = 2 \times \frac{3}{5} \times \left( - \frac{4}{5} \right) = - \frac{24}{25} | double angle
+@qa
+sin 5π/6? | ½.
+cos 2π/3? | −½.
+tan 5π/4? | 1.
+Simplify (1 − cos²x) ÷ sin x. | sin x.
+In which quadrants is cos negative? | Second and third.
+
+# m35 | 波 | 3.5 Trig graphs and equations | 3 Geometry and trig | Waves, then every place they cross
+@plot 0 6.28 -1.5 1.5 | The three graphs | x (radians) | y
+radians
+fn m sin(x) | sin
+fn e cos(x) | cos
+@plot 0 12 0 8 | y = 3 sin(π/6 (x − 2)) + 4 | x | y
+radians
+fn m 3*sin(0.5236*(x-2))+4 | the wave
+hline s 4 | axis y = d = 4
+segarrow e 5,4 5,6.95
+note e 5.9,5.2 | a = 3
+segarrow o 2,0.6 11.9,0.6
+note o 7,1.1 | period 2π ÷ b = 12
+pt v 2,4 l | starts at c = 2
+@math Reading a wave
+y = a \sin(b(x - c)) + d | also with cos, which starts at the top
+a = \frac{\text{max} - \text{min}}{2} \qquad d = \frac{\text{max} + \text{min}}{2} | half the height, the middle
+b = \frac{2\pi}{\text{period}} | tan has period π ÷ b
+@plot 0 6.28 -1.3 1.3 | Solve sin x = ½ for 0 ≤ x ≤ 2π | x | y
+radians
+fn m sin(x) | sin x
+hline s 0.5 | ½
+pt e 0.5236,0.5 l | π/6
+pt e 2.618,0.5 r | 5π/6
+@table Other solutions
+Equation | First | Second | Then add
+sin x = k | α | π − α | 2π
+cos x = k | α | 2π − α (or −α) | 2π
+tan x = k | α | π + α | π
+@work A quadratic in disguise
+2 sin²x + sin x − 1 = 0 for 0 ≤ x ≤ 2π.
+(2 \sin x - 1)(\sin x + 1) = 0 | let s = sin x
+\sin x = \frac{1}{2} \quad \text{or} \quad \sin x = -1 | two easy ones
+x = \frac{\pi}{6}, \frac{5\pi}{6}, \frac{3\pi}{2} | all in the interval
+@work Double angle inside
+cos 2x = ½ for 0 ≤ x ≤ π.
+2x = \frac{\pi}{3}, \frac{5\pi}{3} | 2x goes from 0 to 2π
+x = \frac{\pi}{6}, \frac{5\pi}{6} | halve at the end
+@warn Don't divide by sin x
+sin x cos x = sin x: move it over and {k:factorise}, or you lose the solutions of sin x = 0.
+@qa
+Period of 4 cos 3x? | 2π/3.
+Amplitude and axis of 5 sin x − 2? | 5; y = −2.
+Tide max 9, min 3. a and d? | 3 and 6.
+Solve tan x = 1, 0 ≤ x ≤ 2π. | π/4, 5π/4.
+Solve cos x = −1, 0 ≤ x ≤ 2π. | π.
+
+# m41 | 集 | 4.1 Data and summary statistics | 4 Statistics | What is typical, and how spread out?
+@fig 40 A box plot
+line m 14,16 32,16
+rect m 32,10 28,12 0
+line s 44,10 44,22
+line m 60,16 82,16
+line m 14,12 14,20
+line m 82,12 82,20
+circ e* 94,16 1.2
+lab m 14,20 10,30 14 | min
+lab m 32,22 28,32 12 | Q₁
+lab s 44,22 44,34 14 | median
+lab m 60,22 60,32 12 | Q₃
+lab m 82,20 78,30 14 | max
+lab e 94,16 92,6 14 | outlier
+lab o 46,13 46,3 24 | the box holds the middle 50%: IQR
+@table Which average?
+ | Good | Bad
+Mean | uses all the data | pulled by outliers
+Median | not moved by outliers | ignores size
+Mode | works for words too | may be several or none
+@math Tools
+\bar{x} = \frac{\sum f x}{n} | mean from a frequency table
+IQR = Q_3 - Q_1 | spread of the middle half
+Q_1 - 1.5 \times IQR, \quad Q_3 + 1.5 \times IQR | outside these is an outlier
+\sigma^2 = \text{variance} | square of the standard deviation
+@plot 0 50 0 40 | Cumulative frequency: read across, then down | value | cumulative frequency
+curve m 0,0 8,2 15,8 20,16 25,26 32,34 40,38 50,40 | 40 people
+seg s 0,20 22,20
+seg s 22,20 22,0
+note s 28,18 | median at 20
+seg v 0,30 28,30
+seg v 28,30 28,0
+note v 35,28 | Q₃ at 30
+seg o 0,10 16.5,10
+seg o 16.5,10 16.5,0
+note o 7,12 | Q₁ at 10
+@table Ways to choose a sample
+Name | ?How
+Simple random | every member has the same chance
+Systematic | every kth on a list
+Stratified | same share of each group as in the population
+Quota | groups again, but not chosen at random
+Convenience | whoever is near: likely biased
+@table If every value changes
+Change | Mean | SD | Variance
+add 5 | + 5 | same | same
+times 3 | × 3 | × 3 | × 9
+@qa
+Data 2, 3, 3, 5, 7, 40. Median? | 4.
+Q₁ = 10, Q₃ = 18. Is 31 an outlier? | Yes: 18 + 12 = 30.
+Mean 20, SD 4. Add 10 to all: new mean and SD? | 30 and 4.
+60 boys, 40 girls, a stratified sample of 20. How many girls? | 8.
+Discrete or continuous: height? | Continuous.
+
+# m42 | 相 | 4.2 Correlation and regression | 4 Statistics | A line through a cloud
+@plot 0 12 0 12 | Positive correlation, with the line | hours of study | score
+pt m 1,2.2
+pt m 2,3.4
+pt m 3,3.6
+pt m 4,5.4
+pt m 5,5.2
+pt m 6,7
+pt m 7,7.6
+pt m 8,8
+pt m 9,9.8
+pt m 10,10.2
+fn e 0.9*x+1.35 1 10 | y = 0.90x + 1.35
+dfn g 0.9*x+1.35 10 11.8 | extrapolation: not safe
+pt s 5.5,6.3 r | mean point
+@fig 34 What r looks like
+row m* 6,24 4,-3.2 6 0.9
+row o* 40,10 7,6 2 0.9
+row o* 38,22 5,-3 4 0.9
+row o* 42,16 6,3 3 0.9
+row e* 74,8 4,3.2 6 0.9
+text m 16,31 | r near +1
+text o 48,31 | r near 0
+text e 84,31 | r near −1
+@table How strong?
+Size of r | ?Words
+0.9 to 1 | very strong
+0.7 to 0.9 | strong
+0.5 to 0.7 | moderate
+0 to 0.5 | weak or none
+@list Use it well
+s | The line y on x goes through {k:(x̄, ȳ)} and predicts {k:y from x} only.
+s | {k:a} is the change in y for one more x. {k:b} is y when x is 0 (say it in the context).
+s | Inside the data = {k:interpolation}, reliable if r is strong. Outside = {k:extrapolation}, risky.
+e | Correlation is {k:not} cause: a third thing may drive both.
+@work Predict
+y = 0.90x + 1.35 for 1 ≤ x ≤ 10. Score after 6.5 hours?
+0.90 \times 6.5 + 1.35 | put x in
+= 7.2 | reliable: 6.5 is inside the data
+@qa
+r = −0.95. Describe it. | Very strong negative linear correlation.
+Which point is always on the regression line? | The mean point (x̄, ȳ).
+Why not predict x from the y on x line? | It is built to make errors in y small, not in x (use x on y).
+Ice cream and drowning rise together. Why? | Hot weather causes both.
+
+# m43 | 率 | 4.3 Probability | 4 Statistics | Draw it: circles, trees or a grid
+@fig 44 Venn diagram
+rect g- 14,2 72,36 1
+circ m 40,20 15
+circ e 60,20 15
+text m 28,20 | A only
+text s 50,20 | A ∩ B
+text e 72,20 | B only
+small g 82,34 | neither
+small m 26,5 | A
+small e 74,5 | B
+text s 50,42 90 | everything inside either circle: A ∪ B
+@math In the booklet
+P(A \cup B) = P(A) + P(B) - P(A \cap B) | take away the part counted twice
+P(A \mid B) = \frac{P(A \cap B)}{P(B)} | given B: the world shrinks to B
+P(A \cap B) = P(A) \times P(B) | only if independent
+P(A') = 1 - P(A) | not A
+@table Two words people mix up
+ | m:Mutually exclusive | v:Independent
+Meaning | can't both happen | one doesn't change the other
+Test | P(A ∩ B) = 0 | P(A ∩ B) = P(A)P(B)
+Example | roll a 2 and a 5 at once | two coins
+@fig 52 A tree: two sweets, not put back (5 red, 3 green)
+line e 10,26 36,12
+line v 10,26 36,40
+line e 42,12 66,5
+line v 42,12 66,19
+line e 42,40 66,33
+line v 42,40 66,47
+text e 39,12 | R
+text v 39,40 | G
+text e 69,5 | R
+text v 69,19 | G
+text e 69,33 | R
+text v 69,47 | G
+small e 21,14 | 5/8
+small v 21,38 | 3/8
+small e 54,5 | 4/7
+small v 54,19 | 3/7
+small e 54,33 | 5/7
+small v 54,47 | 2/7
+text s 87,5 24 | 20/56
+text s 87,19 24 | 15/56
+text s 87,33 24 | 15/56
+text s 87,47 24 | 6/56
+@list Tree rules
+s | {k:Along} branches multiply. {k:Between} branches add. The ends add up to 1.
+s | "At least one" = 1 − P(none).
+@work Given that
+Use the tree. The second sweet is red. What is the chance the first was red?
+P(\text{2nd red}) = \frac{20 + 15}{56} = \frac{35}{56} | two paths
+\frac{20}{56} \div \frac{35}{56} = \frac{4}{7} | the path you want over all that fit
+@qa
+P(A) = 0.5, P(B) = 0.4, P(A ∩ B) = 0.2. P(A ∪ B)? Independent? | 0.7; yes, 0.5 × 0.4 = 0.2.
+Two dice: P(total 7)? | 6/36 = 1/6.
+P(at least one head in 3 coins)? | 1 − 1/8 = 7/8.
+Can mutually exclusive events (not zero) be independent? | No: if one happens the other can't.
+
+# m44 | 項 | 4.4 Discrete and binomial distributions | 4 Statistics | Count the successes
+@plot 0 11 0 0.3 | X ~ B(10, 0.5) | number of successes | probability
+bar n 0 0.8 0.001
+bar n 1 0.8 0.0098
+bar n 2 0.8 0.0439
+bar n 3 0.8 0.1172
+bar n 4 0.8 0.2051
+bar s 5 0.8 0.2461
+bar n 6 0.8 0.2051
+bar n 7 0.8 0.1172
+bar n 8 0.8 0.0439
+bar n 9 0.8 0.0098
+bar n 10 0.8 0.001
+note s 8.4,0.25 | mean np = 5
+@cards 4 Is it binomial?
+s | Fixed n | number of trials is set
+m | Two results | success or not
+v | Same p | every time
+o | Independent | trials don't affect each other
+@math In the booklet
+E(X) = \sum x P(X = x) | the long-run average
+E(X) = np \qquad \text{Var}(X) = np(1-p) | binomial
+P(X = r) = \text{ }^nC_r p^r (1-p)^{n-r} | use the calculator in Paper 2
+@table Turning words into keys (B(n, p))
+Words | ?Write
+exactly 3 | P(X = 3): Pd
+at most 3 | P(X ≤ 3): Cd
+less than 3 | P(X ≤ 2)
+more than 3 | 1 − P(X ≤ 3)
+at least 3 | 1 − P(X ≤ 2)
+@work A fair game?
+Pay 2 to play. Roll a die: 6 wins 9, anything else wins 0.
+E = \frac{1}{6} \times 9 - 2 = -0.5 | gain on average
+\text{not fair} | fair means E = 0; here you lose 0.50 a game
+@work Find k
+P(X = 1) = k, P(X = 2) = 2k, P(X = 3) = 3k.
+6k = 1 \quad \text{so} \quad k = \frac{1}{6} | the probabilities add up to 1
+E(X) = 1 \times \frac{1}{6} + 2 \times \frac{2}{6} + 3 \times \frac{3}{6} = \frac{7}{3} | value × probability
+@qa
+X ~ B(20, 0.3). Mean and variance? | 6 and 4.2.
+X ~ B(3, ½). P(X = 2)? | 3 × (½)³ = 3/8.
+When is drawing cards not binomial? | Without replacement: p changes.
+E(X) for a fair die? | 3.5.
+
+# m45 | 鐘 | 4.5 The normal distribution | 4 Statistics | The bell that turns up everywhere
+@plot -4 4 0 0.45 | 68, 95, 99.7 | standard deviations from the mean | 
+bare
+area s -1 1 0.3989*exp(-(x^2)/2)
+area o -2 -1 0.3989*exp(-(x^2)/2)
+area o 1 2 0.3989*exp(-(x^2)/2)
+area e -3 -2 0.3989*exp(-(x^2)/2)
+area e 2 3 0.3989*exp(-(x^2)/2)
+fn m 0.3989*exp(-(x^2)/2) | X ~ N(μ, σ²)
+note s 0,0.15 | 68%
+note o -2.1,0.17 | 95% inside 2σ
+note e 2.8,0.09 | 99.7% inside 3σ
+@math Standardise
+z = \frac{x - \mu}{\sigma} | how many SDs from the mean
+@tree Which key?
+What do you have?
+> x values :: Normal Cd gives the area | m
+> an area :: Inverse Normal gives x (use the area to the LEFT) | o
+> area, but μ or σ is missing :: InvN with μ = 0, σ = 1 gives z, then solve z = (x − μ)/σ | e
+@plot -4 4 0 0.45 | Always sketch and shade | z | 
+bare
+area v 1 4 0.3989*exp(-(x^2)/2)
+fn m 0.3989*exp(-(x^2)/2) | total area = 1
+note v 2.2,0.13 | P(X > x)
+@work Find a missing mean
+X ~ N(μ, 5²) and P(X < 40) = 0.8. Find μ.
+z = 0.8416 | InvN of 0.8
+0.8416 = \frac{40 - \mu}{5} | standardise
+\mu = 40 - 4.208 = 35.8 | 40 is above the mean: sensible
+@work Two in a row
+Heights N(170, 8²). Ten people. P(exactly 3 are over 180)?
+p = P(X > 180) = 0.1056 | normal first
+B(10, 0.1056): \quad P(Y = 3) = 0.0647 | then binomial
+@list Remember
+s | Symmetric: mean = median = mode. P(X = one exact value) = 0. Curve gets lower and wider as σ grows.
+@qa
+N(50, 4²): P(46 < X < 54)? | About 0.68.
+z of 62 in N(50, 6²)? | 2.
+P(X > μ)? | 0.5.
+P(X > a) = 0.1. What area goes in Inverse Normal? | 0.9 (left tail).
+Which has the wider curve: σ = 2 or σ = 5? | σ = 5.
+
+# m51 | 極 | 5.1 Limits and derivatives | 5 Calculus | Zoom in until the curve is a line
+@plot -0.5 4 -1 10 | The chord turns into the tangent | x | y
+fn m x^2/1.6 | f(x)
+dfn g 2.5*x-1.875 0.4 4 | chord: h = 2
+dfn o 1.875*x-0.78 0.3 4 | chord: h = 1
+fn e 1.25*x-0.625 0 4 | tangent
+pt e 1,0.625 d | P
+pt g 3,5.625 l | h = 2
+pt o 2,2.5 r | h = 1
+@math The definition
+f'(x) = \lim_{h \to 0} \frac{f(x+h) - f(x)}{h} | slope of the chord as h shrinks
+f(x) = ax^n \quad \to \quad f'(x) = anx^{n-1} | times by the power, power down by one
+@table Rewrite first
+Before | After | Derivative
+√x | x^{½} | ½x^{−½}
+3/x² | 3x⁻² | −6x⁻³
+(x + 1)(x − 2) | x² − x − 2 | 2x − 1
+7 | 7 | 0
+@plot -2 5 -5 6 | Slope tells the story | x | y
+fn m x^3/3-1.5*x^2+3 | f(x)
+note v -1.3,4.6 | f′ > 0 rises
+note e 1.6,-0.6 | f′ < 0 falls
+note v 4.5,2 | f′ > 0
+pt s 0,3 u | f′ = 0
+pt s 3,-1.5 d | f′ = 0
+@work Slope at a point
+f(x) = x³ − 4x. Find the slope at x = 2.
+f'(x) = 3x^2 - 4 | term by term
+f'(2) = 12 - 4 = 8 | put x in the derivative, not in f
+@qa
+Differentiate 5x⁴ − 3x + 2. | 20x³ − 3.
+Differentiate 6/x. | −6/x².
+What does f′(3) = −2 say? | At x = 3 the curve falls with slope −2.
+Units of dV/dt if V is in cm³ and t in s? | cm³ s⁻¹.
+
+# m52 | 接 | 5.2 Tangents and normals | 5 Calculus | One touches, one stands up straight
+@plot -2 5 -2 7 | y = x² − 2x + 2 at x = 2 | x | y
+fn m x^2-2*x+2 | curve
+fn e 2*x-2 | tangent: m = 2
+fn v -0.5*x+3 | normal: m = −½
+pt s 2,2 r | (2, 2)
+@steps Every time
+m | y | put a into f
+s | Slope | put a into f′
+e | Tangent | y − f(a) = f′(a)(x − a)
+v | Normal | use −1 ÷ f′(a)
+@work Tangent
+y = x² − 2x + 2 at x = 2.
+y = 4 - 4 + 2 = 2 | the point
+y' = 2x - 2 = 2 | the slope
+y - 2 = 2(x - 2) \quad \text{so} \quad y = 2x - 2 | tidy
+@work Backwards
+Where is the tangent to y = x³ − 3x parallel to y = 9x?
+3x^2 - 3 = 9 | same slope
+x = \pm 2 | two places
+(2, 2) \quad \text{and} \quad (-2, -2) | put into the curve
+@qa
+Slope of the normal if f′(a) = 4? | −¼.
+Tangent to y = x² at x = 3? | y = 6x − 9.
+Tangent is horizontal. What is f′(a)? | 0.
+And the normal there? | Vertical: x = a.
+
+# m53 | 微 | 5.3 Derivative rules | 5 Calculus | Chain, product, quotient
+@table Learn these (booklet too)
+f(x) | f′(x)
+xⁿ | nxⁿ⁻¹
+sin x | cos x
+cos x | −sin x
+eˣ | eˣ
+ln x | 1/x
+@tree Which rule?
+What is the function made of?
+> a function inside another :: chain | m
+> two things multiplied :: product | v
+> one divided by another :: quotient | e
+> only added terms :: one term at a time | g
+@math The rules
+\frac{dy}{dx} = \frac{dy}{du} \times \frac{du}{dx} | chain: outside, then times the inside's derivative
+(uv)' = u'v + uv' | product
+\left( \frac{u}{v} \right)' = \frac{u'v - uv'}{v^2} | quotient: order matters
+@net 22 Chain rule as a machine: sin(3x²)
+x | m | 8,9 | x | 
+u | s | 38,9 | u = 3x² | 
+y | e | 72,9 | sin u | 
+x > u | 6x | m
+u > y | cos u | e
+@work Chain
+y = (2x + 1)⁵
+5(2x+1)^4 \times 2 | outside, times derivative of the inside
+10(2x+1)^4 | done
+@work Product
+y = x² eˣ
+2x e^x + x^2 e^x | u′v + uv′
+x e^x (2 + x) | factorise: helps to solve y′ = 0
+@work Quotient
+y = ln x over x
+\frac{\frac{1}{x} \times x - \ln x \times 1}{x^2} | u′v − uv′ on top
+\frac{1 - \ln x}{x^2} | tidy
+@table Fast chains
+f(x) | f′(x)
+e^{kx} | k e^{kx}
+sin kx | k cos kx
+cos kx | −k sin kx
+ln(kx) | 1/x
+ln(g(x)) | g′(x)/g(x)
+@qa
+Differentiate e^{3x}. | 3e^{3x}.
+Differentiate cos(x²). | −2x sin(x²).
+Differentiate x sin x. | sin x + x cos x.
+Differentiate ln(x² + 1). | 2x/(x² + 1).
+Second derivative of x³? | 6x.
+
+# m54 | 頂 | 5.4 Stationary points and optimisation | 5 Calculus | Flat means top, bottom or neither
+@plot -2.6 3.2 -5 5 | f, f′ and f″ together | x | y
+fn m x^3/3-2*x | f
+fn e x^2-2 | f′
+fn v 2*x | f″
+pt s -1.414,1.886 u | max: f′ = 0
+pt s 1.414,-1.886 d | min: f′ = 0
+pt o 0,0 r | inflection: f″ = 0
+@table Reading the signs
+ | f′ | f″
+Rising | + | 
+Falling | − | 
+Local max | 0, + to − | −
+Local min | 0, − to + | +
+Concave up (cup) | | +
+Concave down (cap) | | −
+Inflection | | 0 and changes sign
+@fig 32 The sign of f″
+curve v 8,6 16,20 26,24 36,20 44,6
+curve e 56,24 64,10 74,6 84,10 92,24
+text v 26,30 | cup: f″ > 0, minimum
+text e 74,30 | cap: f″ < 0, maximum
+@steps Optimisation
+m | Draw and name | x, h, r
+s | Write what to optimise | A, V, C
+o | Use the condition | get rid of one letter
+e | Differentiate, = 0 | 
+v | Check | f″ or a sign table, and the ends
+@fig 38 A box from a sheet: cut x from each corner
+rect m 26,2 44,30 0
+rect e 26,2 8,7 0
+rect e 62,2 8,7 0
+rect e 26,25 8,7 0
+rect e 62,25 8,7 0
+dash g 34,2 34,32
+dash g 62,2 62,32
+dash g 26,9 70,9
+dash g 26,25 70,25
+lab e 30,5 12,8 12 | x by x
+text k 48,17 | base
+text s 48,36 80 | V = x(24 − 2x)(24 − 2x) for a 24 by 24 sheet
+@work The best box
+V = x(24 − 2x)² for 0 < x < 12.
+V' = (24-2x)^2 - 4x(24-2x) | product and chain
+= (24-2x)(24-6x) = 0 | factorise
+x = 4 \quad \text{(12 gives no box)} | V′ changes + to −: maximum
+V = 4 \times 16^2 = 1024 \text{ cm}^3 | answer the question
+@qa
+f′(2) = 0 and f″(2) = 5. What is there? | A local minimum.
+Is f″ = 0 enough for an inflection? | No, it must change sign.
+Stationary points of x³ − 12x? | x = 2 (min) and x = −2 (max).
+Two numbers add to 10. Largest product? | 25 (5 and 5).
+
+# m55 | 積 | 5.5 Integration | 5 Calculus | Differentiating backwards
+@net 22 There and back
+f | m | 14,9 | x³ | 
+g | e | 82,9 | 3x² | 
+f = g | differentiate one way, integrate the other | s
+@table In the booklet
+f(x) | ∫ f(x) dx
+xⁿ (n ≠ −1) | x^{n+1}/(n + 1) + C
+1/x | $\ln \abs{x} + C$
+eˣ | eˣ + C
+sin x | −cos x + C
+cos x | sin x + C
+@plot -3 3 -4 6 | Why + C: all have the same slope | x | y
+fn m x^2/2 | C = 0
+fn v x^2/2+2 | C = 2
+fn e x^2/2-3 | C = −3
+vline s 1.5 | same slope here
+@math With a line inside
+\int f(ax+b) dx = \frac{1}{a} F(ax+b) + C | divide by a
+\int g'(x) f(g(x)) dx = F(g(x)) + C | the inside's derivative is waiting outside
+@work Reverse chain
+∫ 2x(x² + 1)³ dx
+u = x^2 + 1, \quad du = 2x dx | the 2x is there already
+\int u^3 du = \frac{u^4}{4} + C | power rule
+\frac{(x^2+1)^4}{4} + C | back to x
+@work Find the curve
+f′(x) = 6x − 2 and f(1) = 5.
+f(x) = 3x^2 - 2x + C | integrate
+3 - 2 + C = 5 \quad \text{so} \quad C = 4 | use the point
+f(x) = 3x^2 - 2x + 4 | done
+@list Before you integrate
+s | Expand brackets, split fractions, write roots as powers.
+@qa
+∫ (4x³ − 6x) dx? | x⁴ − 3x² + C.
+∫ e^{2x} dx? | ½e^{2x} + C.
+∫ sin 3x dx? | −⅓ cos 3x + C.
+∫ 1/(x + 4) dx, x > −4? | ln(x + 4) + C.
+How do you check an integral? | Differentiate it.
+
+# m56 | 面 | 5.6 Definite integrals and area | 5 Calculus | Add up infinitely many thin strips
+@plot 0 4.5 0 8 | The area under a curve | x | y
+area o 1 3.5 0.5*x^2+1
+fn m 0.5*x^2+1 | y = f(x)
+note o 2.6,1.6 | area
+note g 1,0.4 | a
+note g 3.7,0.4 | b
+@math The rule
+\int_{a}^{b} f(x) dx = F(b) - F(a) | top minus bottom, no C
+A = \int_{a}^{b} \abs{f(x)} dx | area is never negative
+A = \int_{a}^{b} (\text{top} - \text{bottom}) dx | between two curves
+@plot -0.6 3.6 -2.4 4 | Under the axis counts negative | x | y
+area v 0 1 x*(x-1)*(x-3)
+area e 1 3 x*(x-1)*(x-3)
+fn m x*(x-1)*(x-3) -0.4 3.6 | f(x)
+note v 0.6,1.1 | +
+note e 2,-0.9 | − : split here or use the modulus
+@plot -1 4 -1 7 | Between two curves | x | y
+area o 0 3 x+0 x^2-2*x
+fn v x | y = x
+fn m x^2-2*x | y = x² − 2x
+pt s 0,0 l | 0
+pt s 3,3 r | 3
+@work Between
+y = x and y = x² − 2x.
+x = x^2 - 2x \quad \text{so} \quad x = 0, 3 | where they meet
+\int_{0}^{3} (3x - x^2) dx | top − bottom
+\left( \frac{27}{2} - 9 \right) - 0 = 4.5 | square units
+@list Rules of limits
+s | Swap the limits: change the sign. Same limits: 0. Split at c: ∫ from a to c + ∫ from c to b.
+@qa
+∫ from 0 to 2 of 3x² dx? | 8.
+∫ from 1 to e of 1/x dx? | 1.
+∫ from 0 to π of sin x dx? | 2.
+∫ from 0 to 2π of sin x dx = 0. Is the area 0? | No, the area is 4.
+Which function goes first in the area between curves? | The upper one.
+
+# m57 | 動 | 5.7 Kinematics | 5 Calculus | Position, velocity, acceleration
+@net 24 Up the ladder and down
+s | m | 12,10 | s | displacement
+v | s | 50,10 | v | velocity
+a | e | 88,10 | a | acceleration
+s = v | d/dt one way, ∫ the other | m
+v = a | d/dt one way, ∫ the other | e
+@plot 0 5 -4 6 | v = t² − 5t + 4 | t / s | v / m s⁻¹
+area v 0 1 x^2-5*x+4
+area e 1 4 x^2-5*x+4
+area v 4 5 x^2-5*x+4
+fn m x^2-5*x+4 | velocity
+pt s 1,0 u | stops
+pt s 4,0 u | stops
+note e 2.5,-1.1 | going back
+@table Words into maths
+Words | ?Maths
+initially | t = 0
+at rest | v = 0
+changes direction | v = 0 and the sign changes
+returns to the start | s = 0
+speed | the size of v
+speeding up | v and a have the same sign
+@math Two totals
+\text{displacement} = \int_{t_1}^{t_2} v dt | can be negative
+\text{distance} = \int_{t_1}^{t_2} \abs{v} dt | always positive: all the areas added
+@work Use the graph
+v = t² − 5t + 4 for 0 ≤ t ≤ 4. s(0) = 0.
+a = 2t - 5 | differentiate
+\int_{0}^{4} v dt = \frac{64}{3} - 40 + 16 = -2.67 | displacement in m
+\frac{11}{6} + \frac{9}{2} = 6.33 \text{ m} | distance: split at t = 1
+@qa
+s = t³ − 6t. Find v and a at t = 2. | v = 6, a = 12.
+v = −3 and a = −2. Speeding up or slowing down? | Speeding up.
+How do you find when something turns round? | Solve v = 0 and check the sign changes.
+v = 6t, s(0) = 2. Find s. | 3t² + 2.

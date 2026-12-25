@@ -29,7 +29,8 @@ impl Faces2 {
             ("zo", format!("{a}ZenOldMincho-Bold.ttf")),
             ("ls", format!("{s}liberation/LiberationSans-Regular.ttf")), ("lsb", format!("{s}liberation/LiberationSans-Bold.ttf")),
             ("lr", format!("{s}liberation/LiberationSerif-Regular.ttf")), ("lrb", format!("{s}liberation/LiberationSerif-Bold.ttf")),
-            ("lm", format!("{s}liberation/LiberationMono-Regular.ttf")),
+            ("lm", format!("{s}liberation/LiberationMono-Regular.ttf")), ("li", format!("{s}liberation/LiberationSerif-Italic.ttf")),
+            ("dj", format!("{s}dejavu/DejaVuSans.ttf")),
             ("jp", "/usr/share/fonts/opentype/ipafont-gothic/ipag.ttf".into()),
         ];
         Faces2 { files: list.iter().filter_map(|(k, p)| load(p).map(|f| (k.to_string(), f))).collect() }
@@ -45,7 +46,9 @@ impl Faces2 {
         } else if fam.contains("old mincho") {
             "zo"
         } else if fam.contains("georgia") || fam.contains("serif") || fam.contains("cambria") || fam.contains("mincho") {
-            if f.bold { "lrb" } else { "lr" }
+            if f.italic { "li" } else if f.bold { "lrb" } else { "lr" }
+        } else if fam.contains("symbol") {
+            "dj"
         } else if fam.contains("consol") || fam.contains("mono") || fam.contains("courier") {
             "lm"
         } else if fam.contains("gothic") || fam.contains("meiryo") {
@@ -64,7 +67,7 @@ impl Faces2 {
     fn pick<'a>(&'a self, f: &Font, ch: char) -> (&'a FontVec, PxScale) {
         let mut ft = self.key(f);
         if ft.glyph_id(ch).0 == 0 && !ch.is_whitespace() {
-            ft = self.files.get("jp").unwrap_or(ft);
+            ft = self.files.get("dj").filter(|d| d.glyph_id(ch).0 != 0).or(self.files.get("jp")).unwrap_or(ft);
         }
         let em = Self::px(f);
         let upem = ft.units_per_em().unwrap_or(1000.0);
@@ -151,6 +154,57 @@ fn main() {
             bw.find(&mut ui, true);
         }
         bw.fit(&mut ui, &fonts, w, h);
+        let d = ui.draw(&fonts, &t, 1.0);
+        save(&out, w, h, &d, &fonts);
+        return;
+    }
+    if let Some(m) = page.strip_prefix("bible_") {
+        // the Bible window: bible_read, bible_study or bible_<guide page>; arg 6: commands split by ',', e.g. "bible_test,bible_size:1"
+        let tf = zenko_desktop::toolwin::ToolFonts { ui: font_ui.clone(), serif: "Georgia".into(), jp: "Zen Old Mincho".into() };
+        let mut ui = zenko_desktop::ui::Ui::new(&t.paper);
+        let bf = zenko_desktop::biblewin::BibleFonts { heb: "SBL Hebrew".into(), grk: "SBL Greek".into() };
+        let heb = std::env::var("BIBLE").is_ok_and(|v| v == "heb");
+        let pos = if heb { serde_json::json!([18, 23, 1, "KJV"]) } else { serde_json::json!([42, 3, 16, "KJV"]) };
+        let mut b = zenko_desktop::biblewin::BibleWin::build(&mut ui, &t, &tf, &bf, &pos, 393);
+        let mode = if m == "read" || m == "study" { m } else { "guide" };
+        b.set_view(&mut ui, &serde_json::json!({"mode": mode, "page": m}));
+        let want = b.load_chapter(&mut ui);
+        b.fit(&mut ui, &fonts, w, h);
+        // (made-up verses the length of real ones: the pictures need no network)
+        let verses: Vec<(i64, String)> = (1..=30).map(|i| (i, ["For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life.",
+            "The LORD is my shepherd; I shall not want.", "And this is the condemnation, that light is come into the world, and men loved darkness rather than light."][i as usize % 3].to_string())).collect();
+        let notes = serde_json::Map::new();
+        if let Some(ow) = b.chapter_done(&mut ui, &fonts, &want, Ok((verses, "KJV".into())), &notes) {
+            let words: Vec<&str> = if heb {
+                vec!["Psa.23.1#01=L\tמִזְמ֥וֹר (miz.mor)\ta psalm\t{H4210}\tHNcmsa", "Psa.23.1#03=L\tיְהוָ֥ה (yah.weh)\tYahweh\t{H3068G}\tHNpt",
+                     "Psa.23.1#04=L\tרֹ֝עִ֗/י (ro.'i)\t[is] shepherd/ my\t{H7462B}/H9020\tHVqrmsc/Sp1bs", "Psa.23.1#05=L\tלֹ֣א (lo')\tnot\t{H3808}\tHTn"]
+            } else {
+                vec!["Jhn.3.16#01=NKO\tΟὕτως (Houtōs)\tthus\tG3779=ADV\tοὕτω=thus", "Jhn.3.16#02=NKO\tγὰρ (gar)\tfor\tG1063=CONJ\tγάρ=for",
+                     "Jhn.3.16#03=NKO\tἠγάπησεν (ēgapēsen)\tloved\tG0025=V-AAI-3S\tἀγαπάω=to love", "Jhn.3.16#04=NKO\tὁ (ho)\t-\tG3588=T-NSM\tὁ=the",
+                     "Jhn.3.16#05=NKO\tΘεὸς (Theos)\tGod\tG2316=N-NSM\tθεός=God", "Jhn.3.16#06=NKO\tτὸν (ton)\tthe\tG3588=T-ASM\tὁ=the",
+                     "Jhn.3.16#07=NKO\tκόσμον (kosmon)\tworld\tG2889=N-ASM\tκόσμος=world"]
+            };
+            let ws = words.iter().filter_map(|l| zenko_desktop::bible::step_parse_line(l)).map(|r| r.3).collect();
+            b.orig_done(&mut ui, &ow, Ok(ws), &notes);
+            if let Some((l, s)) = b.word(&mut ui, 2) {
+                b.word_done(&mut ui, 2, zenko_desktop::biblewin::word_job(&l, &s));
+            }
+        }
+        b.fit(&mut ui, &fonts, w, h);
+        for c in args.get(6).map(|s| s.as_str()).unwrap_or("").split(',').filter(|c| !c.is_empty()) {
+            let (c, a) = c.split_once(':').unwrap_or((c, ""));
+            let _ = b.view_cmd(&mut ui, c, a);
+            b.fit(&mut ui, &fonts, w, h);
+        }
+        if std::env::var("FRG_FULL").is_ok() {
+            // the whole guide page in one tall window
+            let s = b.sh.as_ref().unwrap();
+            let tall = ui.ws[s.body.page].opt_h + 130;
+            b.fit(&mut ui, &fonts, w, tall);
+            let d = ui.draw(&fonts, &t, 1.0);
+            save(&out, w, tall, &d, &fonts);
+            return;
+        }
         let d = ui.draw(&fonts, &t, 1.0);
         save(&out, w, h, &d, &fonts);
         return;
@@ -251,6 +305,36 @@ fn main() {
             hub.layout(&fonts, w, h);
             up.fit(&mut hub.ui, &fonts, &t, &f, hub.zk_f, w, h);
             up.tick(&mut hub.ui, &t, &d);
+        }
+        // the French book's guide: frg_<page>; FRG = "test", "tutor" or "find:word"
+        p if p.starts_with("frg_") => {
+            let bk = std::env::var("FRG_BOOK").unwrap_or("french".into());
+            let mut d = fox.book_data(&bk);
+            (d.jp, d.serif, d.jpg, d.now) = ("Zen Old Mincho".into(), "Georgia".into(), "IPAGothic".into(), now);
+            let opt = std::env::var("FRG").unwrap_or_default();
+            d.life["book_state"][&bk] = serde_json::json!({"page": p[4..], "tab": if opt == "tutor" { "tutor" } else { "guide" }});
+            let mut bp = zenko_desktop::bookpage::BookPage::build(&mut hub.ui, pg, &t, &font_ui, cm10, d, zenko_sound::mt::PyRandom::new(1));
+            hub.layout(&fonts, w, h);
+            if let Some(g) = bp.guide.as_mut() {
+                g.st.size = std::env::var("FRG_SIZE").ok().and_then(|v| v.parse().ok()).unwrap_or(0.0);
+                g.hide = std::env::var("FRG_WIDE").is_ok();
+                g.st.test = opt == "test";
+                g.st.query = opt.strip_prefix("find:").unwrap_or("").into();
+            }
+            bp.fit(&mut hub.ui, &fonts, pg, hub.zk_f, w, h);
+            if std::env::var("FRG_LIST").is_ok() {
+                bp.command(&mut hub.ui, "bk:frg:wide");
+                bp.fit(&mut hub.ui, &fonts, pg, hub.zk_f, w, h);
+            }
+            println!("{} page height {:?}", p, bp.guide.as_ref().map(|g| g.drawn.h));
+            // FRG_FULL: only the drawn page, whole
+            if std::env::var("FRG_FULL").is_ok() && let Some(g) = &bp.guide {
+                let (gw, gh) = (hub.ui.ws[g.cv].w, g.drawn.h);
+                let ops = zenko_desktop::canvasdraw::render(hub.ui.ws[g.cv].tk_canvas().unwrap(), &fonts);
+                let bg = zenko_desktop::ui::Draw::Rect { x: 0, y: 0, w: gw + 20, h: gh, color: bp.page.clone() };
+                save(&out, gw + 20, gh, &[bg, zenko_desktop::ui::Draw::Tk { x: 10, y: 0, ops }], &fonts);
+                return;
+            }
         }
         _ => {}
     }

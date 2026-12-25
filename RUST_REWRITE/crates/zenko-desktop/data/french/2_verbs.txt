@@ -1,0 +1,523 @@
+# tensemap | 時 | The map of tenses | Verbs | Six ways to say when: this picture is worth learning by heart
+@timeline From yesterday to tomorrow
+50 | v | présent | je mange
+44 | a | passé récent | je viens de manger
+22 | a | passé composé | j'ai mangé (one finished action)
+58 | t | futur proche | je vais manger
+84 | t | futur simple | je mangerai
+5-40 | p | imparfait | je mangeais (it went on, or it was a habit)
+@table One verb, every time
+Tense | How you build it | ?manger | English
+{v:présent} | stem + ending | je mang{e:e} | I eat, I'm eating
+{a:passé récent} | venir + de + infinitive | je {a:viens de} manger | I have just eaten
+{a:passé composé} | avoir or être + participle | j'{a:ai} mang{e:é} | I ate, I have eaten
+{p:imparfait} | nous stem + ais, ait... | je mange{e:ais} | I was eating, I used to eat
+{t:futur proche} | aller + infinitive | je {a:vais} manger | I'm going to eat
+{t:futur simple} | infinitive + ai, as, a... | je manger{e:ai} | I will eat
+{f:conditionnel} | infinitive + ais, ait... | je manger{e:ais} | I would eat
+@tree Which tense do I need?
+When does it happen?
+> now, or every week :: {v:présent} | v
+> before now :: One finished action, or a background?
+>> finished :: {a:passé composé}: hier, j'ai vu... | a
+>> background or habit :: {p:imparfait}: quand j'étais petit... | p
+> later :: Is it a near plan?
+>> yes :: {t:futur proche}: demain, je vais... | t
+>> no :: {t:futur simple}: un jour, je serai... | t
+> only if, or a wish :: {f:conditionnel}: je voudrais... | f
+@tip For a top mark
+Use three times in every answer: what you do now, what you did, what you're going to do. Examiners look for that range.
+@qa
+Which tense for a finished action? | Passé composé.
+Which tense for "I used to..." or how things were? | Imparfait.
+Say "I'm going to travel". | Je vais voyager.
+Which form means "would"? | The conditional: je voudrais, ce serait.
+
+# explorer | 活 | Verb explorer | Verbs | Click a verb: six tenses, endings in coral, helper verbs in orange
+@verbs
+être|to be
+avoir|to have
+aller|to go
+faire|to do, to make
+parler|to speak
+manger|to eat
+finir|to finish
+choisir|to choose
+vendre|to sell
+attendre|to wait for
+pouvoir|to be able to, can
+vouloir|to want
+devoir|to have to, must
+savoir|to know (a fact)
+prendre|to take
+venir|to come
+voir|to see
+mettre|to put, to put on
+dire|to say
+lire|to read
+écrire|to write
+boire|to drink
+partir|to leave
+sortir|to go out
+dormir|to sleep
+acheter|to buy
+préférer|to prefer
+appeler|to call
+commencer|to begin
+habiter|to live (in a place)
+aimer|to like, to love
+jouer|to play
+travailler|to work
+arriver|to arrive
+rester|to stay
+@qa
+Which verbs have je suis, j'ai, je vais, je fais? | être, avoir, aller, faire
+What ending does nous nearly always take? | -ons (except nous sommes)
+And vous? | -ez (except vous êtes, faites, dites)
+
+# regular | 規 | Present: regular verbs | Verbs | Three families. Cut the infinitive, add the ending.
+@steps The method
+k|parl{e:er}|take the infinitive
+v|parl|cut off er, ir or re: the stem
+e|parl{e:ons}|add the ending for the person
+@conj The three families
+parler|to speak|parl-e, parl-es, parl-e, parl-ons, parl-ez, parl-ent
+finir|to finish|fin-is, fin-is, fin-it, fin-issons, fin-issez, fin-issent
+vendre|to sell|vend-s, vend-s, vend, vend-ons, vend-ez, vend-ent
+@table Only the endings
+ | v:-er | a:-ir | o:-re
+{s:je} | {e:e} | {e:is} | {e:s}
+{s:tu} | {e:es} | {e:is} | {e:s}
+{s:il, elle, on} | {e:e} | {e:it} | nothing
+{s:nous} | {e:ons} | {e:issons} | {e:ons}
+{s:vous} | {e:ez} | {e:issez} | {e:ez}
+{s:ils, elles} | {e:ent} | {e:issent} | {e:ent}
+@tip Patterns that never fail
+{s:tu} always ends in {e:s} (or x). {s:nous} ends in {e:ons} and {s:vous} in {e:ez}, except nous sommes, vous êtes, vous faites, vous dites.
+{s:on} means "we" in everyday French, and takes the il / elle form: on parl{e:e}.
+@vocab The -er verbs you'll use most
+v|aimer|to like, to love
+v|habiter|to live
+v|travailler|to work
+v|jouer|to play
+v|regarder|to watch
+v|écouter|to listen to
+v|étudier|to study
+v|visiter|to visit (a place)
+v|aider|to help
+v|donner|to give
+v|trouver|to find
+v|penser|to think
+v|chercher|to look for
+v|passer|to spend (time)
+v|gagner|to win, to earn
+v|porter|to wear, to carry
+@vocab -ir and -re verbs
+v|choisir|to choose
+v|réussir|to succeed
+v|grandir|to grow up
+v|remplir|to fill in
+v|attendre|to wait for
+v|entendre|to hear
+v|répondre|to answer
+v|perdre|to lose
+@qa
+Present of finir with nous? | nous finissons
+Present of vendre with il? | il vend (no ending)
+Endings of -er verbs? | -e, -es, -e, -ons, -ez, -ent
+Say "they wait". | ils attendent
+
+# boot | 靴 | Present: boot verbs | Verbs | The stem changes inside the boot, never for nous and vous
+@boot Inside the orange boot, the stem changes
+acheter|to buy|achèt-e, achèt-es, achèt-e, achet-ons, achet-ez, achèt-ent
+préférer|to prefer|préfèr-e, préfèr-es, préfèr-e, préfér-ons, préfér-ez, préfèr-ent
+appeler|to call|appell-e, appell-es, appell-e, appel-ons, appel-ez, appell-ent
+payer|to pay|pai-e, pai-es, pai-e, pay-ons, pay-ez, pai-ent
+@cards 4 The four changes
+v|e to è|acheter, se lever, se promener
+v|é to è|préférer, espérer, répéter
+v|l to ll, t to tt|appeler, jeter
+v|y to i|payer, envoyer, essayer, nettoyer
+@table One letter for the sound: only nous changes
+Verb | ?nous | Why
+manger, voyager, nager | nous mang{a:e}{e:ons} | the e keeps g soft
+commencer | nous commen{a:ç}{e:ons} | the cedilla keeps c soft
+@boot The big modal verbs wear boots too
+pouvoir|can|peu-x, peu-x, peu-t, pouv-ons, pouv-ez, peuv-ent
+vouloir|to want|veu-x, veu-x, veu-t, voul-ons, voul-ez, veul-ent
+devoir|must|doi-s, doi-s, doi-t, dev-ons, dev-ez, doiv-ent
+venir|to come|vien-s, vien-s, vien-t, ven-ons, ven-ez, vienn-ent
+@qa
+Which persons are inside the boot? | je, tu, il/elle, ils/elles
+Je (acheter)... | j'achète
+Nous (manger)... | nous mangeons (the e keeps the g soft)
+Je (s'appeler)... | je m'appelle
+
+# irregular | 不 | Present: irregular verbs | Verbs | Eleven more to know without thinking. The first four are in every text.
+@conj The big four
+être|to be|suis, es, est, sommes, êtes, sont
+avoir|to have|ai, as, a, avons, avez, ont
+aller|to go|vais, vas, va, allons, allez, vont
+faire|to do, to make|fai-s, fai-s, fai-t, fais-ons, fait-es, font
+@conj Everyday verbs
+prendre|to take|prend-s, prend-s, prend, pren-ons, pren-ez, prenn-ent
+mettre|to put|met-s, met-s, met, mett-ons, mett-ez, mett-ent
+savoir|to know|sai-s, sai-s, sai-t, sav-ons, sav-ez, sav-ent
+connaître|to know (people)|connai-s, connai-s, connaî-t, connaiss-ons, connaiss-ez, connaiss-ent
+voir|to see|voi-s, voi-s, voi-t, voy-ons, voy-ez, voi-ent
+dire|to say|di-s, di-s, di-t, dis-ons, dit-es, dis-ent
+lire|to read|li-s, li-s, li-t, lis-ons, lis-ez, lis-ent
+écrire|to write|écri-s, écri-s, écri-t, écriv-ons, écriv-ez, écriv-ent
+boire|to drink|boi-s, boi-s, boi-t, buv-ons, buv-ez, boiv-ent
+partir|to leave|par-s, par-s, par-t, part-ons, part-ez, part-ent
+recevoir|to receive|reçoi-s, reçoi-s, reçoi-t, recev-ons, recev-ez, reçoiv-ent
+@tree Savoir or connaître?
+What do you know?
+> a fact, or how to do it :: {v:savoir}: Je sais nager. Je sais que tu as raison. | v
+> a person or a place :: {a:connaître}: Je connais Paris. Je connais ton frère. | a
+@mind avoir where English says "to be"
+s|J'ai 17 ans|I am 17
+a|J'ai faim, j'ai soif|I'm hungry, I'm thirsty
+f|J'ai froid, j'ai chaud|I'm cold, I'm hot
+n|J'ai peur de...|I'm afraid of...
+v|J'ai besoin de...|I need...
+o|J'ai envie de...|I feel like...
+p|J'ai raison / tort|I'm right / wrong
+t|J'ai mal à la tête|I have a headache
+@mind faire in everyday life
+v|Il fait beau|the weather is nice
+a|faire du sport, du vélo|to do sport, to cycle
+o|faire les courses|to do the food shopping
+f|faire la cuisine|to cook
+s|faire ses devoirs|to do homework
+p|faire attention|to be careful
+@qa
+Je (pouvoir)... | je peux
+Ils (faire)... | ils font
+Nous (prendre)... | nous prenons
+Tu (vouloir)... | tu veux
+Elles (venir)... | elles viennent
+
+# reflexive | 鏡 | Reflexive verbs | Verbs | The action comes back to the person: I wash myself
+@tiles An extra pronoun that mirrors the subject
+s|Je|I ; o|me|myself ; v|lave|wash
+= I wash (myself).
+s|Nous|we ; o|nous|ourselves ; v|levons|get up
+= We get up.
+@table The mirror pronouns
+s:Subject | o:?Mirror | ?se lever (to get up)
+je | {o:me} (m') | je {o:me} lèv{e:e}
+tu | {o:te} (t') | tu {o:te} lèv{e:es}
+il, elle, on | {o:se} (s') | elle {o:se} lèv{e:e}
+nous | {o:nous} | nous {o:nous} lev{e:ons}
+vous | {o:vous} | vous {o:vous} lev{e:ez}
+ils, elles | {o:se} (s') | ils {o:se} lèv{e:ent}
+@steps A day, one arrow at a time
+t|{t:7 h}|Je {o:me} réveille
+t|{t:7 h 10}|Je {o:me} lève
+t|{t:7 h 15}|Je {o:me} douche
+t|{t:7 h 30}|Je {o:m'}habille
+t|{t:7 h 45}|Je {o:me} brosse les dents
+t|{t:17 h}|Je {o:me} repose
+t|{t:22 h}|Je {o:me} couche
+@tiles Where the pronoun goes
+s|Je| ; n|ne| ; o|me| ; v|lève| ; n|pas| ; t|tôt|
+= I don't get up early: ne and pas hug the pronoun and the verb.
+s|Je| ; a|vais| ; o|me| ; v|reposer|
+= I'm going to rest: the pronoun stays with its own verb.
+s|Je| ; o|me| ; a|suis| ; v|levé(e)|
+= I got up: in the past, always with être.
+@vocab More of them
+v|s'appeler|to be called
+v|s'amuser|to have fun
+v|s'ennuyer|to be bored
+v|s'entendre bien avec|to get on well with
+v|se disputer|to argue
+v|se marier|to get married
+v|se promener|to go for a walk
+v|se sentir|to feel
+v|s'intéresser à|to be interested in
+v|se souvenir de|to remember
+@qa
+Say "I get up at seven". | Je me lève à sept heures.
+Say "We don't get bored". | Nous ne nous ennuyons pas.
+Which helper verb in the passé composé? | être: je me suis levé(e)
+Say "Get dressed!" (tu) | Habille-toi !
+
+# near | 近 | Just now, going to | Verbs | Two past and future forms that need no new endings at all
+@cards 2
+a|venir de + infinitive|{s:Je} {a:viens de} {v:manger}.;;I have JUST eaten.
+t|aller + infinitive|{s:Je} {a:vais} {v:manger}.;;I'm GOING TO eat.
+@timeline
+40 | a | je viens de finir | just finished
+60 | t | je vais sortir | about to go out
+@conj The two helpers
+venir de|just did|viens+de, viens+de, vient+de, venons+de, venez+de, viennent+de
+aller|going to|vais, vas, va, allons, allez, vont
+@tiles Negative and reflexive
+s|Je| ; n|ne| ; a|vais| ; n|pas| ; v|sortir|
+= I'm not going to go out: ne ... pas around the helper.
+s|On| ; a|va| ; o|s'|with its verb ; v|amuser|
+= We're going to have fun.
+@tip
+If you forget the futur simple in the exam, use {a:aller} + infinitive. It is always correct for a plan.
+@qa
+Say "I have just eaten". | Je viens de manger.
+Say "We are going to leave". | Nous allons partir.
+Say "I'm in the middle of reading". | Je suis en train de lire.
+Say "I'm not going to work". | Je ne vais pas travailler.
+
+# pc | 過 | Passé composé with avoir | Verbs | What you did: one finished action
+@tiles Three blocks, always
+s|J'|who ; a|ai|avoir, present ; v|mangé|past participle ; o|une pizza|what
+= I ate a pizza. / I have eaten a pizza.
+@steps The regular participle
+k|parl{e:er}|to {v:parl}{e:é}
+k|fin{e:ir}|to {v:fin}{e:i}
+k|vend{e:re}|to {v:vend}{e:u}
+@conj
+parler|spoke|ai+parl-é, as+parl-é, a+parl-é, avons+parl-é, avez+parl-é, ont+parl-é
+@cards 4 Irregular participles, grouped by their sound
+v|-u|avoir: {e:eu};;boire: {e:bu};;voir: {e:vu};;lire: {e:lu};;pouvoir: {e:pu};;vouloir: {e:voulu};;devoir: {e:dû};;savoir: {e:su};;recevoir: {e:reçu};;connaître: {e:connu}
+a|-is|prendre: {e:pris};;apprendre: {e:appris};;comprendre: {e:compris};;mettre: {e:mis}
+o|-it|faire: {e:fait};;dire: {e:dit};;écrire: {e:écrit}
+f|odd ones|être: {e:été};;ouvrir: {e:ouvert};;offrir: {e:offert}
+@tiles The negative hugs avoir
+s|Je| ; n|n'| ; a|ai| ; n|pas| ; v|compris|
+= I didn't understand.
+@vocab Words that call for the passé composé
+t|hier|yesterday
+t|hier soir|last night
+t|la semaine dernière|last week
+t|l'année dernière|last year
+t|il y a deux jours|two days ago
+t|samedi dernier|last Saturday
+t|ce matin|this morning
+t|soudain, tout à coup|suddenly
+@qa
+How is it built? | avoir in the present + past participle
+Participles of faire, voir, prendre? | fait, vu, pris
+Say "I didn't see". | Je n'ai pas vu.
+Say "They finished". | Ils ont fini.
+
+# house | 家 | Passé composé with être | Verbs | The verbs of coming and going live in one house
+@house The house of être: walk through it once a day
+0.13 0.22 0.27 0.42 0.05 0.42|n|partir|to leave: parti
+0.11 0.62 0.02 0.74 0.17 0.74|v|arriver|to arrive: arrivé
+0.13 0.90|v|venir, revenir|to come, to come back: venu
+0.87 0.90|n|aller|to go: allé
+0.87 0.62 0.76 0.76 0.97 0.76|n|sortir|to go out: sorti
+0.37 0.86 0.23 0.74 0.35 0.74|v|entrer, rentrer|to go in: entré
+0.385 0.50 0.42 0.74 0.51 0.57|a|monter|to go up: monté
+0.61 0.50 0.64 0.58 0.64 0.80|a|descendre|to go down: descendu
+0.50 0.38|s|rester|to stay: resté
+0.50 0.22|v|naître|to be born: né
+0.87 0.12|n|mourir|to die: mort
+0.87 0.36 0.78 0.28 0.78 0.50|a|tomber|to fall: tombé
+0.13 0.06|o|retourner|to go back: retourné
+0.62 0.88|f|devenir|to become: devenu
+@tiles With être, the participle agrees with the subject
+m|Il| ; a|est| ; v|allé|
+f|Elle| ; a|est| ; v|allé{f:e}|+ e
+l|Ils| ; a|sont| ; v|allé{l:s}|+ s
+f|Elles| ; a|sont| ; v|allé{f:es}|+ es
+= On est allés: when on means "we", the participle often takes an s.
+@tree Avoir or être?
+Is it a reflexive verb? (se laver, s'amuser)
+> yes :: {a:être}: elle {o:s'}{a:est} lavé{e:e} | a
+> no :: Is it in the house of être?
+>> yes :: Does it have a direct object?
+>>> no :: {a:être}: je {a:suis} sorti(e) | a
+>>> yes :: {v:avoir}: j'{v:ai} sorti le chien, j'{v:ai} monté les valises | v
+>> no :: {v:avoir}: j'{v:ai} mangé (nearly every verb) | v
+@conj In full
+aller|went|suis+all-é(e), es+all-é(e), est+all-é(e), sommes+all-é(e)s, êtes+all-é(e)(s), sont+all-é(e)s
+se lever|got up|me suis+lev-é(e), t'es+lev-é(e), s'est+lev-é(e), nous sommes+lev-é(e)s, vous êtes+lev-é(e)(s), se sont+lev-é(e)s
+@ex
+{s:Je} {a:suis} {v:allé(e)} en France {t:l'année dernière}. | I went to France last year.
+{s:Ma sœur} {a:est} {v:née} en 2012. | My sister was born in 2012.
+{s:Nous} {a:sommes} {v:partis} {p:à} huit heures. | We left at eight.
+{s:Elles} {n:ne} {a:sont} {n:pas} {v:restées} longtemps. | They didn't stay long.
+@qa
+Name six verbs with être. | Any six: aller, venir, arriver, partir, entrer, sortir, monter, descendre, naître, mourir, rester, tomber, retourner, devenir.
+Say "She left". | Elle est partie.
+Say "They (girls) arrived". | Elles sont arrivées.
+What must the participle agree with? | The subject.
+
+# imparfait | 昔 | Imparfait | Verbs | What was going on, what things were like, what you used to do
+@steps Build it from nous
+s|nous parl{e:ons}|take the nous form of the present
+v|parl|cut off ons
+e|parl{e:ais}|add the ending
+@conj
+parler|was speaking|parl-ais, parl-ais, parl-ait, parl-ions, parl-iez, parl-aient
+finir|was finishing|finiss-ais, finiss-ais, finiss-ait, finiss-ions, finiss-iez, finiss-aient
+être (the only exception)|was|ét-ais, ét-ais, ét-ait, ét-ions, ét-iez, ét-aient
+@mind When do I use the imparfait?
+p|A habit|Quand j'étais petit, je {v:jouais} au foot tous les jours.
+f|A description|La maison {v:était} grande.
+o|The weather|Il {v:faisait} beau.
+s|Feelings|J'{v:étais} content(e).
+a|Something going on|Je {v:dormais} quand...
+t|Age and time|J'{v:avais} dix ans. Il {v:était} midi.
+@tip Three to learn as blocks
+{v:c'était} = it was, {v:il y avait} = there was, {v:il faisait} = the weather was. One of them fits in every past text.
+@qa
+Where does the stem come from? | nous in the present, without -ons (only être: ét-)
+Endings? | -ais, -ais, -ait, -ions, -iez, -aient
+Say "It was hot". | Il faisait chaud.
+Say "When I was little, I used to play". | Quand j'étais petit(e), je jouais.
+
+# pastchoice | 選 | Passé composé or imparfait? | Verbs | A film: the imparfait is the scenery, the passé composé is the action
+@tree Ask one question at a time
+Did it happen at one moment and finish?
+> yes :: {a:passé composé}: Hier, j'ai vu un film. | a
+> no :: Is it a habit, a description or a feeling?
+>> yes :: {p:imparfait}: Le film était long. | p
+>> no :: Was it going on when something else happened?
+>>> yes :: {p:imparfait}: Je dormais... | p
+>>> no :: {a:passé composé}: ...le téléphone a sonné. | a
+@timeline "Je dormais quand le téléphone a sonné."
+8-42 | p | Je dormais | background: imparfait
+30 | a | le téléphone a sonné | it cuts in: passé composé
+@cards 2 The words that give it away
+a|Passé composé|{t:hier}, {t:samedi dernier};;{t:soudain}, {t:tout à coup};;{t:une fois}, {t:puis}, {t:ensuite};;{t:il y a deux ans}
+p|Imparfait|{t:tous les jours}, {t:chaque été};;{t:d'habitude}, {t:souvent};;{t:quand j'étais petit(e)};;{t:avant}, {t:à cette époque}
+@p
+{t:Samedi dernier}, je {a:suis allé} à la plage avec mes amis. Il {p:faisait} beau et il y {p:avait} beaucoup de monde. Nous {a:avons nagé} et nous {a:avons mangé} une glace. {t:Tout à coup}, il {a:a commencé} à pleuvoir. C'{p:était} drôle !
+@tip Paper 1 recipe
+Two or three actions ({a:passé composé}) + the weather or the place ({p:il faisait, il y avait}) + your opinion ({p:c'était}).
+@qa
+Il pleut → "It was raining when I left." | Il pleuvait quand je suis parti(e).
+Which one for "suddenly, he fell"? | Passé composé: soudain, il est tombé.
+Which one for "every summer we went"? | Imparfait: chaque été, nous allions.
+Say "I was reading when she called". | Je lisais quand elle a appelé.
+
+# future | 未 | The two futures | Verbs | A plan you have, and what will happen one day
+@cards 2
+t|Futur proche|{a:aller} + infinitive;;Ce soir, je {a:vais} {v:étudier}.;;a near plan, everyday speech
+f|Futur simple|infinitive + {e:ai, as, a, ons, ez, ont};;Un jour, j'{v:étudier}{e:ai} à Paris.;;later, predictions, promises
+@steps Build the futur simple
+k|parler|keep the whole infinitive (-re verbs lose the e: vendr)
+e|+ ai, as, a, ons, ez, ont|almost the verb avoir
+v|je parler{e:ai}|there's always an r before the ending
+@conj
+parler|will speak|parler-ai, parler-as, parler-a, parler-ons, parler-ez, parler-ont
+@table The irregular stems (the endings never change)
+Verb | ?Stem | ?je...
+être | {v:ser} | je ser{e:ai}
+avoir | {v:aur} | j'aur{e:ai}
+aller | {v:ir} | j'ir{e:ai}
+faire | {v:fer} | je fer{e:ai}
+pouvoir | {v:pourr} | je pourr{e:ai}
+vouloir | {v:voudr} | je voudr{e:ai}
+devoir | {v:devr} | je devr{e:ai}
+venir | {v:viendr} | je viendr{e:ai}
+voir | {v:verr} | je verr{e:ai}
+savoir | {v:saur} | je saur{e:ai}
+envoyer | {v:enverr} | j'enverr{e:ai}
+@vocab Future time words
+t|demain|tomorrow
+t|après-demain|the day after tomorrow
+t|la semaine prochaine|next week
+t|l'année prochaine|next year
+t|dans deux ans|in two years
+t|bientôt|soon
+t|plus tard|later
+t|à l'avenir|in the future
+@warn
+After {t:quand} French uses the future too: {t:Quand} j'{v:aur}{e:ai} 18 ans, je {v:voyager}{e:ai}.
+@qa
+Future stem of être, avoir, aller, faire? | ser-, aur-, ir-, fer-
+Say "I will work" in the simple future. | Je travaillerai.
+Say "It will be great". | Ce sera génial.
+Say "When I'm 20..." with the future. | Quand j'aurai 20 ans... (future after quand)
+
+# conditional | 仮 | Conditional and "if" | Verbs | I would like, you should, if I had...
+@tiles The recipe: future stem + imparfait ending
+v|voudr|future stem ; k|+| ; e|ais|imparfait ending ; k|=| ; s|je voudrais|I would like
+@conj
+aimer|would like|aimer-ais, aimer-ais, aimer-ait, aimer-ions, aimer-iez, aimer-aient
+@vocab Six you can use everywhere
+v|je voudrais|I would like
+v|j'aimerais|I would like
+v|je pourrais|I could
+v|on devrait|we should
+v|tu devrais|you should
+v|ce serait|it would be
+v|il faudrait|we would need to
+@table The three "if" sentences
+With si | Other half | ?Example
+{v:présent} | {v:présent} (always true) | {p:Si} je {v:mange} trop, j'{v:ai} mal au ventre.
+{v:présent} | {t:futur} (it may happen) | {p:Si} il {v:fait} beau, on {t:ira} à la plage.
+{p:imparfait} | {f:conditionnel} (imagine) | {p:Si} j'{p:étais} riche, je {f:voyagerais}.
+@swap Never a future or a conditional right after si
+p|Si| ; w|j'aurai*1| ; k|le temps, je viendrai|
+p|Si| ; v|j'ai*1| ; k|le temps, je viendrai|
+= If I have time, I'll come. (Si + il becomes s'il: s'il pleut.)
+@tip
+{p:Si} + imparfait + conditional is one complex sentence you can prepare: {p:Si} j'{p:étais} ministre, j'{f:interdirais} les voitures en ville.
+@qa
+Say "I would like". | je voudrais (or j'aimerais)
+Say "You should sleep". | Tu devrais dormir.
+Complete: Si j'avais de l'argent, je (voyager)... | je voyagerais
+What follows si in "If it rains, we will stay"? | The present: S'il pleut, nous resterons.
+
+# imperative | 令 | Orders and advice | Verbs | For leaflets, posters, recipes and advice to a friend
+@steps Take the present, drop the subject
+s|{w:tu} parles|the tu form of an -er verb loses its s
+v|Parle !|Speak! (to a friend)
+o|Parlons !|Let's speak!
+a|Parlez !|Speak! (vous)
+@table The ones to know
+Verb | ?tu | nous | ?vous
+manger | mange | mangeons | mangez
+finir | finis | finissons | finissez
+prendre | prends | prenons | prenez
+aller | va | allons | allez
+être | sois | soyons | soyez
+avoir | aie | ayons | ayez
+faire | fais | faisons | faites
+@tiles Negative and reflexive
+n|Ne| ; v|jetez| ; n|pas| ; k|vos déchets|
+= Don't throw your rubbish.
+v|Lève| ; k|-| ; o|toi|
+= Get up!
+n|Ne| ; o|te| ; v|lève| ; n|pas|
+= Don't get up!
+@cards 3 Other ways to give advice
+v|Il faut + infinitive|{v:Il faut} manger des légumes.;;You must eat vegetables.
+a|devoir|Tu {a:dois} dormir plus.;;Tu {a:devrais} dormir plus. (softer)
+o|on peut|{o:On peut} prendre le bus.;;We can take the bus.
+@qa
+Say "Drink some water!" (vous) | Buvez de l'eau !
+What happens to the s in tu regardes? | It goes: Regarde !
+Say "Don't forget!" (tu) | N'oublie pas !
+Say "Let's go!" | Allons-y !
+
+# modal | 二 | Two verbs together | Verbs | The second verb stays in the infinitive
+@tiles
+s|Je| ; v|veux|verb 1: conjugated ; o|apprendre|verb 2: infinitive ; k|le français|
+= I want to learn French.
+@cards 3 What goes between the two verbs?
+v|nothing|vouloir, pouvoir, devoir;;aimer, adorer, détester, préférer;;espérer, savoir, il faut;;J'{v:aime} lire.
+a|à|commencer {a:à};;apprendre {a:à};;aider quelqu'un {a:à};;réussir {a:à};;continuer {a:à};;Je {v:commence} {a:à} comprendre.
+o|de|essayer {o:de};;décider {o:de};;finir {o:de};;arrêter {o:de};;oublier {o:de};;avoir besoin {o:de};;J'{v:essaie} {o:de} comprendre.
+@table The modal verbs
+Verb | Meaning | ?Example
+vouloir | want to | Je {v:veux} partir.
+pouvoir | can, be allowed to | Tu {v:peux} venir ?
+devoir | must, have to | Il {v:doit} travailler.
+savoir | know how to | Elle {v:sait} nager.
+il faut | it's necessary to | {v:Il faut} recycler.
+@cards 3 More with an infinitive
+p|pour + infinitive|to do something, in order to;;J'étudie {p:pour} réussir.
+p|avant de + infinitive|before doing;;{p:Avant de} manger, je lave mes mains.
+p|sans + infinitive|without doing;;Il part {p:sans} dire au revoir.
+@tip The subjunctive in one bite
+You only need to recognise it. After {v:il faut que}: il faut que je {e:sois}, que tu {e:fasses}, qu'on {e:aille}. In your own writing use {v:il faut} + infinitive instead.
+@qa
+Say "I must leave". | Je dois partir.
+Say "I know how to swim". | Je sais nager. (savoir for a skill)
+Say "You have to listen". | Il faut écouter.
+What form is the second verb? | The infinitive.

@@ -1,0 +1,1413 @@
+# start | 文 | The map of English | Start | Every text is somebody trying to do something to you
+@net 74 The question behind every task
+w | m | 13,34 | Writer | makes choices
+t | s | 45,34 | Text | words, images, shape
+r | f | 84,34 | Reader | thinks, feels, does
+c | a | 45,8 | Context | when, where, for whom
+m | v | 45,62 | Meaning | your argument
+w > t | chooses
+t > r | has an effect
+c > w
+c > r
+w > m
+r > m
+@bars Where the marks are (HL)
+m | Paper 1 | 35 | 2 h 15, two unseen texts
+s | Paper 2 | 25 | 1 h 45, two works compared
+f | Oral | 20 | 10 min + 5 min of questions
+a | HL essay | 20 | 1200 to 1500 words
+@keys One colour, one job, on every page
+m | what the writer does (technique)
+v | the words from the text (evidence)
+f | what it does to the reader (effect)
+s | the big idea (thesis, purpose)
+a | context, audience
+e | mistakes
+@cards 3 Seven concepts that link everything
+f | Identity | who is speaking, who am I when I read?
+a | Culture | whose values are in here?
+m | Creativity | how is it made new?
+v | Communication | who talks to whom, and how?
+s | Perspective | whose side do we see?
+o | Transformation | what happens when a text is changed?
+n | Representation | how is a person or group shown?
+@swap From retelling to analysing
+e|The advert shows*1| ; k|a girl on a hill.|
+m|A low angle makes*1| ; k|the girl look| ; f|powerful,*2| ; s|so the brand seems to sell courage.|
+= First line: what is there. Second line: choice, effect, purpose. Only the second one earns marks.
+@qa
+What three things does every analysis sentence need? | A choice the writer made, its effect, and the purpose or meaning.
+Which part of the course has the most marks at HL? | Paper 1, with 35%.
+Name three of the seven concepts. | Any three of identity, culture, creativity, communication, perspective, transformation, representation.
+
+# marks | 点 | What examiners reward | Start | Four boxes to fill, the same in every task
+@tiles Paper 1: 5 marks each, 20 per text
+s|A|understand, interpret ; m|B|analyse, evaluate ; o|C|focus, organise ; v|D|language
+@table What each box asks
+Criterion | s:Weak | v:Strong
+A understanding | retells the text | sees what is implied
+B analysis | names techniques | explains how they work, and how well
+C organisation | goes line by line | an argument, one idea per paragraph
+D language | vague, chatty | exact, formal, few errors
+@bars Marks by task (HL)
+m | Paper 1 | 40 | two texts, 20 each
+s | Paper 2 | 30 | A 10, B 10, C 5, D 5
+f | Oral | 40 | four criteria of 10
+a | HL essay | 20 | four criteria of 5
+@pyramid Climb from the bottom
+s | Evaluate | how well does it work, for whom?
+f | Effect | what does it do to the reader?
+v | Evidence | which exact words or shapes?
+m | Technique | what is the choice called?
+g | Summary | what does it say? One line only
+@warn Marks are moved, not added
+Quoting a lot is not analysing a lot. Two words looked at closely beat two lines copied out.
+@qa
+What does criterion A reward? | Understanding, and interpretation of what is implied.
+What does criterion B reward? | Analysis and evaluation of the writer's choices.
+Why is line-by-line work weak for criterion C? | It follows the text's order, so there is no argument of your own.
+
+# p1 | 試 | Paper 1: how to use 2 h 15 | Paper 1 | Two unseen texts, two separate analyses
+@timeline !- One clock, two texts
+4 | a | 0:00 | read both
+20 | m | 0:10 | mark and plan text 1
+38 | v | 0:20 | write text 1
+56 | a | 1:10 | mark and plan text 2
+74 | v | 1:20 | write text 2
+95 | e | 2:10 | check
+@net 58 Five things to find before you write
+t | m | 50,30 | The text | 
+g | s | 16,9 | Genre | what kind?
+a | a | 84,9 | Audience | who for?
+p | f | 16,50 | Purpose | what for?
+o | v | 84,50 | Tone | what mood?
+c | n | 50,54 | Context | when, where?
+g > t
+a > t
+p > t
+o > t
+c > t
+@table Purpose: use an exact verb
+Purpose | The writer wants the reader to
+Persuade | believe or buy
+Inform | know
+Entertain | enjoy
+Criticise | question something
+Celebrate | admire
+Warn | be careful
+Reflect | think with them
+@steps The whole job
+a | Read twice | once for sense, once with a pen
+m | Mark | techniques in one colour, pictures too
+s | Thesis | one sentence that answers the guiding question
+o | Order | three ideas, strongest last
+v | Write | intro, three paragraphs, short end
+e | Check | names of techniques, spelling, full stops
+@tip The guiding question
+It is optional, but it is a gift: it points at something worth writing about. Your own focus must be just as {k:narrow}.
+@qa
+How many analyses do you write in HL Paper 1? | Two, one for each text, not a comparison.
+Name five things to find first. | Genre, audience, purpose, tone, context.
+About how long is each text worth? | Just over an hour, planning included.
+
+# mark | 印 | Marking up a text | Paper 1 | What your exam page should look like
+@annot An advert for a night train (written for this guide)
+> {m:Sleep} here. {m:Wake} there.
+> {v:Somewhere past midnight, while the motorway argues with itself,} you are already leaving. {f:No queue. No belt. No tiny bottles.} Just a clean pillow and {v:a window full of stars.}
+> {a:Your grandparents called it travelling.} {s:We call it Tuesday.}
+imperatives | short commands: easy, almost magic
+personification, image | the road is angry, the train is calm
+tricolon of negatives | mocks airports without naming them
+nostalgia | invites readers tired of modern travel
+humour | makes luxury sound normal
+@list What to hunt for, in this order
+a | {k:Outside}: source, date, who made it, who sees it.
+o | {k:Shape}: headings, pictures, white space, how it starts and ends.
+m | {k:Words}: repeated, strange, very strong, from one family.
+f | {k:Voice}: I, you or we? Formal or friendly?
+s | {k:Turn}: where does the mood change?
+@fig 40 From marks to ideas
+rect k 4,4 26,30 2
+line g 7,9 26,9
+line m 7,13 20,13
+line g 7,17 26,17
+line f 7,21 23,21
+line m 7,25 26,25
+line s 7,29 16,29
+arrow k 32,19 41,19
+circ m 50,8 5
+circ f 50,19 5
+circ s 50,30 5
+arrow k 57,8 65,14
+arrow k 57,19 65,19
+arrow k 57,30 65,24
+rect v 67,11 29,16 3
+text v 81.5,19 26 | one thesis
+@tip No more than six
+Six or seven good marks per text are enough. Group them into {k:three ideas}: those are your paragraphs.
+@qa
+What makes "No queue. No belt. No tiny bottles." work? | A tricolon of negatives in fragments: quick, funny, and airports are criticised without being named.
+What is the turn in a text? | The place where the mood or argument changes.
+What do your marks become? | Three groups, one idea each, one thesis over them.
+
+# thesis | 核 | The thesis and the plan | Paper 1 | One sentence that holds the whole essay up
+@fig 46 A thesis is a roof
+poly s 50,3 92,17 8,17
+text s 50,12 | thesis
+rect m 14,20 18,16 1
+rect m 41,20 18,16 1
+rect m 68,20 18,16 1
+text m 23,28 16 | idea 1
+text m 50,28 16 | idea 2
+text m 77,28 16 | idea 3
+rect a 8,38 84,5 1
+text a 50,40.5 80 | genre, audience, purpose, context
+@steps Build it in one line
+a | Text + purpose | This 2021 charity poster persuades young drivers
+m | by + two choices | by contrasting a silent road with a crowded message screen
+s | so that + meaning | so that one text message looks as heavy as a life.
+@table Weak or strong?
+e:Weak | v:Strong
+The writer uses many techniques. | The writer mocks the rich through hyperbole and polite irony.
+This text is about pollution. | The text turns pollution into a family problem.
+It is very effective. | It works for parents, less for the firms it blames.
+@tree How do I order my paragraphs?
+What changes in the text?
+> the mood turns :: before, the turn, after | f
+> picture and words both matter :: image, words, how they work together | m
+> one long argument :: who speaks, how they prove it, what they ask for | s
+> nothing changes :: three effects, strongest last | v
+@annot An introduction that scores
+> {a:Published in a free city newspaper, this opinion column speaks to commuters who pass the same homeless man every day.} {s:It argues that looking away is a choice, not an accident.} {m:Through second-person address, an extended metaphor of "windows" and a sudden silence at the end,} {f:the writer moves the reader from comfort to guilt.}
+context | genre, place and audience in one sentence
+idea | what the text really says
+choices | the two or three you will write about
+effect | what happens to the reader
+@qa
+What are the three parts of a thesis? | Text and purpose, the writer's choices, the meaning they create.
+Why is "uses many techniques" weak? | It fits every text ever written, so it says nothing.
+How long should the introduction be? | Two to four sentences.
+
+# para | 段 | The paragraph machine | Paper 1 | Point, proof, close look, effect, so what
+@cycle One idea | A paragraph in five moves
+s | Point | one arguable idea
+v | Proof | 2 to 6 words quoted
+m | Close look | name and explain
+f | Effect | on this reader
+a | So what? | back to the thesis
+@annot See it work
+> {s:The writer makes the sea feel like an unpaid worker.} {v:It "carries", "cleans" and "never clocks off",} {m:a semantic field of labour that personifies the water;} {f:readers who know tired jobs may feel protective of it.} {a:Pollution therefore looks less like dirt than like cruelty to an employee.}
+point | an idea, not a technique
+proof | tiny quotes inside the sentence
+close look | the exact term, then how it works
+effect | precise feeling, precise reader
+so what | a step beyond the point
+@swap Put the quote inside your sentence
+e|The writer says:*1| ; v|"the city was asleep".| ; e|This is personification.|
+s|The city*1| ; v|"asleep"*2| ; m|is personified,| ; f|so the crime feels unseen.|
+= Quote less, and never let a quote stand alone.
+@table Verbs that analyse
+Job | Verbs
+opens an idea | suggests, implies, hints at
+makes stronger | reinforces, heightens, foregrounds
+makes weaker | undermines, softens, questions
+paints | evokes, conveys, depicts
+sets apart | contrasts, juxtaposes, subverts
+judges | mocks, satirises, condemns
+@table Say the feeling exactly
+Not just | But
+sad | grief, regret, loneliness, pity
+happy | relief, pride, wonder, nostalgia
+angry | outrage, resentment, impatience
+interesting | curiosity, suspense, surprise
+@warn Banned phrases
+"It makes the reader want to read on", "it creates an image in the reader's head", "the text flows". They fit any text, so they score nothing.
+@qa
+Name the five moves. | Point, proof, close look, effect, so what.
+How long is a good quotation? | Two to six words, inside your own sentence.
+Give three better verbs than shows. | Suggests, foregrounds, undermines (or evokes, implies, reinforces...).
+
+# ads | 告 | Adverts and posters | Text types | Everything in the frame was paid for
+@fig 72 How an advert is built
+rect k 24,2 52,66 1
+rect m 27,5 46,34 1
+circ s 57,17 6
+poly s 49,38 51,26 63,26 65,38
+poly v 27,39 27,26 34,17 41,28 45,24 49,39
+text a 50,45 44 | BE SOMEWHERE ELSE
+small k 50,51 44 | Boots for people who hate maps.
+rect f 30,55 15,8 1
+text f 37.5,59 14 | Shop
+circ v 66,59 4
+lab m 30,30 2,12 20 | background: a dream place, soft focus
+lab s 57,17 98,8 20 | salience: the brightest, biggest thing
+lab a 60,44 98,34 20 | slogan: an order, few words
+lab k 40,51 2,46 20 | body copy: humour, one fact
+lab f 37,61 2,68 20 | call to action
+lab v 67,60 98,62 20 | logo: bottom right, the last thing we see
+@net 40 AIDA: the path of a buyer
+a | e | 12,18 | Attention | colour, shock
+i | a | 38,18 | Interest | a problem you have
+d | f | 63,18 | Desire | a better you
+c | v | 88,18 | Action | call, click, buy
+a > i
+i > d
+d > c
+@table What is really being sold?
+Product | m:Sells | f:Trick
+perfume | desire | a celebrity, no facts
+bank | safety | families, blue, steady lines
+trainers | victory | sweat, low angle, orders
+charity | a clean conscience | one child, one name, direct gaze
+phone | belonging | groups laughing
+@cards 2 Tricks to name
+m | Weasel words | "up to 50%", "helps", "can" ;; promise without promising
+s | Testimonial | a star or an expert speaks ;; borrowed trust
+f | Bandwagon | "millions already have" ;; fear of missing out
+a | Glittering words | "pure", "natural", "freedom" ;; feel good, prove nothing
+@list In a public poster (health, charity)
+e | {k:Shock} gets attention, but too much makes people look away.
+v | {k:A small, easy step} ("text 70") turns guilt into action.
+@qa
+What is salience? | What stands out first, by size, colour, light or place.
+What does AIDA stand for? | Attention, interest, desire, action.
+Name one weasel word and say why it is useful. | "Up to" or "helps": it sounds like a promise but can't be proved false.
+
+# visual | 眼 | Reading pictures | Text types | Angle, gaze, distance, colour, line
+@fig 61 Where is the camera?
+circ s 18,24 5
+poly s 12,42 14,30 22,30 24,42
+rect g 2,47 7,5 1
+arrow m 9,46 14,34
+text m 18,57 28 | low angle: power
+circ s 50,24 5
+poly s 44,42 46,30 54,30 56,42
+rect g 30,24 7,5 1
+arrow m 37.5,26.5 44,26.5
+text m 50,57 28 | eye level: equal
+circ s 84,24 5
+poly s 78,42 80,30 88,30 90,42
+rect g 66,3 7,5 1
+arrow m 73,8 79,18
+text m 84,57 28 | high angle: weak
+@fig 44 Gaze: do they look at us?
+circ f 26,16 10
+ell f* 22.5,14 1.2,1.6
+ell f* 29.5,14 1.2,1.6
+curve f 22,20 26,22 30,20
+circ m 74,16 10
+ell m* 78,14 1.2,1.6
+ell m* 82,14 0.8,1.6
+curve m 77,20 80,21 82,20
+arrow k 86,15 96,12
+text f 26,31 40 | demand
+small k 26,37 42 | eye contact asks for something: help, love, trust
+text m 74,31 40 | offer
+small k 74,37 42 | looking away: we watch, they dream
+@fig 40 Where things sit in the frame
+rect k 6,3 40,28 0.5
+dash g 19.3,3 19.3,31
+dash g 32.6,3 32.6,31
+dash g 6,12.3 46,12.3
+dash g 6,21.6 46,21.6
+circ s* 32.6,12.3 2
+rect k 54,3 40,28 0.5
+line m 54,31 74,14
+line m 94,31 74,14
+circ s* 74,14 2
+small k 26,36 44 | rule of thirds: strong points off centre
+small k 74,36 44 | vectors: lines that lead the eye
+@table Colour: a first guess, then check the text
+Colour | Often suggests
+red | danger, love, sale
+blue | trust, cold, calm
+green | nature, health, money
+black | power, death, luxury
+yellow | joy, warning
+white | purity, emptiness
+@table Distance
+Shot | Effect
+close-up | emotion, intimacy
+medium shot | a person in a situation
+long shot | small in a big world
+@tip Link picture and words
+Ask: does the text {k:repeat} the picture, {k:add} to it, or {k:contradict} it? A contradiction is usually irony, and good to write about.
+@qa
+Low angle or high angle: which looks powerful? | A low angle (camera below) makes the figure powerful.
+What is a demand gaze? | The figure looks straight at the viewer and seems to ask for something.
+What are vectors? | Lines, real or implied, that lead the eye.
+
+# speech | 声 | Speeches | Text types | Written for ears, not eyes
+@fig 46 Three ways to win a room
+poly s- 50,5 86,40 14,40
+circ m 50,7 6
+circ f 85,38 6
+circ v 15,38 6
+lab m 50,7 72,6 28 | ethos: trust me, I know, I am like you
+lab f 85,38 82,20 26 | pathos: feel this
+lab v 15,38 14,20 26 | logos: here is the proof
+text s 50,30 30 | persuasion
+@plot 0 10 0 10 | How a speech climbs | time | energy
+curve s 0,5 1,6 2,3 4,4 6,6 8,9.3 9,7 10,8
+note a 1,7.4 | hook
+note m 3.2,2.3 | problem
+note v 5.8,7.6 | plan
+note f 8,10 | climax
+note s 9.3,5.6 | call to act
+@annot A student speech on school buses (written for this guide)
+> {a:Friends, teachers, and everyone who ran for the 7:10 this morning:}
+> {m:We waited} in the rain. {m:We waited} in the dark. {m:We waited} while the money went somewhere else.
+> {v:Forty minutes. That is the average delay.} {f:Forty minutes is a breakfast, a lesson, a little sister left alone at a gate.}
+> {s:So do not give us sympathy. Give us a bus.}
+direct address, humour | makes one group out of many
+anaphora | the repetition feels like waiting
+logos | one hard fact, short sentences
+pathos, tricolon | a number becomes a child
+antithesis | a clear, quotable demand
+@table Sound and pattern
+Device | ?What it is | Effect
+Anaphora | same start again and again | builds force
+Tricolon | list of three | feels complete
+Antithesis | opposites in balance | makes a choice clear
+Rhetorical question | needs no answer | audience agrees silently
+Inclusive "we" | speaker and audience together | unity, shared duty
+Anecdote | short personal story | trust, emotion
+@qa
+What are ethos, pathos and logos? | Appeals to trust, to emotion, to reason.
+What is anaphora? | Repeating the same words at the start of several sentences.
+Why do speeches repeat so much? | Listeners can't go back, so repetition helps memory and builds feeling.
+
+# opinion | 論 | Opinion pieces, blogs, reviews | Text types | A personality with an argument
+@scale How sure does the writer sound? (modality)
+might | could be
+seems to | probably
+should | ought to
+must | no choice
+is | plain fact, or dressed as one
+@net 52 The usual shape of a column
+h | a | 12,12 | Hook | a small daily scene
+c | s | 38,12 | Claim | what annoys me
+r | m | 64,12 | Reasons | facts, stories, jokes
+o | e | 88,34 | "But some say" | the other side
+b | m | 60,40 | Answer | why they're wrong
+e | f | 30,40 | Ending | back to the scene, changed
+h > c
+c > r
+r > o
+o > b
+b > e
+@annot A column on tidy desks (written for this guide)
+> {a:I have a confession: my desk is a crime scene.} {m:Coffee rings. Three dead pens. A sandwich of historical interest.}
+> {e:The experts, bless them, say a tidy desk makes a tidy mind.} {f:Very well. And what, pray, does an empty desk make?}
+> {s:Mess is not failure; it is thinking you can see.}
+confession | self-mocking persona, we like them
+fragments, hyperbole | comic list, rhythm of a joke
+irony | "bless them" pretends to be kind
+borrowed joke, old-fashioned "pray" | the reader is invited to laugh along
+aphorism | short, balanced, easy to quote
+@table Column, blog or review?
+ | m:Column | f:Blog | v:Review
+Voice | witty, polished | friendly, like a chat | expert, fair
+Reader | newspaper public | followers, comments | people who may buy
+Look | headline, photo of the writer | links, images, short parts | stars, title, facts box
+Aim | change your mind | build a community | help you choose
+@list Tone words worth knowing
+f | {k:Warm}: affectionate, playful, nostalgic, hopeful.
+e | {k:Sharp}: sardonic, scornful, indignant, mocking.
+m | {k:Cool}: detached, measured, matter-of-fact, sceptical.
+@qa
+What is modality? | How certain or forceful the language is: might, should, must.
+What is a persona? | The character the writer plays in the text.
+Why bring in the other side? | To look fair, then to defeat it (counter-argument).
+
+# news | 報 | News, features, open letters | Text types | Facts are chosen, too
+@pyramid The inverted pyramid, turned over: read from the top
+e | Who, what, when, where | the lead sentence
+a | Why and how | the next two paragraphs
+m | Quotes | people who saw it or decided it
+g | Background | can be cut first
+@fig 46 One event, two frames
+ell g 50,20 13,9
+text k 50,20 24 | 200 people in a square
+arrow m 36,20 28,20
+arrow e 64,20 72,20
+rect m 2,8 25,24 2
+rect e 73,8 25,24 2
+text m 14.5,16 22 | "Families gather for clean air"
+text e 85.5,16 22 | "Mob blocks city centre"
+small k 14.5,38 26 | chosen noun: families
+small k 85.5,38 26 | chosen noun: mob
+@table Bias without a lie
+Move | What to look at
+Selection | what is left out?
+Order | who speaks first, who comes last?
+Naming | "refugee", "migrant", "neighbour"
+Passive voice | "shots were fired": by whom?
+Source | expert, victim, or "critics say"?
+Photo | the best or the worst second?
+@swap Who did it?
+e|Police*1| ; k|used| ; m|tear gas*2| ; k|on marchers.|
+m|Tear gas*2| ; k|was used on marchers.| ; e|(...)*1|
+= The passive moves the action away from the person who did it.
+@table News, feature, letter
+ | m:News report | f:Feature | s:Open letter
+Aim | inform fast | tell a longer story | push someone in public
+Voice | hidden | present, descriptive | I, you, we
+Start | the facts | a scene | the name of the person
+Real reader | everyone | curious readers | the public, not only the addressee
+@qa
+What is the inverted pyramid? | The most important facts first, details later.
+What does "shots were fired" hide? | Who fired them.
+Who really reads an open letter? | The public; the named person is pressed because everyone is watching.
+
+# info | 図 | Infographics, web pages, guides | Text types | Information that has been designed
+@fig 62 Anatomy of an infographic
+rect k 28,2 44,58 1
+text s 50,7 40 | WATER IN A T-SHIRT
+rect m 32,12 36,14 1
+big m 43,19 | 2700
+small k 60,19 14 | litres
+circ v 37,34 4
+circ v 50,34 4
+circ v 63,34 4
+rect a 33,45 6,8 0
+rect a 43,42 6,11 0
+rect a 53,48 6,5 0
+small g 50,57 | source, date
+lab s 40,7 2,6 22 | title: a surprising link
+lab m 36,14 98,12 24 | one huge number, one idea
+lab v 63,34 98,32 24 | icons: no language needed
+lab a 36,48 2,44 22 | chart: compare at a glance
+lab g 42,57 2,60 22 | small print: can I trust it?
+@list Ask of every number
+v | {k:Compared to what?} "40% more" of a small thing is still small.
+v | {k:Where does the axis start?} A cut axis makes a small gap look huge.
+v | {k:Whose number?} A company, a charity and a state count differently.
+@plot 0 4 0 100 | The same data, honest axis | | %
+bare
+bar m 0.5 0.9 92
+bar e 2 0.9 95
+note m 0.95,99 | 92
+note e 2.45,102 | 95
+@plot 0 4 90 96 | ...and a cut axis | | %
+bare
+bar m 0.5 0.9 92
+bar e 2 0.9 95
+note m 0.95,92.4 | 92
+note e 2.45,95.4 | 95
+@table Web pages and guides
+Feature | Effect
+menu, tabs | the reader chooses the path
+links | proof, or a way to keep you there
+buttons ("Join us") | turns reading into action
+headings, numbers, bullets | quick to scan
+second person, imperatives | clear orders: "Turn off the gas"
+@qa
+What makes an infographic persuasive? | Clear hierarchy, a striking number, icons and colour that lead you to one conclusion.
+How can a bar chart mislead? | By cutting the axis so that a small difference looks big.
+What makes a website different from print? | The reader picks the path, and can act at once.
+
+# comic | 画 | Cartoons, comics, graphic novels | Text types | Time drawn as space
+@fig 60 Parts of a comic page
+rect k 24,3 24,26 0.5
+rect k 51,3 25,26 0.5
+rect k 24,32 52,25 0.5
+ell k- 36,9 9,4
+small k 36,9 16 | Are you ok?
+circ s 34,21 4
+circ m 63,17 9
+curve e 58,20 63,18 68,20
+rect a 26,34 22,5 0
+small a 37,36.5 20 | Later that night...
+circ s 62,51 2
+line g 24,53 76,53
+lab k 49.5,16 98,34 22 | gutter: the reader fills the gap
+lab k 30,9 2,8 20 | speech balloon
+lab m 66,13 98,8 22 | close-up: emotion
+lab a 28,36 2,34 20 | caption: narrator, time
+lab s 62,51 98,54 22 | long shot: alone
+@table What the shape says
+Choice | Effect
+big panel, or no frame | a pause, a big moment
+many thin panels | speed, panic
+jagged balloon | shouting, a machine
+wavy balloon | weak, afraid
+dark, heavy ink | threat, sadness
+simple face | anyone can be this person
+silent panel | the reader slows down
+@fig 40 A political cartoon, taken apart
+rect a 8,18 22,12 1
+small a 19,24 20 | OIL
+ell s 66,16 16,11
+circ s 66,6 4
+rect k 60,26 12,8 0.5
+small k 66,30 11 | planet
+arrow e 31,23 47,18
+lab a 19,19 22,6 28 | label: the thing is named
+lab s 76,16 98,8 22 | caricature: huge body, tiny head
+lab k 71,31 98,30 22 | symbol: he sits on the planet
+@steps Read a cartoon in four looks
+a | Event | what happened that week?
+s | People | who is drawn, what is exaggerated?
+m | Symbols | what stands for what?
+f | Target | who should feel uncomfortable?
+@qa
+What is the gutter? | The space between panels, where the reader imagines what happens.
+What is caricature? | Exaggerating features to mock or criticise.
+Why draw a very simple face? | More readers can see themselves in it.
+
+# life | 旅 | Memoir, travel writing, interviews | Text types | A real life, arranged
+@fig 40 Two people called "I"
+circ m 20,14 8
+circ s 80,14 8
+text m 20,14 14 | then
+text s 80,14 14 | now
+arrow s 71,14 29,14
+small s 50,9 34 | looks back, judges, forgives
+small k 20,29 30 | the child who lived it
+small k 80,29 30 | the adult who tells it
+@annot From a memoir (written for this guide)
+> {v:The kitchen smelled of cardamom and arguments.} {m:My aunt cut onions as if they owed her money.}
+> {a:In our street you did not say you were poor; you said you weren't hungry.}
+> {s:I was thirty before I understood that this was love.}
+zeugma, smell | a real smell beside an abstract one: home is both
+simile | comic, violent, says anger without the word
+culture | an outsider learns the rule of the street
+reflection | the adult voice gives the scene its meaning
+@table Four true genres
+Genre | Look for
+Memoir | two times, senses, a lesson not said too loudly
+Travel writing | first impressions, "they" and "we", metaphors for the strange
+Diary, letter | short forms, private tone, a named reader
+Interview | who leads? which questions? how is the person described?
+@warn Travel writing: whose eyes?
+Ask how the local people are shown. Do they {k:speak}, or are they scenery? Calling a place "untouched" or "exotic" says more about the visitor.
+@qa
+What are the two "I"s in a memoir? | The one who lived it and the older one who tells it.
+What should you ask about local people in travel writing? | Do they speak and act, or are they only part of the view?
+Which senses make memory feel real? | All of them, but smell and sound are often stronger than sight.
+
+# words | 語 | Word choice | Toolbox | Why this word and not its neighbour?
+@fig 54 One meaning, many weathers
+circ k 50,24 9
+text k 50,24 16 | thin
+circ v 16,10 9
+circ v 16,40 9
+circ e 84,10 9
+circ e 84,40 9
+text v 16,10 16 | slim
+text v 16,40 17 | slender
+text e 84,10 16 | bony
+text e 84,40 17 | scrawny
+arrow v 41,20 26,13
+arrow v 41,28 26,36
+arrow e 59,20 74,13
+arrow e 59,28 74,36
+small v 16,53 30 | praise
+small k 50,38 26 | denotation: not fat
+small e 84,53 30 | insult
+@mind War: a semantic field in a football report
+e | battle | the match
+e | attack, defend | how they play
+e | fortress | the home stadium
+e | surrender | losing
+s | So what? | sport feels like honour and survival
+@table Types of words to spot
+Type | ?Example | Effect
+Emotive | innocent, brutal | pushes feelings
+Jargon | asset class, serve-and-volley | shows expertise, or shuts people out
+Colloquial | dodgy, loads of | friendly, equal
+Archaic | thee, behold | grand, or comic
+Neologism | doomscrolling | modern, playful
+Euphemism | let go, passed away | softens the truth
+Loaded name | regime, government | judges without arguing
+@scale Register: from the sofa to the court
+slang | wanna, dude
+informal | you'd better
+neutral | you should
+formal | it is advisable to
+legal | the party shall
+@swap Nominalisation: hiding the person
+s|We*1| ; m|closed*2| ; k|the school.|
+m|The closure*2| ; k|of the school was regretted.| ; s|(...)*1|
+= Turning the verb into a noun sounds official, and nobody is guilty.
+@qa
+Denotation or connotation: which is the feeling around a word? | Connotation.
+What is a semantic field? | A group of words from one topic running through the text.
+What does nominalisation hide? | The person who did the action.
+
+# figures | 喩 | Figurative language | Toolbox | Saying one thing in terms of another
+@venn The thing (tenor) | The picture (vehicle)
+l | grief
+l | real, invisible, inside me
+m | heavy, comes back, can drown you
+r | the sea
+r | waves, tide, salt
+@table Name it, then say what is carried across
+Device | ?Example | What it does
+Metaphor | the city is a machine | turns one thing into another
+Extended metaphor | gears, oil, smoke, noise | builds a whole way of seeing
+Simile | like a held breath | compares, keeps some distance
+Personification | the wind complained | gives nature a will
+Metonymy | the Crown decided | the part or sign speaks for the whole
+Hyperbole | I've told you a million times | comic or urgent
+Understatement | a bit of a storm | dry humour, bravery
+Oxymoron | deafening silence | makes us stop and think
+Symbol | a locked door | an object that means more
+Allusion | his Achilles heel | borrows an older story
+@steps Unpack any image
+m | Name | extended metaphor
+a | Two halves | hospital = factory
+v | Shared part | speed, noise, repetition
+f | Feeling | cold, no one is special
+s | Meaning | the system treats people as products
+@annot From a short story (written for this guide)
+> {m:Winter had moved into the house without asking.} {v:It sat in his chair. It ate from his plate.} {f:It answered the telephone with silence.} {s:By March she had stopped setting the table for it.}
+personification | winter as an unwanted guest: grief without naming it
+extended metaphor | small daily objects: his place is now filled by cold
+paradox, silence | the caller is no one, so we feel the gap
+turning point | a tiny action shows she begins to recover
+@warn Not "it helps the reader imagine"
+Ask why {k:this} picture. If love is a {k:fire}, it warms and it burns. If love is a {k:plant}, it needs time. Say which.
+@qa
+What is the difference between simile and metaphor? | A simile compares with like or as; a metaphor says it is the thing.
+What is metonymy? | Using a linked thing for the whole: the Crown for the king or queen.
+What five steps unpack an image? | Name, two halves, shared part, feeling, meaning.
+
+# sound | 音 | Sound and sentences | Toolbox | How the line moves when you say it
+@fig 46 The shape of a sentence
+line m 6,9 94,9
+small k 50,14 86 | long and flowing: calm, or endless
+line e 6,24 20,24
+line e 25,24 36,24
+line e 41,24 47,24
+small k 27,29 48 | short, shorter: tension, shock
+curve s 58,27 68,25 78,21 86,16 94,15
+small k 76,31 36 | builds up: climax
+circ e* 6,39 0.9
+circ e* 11,39 0.9
+circ e* 16,39 0.9
+line v 23,39 94,39
+small k 50,44 86 | a pause, then release
+@table Sentences that do something
+Pattern | ?Example | Effect
+Simple, short | He left. | final, cold
+Fragment | No warning. Nothing. | shock, speech
+Listing with "and" | and mud and rain and noise | too much, breathless
+List without "and" | mud, rain, noise | fast, endless
+Parallelism | what we buy, what we burn, what we bury | order, force
+Inversion | Gone were the trees | puts weight on the first word
+Caesura | We knew. And did nothing. | a stop in the middle
+@table Sounds
+Sound | ?Example | Often feels
+Sibilance (s, sh) | the sea's slow hiss | soft, or sinister
+Plosives (b, p, t, k, d, g) | the bitter kick | hard, violent
+Alliteration | dirty, damp docks | easy to remember
+Assonance | slow road home | mood, echo
+Onomatopoeia | crackle, thud | we hear it
+@list Punctuation is a choice
+m | {k:Dash}: a thought breaks in, or a secret comes out.
+m | {k:Colon}: here comes the point.
+m | {k:Ellipsis}: hesitation, something not said.
+m | {k:Brackets}: a whisper to the reader, often a joke.
+m | {k:Question}: brings the reader into the argument.
+@tip Sound needs meaning
+Never write "the sibilance makes a s sound". Tie it to the scene: {k:the hissing s sounds make the crowd seem like one snake}.
+@qa
+What does a short sentence after long ones do? | It stops the reader: shock, or emphasis.
+What is sibilance? | Repeated s and sh sounds.
+What is parallelism? | Repeating the same grammar pattern in a row.
+
+# voice | 口 | Voice, tone and mood | Toolbox | Who speaks, how they feel, how you feel
+@net 50 Not the same thing
+v | s | 15,12 | Voice | who speaks?
+t | m | 50,12 | Tone | the speaker's attitude
+m | f | 85,12 | Mood | the feeling in the room
+e | v | 32,42 | dry, bitter, tender
+r | f | 74,42 | tense, dreamy, gloomy
+v > t
+t > m | creates
+t - e
+m - r
+@fig 48 Who tells the story, and what can they see?
+rect g- 4,4 28,28 2
+circ m* 18,18 3
+rect g- 36,4 28,28 2
+circ s 45,18 3
+circ m* 55,18 3
+line s 48,18 52,18
+rect g- 68,4 28,28 2
+circ m 75,24 3
+circ m 82,24 3
+circ m 89,24 3
+circ s* 82,10 3
+arrow s 80,12.5 76,20
+arrow s 82,13 82,20
+arrow s 84,12.5 88,20
+text m 18,38 28 | first person
+small k 18,43 28 | inside one head
+text s 50,38 28 | third, limited
+small k 50,43 28 | beside one person
+text s 82,38 28 | omniscient
+small k 82,43 28 | knows everyone
+@table Point of view and its power
+Voice | Gain | Risk
+I | close, honest | unreliable, one side
+you | pulls the reader in | can feel like blame
+he, she, they (limited) | we learn as they learn | others stay mysterious
+all-knowing | wide, wise, ironic | colder
+several voices | many truths | confusion on purpose
+@cards 2 Tone words by temperature
+f | Warm | affectionate, tender, nostalgic ;; hopeful, playful, reverent
+g | Cool | detached, clinical, resigned ;; measured, matter-of-fact
+e | Hot | furious, indignant, bitter ;; urgent, accusing
+n | Double | ironic, sardonic, wry ;; mock-serious, tongue-in-cheek
+@swap Tone in one word
+k|The minister| ; m|said*1| ; k|that jobs would come.|
+k|The minister| ; e|claimed*1| ; k|that jobs would come.|
+= "Claimed" tells us not to believe it. One verb changes the whole tone.
+@qa
+Tone or mood: which one belongs to the reader? | Mood is what the reader feels; tone is the speaker's attitude.
+What is an unreliable narrator? | One whose story we have reason to doubt.
+What does second person do? | It speaks straight to the reader, so it involves or accuses them.
+
+# irony | 逆 | Irony and satire | Toolbox | The gap between what is said and what is so
+@fig 40 Irony lives in the gap
+rect m 6,8 32,16 2
+rect e 62,8 32,16 2
+text m 22,16 30 | what is said
+text e 78,16 30 | what is true
+carrow s 40,16 60,16
+text s 50,10 18 | gap
+small k 50,33 80 | the reader who sees the gap feels clever, and is on the writer's side
+@cards 3 Three ironies
+m | Verbal | says the opposite ;; "Lovely weather," in a storm
+s | Situational | the opposite happens ;; a fire station burns down
+f | Dramatic | we know, they don't ;; "I trust him," to the thief's sister
+@tree Is it satire?
+Does it laugh at something?
+> no :: maybe just irony, or serious | g
+> yes, only for fun :: humour, parody | f
+> yes, to criticise :: satire: find the target and the hope for change | e
+@table The satirist's tools
+Tool | ?How it works
+Exaggeration | makes a fault too big to ignore
+Deadpan | says mad things calmly
+Mock-heroic | grand words for tiny things
+Bathos | from high to silly in one step
+Parody | copies a style to laugh at it
+Juxtaposition | puts rich and poor side by side
+@annot A notice about luxury towers (written for this guide)
+> {m:Residents are delighted to announce} the arrival of forty-one floors of {v:affordable air}. {s:Children may view the sun on alternate Thursdays.} {f:Complaints should be shouted upwards.}
+parody | copies the voice of an official notice
+irony | "affordable" is what the flats are not
+absurd exaggeration | sunlight becomes a timetable: the towers steal it
+image of power | the poor are below, nobody hears: laughter turns to anger
+@qa
+What are the three kinds of irony? | Verbal, situational, dramatic.
+What makes satire more than a joke? | It has a target and wants something to change.
+What is bathos? | A sudden drop from serious to silly.
+
+# shape | 構 | Structure | Toolbox | The order of things is an argument
+@fig 56 Five shapes a text can have
+arrow m 5,12 27,12
+small k 16,20 26 | linear: one thing after another
+arc a 50,11 7 40 290
+small k 50,22 28 | circular: ends where it began
+line s 73,16 82,5
+line s 82,5 95,16
+small k 84,22 28 | build and fall
+rect v 9,32 8,8 1
+rect e 19,32 8,8 1
+small k 18,46 30 | contrast: two sides
+rect f 40,31 6,6 1
+rect f 48,35 6,6 1
+rect f 56,30 6,6 1
+small k 51,46 30 | fragments: pieces, no centre
+rect k- 72,29 24,14 1
+rect s 78,32 12,8 1
+small k 84,48 28 | frame: a story in a story
+@table What to say about the parts
+Part | Ask | Useful words
+Opening | what question does it plant? | in medias res, hook, exposition
+Middle | where does it turn? | shift, volta, juxtaposition
+Ending | closed or open? | resolution, echo, cliffhanger
+Time | in order? | flashback, foreshadowing, ellipsis
+Speed | slow scene or quick summary? | pace, pause
+Page | what does the eye see first? | headings, white space, columns
+@cycle The circle ending | Same words, new meaning
+a | Open | a small red door
+m | Journey | what happened behind it
+s | Change | what we now know
+a | Return | the same red door, closed
+@annot How a shift works
+> {a:All summer the pool was ours: loud, blue, endless.} {e:Then the sign went up.} {v:Private. Members only. Smile, you are on camera.}
+long, warm list | freedom, childhood, "ours"
+short sentence | the break: time changes in five words
+fragments, other voice | cold official words interrupt the memory
+@qa
+What does in medias res mean? | Starting in the middle of the action.
+What is a volta or turn? | The point where the mood or argument changes direction.
+What does a circular ending do? | It repeats the start with a new meaning.
+
+# story | 語 | Prose: plot, people, places | Literature | How novels and stories are built
+@plot 0 10 0 10 | The arc of tension | time | tension
+bare
+curve s 0,1.5 2,2.3 4,5 6,8 7,9.3 8,6 10,2.5
+note a 0.9,3 | exposition
+note m 2.9,5.6 | rising action
+note e 7,10.4 | climax
+note f 8.9,5.8 | falling
+note v 9.5,1.4 | resolution
+@net 58 Five ways to build a person
+c | s | 50,30 | Character
+a | m | 14,8 | Actions | what they do
+w | v | 86,8 | Words | what they say
+t | f | 14,52 | Thoughts | what they hide
+o | a | 86,52 | Others | what people say
+n | n | 50,55 | Things | clothes, name, room
+a > c
+w > c
+t > c
+o > c
+n > c
+@table Words for characters
+Word | ?Meaning
+Protagonist | the one we follow
+Antagonist | who or what stands in the way
+Foil | shows another character by contrast
+Round | many sides, can surprise us
+Flat | one trait, often comic or symbolic
+Dynamic | changes; static: doesn't
+Tragic flaw | the weakness that destroys them
+@cards 3 Setting does a job
+f | Mood | fog, heat, a silent street
+s | Symbol | a wall, a river to cross
+m | Pressure | rules, money, war ;; limits what people can do
+@swap Showing, not telling
+k|He was| ; e|nervous.*1|
+k|He folded the ticket until| ; v|it would not fold again.*1|
+= Quote details like the ticket. They are the evidence of character.
+@warn Characters are not people
+Don't write "she decides to leave because she is brave". Write "the writer {k:presents} her as brave {k:through} her silence at dinner".
+@qa
+Name the five stages of the classic plot. | Exposition, rising action, climax, falling action, resolution.
+What is a foil? | A character whose contrast makes another one clearer.
+Name three ways to build a character. | Any three: actions, speech, thoughts, what others say, objects.
+
+# poem | 詩 | Poetry | Literature | The most meaning in the least space
+@fig 38 Feet: hear the beat
+circ g 8,8 2.4
+circ e* 16,8 3.4
+circ e* 40,8 3.4
+circ g 48,8 2.4
+circ g 68,8 2.4
+circ g 76,8 2.4
+circ e* 84,8 3.4
+text k 12,15 22 | iamb
+small k 12,20 24 | be-CAUSE
+text k 44,15 22 | trochee
+small k 44,20 24 | GAR-den
+text k 76,15 22 | anapaest
+small k 76,20 26 | in the DARK
+circ g 7,30 1.6
+circ e* 13,30 2.4
+circ g 24,30 1.6
+circ e* 30,30 2.4
+circ g 41,30 1.6
+circ e* 47,30 2.4
+circ g 58,30 1.6
+circ e* 64,30 2.4
+circ g 75,30 1.6
+circ e* 81,30 2.4
+small k 46,36 90 | five iambs = iambic pentameter, close to English speech
+@annot A short poem (written for this guide)
+> {a:After the storm the garden}
+> {m:holds its breath:} one glove,
+> {v:the fence on its knees,}
+> {f:and a blackbird, already}
+> {s:repairing the silence.}
+enjambment | no stop at the line end: we wait with the garden
+caesura, personification | the colon makes us hold our breath as well
+image | the fence kneels: beaten, or praying
+turn | "already" brings hope before we are ready
+paradox | silence is mended by song: life starts again
+@table Forms and what they promise
+Form | Shape | Often about
+Sonnet | 14 lines, a turn | love, argument
+Ode | long, praising | an object, a person
+Elegy | slow, sad | loss
+Ballad | four-line verses, rhyme | a story
+Villanelle | repeated lines | obsession
+Free verse | no fixed pattern | a natural or broken voice
+Dramatic monologue | one speaker, a silent listener | a person who gives themselves away
+@steps First ten minutes with a poem
+a | Who speaks | to whom, when?
+m | Read aloud | where do you slow down?
+f | Turn | where does it change?
+v | Three images | which ones repeat or clash?
+s | Form | does the shape fit the feeling, or fight it?
+@qa
+What is enjambment? | A sentence that runs over the line end without a pause.
+What is a caesura? | A pause inside a line.
+How many beats are in iambic pentameter? | Five, each unstressed then stressed.
+
+# drama | 劇 | Drama | Literature | Written to be seen, not only read
+@fig 48 The stage is a page too
+poly k 8,6 92,6 82,36 18,36
+line e 18,36 82,36
+circ s 50,18 3
+circ m 28,28 3
+circ m 34,28 3
+circ f 78,14 3
+arrow f 74,15 55,18
+poly s- 50,0 40,24 60,24
+text k 50,44 60 | the audience (fourth wall)
+lab s 50,18 98,4 22 | light on one person: isolation
+lab f 78,14 98,24 20 | entrance: news, danger
+lab m 28,28 2,20 18 | groups show sides
+@table Read the stage directions
+Element | Ask | Effect
+Light | warm, cold, going out? | time, hope, danger
+Sound | what is heard offstage? | tension, the outside world
+Props | what is touched again and again? | symbol
+Silence | who doesn't answer? | power, guilt
+Costume | when does it change? | status, disguise
+Space | who stands near, who is alone? | relationships
+@cards 3 Kinds of speech
+m | Dialogue | short lines traded fast (stichomythia) ;; conflict
+f | Soliloquy | alone, thinking aloud ;; we become the friend
+s | Aside | only we hear it ;; secret, comedy, irony
+@timeline !- A tragedy in five acts
+6 | a | Act 1 | order, a problem
+28 | m | Act 2 | it gets worse
+50 | e | Act 3 | the turning point
+72 | f | Act 4 | falling
+93 | g | Act 5 | death, new order
+@list Words that prove you see it on stage
+v | {k:the audience}, not the reader. {k:The playwright}, not the author.
+v | {k:Hamartia} (error), {k:hubris} (pride), {k:catharsis} (release of pity and fear).
+v | {k:Dramatic irony}: we know more than the character.
+@qa
+What is a soliloquy? | A character alone on stage speaks their thoughts.
+Who watches a play: readers or an audience? | An audience; use that word.
+What is catharsis? | The release of pity and fear at the end of a tragedy.
+
+# lens | 鏡 | Context and lenses | Literature | The same text through different glasses
+@net 66 One scene, six pairs of glasses
+t | s | 50,33 | A woman cooks for guests | the scene
+f | f | 15,9 | Feminist | who works unseen?
+m | e | 50,7 | Marxist | who pays, who is served?
+p | n | 85,9 | Psychological | what does she hide?
+c | a | 15,57 | Postcolonial | whose food, whose language?
+h | m | 50,60 | Historical | what was normal then?
+r | v | 85,57 | Reader-response | what do I bring?
+f > t
+m > t
+p > t
+c > t
+h > t
+r > t
+@venn The writer's time | Your time
+l | their laws, wars, beliefs
+l | first audience
+m | what still hurts, what still matters
+r | your values
+r | new meanings
+@table Use context well
+e:Weak | v:Strong
+A history paragraph at the start | half a sentence beside the quote
+Women had no rights then. | The locked desk repeats a law that gave her nothing of her own.
+The author was sad in life. | The narrator's grief is shown as routine, not drama.
+@list Useful terms
+s | {k:The Other}: a group shown as strange so that "we" feel normal.
+s | {k:Intertextuality}: one text talking to another.
+s | {k:Canon}: the works a culture decides to keep, and who decided.
+s | {k:Marginalised voice}: who is missing or silent?
+@tip Context is seasoning
+If you can delete the context sentence and the analysis still works, it was not needed.
+@qa
+What does a postcolonial reading ask? | Whose culture and language have power, and who is shown as other.
+What is intertextuality? | A text referring to or answering another text.
+Where should context go? | Inside the analysis, next to the evidence it explains.
+
+# p2 | 比 | Paper 2: how to use 1 h 45 | Paper 2 | One question of four, two works, one argument
+@bars 105 minutes
+a | Choose | 10 | question, works
+m | Plan | 15 | thesis, 3 points
+v | Write | 70 | about 5 paragraphs
+e | Check | 10 | 
+@tree Which question?
+Read all four, then ask
+> can I name three scenes in each work? :: yes: keep it | v
+> is there a "how" in it? :: yes: you can talk about choices | m
+> do my two works disagree? :: best: a difference gives an argument | s
+> did I use the work in my oral or HL essay? :: then you can't use it here | e
+@steps Turn the question round
+a | Underline | "how do writers present {k:conflict between generations}?"
+m | Define | conflict: open war, or silence at dinner?
+s | Take a side | both blame the parents, but only one forgives them
+v | Three points | language, space, ending
+@annot An introduction for two imaginary works
+> {a:Conflict between generations can be loud, but in both "The Salt House" and "Uncle Ivory" it is mostly silence.} {m:While the novel hides anger in unfinished letters, the play puts it on stage as an empty chair.} {s:Both writers suggest that children inherit what parents refuse to say; only the play lets them give it back.}
+define | shows what the key word means here
+compare choices | one device each, the form is named
+thesis | a likeness and a difference that matters
+@bars The marks: 30
+s | A | 10 | knowledge, interpretation
+m | B | 10 | analysis, evaluation
+o | C | 5 | focus, organisation
+v | D | 5 | language
+@warn The three classic ways to lose marks
+{k:Plot summary}, {k:two separate essays} glued together, and {k:an essay you learned by heart} for another question.
+@qa
+How many questions do you answer in Paper 2? | One out of four, using two works.
+Which works can't you use? | Any you used for the oral or the HL essay.
+What must the thesis contain? | A likeness and an important difference between the works.
+
+# compare | 双 | Comparing two works | Paper 2 | Never leave one of them alone for long
+@fig 50 Block or woven?
+rect m 6,6 16,14 1
+rect m 24,6 16,14 1
+rect f 6,22 16,14 1
+rect f 24,22 16,14 1
+rect m 60,6 16,9 1
+rect f 78,6 16,9 1
+rect m 60,17 16,9 1
+rect f 78,17 16,9 1
+rect m 60,28 16,9 1
+rect f 78,28 16,9 1
+text e 23,42 44 | block: A, A, then B, B
+text v 77,42 44 | woven: A and B in every paragraph
+small k 23,47 44 | easy to forget to compare
+small k 77,47 44 | the comparison is the essay
+@venn Work A | Work B
+l | only A does this
+l | name the scene
+m | both do this: your topic sentence
+r | only B does this
+r | name the scene
+@steps One comparative paragraph
+s | Shared idea | Both writers make the home feel like a trap.
+m | Work A | In the novel, windows are painted shut: image, quote, effect.
+a | Hinge | The play, however, traps its family with sound.
+f | Work B | Neighbours' footsteps never stop: stage effect, quote, effect.
+v | So what | One home keeps people in, the other never lets them be alone.
+@table Hinges
+Same | Different | Weighing
+similarly | whereas | more subtly
+likewise | in contrast | even more
+both writers | however | to a lesser extent
+in the same way | while | ultimately
+@annot See the weave
+> {s:Both works treat money as a language that children learn too early.} {m:In the novel the boy "counts" his mother's smiles; the verb turns love into a debt.} {a:The play is louder:} {f:coins fall on the bare stage in every act, so the audience hears poverty before anyone speaks of it.} {v:Where the novel lets us pity one child, the play accuses the whole room.}
+shared idea | compares in the first sentence
+work A | one word, looked at closely
+hinge | keeps both in view
+work B | uses the form: a play is heard
+difference | says why it matters
+@qa
+Why is woven better than block? | The comparison happens in every paragraph.
+What should the topic sentence hold? | An idea both works share.
+Give three hinge words. | Whereas, however, similarly (or likewise, in contrast, while).
+
+# bank | 庫 | Your quote bank | Paper 2 | Few, short, and useful for many questions
+@net 60 One quote, many doors
+q | v | 50,30 | "counts" her smiles | three words
+a | m | 14,8 | Money
+b | f | 86,8 | Childhood
+c | s | 14,52 | Family love
+d | e | 86,52 | Power
+e | a | 50,55 | Language itself
+q > a
+q > b
+q > c
+q > d
+q > e
+@table Fill this in for each work
+Slot | How many | Why
+Tiny quotes | 8 to 10 | 2 to 6 words each
+Key scenes | 5 | start, turn, end, and two surprises
+Structure facts | 3 | narrator, time, chapters or acts
+Images that return | 3 | track how they change
+Context facts | 3 | only ones that explain a scene
+@fig 42 Learn it so that it stays
+line g 8,34 96,34
+line g 8,34 8,4
+curve e 8,6 14,18 22,24 36,28 60,31 94,32
+curve v 8,6 14,14 18,17
+line v 18,17 18,6
+curve v 18,6 28,13 38,16
+line v 38,16 38,6
+curve v 38,6 56,10 94,14
+small e 74,28 40 | read once
+small v 74,6 44 | tested on day 1, 4, 10...
+small k 50,39 60 | days
+@cards 3 Eight themes that nearly always fit
+e | Power | who has it, who takes it?
+f | Identity | who am I, who says so?
+m | Memory | true, false, painful
+s | Family | love, duty, silence
+a | Culture | home, exile, belonging
+n | Gender | rules, and breaking them
+v | Freedom | from what, for what?
+g | Death | fear, change, legacy
+@steps The ten-minute drill
+a | Pick | any old question
+m | Plan | thesis, three points, two quotes each
+v | Say it | speak the first paragraph aloud
+e | Check | book open: what did you miss?
+@tip Do this here
+Use the shelf's {k:Tutor and practice} page and your flashcards to test your quotes. A quote you can't {k:use} in two themes is not worth learning.
+@qa
+How long should learned quotes be? | Two to six words.
+How many per work is enough? | Eight to ten, each linked to at least two themes.
+What beats rereading? | Testing yourself with growing gaps.
+
+# oral | 話 | The individual oral | Oral and essay | 10 minutes, two extracts, one global issue
+@timeline !- Fifteen minutes
+4 | a | 0:00 | the issue and both texts
+24 | m | 1:00 | extract 1, then its work
+46 | f | 5:00 | extract 2, then its work
+66 | s | 9:00 | what they show together
+80 | v | 10:00 | teacher's questions
+95 | g | 15:00 | end
+@net 56 What goes on the table
+g | s | 50,10 | Global issue | one, narrow
+l | m | 18,36 | Literary work | extract, about 40 lines
+n | f | 82,36 | Non-literary body of work | extract, about 40 lines
+o | v | 50,46 | Outline | 10 bullet points
+g > l
+g > n
+l = n
+@bars Balance your ten minutes
+a | Intro | 10 | 1 min
+m | Work 1 | 40 | 4 min
+f | Work 2 | 40 | 4 min
+s | End | 10 | 1 min
+@table Marks: 4 × 10
+Criterion | v:How to earn it
+A knowledge | go from the extract to the rest of the work
+B analysis | say how the choices show the issue
+C organisation | balance both, clear signposts
+D language | speak, don't recite
+@fig 34 From extract to work and back
+rect m 6,8 24,14 2
+text m 18,15 22 | extract
+rect s 70,8 24,14 2
+text s 82,15 22 | whole work
+carrow k 32,12 68,12
+text k 50,8 34 | "this happens again when..."
+small k 50,28 80 | leave the extract at least twice in each half
+@list Questions teachers like
+e | Why did you choose this extract and not another?
+e | Which work treats the issue more honestly?
+e | What would a reader from another culture see?
+e | Which choice weakens the message?
+@qa
+What do you need for the oral? | One global issue, one literary and one non-literary extract, ten bullet points.
+How long do you speak? | Ten minutes, then about five of questions.
+How should the time be balanced? | About the same for each work.
+
+# issue | 球 | Finding a global issue | Oral and essay | Big enough for the world, small enough for ten minutes
+@fig 44 Zoom in
+circ a 22,20 19
+circ m 22,20 12
+circ s* 22,20 4
+lab a 22,3 70,6 34 | field: culture, identity and community
+lab m 31,14 70,20 34 | topic: migration
+lab s 22,20 70,35 34 | issue: how losing a language breaks families
+@table Five fields to start from
+Field | A narrow issue
+Culture, identity, community | how names are changed to fit in
+Beliefs, values, education | how school rewards silence
+Politics, power, justice | how leaders make victims look guilty
+Art, creativity, imagination | how art keeps a banned memory alive
+Science, technology, environment | how nature is sold as a product
+@tree Is it a good global issue?
+Test it
+> does it matter in many countries? :: transnational: keep | v
+> does it touch daily life? :: local, real: keep | v
+> is it one word, like "love"? :: too wide: add how, who, where | e
+> can both texts show it by style, not only by plot? :: perfect | s
+@swap Make it narrower
+e|Gender*1|
+a|The pressure*1| ; k|on young men| ; s|to hide grief|
+= One word is a topic. A pressure, on somebody, to do something, is an issue.
+@venn Extract 1 | Extract 2
+l | a poem
+l | broken lines
+m | grief that must be hidden
+r | an advert
+r | strong jaw, no tears
+@qa
+What three things make an issue global? | It matters widely, it crosses borders, and it is felt in everyday life.
+Is "racism" a good global issue? | Too wide. Say who, where and how, such as how accents are mocked at work.
+What must both extracts show? | The issue through the writers' choices, not only the content.
+
+# essay | 筆 | The HL essay: line of inquiry | Oral and essay | 1200 to 1500 words on one work
+@fig 48 The funnel
+poly a 8,4 92,4 80,14 20,14
+poly m 20,16 80,16 70,26 30,26
+poly s 30,28 70,28 60,38 40,38
+text a 50,9 60 | a work you like
+text m 50,21 46 | a pattern you can't stop seeing
+text s 50,33 30 | a question
+arrow v 50,39 50,44
+text v 50,47 60 | a claim you can defend in 1500 words
+@table Shape the question
+e:Too wide | v:Just right
+Women in the novel | How do kitchens become places of rebellion in the novel?
+The symbolism of water | To what extent does water punish the men in the play?
+Is the brand sexist? | How do the brand's captions make rest look like failure?
+@bars 1500 words
+a | Intro | 10 | 150
+m | Point 1 | 27 | 400
+f | Point 2 | 27 | 400
+s | Point 3 | 26 | 400
+v | End | 10 | 150
+@timeline !- Your dates
+8 | a | now | question, quotes
+34 | e | 24 Dec | first draft
+66 | m | early Jan | cut, sharpen, cite
+92 | v | 14 Jan | final
+@cards 2 Marks: 4 × 5
+s | A | knowledge, interpretation ;; does it answer the question?
+m | B | analysis, evaluation ;; close reading in every paragraph
+o | C | focus, development ;; each point grows from the last one
+v | D | language, style ;; formal, exact, quotations fitted in
+@warn Your own work
+Zenko can test you, explain a term, or show an example with another text. The question, the reading and every sentence of the essay must be {k:yours}.
+@qa
+How long is the HL essay? | 1200 to 1500 words.
+What is a line of inquiry? | A narrow question about how a work makes its meaning.
+What is wrong with "Women in the novel"? | It is a topic with no question and no choice by the writer.
+
+# draft | 直 | Drafting, citing, cutting | Oral and essay | From mess to clean copy
+@cycle Better each lap | Four laps
+m | Idea lap | one claim per paragraph?
+v | Proof lap | a quote under each claim?
+o | Order lap | could two parts swap? Fix it
+e | Word lap | cut, spell, cite
+@swap Cut the fat
+e|It can be seen that the writer makes use of*1| ; m|a metaphor| ; e|in order to show*2| ; k|fear.|
+v|The*1| ; m|metaphor| ; v|heightens*2| ; k|fear.|
+= Seventeen words become four. That is how 1800 becomes 1500.
+@table MLA in one look
+You use | In the text | In the list at the end
+A novel | (Surname 42) | Surname, Name. Title. Publisher, Year.
+A play | (2.1.14-16) | same, with the editor
+A website | (Surname) or ("Short Title") | "Title." Site, date, address.
+An advert | ("Name of Advert") | Company. "Title." Year. Type.
+@fig 36 Three ways to put a quote in
+rect m 4,6 28,16 2
+rect s 36,6 28,16 2
+rect f 68,6 28,16 2
+text m 18,14 26 | the "salt" of her voice
+text s 50,14 26 | she is blunt: "Go."
+text f 82,14 26 | he "[waits]" for no one
+small k 18,29 28 | woven in: best
+small k 50,29 28 | after a colon
+small k 82,29 28 | changed word in square brackets
+@list Before you hand it in
+v | Word count on the first page, quotations included.
+v | The question is answered in the first and in the last paragraph.
+v | Titles of long works in italics, short ones in quotation marks.
+v | Every source you used is in the list, and every one in the list is used.
+@qa
+What do square brackets in a quote mean? | You changed or added that word.
+How do you cite a novel in the text? | Surname and page number in round brackets.
+What is the first thing to cut? | Empty phrases such as "it can be seen that".
+
+# style | 磨 | Academic style | Writing well | Criterion D, five easy marks
+@scale From chatty to academic
+kinda sad | slang
+very sad | weak
+melancholy | exact
+elegiac | expert
+@table Swap these
+e:Don't write | v:Write
+I think that | (just say it)
+a lot of | many, frequent
+gets worse | deteriorates, intensifies
+the quote shows | the image implies
+in today's society | among young commuters
+very important | central, decisive
+@net 48 Joining ideas
+a | v | 14,10 | Add | moreover, also
+c | e | 50,10 | Contrast | however, yet
+r | m | 86,10 | Result | therefore, thus
+i | s | 50,34 | Your idea
+e | f | 14,40 | Example | for instance
+z | a | 86,40 | Concede | although, despite
+a > i
+c > i
+r > i
+e > i
+z > i
+@list Mistakes that cost marks
+e | {k:its / it's}: it's = it is. The poem and {v:its} rhythm.
+e | {k:effect / affect}: an {v:effect} is a thing, to {v:affect} is to change.
+e | {k:Comma splice}: two sentences need a full stop, a semicolon or "and".
+e | {k:Tense}: write about texts in the {v:present}: the narrator {v:hides}.
+e | {k:Names}: use the writer's surname, never the first name.
+@annot Repair shop
+> {e:In the quote "the clock coughed" it shows personification and this makes the reader feel sad.}
+> {v:The clock that "coughed" sounds as ill as its owner, so time itself seems to be running out for him.}
+before | "in the quote it shows", a label, a vague feeling
+after | the same idea with a reason, a link, an exact effect
+@qa
+Which tense do you use to write about a text? | The present tense.
+Effect or affect: "The colours ___ the mood"? | Affect (verb).
+Give two words for contrast. | However, yet, whereas, although.
+
+# glossary | 典 | Every term on one page | Writing well | Cover the right side and test yourself
+@table Words and images
+Term | ?Meaning
+Alliteration | same first sound, close together
+Allusion | a hint at another text, person or event
+Ambiguity | more than one meaning on purpose
+Anecdote | a short personal story
+Antithesis | opposites in balance
+Colloquialism | everyday spoken language
+Connotation | the feeling around a word
+Hyperbole | exaggeration
+Imagery | words that speak to the senses
+Juxtaposition | two things side by side to compare
+Motif | an image or idea that returns
+Oxymoron | two words that contradict
+Paradox | seems impossible, but is true
+Pathetic fallacy | weather that mirrors feelings
+Zeugma | one verb, two very different objects
+@table Structure and voice
+Term | ?Meaning
+Analepsis | flashback
+Prolepsis | flash-forward
+Foreshadowing | an early hint
+Frame narrative | a story inside a story
+Free indirect style | the narrator borrows a character's voice
+Stream of consciousness | thoughts as they come
+Bildungsroman | a story of growing up
+Denouement | the knot is untied at the end
+Verisimilitude | seeming real
+@table Persuasion and layout
+Term | ?Meaning
+Anaphora | same beginning repeated
+Epistrophe | same ending repeated
+Call to action | tells the reader what to do now
+Concession | admits a point for the other side
+Imperative | an order
+Typography | choice and size of letters
+Masthead | name of a paper at the top
+Pull quote | a line taken out and made big
+Caption | the words under a picture
+Copy | the words of an advert
+@mind A term is only the start
+m | Name it | anaphora
+v | Prove it | "We waited"
+f | Feel it | time drags
+s | Mean it | the city forgot them
+@qa
+What is pathetic fallacy? | Weather or nature that mirrors a character's feelings.
+What is free indirect style? | The narrator speaks with a character's thoughts and words, without "she thought".
+Motif or symbol: which one must return? | A motif returns; a symbol can appear once.
