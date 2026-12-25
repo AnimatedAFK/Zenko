@@ -270,7 +270,7 @@
   /* ——— boot ——— */
   Z.applyPerf(); document.body.classList.toggle('sound-on', S.settings.sound);
   W.init(); Z.cursor(); Z.edges(); Z.bindPointer(); if (!Z.app) { dial(); tale(); mandala(); road(); } Z.syncWorld();
-  if (Z.ios && $('#iosHow')) $('#iosHow').open = true; Z.onChange(Z.syncWorld);
+  if (Z.ios && $('#iosHow')) { $('#iosHow').open = true; $$('#phone [data-apk],#apkInfo').forEach((x) => (x.style.display = 'none')); } Z.onChange(Z.syncWorld);
   addEventListener('resize', () => placeInd(curView === 'sanct' ? '#/' + curHall : null));
   intro();
   // notifications for timetable blocks while open

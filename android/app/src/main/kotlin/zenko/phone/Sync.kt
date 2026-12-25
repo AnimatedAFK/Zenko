@@ -44,22 +44,29 @@ class ZenkoApp : Application() {
     }
 }
 
-/** pulling the plan from the laptop, pushing Fitbit days and ticks back */
+/**
+ * What goes on while the app is closed: the laptop's latest plan comes in for the alarms and the bedside clock, Fitbit days
+ * and ticks made on a notification go back. The page (website/js/relay.js) shares everything else while it is open.
+ */
 object Sync {
     private val lock = Mutex()
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     suspend fun run(ctx: Context, health: Boolean = true): Boolean = lock.withLock {
         val st = Store.get(ctx)
-        val p = st.pairing.value ?: return false
+        val p = st.pairing.value
+        if (p == null) {
+            // no laptop: health still shows here
+            if (health) runCatching { HealthRepo.read(ctx).let { if (it.isNotEmpty()) st.saveHealth(it) } }
+            return true
+        }
         var ok = true
         try {
             if (!st.helloSent) {
                 if (Net.send(p, JSONObject().put("t", "hello").put("device", Build.MANUFACTURER.replaceFirstChar { it.uppercase() } + " " + Build.MODEL))) st.helloSent = true
             }
             val got = Net.pull(p, st.since)
-            got.agenda?.let { st.saveAgenda(it, got.last ?: st.since) }
-            got.status?.let { st.saveRemote(it) }
+            got.agenda?.let { st.saveAgenda(it) }
             got.last?.let { st.since = it }
             st.touchSynced(true)
         } catch (e: Exception) {
@@ -72,8 +79,8 @@ object Sync {
             if (days.isNotEmpty()) {
                 st.saveHealth(days)
                 val now = System.currentTimeMillis() / 1000
-                // every 30 min is plenty for the laptop's Exercise tab
-                if (now - st.healthSentAt > 1800 && Net.send(p, HealthDay.message(days))) st.healthSentAt = now
+                // every 2 h is plenty for the laptop's Exercise tab (ntfy.sh allows 250 messages a day)
+                if (now - st.healthSentAt > 7200 && Net.send(p, HealthDay.message(days))) st.healthSentAt = now
             }
         }
         ok
@@ -94,73 +101,6 @@ object Sync {
 
     fun now(ctx: Context) {
         scope.launch { run(ctx) }
-    }
-
-    // ------------------------------------------------------------------ the remote
-
-    /** one sealed message from the laptop, from the live line */
-    fun take(ctx: Context, id: String, j: JSONObject) {
-        val st = Store.get(ctx)
-        when (j.optString("t")) {
-            "agenda" -> { st.saveAgenda(j, id); Alarms.reschedule(ctx) }
-            "status" -> st.saveRemote(j)
-        }
-        st.since = id
-        st.touchSynced(true)
-    }
-
-    private var live: kotlinx.coroutines.Job? = null
-
-    /**
-     * While the app is on screen: a live line to the laptop (its taps and timers arrive within a second) and a
-     * ping every 90 s so the laptop says it's there. Stops when the app goes to the background.
-     */
-    fun startLive(ctx: Context) {
-        if (live?.isActive == true) return
-        val app = ctx.applicationContext
-        live = scope.launch {
-            launch {
-                while (true) {
-                    Store.get(app).pairing.value?.let { Net.send(it, zenko.core.Remote.cmd("ping")) }
-                    kotlinx.coroutines.delay(90_000)
-                }
-            }
-            var wait = 2_000L
-            while (true) {
-                val st = Store.get(app)
-                val p = st.pairing.value
-                if (p == null) { kotlinx.coroutines.delay(5_000); continue }
-                val t0 = System.currentTimeMillis()
-                runCatching { Net.stream(p, st.since) { id, j -> take(app, id, j) } }
-                    .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
-                wait = if (System.currentTimeMillis() - t0 > 30_000) 2_000 else (wait * 2).coerceAtMost(60_000)
-                kotlinx.coroutines.delay(wait)
-            }
-        }
-    }
-
-    fun stopLive() {
-        live?.cancel()
-        live = null
-    }
-
-    /**
-     * A tap on the remote: the screen changes straight away ([predicted]), the command goes to the laptop, and the
-     * laptop's own status confirms it (or, after 12 s of silence, the screen goes back and says so).
-     */
-    fun cmd(ctx: Context, cmd: JSONObject, predicted: zenko.core.Remote) {
-        val st = Store.get(ctx)
-        val p = st.pairing.value ?: return
-        st.predict(predicted, cmd.optString("c"))
-        val sent = System.currentTimeMillis() / 1000
-        scope.launch {
-            if (!Net.send(p, cmd)) {
-                st.revert("Couldn't reach the internet. Nothing changed on the laptop.")
-                return@launch
-            }
-            kotlinx.coroutines.delay(12_000)
-            if (st.pending.value?.second == sent) st.revert("Your laptop didn't answer. Is Zenko open on it?")
-        }
     }
 }
 
@@ -205,7 +145,7 @@ object Alarms {
         val st = Store.get(ctx)
         val am = ctx.getSystemService(AlarmManager::class.java) ?: return
         val now = System.currentTimeMillis() / 1000
-        val rings = Rings.plan(st.agenda.value, now, ZoneId.systemDefault(), st.settings.value.h24).take(MAX)
+        val rings = if (!st.settings.value.rings) emptyList() else Rings.plan(st.agenda.value, now, ZoneId.systemDefault(), st.settings.value.h24).take(MAX)
         val prefs = ctx.getSharedPreferences("zenko_alarms", Context.MODE_PRIVATE)
         // cancel what was set before but isn't wanted any more
         val before = prefs.getStringSet("set", emptySet()) ?: emptySet()
@@ -259,7 +199,7 @@ object Notify {
     fun channels(ctx: Context) {
         val nm = ctx.getSystemService(NotificationManager::class.java)
         val ch = NotificationChannel(RINGS, "Reminders and blocks", NotificationManager.IMPORTANCE_HIGH).apply {
-            description = "Emas, study blocks and deadlines from Zenko on your laptop"
+            description = "Blocks, reminders and deadlines from your plan"
             enableVibration(true)
             vibrationPattern = longArrayOf(0, 120, 90, 120)
             setSound(android.provider.Settings.System.DEFAULT_NOTIFICATION_URI,

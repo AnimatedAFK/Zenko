@@ -350,6 +350,18 @@ Run with `cargo test --release`. The golden files are made by the tools/ scripts
   Network parts (Ollama, online brains, rmapi, USDA/OFF, the web) are tested against stub servers only.
 - The rewards test doesn't replay the 5 s follow-up badge check (in these cases it awards nothing in Python either).
 
+## Phone holds everything (2026-12-25, new feature beyond zenko.py)
+- Done: the phone app is the website now (android/ packs website/), so the laptop shares the whole shrine document with it,
+  both ways. `src/phonesync.rs` (lib): diff (same patches as website/js/sync.js), z1p pieces for messages over 3800
+  characters, `phone_sync` (the phone's edits into Zenko's files, answer = what it lacks) and `phone_push`.
+- phonenet.rs: joins pieces, answers "sync", sends status and changes only while a phone spoke in the last 10 minutes.
+- Decisions: ntfy.sh allows 250 messages a day per network; the old 90 s ping used them up ("laptop didn't answer").
+  phone_doc.json keeps the document the phone was last sent, so usual answers are small patches; a mismatch sends it whole.
+- Fixed: shrine.rs give_ids: a long plan numbered within one millisecond could give two blocks the same id.
+- Tests: tests/phonesync.rs, plus an end-to-end run of the real page, a local ntfy server and this crate. Windows check clean.
+- Problems: ntfy.sh refuses posts from the cloud, so the live relay is only tested with a local server.
+- Next: the user's test with a real phone and laptop.
+
 ## Phone companion (2026-12-10, new feature beyond zenko.py)
 - Done: the desktop half of the Android app in ../android/. `src/phone.rs` (lib): pairing (random ntfy topic +
   AES-256-GCM key), sealed messages (`z1.` + b64url(nonce|GCM(raw deflate(JSON)))), the agenda (7 days of

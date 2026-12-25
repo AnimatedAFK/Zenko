@@ -207,7 +207,7 @@
     const isWeek = pathView === 'week', start = isWeek ? Z.weekStart(pathDate) : new Date(pathDate.getFullYear(), pathDate.getMonth(), pathDate.getDate());
     const days = isWeek ? 7 : 1, keys = Array.from({ length: days }, (_, i) => Z.addDays(start, i));
     const hh = innerWidth < 760 ? 44 : 48, tk = today();
-    const title = isWeek ? `${start.getDate()} ${Z.MONTHS[start.getMonth()].slice(0, 3)} – ${Z.addDays(start, 6).getDate()} ${Z.MONTHS[Z.addDays(start, 6).getMonth()].slice(0, 3)}` : Z.fmtDate(start);
+    const title = isWeek ? `${start.getDate()} ${Z.MONTHS[start.getMonth()].slice(0, 3)} – ${Z.addDays(start, 6).getDate()} ${Z.MONTHS[Z.addDays(start, 6).getMonth()].slice(0, 3)}` : innerWidth < 400 ? `${Z.DAYS[(start.getDay() + 6) % 7].slice(0, 3)} ${shortD(Z.dkey(start))}` : Z.fmtDate(start);
     // analytics for the visible range
     const alloc = {}; let planned = 0, kept = 0;
     keys.forEach((d) => Z.blocksOn(d).forEach((b) => { alloc[b.cat] = (alloc[b.cat] || 0) + b.dur; planned++; if (blockDone(b, Z.dkey(d))) kept++; }));

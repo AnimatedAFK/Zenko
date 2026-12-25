@@ -844,3 +844,11 @@ input[type=range]:active::-webkit-slider-thumb{box-shadow:0 0 0 8px rgba(212,177
 @media (max-width:460px){.strip.panel{grid-template-columns:auto 1fr}.strip>.btn,.strip>.row{grid-column:1/-1;justify-content:flex-start}}
 @media (max-width:350px){.navlinks{left:8px;right:8px}.nav{width:calc(100% - 16px)}.brand svg.wm{display:none}.panel{padding:var(--s4)}.stats{grid-template-columns:1fr 1fr}}
 @media (max-height:480px) and (orientation:landscape){.app .hall-head h2{font-size:1.5rem}}
+@media (max-width:760px){.entrance p,#entrance p{padding:0 var(--s5)}}
+/* small screens: the day's date on one line, long numbers whole; tablets: Today and Objectives first, side by side, no gaps */
+.mobile .stat b{white-space:nowrap}
+@media (max-width:380px){.tt-bar .navd b{font-size:1rem;white-space:nowrap}.stat b{font-size:1.5rem}}
+@media (min-width:761px) and (max-width:1080px){
+  .mobile #sanct .g-12>.strip{order:-3}.mobile #sanct .g-12>.p-today,.mobile #sanct .g-12>.p-obj{order:-2;grid-column:span 6}
+  .mobile #sanct .g-12:has(>.p-hour)>.c-4{grid-column:span 4}
+}
