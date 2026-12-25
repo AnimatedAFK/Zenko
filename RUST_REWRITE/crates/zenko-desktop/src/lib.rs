@@ -111,6 +111,7 @@ pub mod squarepage;
 pub mod squarelink;
 pub mod shrine;
 pub mod phone;
+pub mod phonesync;
 pub mod skin;
 pub mod dayscroll;
 pub mod booklet;

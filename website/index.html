@@ -9,6 +9,13 @@
 <meta property="og:title" content="Zenko Shrine · 善狐神社">
 <meta property="og:description" content="A sanctuary for the hours that matter. Free for Windows, with a living sanctuary in your browser.">
 <meta property="og:image" content="img/og.jpg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Zenko">
+<script>if(window.ZenkoApp||navigator.standalone||matchMedia('(display-mode: standalone)').matches||/[?&]app=1/.test(location.search))document.documentElement.classList.add('app')</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="preload" href="fonts/zenko-display.woff2" as="font" type="font/woff2" crossorigin>
@@ -60,6 +67,7 @@
   <symbol id="i-volume" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4zM15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></symbol>
   <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4zM16 9.5l5 5M21 9.5l-5 5"/></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M7.5 2.8h9a1.4 1.4 0 0 1 1.4 1.4v15.6a1.4 1.4 0 0 1-1.4 1.4h-9a1.4 1.4 0 0 1-1.4-1.4V4.2a1.4 1.4 0 0 1 1.4-1.4zM10.5 18.4h3"/></symbol>
   <symbol id="i-export" viewBox="0 0 24 24"><path d="M12 15V4M7.2 8.4L12 3.6l4.8 4.8M5 14v5.5h14V14"/></symbol>
 </svg>
 
@@ -97,6 +105,8 @@
   </a>
   <nav class="navlinks" id="navlinks" aria-label="Primary"></nav>
   <div class="navtools">
+    <button class="iconbtn" id="askBtn" data-tip="Ask Zenko" aria-label="Ask Zenko" hidden><svg class="ico"><use href="#i-chat"/></svg></button>
+    <button class="iconbtn" id="bedBtn" data-tip="Bedside clock" aria-label="Bedside clock" hidden><svg class="ico"><use href="#i-moon"/></svg></button>
     <button class="iconbtn" id="soundBtn" data-tip="Sound" aria-label="Toggle sound"><span class="eq"><i></i><i></i><i></i><i></i></span></button>
     <button class="iconbtn" id="settingsBtn" data-tip="Settings" aria-label="Settings"><svg class="ico"><use href="#i-crest"/></svg></button>
   </div>
@@ -109,10 +119,11 @@
       <span class="kicker"><i class="lz"></i>善狐 · The good fox of Inari</span>
       <svg class="hero-mark" viewBox="0 -10 9009 1520" role="img" aria-label="ZENKO"><use href="#wm"/></svg>
       <h1><span class="reveal-line"><span>A sanctuary for the hours that matter.</span></span></h1>
-      <p class="lede" data-rv style="--rd:200ms">A free companion for your Windows desk and a living sanctuary in your browser. Plan your path, guard your focus, train, reflect, and watch this world light up as you keep your word to yourself.</p>
+      <p class="lede" data-rv style="--rd:200ms">A free companion for your Windows desk and a living sanctuary in your browser and on your phone. Plan your path, guard your focus, train, reflect, and watch this world light up as you keep your word to yourself.</p>
       <div class="hero-cta" data-rv style="--rd:380ms">
         <a class="btn solid mag" href="#/sanctuary" data-sfx="gate"><span class="shine"></span><span><svg class="ico"><use href="#i-torii"/></svg>Pass through the gate</span></a>
-        <a class="btn mag" href="https://github.com/AnimatedAFK/Zenko/releases/latest/download/Zenko.exe" data-sfx="bell" data-dl><span class="shine"></span><span><svg class="ico"><use href="#i-windows"/></svg>Download for Windows</span></a>
+        <a class="btn mag on-phone" href="#phone" data-scroll data-sfx="bell"><span class="shine"></span><span><svg class="ico"><use href="#i-download"/></svg>Get the phone app</span></a>
+        <a class="btn mag on-desk" href="https://github.com/AnimatedAFK/Zenko/releases/latest/download/Zenko.exe" data-sfx="bell" data-dl><span class="shine"></span><span><svg class="ico"><use href="#i-windows"/></svg>Download for Windows</span></a>
       </div>
     </div>
     <div class="hero-foot">
@@ -221,6 +232,28 @@
     </div>
   </section>
 
+  <section class="sect" id="phone">
+    <div class="wrap desk">
+      <div data-rv>
+        <span class="kicker"><i class="lz"></i>In your pocket</span>
+        <h2 class="h1" style="margin:24px 0 20px">The same sanctuary, on your phone.</h2>
+        <p class="lede">Every hall you see here, made for a small screen. See your day, tick things off, plan, log and reflect. Link it to Zenko on your laptop once and the two stay the same.</p>
+        <div class="hero-cta"><a class="btn solid mag" href="app/Zenko.apk" download="Zenko.apk" data-sfx="bell" data-apk><span class="shine"></span><span><svg class="ico"><use href="#i-download"/></svg>Download for Android</span></a></div>
+        <p class="small" id="apkInfo" style="margin:16px 0 0">Android 9 or newer. Free, no account, no ads.</p>
+        <div class="howto">
+          <details><summary>Installing on Android</summary><ol class="steps"><li>Open <b>Zenko.apk</b> from your downloads.</li><li>Android asks once whether your browser may install apps. Allow it, then tap Install.</li><li>If Play Protect does not know the app yet, choose <b>More details</b>, then <b>Install anyway</b>.</li></ol></details>
+          <details id="iosHow"><summary>On an iPhone or iPad</summary><p class="small">Apple does not allow apps from a website, so there the sanctuary itself becomes the app.</p><ol class="steps"><li>Open this page in <b>Safari</b> and tap <b>Share</b>.</li><li>Choose <b>Add to Home Screen</b>.</li><li>Open Zenko from there. It runs full screen, works offline and links to your laptop too.</li></ol><p class="small">Reminders that ring with the app closed, the bedside clock and health data are only in the Android app.</p></details>
+        </div>
+      </div>
+      <div class="feat">
+        <div class="panel tilt" data-rv style="--rd:0ms"><span class="fi"><svg class="ico"><use href="#i-check"/></svg></span><h4>Your whole day</h4><p>Blocks, reminders, exams and objectives in one list, each with its own tick.</p></div>
+        <div class="panel tilt" data-rv style="--rd:90ms"><span class="fi"><svg class="ico"><use href="#i-repeat"/></svg></span><h4>Linked both ways</h4><p>Tick it here, it is ticked there. Locked with a key only your two devices have.</p></div>
+        <div class="panel tilt" data-rv style="--rd:180ms"><span class="fi"><svg class="ico"><use href="#i-play"/></svg></span><h4>A quiet remote</h4><p>Start, pause and finish Zenko's focus sessions on the laptop from across the room.</p></div>
+        <div class="panel tilt" data-rv style="--rd:270ms"><span class="fi"><svg class="ico"><use href="#i-moon"/></svg></span><h4>By your bed</h4><p>A dim clock while it charges, with tomorrow's first thing and last night's sleep.</p></div>
+      </div>
+    </div>
+  </section>
+
   <footer class="foot">
     <svg class="seal" viewBox="0 0 120 120"><use href="#seal"/></svg>
     <span class="kicker center"><i class="lz"></i>Zenko Shrine<i class="lz"></i></span>
@@ -247,6 +280,8 @@
 <script src="js/world.js"></script>
 <script src="js/halls.js"></script>
 <script src="js/sync.js"></script>
+<script src="js/relay.js"></script>
+<script src="js/phone.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

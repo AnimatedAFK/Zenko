@@ -27,6 +27,9 @@
   }
   A.setVolumes = () => { if (!ctx) return; const t = ctx.currentTime; musicBus.gain.setTargetAtTime(S.settings.music * 0.9, t, 0.2); sfxBus.gain.setTargetAtTime(S.settings.sfx * 0.8, t, 0.1); ambBus.gain.setTargetAtTime(S.settings.music * 0.6, t, 0.3); if (appTrack) appTrack.volume = 1; };
 
+  /* a phone in your pocket is quiet */
+  document.addEventListener('visibilitychange', () => { if (!Z.mobile || !ctx) return; if (document.hidden) { ctx.suspend(); appTrack && appTrack.pause(); } else if (S.settings.sound) { ctx.resume(); if (appTrack && curName === 'app') appTrack.play().catch(() => {}); } });
+
   /* start must be called from a user gesture */
   A.start = () => {
     init(); if (!ctx) return;

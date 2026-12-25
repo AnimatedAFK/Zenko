@@ -1,0 +1,16 @@
+{
+  "name": "Zenko Shrine",
+  "short_name": "Zenko",
+  "description": "Your day, your study and your quiet place, with Zenko.",
+  "id": "/",
+  "start_url": "/#/sanctuary",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#06070b",
+  "theme_color": "#06070b",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

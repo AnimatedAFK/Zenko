@@ -9,7 +9,7 @@
   S.intent = S.intent || {}; S.goals = S.goals || []; S.timer = S.timer || null; S.focusRun = S.focusRun || null;
 
   /* ——— shared bits ——— */
-  const head = (k, kicker, title, desc, actions = '') => `<header class="hall-head"><div class="t"><span class="kanji-big">${k}</span><span class="kicker"><i class="lz"></i>${kicker}</span><h2>${title}</h2>${desc ? `<p>${desc}</p>` : ''}</div><div class="row"><span data-sync>${Z.sync ? Z.sync.chip() : ''}</span>${actions}<button class="btn small ghost" data-app="${current}" data-tip="Opens Zenko on this PC"><span class="shine"></span><span>${ico('windows')}${['path', 'library', 'mountain', 'pond'].includes(current) ? 'Open in the app' : 'Open Zenko'}</span></button></div></header>`;
+  const head = (k, kicker, title, desc, actions = '') => `<header class="hall-head"><div class="t"><span class="kanji-big">${k}</span><span class="kicker"><i class="lz"></i>${kicker}</span><h2>${title}</h2>${desc ? `<p>${desc}</p>` : ''}</div><div class="row"><span data-sync>${Z.sync ? Z.sync.chip() : ''}</span>${actions}${Z.mobile ? '' : `<button class="btn small ghost" data-app="${current}" data-tip="Opens Zenko on this PC"><span class="shine"></span><span>${ico('windows')}${['path', 'library', 'mountain', 'pond'].includes(current) ? 'Open in the app' : 'Open Zenko'}</span></button>`}</div></header>`;
   const panel = (cls, h, body, kick = '') => `<section class="panel ${cls}">${h ? `<div class="panel-h"><h3>${h}</h3>${kick ? `<span class="kicker">${kick}</span>` : ''}</div>` : ''}${body}</section>`;
   const empty = (icon, title, body) => `<div class="empty"><svg viewBox="0 0 24 24" class="ico" style="width:44px;height:44px;stroke-width:1"><use href="#i-${icon}"/></svg><b>${title}</b><span>${body}</span></div>`;
   const btn = (label, attrs = '', cls = 'small', icon = '') => `<button class="btn ${cls}" ${attrs}><span class="shine"></span><span>${icon ? ico(icon) : ''}${label}</span></button>`;
@@ -54,6 +54,27 @@
   const workouts = () => S.gym.logs.filter((l) => l.sets.length || l.app);
   const e1rm = (w, r) => w * (1 + r / 30);
 
+  /* ——— everything that is on for a day: timetable blocks, reminders (emas) and deadlines, each with its own tick ——— */
+  const hmOf = (t) => { const m = /^(\d{1,2}):(\d{2})/.exec(t || ''); return m ? +m[1] * 60 + +m[2] : null; };
+  Z.dayItems = (d = new Date()) => {
+    const k = Z.dkey(d), isToday = k === today();
+    const out = Z.blocksOn(d).map((b) => ({ key: 'tt:' + b.id, ref: `tt:${b.id}:${k}`, title: b.title, start: b.start, end: b.start + b.dur, color: (CATS[b.cat] || CATS.life)[1], kind: 'block', done: blockDone(b, k), b }));
+    S.goals.forEach((g) => {
+      const ema = g.src === 'ema', daily = ema && g.repeat === 'daily';
+      const on = daily || g.date === k || (isToday && (!g.done && (ema && !g.date || g.date && g.date < k)));
+      if (!on) return;
+      out.push({ key: 'g:' + g.id, ref: g.id, title: g.text, start: hmOf(g.time), end: null, color: ema ? '#c4555a' : '#f4e4b4', kind: ema ? 'ema' : 'deadline', late: !daily && !!g.date && g.date < k, label: ema ? 'Reminder' : g.kind || 'Deadline', done: !!g.done, g });
+    });
+    const rank = (x) => (x.late ? -1 : x.start == null ? 1e4 : x.start);
+    return out.sort((a, b) => rank(a) - rank(b));
+  };
+  Z.toggleItem = (key, k = today(), to) => {
+    if (key.startsWith('tt:')) { const b = S.blocks.find((x) => x.id === key.slice(3)); if (!b) return null; b.done = b.done || {}; const on = to == null ? !b.done[k] : to; if (on) b.done[k] = true; else delete b.done[k]; return on; }
+    const g = S.goals.find((x) => String(x.id) === key.slice(2)); if (!g) return null; g.done = to == null ? !g.done : to; return g.done;
+  };
+  const daysTo = (k) => Math.round((Z.parse(k) - Z.parse(today())) / 864e5);
+  const dayItem = (x, nowM) => { const now = x.kind === 'block' && !x.done && x.start <= nowM && nowM < x.end; return `<div class="item day-item ${x.done ? 'done' : ''} ${now ? 'now' : ''}" data-it="${esc(x.key)}"><button data-ittog aria-label="${x.done ? 'Mark not done' : 'Mark done'}: ${esc(x.title)}">${check(x.done)}</button><span class="body"><span class="txt">${esc(x.title)}</span><span class="meta num"><i class="dot" style="--c:${x.color}"></i>${x.late ? 'Since ' + shortD(x.g.date) : x.start == null ? 'Any time' : x.end ? Z.hm(x.start) + ' to ' + Z.hm(x.end) : Z.hm(x.start)}${x.label ? ' · ' + esc(x.label) : ''}${x.done ? '' : now ? ' · now' : x.start != null && x.start > nowM && !x.late ? ' · in ' + Z.dur(x.start - nowM) : ''}</span></span>${now ? `<span class="live-bar"><i style="width:${((nowM - x.start) / (x.end - x.start)) * 100}%"></i></span>` : ''}</div>`; };
+
   /* ——— charts (SVG, real data only) ——— */
   function lineChart(vals, { w = 560, h = 170, fmt = (v) => v, min, max } = {}) {
     if (vals.length < 2) return '';
@@ -91,12 +112,18 @@
     ['seven-nights', 'Seven nights', 'Reflect on seven different days', () => [Object.keys(S.reflect.entries).length, 7]],
     ['habit', 'Habit weaver', 'Keep any habit for seven days running', () => [Math.max(0, ...S.reflect.habits.map((h) => streak((k) => h.days[k]))), 7]],
     ['ward', 'Ward keeper', 'Complete a focus session', () => [S.sessions.filter((s) => s.kind === 'focus').length, 1]],
-    ['unmoved', 'Unmoved', 'Finish a focus session without leaving the tab', () => [S.sessions.filter((s) => s.kind === 'focus' && s.leaves === 0 && s.mins >= 15).length, 1]]
+    ['unmoved', 'Unmoved', 'Finish a focus session without leaving', () => [S.sessions.filter((s) => s.kind === 'focus' && s.leaves === 0 && s.mins >= 15).length, 1]]
   ];
   const badgeState = () => BADGES.map(([id, name, desc, f]) => { const [v, goal] = f(); return { id, name, desc, v: Math.min(v, goal), goal, got: v >= goal }; });
   function checkBadges() {
     if (S.sample) return; // sample data never awards gates
-    badgeState().forEach((b) => { if (b.got && !S.badges[b.id]) { S.badges[b.id] = Date.now(); Z.save(true); setTimeout(() => { Z.sfx('achieve'); Z.toast('A gate is raised: ' + b.name, b.desc + '. It now stands in your Archive.', 'torii'); Z.world.shoot(); }, 500); } });
+    const fresh = badgeState().filter((b) => b.got && !S.badges[b.id]); if (!fresh.length) return;
+    fresh.forEach((b) => (S.badges[b.id] = Date.now())); Z.save(true);
+    setTimeout(() => { // several at once (a first link, an import) are one message, not a wall of them
+      Z.sfx('achieve'); Z.world.shoot();
+      if (fresh.length > 2) Z.toast(`${fresh.length} gates are raised`, 'Your progress so far now stands in your Archive.', 'torii');
+      else fresh.forEach((b) => Z.toast('A gate is raised: ' + b.name, b.desc + '. It now stands in your Archive.', 'torii'));
+    }, 500);
   }
   Z.onChange(checkBadges);
 
@@ -127,13 +154,15 @@
     const bl = Z.blocksOn(now), nowM = h * 60 + now.getMinutes(), bdone = bl.filter((b) => blockDone(b, today())).length;
     const total = o.length + bl.length, frac = total ? (done + bdone) / total : 0;
     const greet = h < 5 ? 'The night is deep' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
-    const upcoming = bl.filter((b) => b.start + b.dur > nowM && !blockDone(b, today())).slice(0, 4);
+    const items = Z.dayItems(now), left = items.filter((x) => !x.done).length;
+    const ahead = S.goals.filter((g) => !g.done && g.date > today() && g.repeat !== 'daily').sort((a, b) => a.date.localeCompare(b.date)).slice(0, 5);
     const m = Z.moon(), ws = Z.weekStudyMins(), wk = weekKeys(), wkWorkouts = workouts().filter((l) => wk.includes(l.date)).length, wkFocus = S.sessions.filter((s) => s.kind === 'focus' && wk.includes(Z.dkey(new Date(s.start)))).length;
     const entry = S.reflect.entries[today()];
     const isEmpty = !S.blocks.length && !S.sessions.length && !Object.keys(S.reflect.entries).length && !S.gym.logs.length;
     mount(`${head('本殿', Z.fmtDate(now), `${greet}${S.name ? ', ' + esc(S.name) : ''}.`, 'This is your sanctuary. What you do here lights the world outside.', isEmpty ? btn('Explore with a sample week', 'data-sample', 'small ghost', 'spark') : S.sample ? btn('Remove sample data', 'data-unsample', 'small ghost', 'x') : '')}
       <div class="grid g-12">
-        <div class="panel c-4 tilt"><div class="greet"><span class="kicker"><i class="lz"></i>The hour</span><div class="clock num" id="ovClock">${Z.pad(h)}<i>:</i>${Z.pad(now.getMinutes())}</div><div class="when"><span>${Z.world.hourName(h + now.getMinutes() / 60)}</span><span>·</span><span>${m.name}, ${Math.round(m.illum * 100)}% lit</span></div></div>
+        ${Z.phone ? Z.phone.strip() : ''}
+        <div class="panel c-4 tilt p-hour"><div class="greet"><span class="kicker"><i class="lz"></i>The hour</span><div class="clock num" id="ovClock">${Z.pad(h)}<i>:</i>${Z.pad(now.getMinutes())}</div><div class="when"><span>${Z.world.hourName(h + now.getMinutes() / 60)}</span><span>·</span><span>${m.name}, ${Math.round(m.illum * 100)}% lit</span></div></div>
           <div class="field" style="margin-top:20px"><input id="intent" placeholder=" " value="${esc(S.intent[today()] || '')}" maxlength="90"><span>Today's intention</span></div></div>
         <div class="panel c-4 tilt">${ring(frac, Math.round(frac * 100) + '<small style="font-size:.4em">%</small>', 'of today kept')}<p class="small" style="text-align:center;margin:12px 0 0"><span class="num">${done}</span> of <span class="num">${o.length}</span> objectives · <span class="num">${bdone}</span> of <span class="num">${bl.length}</span> blocks</p></div>
         <div class="panel c-4 tilt"><div class="panel-h"><h3>This week</h3><span class="kicker">${ico('spark')}</span></div><div class="stats">
@@ -141,17 +170,18 @@
           <div class="stat"><b class="num" data-count="${wkWorkouts}">0</b><span>Workouts</span></div>
           <div class="stat"><b class="num" data-count="${wkFocus}">0</b><span>Focus wards</span></div>
           <div class="stat"><b class="num" data-count="${studyStreak()}">0</b><span>Day streak</span></div></div></div>
-        <div class="panel c-7"><div class="panel-h"><h3>Objectives</h3><span class="kicker">Each one lights a lantern</span></div>
+        <div class="panel c-7 p-obj"><div class="panel-h"><h3>Objectives</h3><span class="kicker">Each one lights a lantern</span></div>
           <div class="list" id="objList">${o.length ? o.map((x, i) => `<div class="item ${x.done ? 'done' : ''}" data-id="${x.id}"><button data-tog aria-label="Toggle">${check(x.done)}</button><span class="txt">${esc(x.text)}</span><span class="acts"><button data-del aria-label="Remove">${ico('x')}</button></span></div>`).join('') : empty('flame', 'No lanterns yet', 'Write the first thing you mean to do today.')}</div>
           <form class="addline" id="objAdd"><label class="field"><input placeholder=" " maxlength="80" id="objIn"><span>A new objective</span></label>${btn('Add', 'type="submit"', 'small', 'plus')}</form>
           <p class="world-note">${ico('flame')}<span><span class="num">${Math.min(7, done)}</span> of 7 lanterns on the shore are lit${done > 7 ? ', and the road is full' : ''}.</span></p></div>
-        <div class="panel c-5"><div class="panel-h"><h3>Coming up</h3><a class="link small" href="#/path">Open the path</a></div>
-          <div class="list">${upcoming.length ? upcoming.map((b) => `<div class="item"><i class="dot" style="--c:${CATS[b.cat][1]}"></i><span><span class="txt">${esc(b.title)}</span><br><span class="meta num">${Z.hm(b.start)} to ${Z.hm(b.start + b.dur)}${b.start <= nowM ? ' · now' : ' · in ' + Z.dur(b.start - nowM)}</span></span><span class="acts"><button data-bdone="${b.id}" aria-label="Done">${ico('check')}</button></span></div>`).join('') : empty('path', 'A clear road', 'Nothing else is planned today. Add blocks in the Path.')}</div>
+        <div class="panel c-5 p-today"><div class="panel-h"><h3>Today</h3><a class="link small" href="#/path">${items.length ? (left ? left + ' to go' : 'All kept') : 'Open the path'}</a></div>
+          <div class="list" id="dayList">${items.length ? items.map((x) => dayItem(x, nowM)).join('') : empty('path', 'A clear road', 'Nothing is planned today. Add blocks in the Path.')}</div>
+          ${ahead.length ? `<div class="sub-h">On the horizon</div><div class="list">${ahead.map((g) => { const n = daysTo(g.date); return `<a class="item ahead" href="#/library"><i class="dot" style="--c:${n < 7 ? 'var(--crimson-hi)' : 'var(--gold)'}"></i><span class="body"><span class="txt">${esc(g.text)}</span><span class="meta num">${shortD(g.date)}${g.time ? ' · ' + esc(g.time) : ''}</span></span><span class="num cd">${n}<small>d</small></span></a>`; }).join('')}</div>` : ''}
           <div class="sep" style="margin:20px 0 16px"><i></i></div>
           <div class="panel-h" style="margin-bottom:8px"><h3>Reflection</h3><a class="link small" href="#/pond">Go to the pond</a></div>
           <p class="small" style="margin:0">${entry ? `Tonight you felt <b style="color:var(--gold-hi);font-weight:400">${MOODS[entry.mood - 1] ? MOODS[entry.mood - 1][0].toLowerCase() : 'something'}</b>. ${entry.text ? esc(entry.text.slice(0, 120)) + (entry.text.length > 120 ? '…' : '') : ''}` : 'You have not reflected today. A few honest lines at the pond are enough.'}</p></div>
       </div>`, (r) => {
-      animRings(r);
+      animRings(r); Z.phone && Z.phone.bind(r);
       $('#intent', r).oninput = (e) => { S.intent[today()] = e.target.value; Z.save(true); };
       $('#objAdd', r).onsubmit = (e) => { e.preventDefault(); const v = $('#objIn', r).value.trim(); if (!v) return; objs().push({ id: Z.uid(), text: v, done: false }); Z.save(); Z.sfx('tap'); rerender(); setTimeout(() => { const it = $$('#objList .item', root()).pop(); it && it.classList.add('enter'); $('#objIn', root()) && $('#objIn', root()).focus(); }, 0); };
       $('#objList', r).onclick = (e) => {
@@ -159,7 +189,11 @@
         if (e.target.closest('[data-tog]')) { x.done = !x.done; const n = objs().filter((y) => y.done).length; x.done ? Z.audio.lantern(n - 1) : Z.sfx('undo'); Z.save(); if (x.done && n === 7) { Z.sfx('achieve'); Z.toast('The road is lit', 'Seven lanterns burn on the shore tonight.', 'flame'); } rerender(); }
         if (e.target.closest('[data-del]')) { it.classList.add('leave'); Z.sfx('undo'); setTimeout(() => { S.objectives[today()] = objs().filter((y) => y.id !== x.id); Z.save(); rerender(); }, 360); }
       };
-      $$('[data-bdone]', r).forEach((b) => (b.onclick = () => { const bk = S.blocks.find((x) => x.id === b.dataset.bdone); bk.done = bk.done || {}; bk.done[today()] = true; Z.save(); Z.sfx('done'); rerender(); }));
+      $('#dayList', r).onclick = (e) => {
+        const it = e.target.closest('[data-it]'); if (!it) return;
+        if (e.target.closest('[data-ittog]')) { const on = Z.toggleItem(it.dataset.it); Z.sfx(on ? 'done' : 'undo'); Z.save(); rerender(); return; }
+        const b = it.dataset.it.startsWith('tt:') && S.blocks.find((x) => x.id === it.dataset.it.slice(3)); if (b) blockModal(b, false, today());
+      };
       const sm = $('[data-sample]', r); sm && (sm.onclick = () => { sample(); Z.toast('A sample week arrived', 'Explore freely. Remove it from the sanctuary whenever you like. Sample data never raises gates.', 'spark'); rerender(); });
       const us = $('[data-unsample]', r); us && (us.onclick = async () => { if (await Z.confirm('Remove the sample week?', 'All sample entries will be cleared. Anything you added yourself in the meantime is removed too.', 'Remove sample')) { const keep = { settings: S.settings, name: S.name }; Object.keys(S).forEach((k) => delete S[k]); Object.assign(S, JSON.parse(JSON.stringify(freshData())), keep); Z.save(); rerender(); } });
     });
@@ -178,7 +212,7 @@
     const alloc = {}; let planned = 0, kept = 0;
     keys.forEach((d) => Z.blocksOn(d).forEach((b) => { alloc[b.cat] = (alloc[b.cat] || 0) + b.dur; planned++; if (blockDone(b, Z.dkey(d))) kept++; }));
     const maxA = Math.max(1, ...Object.values(alloc));
-    mount(`${head('道', 'The path', 'Your day, as a path.', 'Click an empty hour to place a block. Drag to move it, pull its lower edge to stretch it, click to edit or mark it done.', btn('New block', 'data-new', 'small solid', 'plus'))}
+    mount(`${head('道', 'The path', 'Your day, as a path.', Z.fine ? 'Click an empty hour to place a block. Drag to move it, pull its lower edge to stretch it, click to edit or mark it done.' : 'Tap an empty hour to place a block, or a block to edit it and mark it done. Hold a block to move it.', btn('New block', 'data-new', 'small solid', 'plus'))}
       <div class="grid g-12">
         <section class="panel c-8"><div class="tt-bar"><div class="navd"><button class="iconbtn" data-prev aria-label="Previous">${ico('left')}</button><b>${title}</b><button class="iconbtn" data-next aria-label="Next">${ico('right')}</button><button class="chip" data-today>Today</button></div><div class="seg" id="ttView"><button data-v="day">Day</button><button data-v="week">Week</button></div></div>
           <div class="tt-head" style="--days:${days}"><div></div>${keys.map((d) => `<div class="${Z.dkey(d) === tk ? 'today' : ''}"><span>${Z.DAYS[(d.getDay() + 6) % 7]}</span><b class="num">${d.getDate()}</b></div>`).join('')}</div>
@@ -193,7 +227,7 @@
           <div class="sep" style="margin:24px 0"><i></i></div>
           <div class="stats"><div class="stat"><b class="num" data-count="${planned}">0</b><span>Blocks planned</span></div><div class="stat"><b class="num" data-count="${planned ? Math.round((kept / planned) * 100) : 0}" data-suffix="%">0</b><span>Kept</span></div><div class="stat"><b class="num" data-count="${(Object.values(alloc).reduce((a, b) => a + b, 0) / 60).toFixed(1)}" data-dec="1">0</b><span>Hours placed</span></div></div>` : empty('path', 'An empty road', 'Place your first block and the analysis will appear here.')}
           <div class="sep" style="margin:24px 0"><i></i></div>
-          <p class="small" style="margin:0">${S.settings.notify ? 'Reminders are on. Zenko rings five minutes before each block while this tab is open.' : 'Want a bell before each block? Turn on reminders in <a class="link" href="#/settings">settings</a>.'}</p>
+          <p class="small" style="margin:0">${S.settings.notify && !Z.native ? 'Reminders are on. Zenko rings five minutes before each block while this tab is open.' : Z.native ? 'Your phone rings when each block begins, even with the app closed.' : 'Want a bell before each block? Turn on reminders in <a class="link" href="#/settings">settings</a>.'}</p>
         </section>
       </div>`, (r) => {
       Z.seg($('#ttView', r), pathView, (v) => { pathView = v; rerender(); });
@@ -207,10 +241,22 @@
       // click empty slot to create
       $$('.tt-col', r).forEach((col) => col.addEventListener('click', (e) => { if (e.target.closest('.blk')) return; const y = e.clientY - col.getBoundingClientRect().top; const m = H0 * 60 + Math.floor(((y / hh) * 60) / 30) * 30; blockModal({ id: Z.uid(), title: '', cat: 'study', repeat: 'none', date: col.dataset.k, start: m, dur: 60, done: {} }, true); }));
       // drag + resize with 15-minute snapping
+      $$('.blk', r).forEach((el) => el.addEventListener('touchmove', (e) => { if (el._held && e.cancelable) e.preventDefault(); }, { passive: false }));
       $$('.blk', r).forEach((el) => el.addEventListener('pointerdown', (e) => {
         if (e.button) return; const b = S.blocks.find((x) => x.id === el.dataset.id); if (!b) return;
+        if (e.pointerType === 'touch' && !el._held) {
+          // a finger scrolls the day; holding for a moment picks the block up
+          const x1 = e.clientX, y1 = e.clientY; let t = 0;
+          const off = () => { clearTimeout(t); el.removeEventListener('pointermove', far); el.removeEventListener('pointerup', tap); el.removeEventListener('pointercancel', off); };
+          const far = (ev) => { if (Math.hypot(ev.clientX - x1, ev.clientY - y1) > 8) off(); };
+          const tap = () => { off(); blockModal(b, false, el.dataset.k); };
+          t = setTimeout(() => { off(); el._held = true; Z.native && Z.native.haptic(); el.classList.add('drag'); grab(e); }, 380);
+          el.addEventListener('pointermove', far); el.addEventListener('pointerup', tap); el.addEventListener('pointercancel', off); return;
+        }
+        grab(e);
+        function grab(e) {
         const resize = !!e.target.closest('.rs'), y0 = e.clientY, x0 = e.clientX, s0 = b.start, d0 = b.dur, cols = $$('.tt-col', r), ci0 = +el.parentElement.dataset.ci; let moved = false, ci = ci0, dmin = 0;
-        el.setPointerCapture(e.pointerId);
+        try { el.setPointerCapture(e.pointerId); } catch (x) {}
         const mv = (ev) => {
           const dy = ev.clientY - y0, dx = ev.clientX - x0; if (!moved && Math.hypot(dx, dy) < 5) return; moved = true; el.classList.add('drag');
           dmin = Math.round(((dy / hh) * 60) / 15) * 15;
@@ -219,13 +265,16 @@
           if (dmin !== mv.last) { mv.last = dmin; Z.sfx('tick'); }
         };
         const up = () => {
-          el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up);
+          if (el._held) { el._held = false; if (!moved) { el.classList.remove('drag'); return clear(); } }
+          clear();
           if (!moved) return blockModal(b, false, el.dataset.k);
           if (resize) b.dur = Z.clamp(d0 + dmin, 15, 600);
           else { b.start = Z.clamp(s0 + dmin, H0 * 60, H1 * 60 - 15); if (ci !== ci0) { const nk = cols[ci].dataset.k; if (b.repeat === 'none') b.date = nk; else if (b.repeat === 'weekly') b.date = Z.dkey(Z.addDays(Z.parse(b.date), ci - ci0)); } }
           Z.save(); Z.sfx('drop'); rerender();
         };
+        const clear = () => { el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); };
         el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+        }
       }));
     });
   }
@@ -250,7 +299,7 @@
           <div class="timer"><div class="face">${(() => { const R = 108, C = 2 * Math.PI * R; const secs = timerSecs(), goal = t && t.goal ? t.goal * 60 : 0; const fr = goal ? Math.min(1, secs / goal) : (secs % 3600) / 3600; return `<svg viewBox="0 0 240 240"><circle cx="120" cy="120" r="${R}" fill="none" stroke="rgba(236,231,218,.06)" stroke-width="2"/><circle id="tmBar" cx="120" cy="120" r="${R}" fill="none" stroke="url(#gGoldV)" stroke-width="2" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - fr)}" transform="rotate(-90 120 120)" style="transition:stroke-dashoffset 1s linear"/>${Array.from({ length: 60 }, (_, i) => { const a = (i / 60) * Math.PI * 2; const r1 = i % 5 ? 98 : 94; return `<line x1="${120 + Math.cos(a) * r1}" y1="${120 + Math.sin(a) * r1}" x2="${120 + Math.cos(a) * 101}" y2="${120 + Math.sin(a) * 101}" stroke="rgba(212,177,106,${i % 5 ? 0.15 : 0.4})"/>`; }).join('')}</svg>`; })()}<div class="mid"><b id="tmT">${fmtT(timerSecs())}</b><span id="tmS">${t ? (t.run ? 'Studying' : 'Paused') : 'Ready'}</span></div></div>
             <div class="seg" id="tmGoal"><button data-v="0">Open</button><button data-v="25">25</button><button data-v="45">45</button><button data-v="60">60</button><button data-v="90">90</button></div>
             <div class="controls">${!t ? btn('Begin', 'data-tstart' + (sub ? '' : ' disabled'), 'small solid', 'play') : (t.run ? btn('Pause', 'data-tpause', 'small', 'pause') : btn('Resume', 'data-tresume', 'small', 'play')) + btn('Finish and log', 'data-tfinish', 'small solid', 'check') + btn('Discard', 'data-tdiscard', 'small ghost', 'x')}</div></div>
-          <form class="addline" id="manual"><label class="field"><input type="number" min="5" max="600" step="5" placeholder=" " id="manMins"><span>Or log minutes by hand</span></label>${btn('Log', 'type="submit"' + (sub ? '' : ' disabled'), 'small', 'plus')}</form>
+          <form class="addline" id="manual"><label class="field"><input type="number" min="5" max="600" step="5" placeholder=" " id="manMins"><span>Or log minutes</span></label>${btn('Log', 'type="submit"' + (sub ? '' : ' disabled'), 'small', 'plus')}</form>
         </section>
         <section class="panel c-4"><div class="panel-h"><h3>Your study</h3><span class="kicker">${ico('book')}</span></div>
           <div class="stats"><div class="stat"><b class="num" data-count="${(minsOn(today(), 'study') / 60).toFixed(1)}" data-dec="1">0</b><span>Hours today</span></div><div class="stat"><b class="num" data-count="${(wkMins / 60).toFixed(1)}" data-dec="1">0</b><span>This week</span></div><div class="stat"><b class="num" data-count="${studyStreak()}">0</b><span>Day streak</span></div><div class="stat"><b class="num" data-count="${S.sessions.filter((s) => s.kind === 'study').length}">0</b><span>Sessions</span></div></div>
@@ -261,7 +310,7 @@
         </section>
         <section class="panel c-5"><div class="panel-h"><h3>Academic goals</h3><span class="kicker">Countdowns</span></div>
           <div class="list">${goals.length ? goals.map((g) => { const days = g.date ? Math.ceil((Z.parse(g.date) - Z.parse(today())) / 864e5) : null; return `<div class="item ${g.done ? 'done' : ''}" data-g="${g.id}"><button data-gtog>${check(g.done)}</button><span><span class="txt">${esc(g.text)}</span><br><span class="meta num">${[g.date ? shortD(g.date) : 'Any time', g.time, g.src === 'ema' ? 'Ema' : g.kind].filter(Boolean).map(esc).join(' · ')}</span></span><span style="display:flex;align-items:center;gap:8px"><span class="num" style="color:${days === null ? 'var(--silver)' : days < 0 ? 'var(--silver)' : days < 7 ? 'var(--crimson-hi)' : 'var(--gold-hi)'}">${days === null ? '' : days < 0 ? 'past' : days === 0 ? 'today' : days + 'd'}</span><span class="acts"><button data-gdel>${ico('x')}</button></span></span></div>`; }).join('') : empty('spark', 'No goals set', 'Add an exam, a deadline or a target.')}</div>
-          <form class="addline" id="goalAdd"><label class="field"><input placeholder=" " id="gText" maxlength="70" required><span>Goal or exam</span></label><label class="field fixed" style="flex:0 0 150px"><input type="date" id="gDate" required value="${Z.dkey(Z.addDays(new Date(), 14))}"><span>Date</span></label>${btn('Add', 'type="submit"', 'small', 'plus')}</form>
+          <form class="addline wraps" id="goalAdd"><label class="field"><input placeholder=" " id="gText" maxlength="70" required><span>Goal or exam</span></label><label class="field fixed" style="flex:0 0 150px" ><input type="date" id="gDate" required value="${Z.dkey(Z.addDays(new Date(), 14))}"><span>Date</span></label>${btn('Add', 'type="submit"', 'small', 'plus')}</form>
         </section>
         <section class="panel c-12"><div class="panel-h"><h3>Notes</h3>${btn('New note', 'data-newnote', 'small ghost', 'plus')}</div>
           ${notes.length ? `<div class="notes-ed"><div class="note-list">${notes.map((n) => `<button data-n="${n.id}" class="${note && n.id === note.id ? 'on' : ''}">${esc(n.title || 'Untitled')}<small>${new Date(n.updated).toLocaleDateString()}</small></button>`).join('')}</div>
@@ -321,6 +370,7 @@
     const climbed = pathPts.slice(0, Math.min(50, W) + 1);
     mount(`${head('山', 'The mountain', 'Physical mastery, step by step.', 'Every workout you log is a step up the sacred mountain.', '')}
       <div class="grid g-12">
+        ${Z.phone ? Z.phone.health() : ''}
         <section class="panel c-7"><div class="panel-h"><h3>The ascent</h3><span class="kicker">${W} step${W === 1 ? '' : 's'} climbed</span></div>
           <div class="mount-wrap"><svg viewBox="0 0 540 320" class="chart"><defs><linearGradient id="mtn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3260"/><stop offset="1" stop-color="#0d1022"/></linearGradient></defs>
             <linearGradient id="mist" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8cfe6" stop-opacity="0"/><stop offset=".5" stop-color="#c8cfe6" stop-opacity=".08"/><stop offset="1" stop-color="#c8cfe6" stop-opacity="0"/></linearGradient>
@@ -359,9 +409,9 @@
           <div class="list">${hist.length ? hist.map((l) => { const r = g.routines.find((x) => x.id === l.routine); return `<div class="item"><i class="dot" style="--c:var(--crimson-hi)"></i><span><span class="txt">${esc(r ? r.name : 'Workout')}</span> <span class="meta">· ${l.sets.length} sets · ${new Set(l.sets.map((s) => s.ex)).size} exercises</span></span><span class="num meta">${shortD(l.date)} · ${Math.round(l.sets.reduce((a, s) => a + s.w * s.r, 0)).toLocaleString()} kg</span></div>`; }).join('') : empty('mountain', 'The path is untrodden', 'Your workouts will be listed here.')}</div>
         </section>
       </div>`, (r) => {
-      animRings(r);
+      animRings(r); Z.phone && Z.phone.bind(r);
       Z.seg($('#rtSeg', r), rt.id, (v) => { mountain._r = v; rerender(); });
-      const exSel = $('[name=ex]', r); exSel.onchange = () => { if (exSel.value === '__other') { const n = prompt('Exercise name'); if (n && n.trim()) { rt.ex.push(n.trim()); Z.save(true); rerender(); } else exSel.selectedIndex = 0; } };
+      const exSel = $('[name=ex]', r); exSel.onchange = () => { if (exSel.value !== '__other') return; exSel.selectedIndex = 0; Z.modal(`<span class="kicker"><i class="lz"></i>${esc(rt.name)}</span><h3 class="h2" style="margin:14px 0 8px">Another exercise</h3><form id="exf"><label class="field"><input name="n" placeholder=" " required maxlength="40"><span>Exercise name</span></label><div class="modal-actions">${btn('Cancel', 'type="button" data-close', 'small ghost')}${btn('Add', 'type="submit"', 'small solid')}</div></form>`, (box) => { $('#exf', box).onsubmit = (e) => { e.preventDefault(); const n = new FormData(e.target).get('n').trim(); if (!n) return; rt.ex.push(n); Z.save(); Z.closeModal(); rerender(); const x = $('[name=ex]', root()); x && (x.value = n); }; }); };
       $('#setForm', r).onsubmit = (e) => { e.preventDefault(); const fd = new FormData(e.target); if (fd.get('ex') === '__other') return; if (!log) { log = { id: Z.uid(), date: tk, routine: rt.id, sets: [] }; g.logs.push(log); } const set = { ex: fd.get('ex'), w: +fd.get('w'), r: +fd.get('r') }; const prev = prs[set.ex]; log.sets.push(set); Z.save(); if (prev && e1rm(set.w, set.r) > prev.e) { Z.sfx('achieve'); Z.toast('A new record', `${set.ex}: ${set.w} kg × ${set.r}.`, 'spark'); } else Z.sfx('drop'); rerender(); setTimeout(() => { const f = $('[name=w]', root()); f && f.focus(); }, 30); };
       $$('[data-sdel]', r).forEach((b) => (b.onclick = () => { log.sets.splice(+b.closest('.item').dataset.i, 1); Z.save(); Z.sfx('undo'); rerender(); }));
       $('#wForm', r).onsubmit = (e) => { e.preventDefault(); const kg = +$('#wIn', r).value; g.weights = g.weights.filter((w) => w.date !== tk); g.weights.push({ date: tk, kg }); Z.save(); Z.sfx('done'); rerender(); };
@@ -391,7 +441,7 @@
         <section class="panel c-5"><div class="panel-h"><h3>Habits</h3><span class="kicker">This week</span></div>
           ${habits.length ? `<div class="days-h"><span></span>${Z.DAYS.map((d) => `<span>${d[0]}</span>`).join('')}<span></span></div><div class="habits">${habits.map((h) => `<div class="habit" data-h="${h.id}"><span class="nm">${esc(h.name)}</span>${wk.map((k) => `<button class="hd ${h.days[k] ? 'on' : ''} ${k === tk ? 't' : ''}" data-k="${k}" ${k > tk ? 'disabled style="opacity:.3"' : ''} aria-label="${k}"></button>`).join('')}<span class="st num" data-tip="Current streak">${streak((k) => h.days[k])}</span></div>`).join('')}</div>` : empty('repeat', 'No habits yet', 'Name one small thing you want to do every day.')}
           <form class="addline" id="habAdd"><label class="field"><input placeholder=" " maxlength="40" id="habIn" required><span>A new habit</span></label>${btn('Add', 'type="submit"', 'small', 'plus')}</form>
-          ${habits.length ? `<p class="small" style="margin:12px 0 0">Right-click or long-press a habit name to remove it.</p>` : ''}
+          ${habits.length ? `<p class="small" style="margin:12px 0 0">${Z.fine ? 'Right-click' : 'Hold'} a habit name to remove it.</p>` : ''}
         </section>
         <section class="panel c-5"><div class="panel-h"><h3>The water's memory</h3><span class="kicker">35 days</span></div>
           <div class="heat" style="--cols:7">${strip}</div>
@@ -425,8 +475,9 @@
     const R = 150, C = 2 * Math.PI * R;
     const last10 = fs.slice(-10).map((s, i) => ({ l: '#' + (fs.length - Math.min(10, fs.length) + i + 1), v: s.leaves || 0 }));
     document.body.classList.toggle('ward-on', !!f);
-    mount(`${head('結界', 'The ward', 'A barrier around your attention.', 'Begin a session and a sacred barrier rises. Leave this tab and the barrier notices.', '')}
+    mount(`${head('結界', 'The ward', 'A barrier around your attention.', 'Begin a session and a sacred barrier rises. Leave ' + (Z.app ? 'the app' : 'this tab') + ' and the barrier notices.', '')}
       <div class="grid g-12">
+        ${Z.phone ? Z.phone.remote() : ''}
         <section class="panel c-7"><div class="ward-stage">
           <div class="ward-ring" id="wRing"><svg viewBox="0 0 340 340">
             <circle cx="170" cy="170" r="${R}" fill="none" stroke="rgba(236,231,218,.06)" stroke-width="2"/>
@@ -434,7 +485,7 @@
             <circle class="barrier" cx="170" cy="170" r="164" stroke-dasharray="3 9"/>
             <g class="shide"><circle class="rope" cx="170" cy="170" r="166"/><circle class="rope2" cx="170" cy="170" r="166"/>${Array.from({ length: 8 }, (_, i) => { const a = (i / 8) * 360 + 22.5; return `<path class="paper" transform="rotate(${a} 170 170)" d="M166 10h8l-1 8h-9l-2 9h9l-1 8h-9l-2 9h8l-1 8h-9z"/><path transform="rotate(${a} 170 170)" d="M164 8h12" stroke="#c9b98f" stroke-width="2"/>`; }).join('')}</g>
           </svg><div class="mid"><b id="wT">${f ? fmtT(wardLeft()) : fmtT(S.ward.mins * 60)}</b><span id="wS">${f ? (f.paused ? 'Paused' : 'The ward holds') : 'Ready'}</span></div></div>
-          ${f ? `<div class="row" style="justify-content:center">${f.paused ? btn('Resume', 'data-wres', 'small', 'play') : btn('Pause', 'data-wpause', 'small', 'pause')}${btn('End early', 'data-wend', 'small ghost', 'stop')}</div><p class="small" style="margin:0">Left the tab <span class="num" style="color:${f.leaves ? 'var(--crimson-hi)' : 'var(--jade-hi)'}" id="wL">${f.leaves}</span> time${f.leaves === 1 ? '' : 's'} so far.</p>`
+          ${f ? `<div class="row" style="justify-content:center">${f.paused ? btn('Resume', 'data-wres', 'small', 'play') : btn('Pause', 'data-wpause', 'small', 'pause')}${btn('End early', 'data-wend', 'small ghost', 'stop')}</div><p class="small" style="margin:0">Left the ${Z.app ? 'app' : 'tab'} <span class="num" style="color:${f.leaves ? 'var(--crimson-hi)' : 'var(--jade-hi)'}" id="wL">${f.leaves}</span> time${f.leaves === 1 ? '' : 's'} so far.</p>`
             : `<div class="seg" id="wMins">${[15, 25, 45, 60, 90].map((m) => `<button data-v="${m}">${m}</button>`).join('')}</div>${btn('Raise the ward', 'data-wstart', 'solid', 'ward')}`}
         </div></section>
         <section class="panel c-5"><div class="panel-h"><h3>Environment</h3><span class="kicker">Sound and scene</span></div>
@@ -448,11 +499,12 @@
           <div class="stats"><div class="stat"><b class="num" data-count="${fs.length}">0</b><span>Wards held</span></div><div class="stat"><b class="num" data-count="${(totalM / 60).toFixed(1)}" data-dec="1">0</b><span>Focus hours</span></div><div class="stat"><b class="num" data-count="${avgLeaves.toFixed(1)}" data-dec="1">0</b><span>Leaves per ward</span></div><div class="stat"><b class="num" data-count="${S.ward.leaves.filter((l) => l.src).length}">0</b><span>Distractions named</span></div></div>
           ${top ? `<p class="small" style="margin:16px 0 0">Your most common distraction: <b style="color:var(--gold-hi);font-weight:400">${esc(top[0])}</b>.</p>` : ''}
         </section>
-        <section class="panel c-4"><div class="panel-h"><h3>Tab leaves</h3><span class="kicker">Last ten wards</span></div>${last10.length ? barChart(last10, { w: 360, h: 150 }) : '<p class="small">Complete a ward to see how often you stepped away.</p>'}</section>
+        <section class="panel c-4"><div class="panel-h"><h3>${Z.app ? 'Times away' : 'Tab leaves'}</h3><span class="kicker">Last ten wards</span></div>${last10.length ? barChart(last10, { w: 360, h: 150 }) : '<p class="small">Complete a ward to see how often you stepped away.</p>'}</section>
         <section class="panel c-4"><div class="panel-h"><h3>An honest note</h3><span class="kicker">${ico('info')}</span></div>
-          <p class="small" style="margin:0 0 12px;line-height:1.7">Browsers do not let a website block other sites or apps. This ward can only see when you leave this tab, and it counts that faithfully. For real blocking, the desktop Zenko closes distracting tabs and windows during lock-in.</p>
-          <a class="link small" href="https://github.com/AnimatedAFK/Zenko/releases/latest/download/Zenko.exe" data-dl>Download Zenko for Windows</a></section>
+          <p class="small" style="margin:0 0 12px;line-height:1.7">${Z.app ? 'A phone does not let one app close another. This ward can only see when you leave it, and it counts that faithfully.' : 'Browsers do not let a website block other sites or apps. This ward can only see when you leave this tab, and it counts that faithfully.'} For real blocking, the desktop Zenko closes distracting tabs and windows during lock-in.</p>
+          ${Z.mobile ? '' : '<a class="link small" href="https://github.com/AnimatedAFK/Zenko/releases/latest/download/Zenko.exe" data-dl>Download Zenko for Windows</a>'}</section>
       </div>`, (r) => {
+      Z.phone && Z.phone.bind(r);
       if (!f) Z.seg($('#wMins', r), S.ward.mins, (v) => { S.ward.mins = +v; Z.save(true); $('#wT', r).textContent = fmtT(v * 60); });
       const st = $('[data-wstart]', r); st && (st.onclick = () => { S.focusRun = { start: Date.now(), mins: S.ward.mins, pausedMs: 0, leaves: 0, away: 0, paused: null }; Z.save(true); Z.sfx('gate'); Z.world.setFocus(true); Z.audio.scene('focus'); rerender(); });
       const pa = $('[data-wpause]', r); pa && (pa.onclick = () => { S.focusRun.paused = Date.now(); Z.save(true); Z.sfx('tap'); rerender(); });
@@ -472,7 +524,7 @@
     if (mins >= 1) { S.sessions.push({ id: Z.uid(), kind: 'focus', start: f.start, mins: Math.min(mins, f.mins), leaves: f.leaves }); }
     S.ward.sessions++; Z.save();
     Z.sfx('end'); Z.toast(early ? 'The ward is lowered' : 'The ward held', `${Z.dur(Math.min(mins, f.mins))} of focus${f.leaves ? `, with ${f.leaves} step${f.leaves === 1 ? '' : 's'} away` : ', without leaving once'}.`, 'ward');
-    if (Notification && Notification.permission === 'granted' && document.hidden) new Notification('Zenko · the ward held', { body: `${Z.dur(mins)} of focus.`, icon: 'favicon.svg' });
+    if (document.hidden) Z.notify('Zenko · the ward held', `${Z.dur(mins)} of focus.`);
     if (current === 'ward') rerender();
   }
   // leaving the tab during a ward is counted honestly
@@ -499,7 +551,7 @@
           <div class="stats"><div class="stat"><b class="num" data-count="${(S.sessions.filter((s) => s.kind === 'study').reduce((a, s) => a + s.mins, 0) / 60).toFixed(1)}" data-dec="1">0</b><span>Hours of study</span></div><div class="stat"><b class="num" data-count="${workouts().length}">0</b><span>Workouts</span></div><div class="stat"><b class="num" data-count="${Object.keys(S.reflect.entries).length}">0</b><span>Reflections</span></div><div class="stat"><b class="num" data-count="${Object.values(S.objectives).flat().filter((o) => o.done).length}">0</b><span>Lanterns lit</span></div></div>
           ${S.sample ? '<p class="small" style="margin:16px 0 0">Sample data is loaded. Gates are only raised by your own entries.</p>' : ''}
         </section>
-        <section class="panel c-12"><div class="panel-h"><h3>The gates</h3><span class="kicker">Hover to read</span></div>
+        <section class="panel c-12"><div class="panel-h"><h3>The gates</h3><span class="kicker">${got} raised</span></div>
           <div class="torii-wall">${bs.map((b, i) => `<div class="badge ${b.got && !S.sample ? 'got' : ''}" style="animation-delay:${i * 40}ms">${toriiSvg}<b>${esc(b.name)}</b><small>${esc(b.desc)}</small>${b.got && !S.sample ? `<small class="num" style="color:var(--gold)">${S.badges[b.id] ? new Date(S.badges[b.id]).toLocaleDateString() : ''}</small>` : `<div class="pgb"><i style="width:${(b.v / b.goal) * 100}%"></i></div><small class="num">${b.v} / ${b.goal}</small>`}</div>`).join('')}</div>
         </section>
       </div>`, animRings);
