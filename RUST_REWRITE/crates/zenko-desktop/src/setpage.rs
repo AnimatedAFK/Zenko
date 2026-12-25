@@ -1105,6 +1105,14 @@ impl SetPage {
         b.check(c, "Mood and hunger (focus feeds her)", "pet_needs", true);
         b.check(c, "Surprises (haiku, gifts, fox visitors)", "random_events", true);
         b.gap(c);
+        if th.shrine {
+            // (Rust) scenes.rs
+            let c = self.card(b, right, "Living shrine", (12, 0));
+            b.check(c, "Full-screen shrine when a session starts", "focus_scene", false);
+            b.check(c, "Living shrine as my desktop wallpaper", "live_wallpaper", false);
+            b.check(c, "Keep the wallpaper moving on battery", "wall_battery", false);
+            b.gap(c);
+        }
     }
 
     /// z19's draw(): the section chips with the gold mark under the current one
