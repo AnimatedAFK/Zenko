@@ -12,6 +12,7 @@ use zenko_art::{Grid, Look, core, curl, rig, sit};
 
 pub mod apps;
 pub mod framefox;
+pub mod guide;
 pub mod play;
 pub mod pull;
 pub mod sources;
@@ -37,6 +38,7 @@ pub mod frwin;
 pub mod casio;
 pub mod web;
 pub mod biblefs;
+pub mod bibleview;
 pub mod biblewin;
 pub mod voice;
 pub mod unzip;
@@ -116,6 +118,8 @@ pub mod skin;
 pub mod dayscroll;
 pub mod booklet;
 pub mod syllabus;
+pub mod oral;
+pub mod oralwin;
 pub mod planpaste;
 pub use play::{Play, Pose, Prop};
 

@@ -2500,6 +2500,8 @@ fn palette_open(x: &mut HubW) {
                                                     boost: 0.0, run: format!("do:open_syllabus:{k}") });
         }
     }
+    its.push(zenko_desktop::palette::PItem { title: "French oral practice".into(), kind: "Tool window".into(), sub: String::new(),
+                                            words: "french oral speaking practice mock exam picture questions examiner ab initio talk".into(), boost: 0.0, run: "do:open_french_oral".into() });
     its.push(zenko_desktop::palette::PItem { title: "Paste a plan".into(), kind: "Tool window".into(), sub: String::new(),
                                             words: "paste plan import schedule timetable exams deadlines claude text".into(), boost: 0.0, run: "do:plan_paste".into() });
     if x.hub.t.shrine {
