@@ -252,9 +252,136 @@ fn main() {
             up.fit(&mut hub.ui, &fonts, &t, &f, hub.zk_f, w, h);
             up.tick(&mut hub.ui, &t, &d);
         }
+        "timetable" => {
+            let d = fox.tt_data();
+            let im = fox.small_fox(now);
+            let icon = std::rc::Rc::new(zenko_desktop::tkcanvas::Photo { w: im.w, h: im.h, px: im.px });
+            let mut p = zenko_desktop::ttpage::TtPage::build(&mut hub.ui, pg, &t, &f, icon, &d);
+            hub.layout(&fonts, w, h);
+            p.fit(&mut hub.ui, &fonts, hub.zk_f, w, h);
+        }
+        "reminders" => {
+            let mut d = fox.rem_data();
+            (d.jp, d.serif) = ("IPAGothic".into(), "Georgia".into());
+            let mut p = zenko_desktop::rempage::RemPage::build(&mut hub.ui, pg, &t, &f, cm10, &d);
+            hub.layout(&fonts, w, h);
+            p.fit(&mut hub.ui, &fonts, &t, &f, hub.zk_f, w, h, &d);
+        }
+        "settings" => {
+            let mut d = fox.set_data();
+            d.font_ui = font_ui.clone();
+            let mut p = zenko_desktop::setpage::SetPage::build(&mut hub.ui, pg, &t, &f, cm10, &d);
+            hub.layout(&fonts, w, h);
+            p.fit(&mut hub.ui, &fonts, &t, &f, hub.zk_f, w, h);
+        }
+        "customize" => {
+            fox.accessories(now);
+            let d = fox.cust_data();
+            let mut p = zenko_desktop::custpage::CustPage::build(&mut hub.ui, pg, &t, &f, cm10, &d);
+            hub.layout(&fonts, w, h);
+            p.fit(&mut hub.ui, &fonts, &t, &f, hub.zk_f, w, h);
+        }
+        "notes" => {
+            let life = fox.life_now();
+            let mut p = zenko_desktop::notespage::NotesPage::build(&mut hub.ui, pg, &t, &f, cm10, &life, &[], "");
+            hub.layout(&fonts, w, h);
+            p.fit(&mut hub.ui, &fonts, &t, &f, hub.zk_f, w, h);
+        }
+        "screen" => {
+            let secs = now.floor() as i64 + zenko_desktop::local_offset_pub();
+            let d = zenko_desktop::screenpage::ScreenData {
+                life: fox.life_now(), screen_time: true, nudges: true, exclude: fox.screen_exclude(),
+                today: secs.div_euclid(86400), hour: secs.rem_euclid(86400) / 3600, now, jp: "Zen Old Mincho".into(),
+                serif: "Georgia".into(),
+            };
+            let mut p = zenko_desktop::screenpage::ScreenPage::build(&mut hub.ui, pg, &t, &f, cm10, 1, &d);
+            hub.layout(&fonts, w, h);
+            p.fit(&mut hub.ui, &fonts, &t, &f, hub.zk_f, w, h);
+        }
+        "exercise" => {
+            let gym = fox.gym_do(|g| g.clone());
+            let today = (now.floor() as i64 + zenko_desktop::local_offset_pub()).div_euclid(86400);
+            let d = zenko_desktop::gympage::GymData { gym, today_iso: zenko_desktop::plan::iso(today), today,
+                                                      jp: "Zen Old Mincho".into(), serif: "Georgia".into() };
+            let mut p = zenko_desktop::gympage::GymPage::build(&mut hub.ui, pg, &t, &f, cm10, &d, 0.0);
+            hub.layout(&fonts, w, h);
+            p.fit(&mut hub.ui, &fonts, &t, &f, hub.zk_f, w, h);
+        }
+        "garden" => {
+            let life = fox.life_now();
+            let secs = now.floor() as i64 + zenko_desktop::local_offset_pub();
+            let (hours, got) = zenko_desktop::rewards::journey_state(&life);
+            let d = zenko_desktop::gardenpage::GardenData {
+                garden: life["garden"].clone(), fishing: life["fishing"].clone(), cfg: fox.cfg.raw.clone(),
+                today: secs.div_euclid(86400), hour: hh as u32, minute: mm as u32, month: month as u32, sky: true, seasons: true,
+                hours, got, pal: fox.pal.clone(), look: fox.look_ref().clone(), tails: fox.tail_count(now), hd: true,
+                jp: "Zen Old Mincho".into(), jpg: "IPAGothic".into(), serif: "Georgia".into(), ground_i: -1,
+                ..Default::default()
+            };
+            let mut p = zenko_desktop::gardenpage::GardenPage::build(&mut hub.ui, pg, &t, &f, cm10, &d);
+            hub.layout(&fonts, w, h);
+            p.fit(&mut hub.ui, &fonts, &t, &f, hub.zk_f, w, h);
+            p.draw(&mut hub.ui);
+        }
+        "map" => {
+            let life = fox.life_now();
+            let (hours, _) = zenko_desktop::rewards::journey_state(&life);
+            let d = zenko_desktop::mappage::MapData { hours, quiz: vec![], pal: fox.pal.clone(), tails: 3, hd: true,
+                jp: "Zen Old Mincho".into(), serif: "Georgia".into(), season: "winter".into() };
+            let mut p = zenko_desktop::mappage::MapPage::build(&mut hub.ui, pg, &t, &f, cm10, &d);
+            hub.layout(&fonts, w, h);
+            p.fit(&mut hub.ui, &fonts, &t, &f, hub.zk_f, w, h);
+            p.draw(&mut hub.ui, &fonts);
+        }
+        "square" => {
+            let secs = now.floor() as i64 + zenko_desktop::local_offset_pub();
+            let d = zenko_desktop::squarepage::SquareData {
+                on: false, state: "off".into(), uid: "me".into(), name: String::new(), msgs: vec![], changed: 0, yukata: 3,
+                mask: false, now, offset: zenko_desktop::local_offset_pub(), day: secs.div_euclid(86400), hour: hh as u32,
+                preview: Default::default(), jp: "IPAGothic".into(),
+            };
+            let mut p = zenko_desktop::squarepage::SquarePage::build(&mut hub.ui, pg, &t, &f, cm10, &d, h, 7);
+            hub.layout(&fonts, w, h);
+            p.fit(&mut hub.ui, &fonts, &t, &f, hub.zk_f, w, h);
+            p.paint(&mut hub.ui, &fonts);
+        }
+        "you" => {
+            let raw = fox.cfg.raw.clone();
+            let mut p = zenko_desktop::youpage::YouPage::build(&mut hub.ui, pg, &t, &f, cm10, &raw,
+                                                               &zenko_desktop::chat::learned_summary());
+            hub.layout(&fonts, w, h);
+            p.fit(&mut hub.ui, &fonts, &t, &f, hub.zk_f, w, h);
+        }
+        "chat" => {
+            let mut p = zenko_desktop::chatpage::ChatPage::build(&mut hub.ui, pg, &t, &font_ui, false, cm10);
+            hub.layout(&fonts, w, h);
+            p.fit(&mut hub.ui, &fonts, hub.zk_f);
+            hub.layout(&fonts, w, h);
+            p.draw_title(&mut hub.ui, &fonts, &t, &font_ui, "", hub.zk_f);
+        }
+        "notebook" => {
+            let mut d = fox.shelf_data();
+            (d.jp, d.serif) = ("Zen Old Mincho".into(), "Georgia".into());
+            let mut p = zenko_desktop::shelfpage::ShelfPage::build(&mut hub.ui, pg, &t.paper, 5);
+            hub.layout(&fonts, w, h);
+            p.draw(&mut hub.ui, &fonts, &d);
+        }
         _ => {}
     }
     hub.layout(&fonts, w, h);
+    if t.world {
+        // WORLD_AT=hour,month,festive: another time than now
+        let v: Vec<f64> = std::env::var("WORLD_AT").unwrap_or_default().split(',').filter_map(|x| x.parse().ok()).collect();
+        let g = |i: usize, d: f64| v.get(i).copied().unwrap_or(d);
+        let hour = g(0, hh as f64 + mm as f64 / 60.0);
+        let sc = zenko_desktop::stage::scene_now(hour as u32, (hour.fract() * 60.0) as u32, g(1, month as f64) as u32, true, true, None,
+                                                 g(2, 0.0) as u8, &t.night);
+        let st = &hub.ui.ws[hub.ids.stage];
+        let mut stage = zenko_desktop::stage::Stage::new(st.w as usize, st.h as usize, zenko_desktop::stage::heading_h(hub.zk_f), sc,
+                                                         zenko_art::palette::hex_rgb(&t.paper), false);
+        let img = stage.still(&page, (0.0, 0.0));
+        hub.ui.scenery = Some(zenko_desktop::ui::Scenery { root: hub.ids.stage, img, clear: [t.paper.clone(), t.banner.clone()] });
+    }
     let t0 = std::time::Instant::now();
     let d = hub.ui.draw(&fonts, &t, 1.0);
     let t_draw = t0.elapsed();
