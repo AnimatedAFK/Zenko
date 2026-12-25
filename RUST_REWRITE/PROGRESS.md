@@ -452,7 +452,7 @@ The user tries ZenkoRust.exe on Windows and reports differences; then fix what t
 
 ## Study guides for every subject + the Bible window (2026-12-22, new beyond zenko.py)
 - User: "PROPER diagrams for EVERYTHING ... bigger text, questions at the end, works full screen, thorough tests, THIS INCLUDES the Bible".
-- Guides: French 63, Bio HL 42, Chem HL 31, Math AA SL 32, Psych SL 28, English 33, Bible 90 (24 topics + one per book). Every page ends with `@qa` questions. All text is original; Bible quotes are KJV.
+- Guides: French 63, Bio HL 42, Chem HL 31, Math AA SL 32, Psych SL 28, English 33, Bible 93 (27 topics + one per book). Every page ends with `@qa` questions. All text is original; Bible quotes are KJV.
 - Files:
   - data/guides/*.txt and data/french/*.txt: the content. Block format is at the top of src/guide.rs (was frguide.rs); bible_books.txt is a compact form that guide.rs `bible_books()` expands into `b_<code>` pages.
   - src/guide.rs (blocks, search, cards, `STYLES` = one look per book), src/guide/fig.rs (figures, graphs, nets), bookpage.rs `Guide` (the tab), src/bibleview.rs (Bible window: Read, Study, Guide; `BibleWin.sh`, only with `th.shrine`).
