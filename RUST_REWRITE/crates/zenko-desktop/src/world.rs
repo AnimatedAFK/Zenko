@@ -91,6 +91,7 @@ pub struct World {
     pub lights: Vec<Light>,
     /// the water's (top, bottom) rows, when the place has some
     pub water: Option<(f32, f32)>,
+    pub scene: Scene,
     /// a flat stretch to stand on (x0, x1, y): the full view of "home" has one for Zenko
     pub ground: Option<(f32, f32, f32)>,
 }
@@ -1292,7 +1293,8 @@ fn fireworks(c: &mut Cv) {
 /// where the sun or moon stands: it crosses the sky from left to right, high at noon and midnight
 pub fn sky_light(hour: f64, v: &View) -> (f32, f32, f32) {
     let t = if (6.0..18.0).contains(&hour) { (hour - 6.0) / 12.0 } else { ((hour - 18.0).rem_euclid(24.0)) / 12.0 } as f32;
-    let x = v.w as f32 * (0.40 + 0.50 * t);
+    // (behind a tab it keeps to the right, clear of the heading's words)
+    let x = v.w as f32 * if v.horizon < v.h as f32 * 0.45 { 0.60 + 0.31 * t } else { 0.40 + 0.50 * t };
     let y = v.horizon * (0.88 - 0.62 * (t * std::f32::consts::PI).sin());
     (x, y, v.horizon * 0.105)
 }
@@ -1387,11 +1389,11 @@ pub fn paint_place(place: &str, v: &View, s: &Scene, sky: &Arc<Layer>) -> World 
         layers.push(Arc::new(paint_moon(v, &p)));
     }
     // each place stands somewhere else, so its thing and the mountains behind it are never quite where the last were
-    let f = if tab { v.focus + [0.0, 0.03, -0.05, 0.04, -0.02, 0.02, -0.04][n as usize % 7] } else { v.focus };
+    let f = if tab { v.focus + [0.0, -0.10, -0.05, 0.04, -0.02, 0.02, -0.04][n as usize % 7] } else { v.focus };
     let mut c = Cv::new(v, &p, 0.12);
     let (w, u) = (c.w, c.u);
     // Fuji shows from about half the valley, further along each time
-    let fx = [0.30, 0.47, 0.20, 0.40, -1.0, 0.36, -1.0, -1.0, 0.24, 0.44, 0.28, -1.0, -1.0, 0.33, 0.50, 0.22][n as usize % 16];
+    let fx = [0.47, 0.42, 0.38, 0.45, -1.0, 0.50, -1.0, -1.0, 0.43, 0.52, 0.40, -1.0, -1.0, 0.46, 0.41, 0.49][n as usize % 16];
     if fx > 0.0 {
         c.fuji(w * fx, hz + u * 6.0, u * 92.0, u * 62.0, 0.82);
     }
@@ -1425,7 +1427,15 @@ pub fn paint_place(place: &str, v: &View, s: &Scene, sky: &Arc<Layer>) -> World 
         layers.push(Arc::new(l));
         lights.extend(li);
     }
-    World { place: place.into(), view: *v, layers, moon: sky_light(p.hour, v), lights, water: wet.then_some((water_y, v.h as f32)), ground }
+    World { place: place.into(), view: *v, scene: s.clone(), layers, moon: sky_light(p.hour, v), lights, water: wet.then_some((water_y, v.h as f32)), ground }
+}
+
+/// one big torii on its own layer, standing at (x, base): the gate the opening scene glides through
+pub fn gate(v: &View, x: f32, base: f32, tall: f32, wd: &World) -> (Layer, Vec<Light>) {
+    let p = Pal::of(&wd.scene);
+    let mut c = Cv::new(v, &p, 1.0);
+    c.torii(x, base, tall);
+    bake(c, "gate", v.bgr)
 }
 
 /// the stone landing on this side of the pond, flat on top: (x0, x1, y)
@@ -1457,6 +1467,28 @@ fn landing(c: &mut Cv, hz: f32) -> (f32, f32, f32) {
     c.rock(x0 - u * 2.0, y + u * 5.0, u * 9.0, u * 8.0, 401);
     c.stone(x1 + u * 6.0, y + u * 1.5, u * 22.0);
     (x0, x1, y)
+}
+
+/// what keeps a page easy to read: dark behind the heading's words on the left, and the theme's paper laid thinly over
+/// everything below the heading, more of it the brighter the day
+pub fn paint_veil(v: &View, s: &Scene, paper: Rgb) -> Layer {
+    let p = Pal::of(s);
+    let mut c = Cv::new(v, &p, 0.0);
+    let (w, h, hz, m) = (c.w, c.h, v.horizon, v.margin as f32);
+    let day = 1.0 - p.dark;
+    let stops = vec![GradientStop::new(0.0, rgba(paper, 0.74 + 0.10 * day)), GradientStop::new(0.58, rgba(paper, 0.62 + 0.16 * day)),
+                     GradientStop::new(0.80, rgba(paper, 0.28 + 0.10 * day)),
+                     GradientStop::new(1.0, rgba(paper, 0.0))];
+    if let (Some(sh), Some(r)) = (LinearGradient::new(Point::from_xy(0.0, 0.0), Point::from_xy(w * 0.80, 0.0), stops, SpreadMode::Pad,
+                                                      Transform::identity()), Rect::from_ltrb(-m, -m, w * 0.80, hz)) {
+        let mut paint = Paint::default();
+        paint.shader = sh;
+        c.pm.fill_path(&PathBuilder::from_rect(r), &paint, FillRule::Winding, c.tr, None);
+    }
+    let a = 0.34 + 0.42 * day;
+    let bottom = Rect::from_ltrb(-m, hz, w + m, h + m).map(PathBuilder::from_rect);
+    c.grade(bottom, hz, paper, a * 0.72, hz + 46.0, paper, a);
+    bake(c, "veil", v.bgr).0
 }
 
 /// a whole world in one go
@@ -1506,9 +1538,18 @@ impl Layer {
     /// over `buf`, moved by `off` px and faded to `alpha`; what falls outside is cut. An opaque layer moved further
     /// than its margin repeats its edge.
     pub fn blend(&self, buf: &mut [u8], stride: usize, v: View, off: (f32, f32), alpha: u32) {
+        self.blend_rows(buf, stride, v, off, alpha, 0, v.h);
+    }
+
+    /// blend, only the view's rows y0..y1 (`buf` starts at row y0)
+    #[allow(clippy::too_many_arguments)]
+    pub fn blend_rows(&self, buf: &mut [u8], stride: usize, v: View, off: (f32, f32), alpha: u32, y0: usize, y1: usize) {
+        if alpha == 0 {
+            return;
+        }
         let m = v.margin as i32;
         let (ox, oy) = (off.0.round() as i32, off.1.round() as i32);
-        for y in 0..v.h as i32 {
+        for y in y0 as i32..y1 as i32 {
             // the layer's row and the column that lands at x = 0
             let mut sy = y + m - oy - self.top as i32;
             if self.opaque {
@@ -1525,7 +1566,7 @@ impl Layer {
                 continue;
             }
             let src = &self.px[(sy as usize * self.w + (sx0 + x0) as usize) * 4..(sy as usize * self.w + (sx0 + x1) as usize) * 4];
-            let dst = &mut buf[y as usize * stride + x0 as usize * 4..y as usize * stride + x1 as usize * 4];
+            let dst = &mut buf[(y as usize - y0) * stride + x0 as usize * 4..(y as usize - y0) * stride + x1 as usize * 4];
             if self.opaque && alpha >= 255 {
                 dst.copy_from_slice(src);
                 continue;

@@ -80,7 +80,7 @@ pub(super) fn step(x: &mut HubW, n: f64) -> bool {
         x.mp_badge_at = 0.0;
         crate::win::with_fox(|fox, t| fox.z22_badge_check(t));
     }
-    if !on_page(x) || x.slide.is_some() || n < x.mp_next {
+    if !on_page(x) || busy(x) || n < x.mp_next {
         if !on_page(x) && let Some(p) = x.map.as_mut() {
             p.anim_on = false;
         }

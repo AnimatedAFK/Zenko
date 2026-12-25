@@ -597,7 +597,7 @@ mod win {
             season: zenko_desktop::slow::season(month).into(),
             month,
             tint: zenko_desktop::skin::hex3(&theme(&app.fox.cfg).night),
-            festive: 0,
+            festive: zenko_desktop::stage::festive_now(),
             on_battery: app.fox.cfg.b("wall_battery", false),
         });
         sc::wall_set(app.fox.cfg.b("live_wallpaper", false));

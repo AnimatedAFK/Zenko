@@ -114,6 +114,8 @@ pub mod squarepage;
 pub mod squarelink;
 pub mod shrine;
 pub mod world;
+pub mod stage;
+pub mod opening;
 pub mod phone;
 pub mod skin;
 pub mod dayscroll;
@@ -342,7 +344,8 @@ impl Cfg {
             raw = serde_json::json!({});
         }
         // Rust-only defaults the golden tests (built with Cfg::from) keep off for zenko.py parity
-        for k in ["plan_smart", "smooth_anim", "peek_windows", "tt_popup", "shrine_look", "frame_fox", "focus_scene", "live_wallpaper"] {
+        for k in ["plan_smart", "smooth_anim", "peek_windows", "tt_popup", "shrine_look", "frame_fox", "focus_scene", "live_wallpaper",
+                  "painted_world", "world_sway", "opening_scene"] {
             if raw.get(k).is_none() {
                 raw[k] = serde_json::json!(true);
             }

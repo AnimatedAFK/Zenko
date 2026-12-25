@@ -558,6 +558,23 @@ pub fn hub_title_draw(cv: &mut Canvas, w: i32, title: &str, sub: &str, t: &Theme
     let wtxt = fonts.width(&fsub, if sub.is_empty() { " " } else { sub });
     let lines = 1.max((wtxt as f64 / 100.0f64.max(w as f64 - 60.0)).ceil() as i32);
     let hh = (20.0 + ts as f64 * 1.9 + 14.0 + (lines * fonts.linespace(&fsub)) as f64 + 12.0) as i32;
+    if t.world {
+        // (a long subtitle breaks before it runs into the place on the right)
+        let room = (w as f64 * 0.60).max(300.0);
+        let lines = 1.max((wtxt as f64 * 1.04 / room).ceil() as i32);
+        let hh = (20.0 + ts as f64 * 1.9 + 14.0 + (lines * fonts.linespace(&fsub)) as f64 + 12.0) as i32;
+        // the painted world is the banner: the words, a gold rule, and room for the place to show
+        let hh = hh + (crate::stage::heading_h(zk_f) as i32 - (20.0 + ts as f64 * 1.9 + 26.0 + fonts.linespace(&fsub) as f64) as i32).max(0);
+        *cv = Canvas::default();
+        let y0 = 18.0 + (22.0 * zk_f).round();
+        cv.text(28.0, y0, title).anchor("nw").fill(&t.ink).font(Font::new(crate::theme::DISPLAY, ts + 5, false));
+        cv.text(30.0, y0 + (ts as f64 * 1.9 + 14.0).round(), sub).anchor("nw").wrap(room)
+            .fill(&mixhex(&t.grey, &t.ink, 0.35)).font(Font::new(font_ui, ss, false)).tags(&["status"]);
+        let hf = hh as f64;
+        cv.line(vec![0.0, hf - 2.0, w as f64, hf - 2.0]).fill(&mixhex(&t.banner, &t.gold, 0.6));
+        cv.poly(vec![28.0, hf - 6.0, 32.0, hf - 2.0, 28.0, hf + 2.0, 24.0, hf - 2.0]).fill(&t.gold).outline("");
+        return hh;
+    }
     *cv = Canvas::default();
     let mut y = 0;
     while y < hh {

@@ -920,6 +920,15 @@ impl SetPage {
                             ("Fox poses now and then (stretches, play bows, naps, pounces)", "fox_poses")] {
             b.check(c, text, key, true);
         }
+        if th.shrine {
+            for (text, key) in [("Painted world behind the tabs (every tab is a place in it)", "painted_world"),
+                                ("The scenery shifts a little as the mouse moves", "world_sway"),
+                                ("Opening scene the first time this window opens", "opening_scene")] {
+                b.check(c, text, key, true);
+            }
+            let p = b.btn(c, "Play the opening scene", "set_opening", Some(&th.start), None, 9, 10, 2);
+            b.ui.pack(p, Pack::default().anchor(Anchor::W).padx(14, 14).pady(4, 2));
+        }
         let l = b.lbl(c, "Study alerts and reminders are said in", &th.grey, 9);
         b.ui.set_anchor(l, Anchor::W);
         b.ui.pack(l, Pack::default().fill(Fill::X).padx(14, 14).pady(6, 0));

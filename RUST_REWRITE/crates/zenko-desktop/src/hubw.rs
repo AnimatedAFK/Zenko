@@ -42,6 +42,8 @@ mod hubgym;
 mod hubgarden;
 #[path = "hubmap.rs"]
 mod hubmap;
+#[path = "hubworld.rs"]
+mod hubworld;
 #[path = "hubsquare.rs"]
 mod hubsquare;
 #[path = "paletwin.rs"]
@@ -102,6 +104,8 @@ struct HubW {
     minimized: bool,
     slide_s: Option<f64>,
     dpi: f64,
+    /// the painted world behind the pages
+    wd: Option<hubworld::Wd>,
     /// the pages built so far (hub_build_<name>) and the slide between two of them
     pages: Vec<(String, usize)>,
     slide: Option<Slide>,
@@ -203,6 +207,11 @@ struct Slide {
     /// the website's page change (Dec 2026): pictures of the old and the new page, taken once, then each frame only
     /// blends them (no layout, no repaint): (old dc, old bitmap, new dc, new bitmap, the stage's box)
     snap: Option<(HDC, HBITMAP, HDC, HBITMAP, (i32, i32, i32, i32))>,
+}
+
+/// a page change or the opening scene is running (the pages' own clocks wait)
+fn busy(x: &HubW) -> bool {
+    x.slide.is_some() || hubworld::gliding(x)
 }
 
 /// how long a page change takes (s) and how far the new page rises (px)
@@ -333,6 +342,8 @@ fn show(x: &mut HubW, page: &str) {
         return;
     }
     finish_slide(x);
+    hubworld::opening_end(x);
+    hubworld::end_glide(x);
     let old = x.hub.side.page.clone();
     if old.as_deref() == Some("notes") {
         // hub_show: leaving Notes files the scratchpad
@@ -353,7 +364,8 @@ fn show(x: &mut HubW, page: &str) {
     let smooth = x.slide_s.is_some() && hh > 50 && op.is_some() && pg.is_some() && x.back.is_some() && !x.minimized;
     // the old page as it is on screen now (the back buffer holds exactly that)
     let r = stage_box(x);
-    let old_pic = if smooth { x.back.map(|b| unsafe { grab(b.0, r) }) } else { None };
+    let old_world = if smooth && x.hub.t.world { hubworld::leave(x) } else { None };
+    let old_pic = if smooth && old_world.is_none() { x.back.map(|b| unsafe { grab(b.0, r) }) } else { None };
     if let Some(op) = op {
         place(x, op, None);
     }
@@ -362,7 +374,10 @@ fn show(x: &mut HubW, page: &str) {
     }
     relayout(x);
     after_show(x, page);
-    if let (Some((odc, obmp)), Some(pg), Some(op)) = (old_pic, pg, op) {
+    if let Some(old) = old_world {
+        // the painted world: the camera glides from the old tab's place to the new one's
+        hubworld::arrive(x, old, d);
+    } else if let (Some((odc, obmp)), Some(pg), Some(op)) = (old_pic, pg, op) {
         // the new page painted once into the back buffer and kept; the screen still shows the old one, and each
         // frame blends the two (slide_compose), so the change costs two pictures instead of a repaint per frame
         unsafe {
@@ -1081,6 +1096,7 @@ fn relayout(x: &mut HubW) {
         x.hub.ui.layout_at(&x.fonts, w, h);
         sc.draw_bar(&mut x.hub.ui, false, &th);
     }
+    hubworld::sync(x);
 }
 
 /// her chat lines into the page: the ones there already when it opens (or her hello), then each new one through
@@ -1582,7 +1598,7 @@ pub fn open(page: Option<&str>, init: HubInit) {
             size: (w, h), min, cursor: IDC_ARROW, faded: false,
             anim: zenko_desktop::hubanim::HubAnim::new(0.0, (x0 as u64) << 20 ^ 0x9e37_79b9),
             theme: init.theme.clone(), living: init.living, glow_next: 0.0, burst: None, particles: init.particles, minimized: false,
-            slide_s: init.slide_s, dpi: init.dpi, pages: vec![], slide: None, chat: None, chat_seen: None, home: None, home_next: 0.0, home_intro: None, music_playing: false, you: None, daily: None, daily_d: DailyData::default(), daily_next: 0.0, tt: None, tt_d: TtData::default(), tt_next: 0.0, up: None, up_d: UpData::default(), up_next: 0.0, up_chk: 0.0, up_menu: None, rem: None, rem_d: Default::default(), rem_anim: 0.0, rem_chk: 0.0, set: None, set_try: String::new(), set_focus: None, set_rule_do: String::new(), cust: None, cust_focus: None, cust_anim: 0.0, nb: None, notes: None, notes_st: Default::default(), screen: None, gym: None, garden: None, gd_menu: false, att: None, att_x: None, att_menu: None, att_status: false, last_draw: vec![], back: None, gd_pending: None, gd_catch: None, gd_badge_at: 0.0, gd_next: 0.0, gd_panel_at: 0.0, map: None, mp_next: 0.0, mp_badge_at: 0.0, square: None, sq_paint_at: 0.0, sq_next: 0.0, sq_preview: None, sq_menu_msg: None, screen_range: 1, screen_next: 0.0, opened_s: init.opened_s, reveal: None, flash: None, prebuild_at: 1.2, ask: None, last_frame: 0.0,
+            slide_s: init.slide_s, dpi: init.dpi, wd: None, pages: vec![], slide: None, chat: None, chat_seen: None, home: None, home_next: 0.0, home_intro: None, music_playing: false, you: None, daily: None, daily_d: DailyData::default(), daily_next: 0.0, tt: None, tt_d: TtData::default(), tt_next: 0.0, up: None, up_d: UpData::default(), up_next: 0.0, up_chk: 0.0, up_menu: None, rem: None, rem_d: Default::default(), rem_anim: 0.0, rem_chk: 0.0, set: None, set_try: String::new(), set_focus: None, set_rule_do: String::new(), cust: None, cust_focus: None, cust_anim: 0.0, nb: None, notes: None, notes_st: Default::default(), screen: None, gym: None, garden: None, gd_menu: false, att: None, att_x: None, att_menu: None, att_status: false, last_draw: vec![], back: None, gd_pending: None, gd_catch: None, gd_badge_at: 0.0, gd_next: 0.0, gd_panel_at: 0.0, map: None, mp_next: 0.0, mp_badge_at: 0.0, square: None, sq_paint_at: 0.0, sq_next: 0.0, sq_preview: None, sq_menu_msg: None, screen_range: 1, screen_next: 0.0, opened_s: init.opened_s, reveal: None, flash: None, prebuild_at: 1.2, ask: None, last_frame: 0.0,
             chat_q: Default::default(), typing: None, sb_drag: None,
         }));
         with(|x| {
@@ -1592,6 +1608,8 @@ pub fn open(page: Option<&str>, init: HubInit) {
                 relayout(x);
             }
             after_show(x, &p);
+            hubworld::sync(x);
+            hubworld::opening_start(x, false);
         });
         ShowWindow(hwnd, SW_SHOW);
         SetForegroundWindow(hwnd);
@@ -1612,6 +1630,9 @@ pub fn update(ctx: SideCtx, status: &str) {
         let zk = x.ctx.zk_f;
         x.ctx = SideCtx { zk_f: zk, ..ctx };
         let mut ch = x.hub.set_status(status);
+        if !hubworld::gliding(x) {
+            hubworld::sync(x);
+        }
         if redraw {
             let c = x.ctx.clone();
             x.hub.side.draw(&c);
@@ -1797,7 +1818,21 @@ unsafe fn paint(x: &mut HubW, dc: HDC, rc: RECT) {
             let t = ((n - sl.t0) / x.slide_s.unwrap_or(PAGE_IN_S).min(PAGE_IN_S)).min(1.0);
             slide_compose(x, 1.0 - (1.0 - t).powi(4));
         }
+        // while the world moves, its part of the window is shown from the second buffer
+        let live = hubworld::live(x);
+        if let Some((_, r)) = live {
+            SaveDC(dc);
+            ExcludeClipRect(dc, r.0, r.1, r.0 + r.2, r.1 + r.3);
+        }
         BitBlt(dc, rect.0, rect.1, rect.2, rect.3, mdc, rect.0, rect.1, SRCCOPY);
+        if let Some((fdc, r)) = live {
+            RestoreDC(dc, -1);
+            let (x0, y0) = (r.0.max(rect.0), r.1.max(rect.1));
+            let (x1, y1) = ((r.0 + r.2).min(rect.0 + rect.2), (r.1 + r.3).min(rect.1 + rect.3));
+            if x1 > x0 && y1 > y0 {
+                BitBlt(dc, x0, y0, x1 - x0, y1 - y0, fdc, x0, y0, SRCCOPY);
+            }
+        }
     }
 }
 
@@ -1872,6 +1907,7 @@ fn step(x: &mut HubW) -> bool {
             x.hub.side.nav(&c);
             x.hub.side_sync();
         }
+        hubworld::sync_full(x);
     }
     let c = x.ctx.clone();
     // the menu pill's glide: zenko.py moves it 32% of the way every 45 ms frame; the same pace per real time
@@ -1938,16 +1974,17 @@ fn step(x: &mut HubW) -> bool {
             }
         }
     }
+    hubworld::step(x, n, dt);
     chat_step(x);
     // the Timetable page: its 30 s redraw, and tt_changed when the timetable changes elsewhere (chat, sessions)
-    if x.hub.side.page.as_deref() == Some("timetable") && x.tt.is_some() && x.slide.is_none() {
+    if x.hub.side.page.as_deref() == Some("timetable") && x.tt.is_some() && !busy(x) {
         let changed = n >= x.daily_next && crate::win::with_fox(|fox, _| fox.tt != x.tt_d.tt).unwrap_or(false);
         if n >= x.tt_next || changed {
             tt_refresh(x);
         }
     }
     // the Upcoming page: the clock's hands every second, and up_refresh when the plan or deadlines change
-    if x.hub.side.page.as_deref() == Some("deadlines") && x.up.is_some() && x.slide.is_none() {
+    if x.hub.side.page.as_deref() == Some("deadlines") && x.up.is_some() && !busy(x) {
         if n >= x.up_next {
             x.up_next = n + 1.0;
             hubup::tick(x);
@@ -1958,7 +1995,7 @@ fn step(x: &mut HubW) -> bool {
         }
     }
     // the Reminders page: the foxfire drifts, ema_render when the emas or today's plan change
-    if x.slide.is_none() {
+    if !busy(x) {
         hubrem::step(x, n);
         hubset::step(x);
         hubset::online_test_tick(x);
@@ -1976,12 +2013,12 @@ fn step(x: &mut HubW) -> bool {
     hubsquare::posted(x);
     hubsquare::step(x, n);
     // daily_refresh: what changed (a badge, a check-in, a card) shows while the page is open
-    if x.hub.side.page.as_deref() == Some("daily") && x.slide.is_none() && n >= x.daily_next {
+    if x.hub.side.page.as_deref() == Some("daily") && !busy(x) && n >= x.daily_next {
         x.daily_next = n + 1.0;
         daily_refresh(x);
     }
     // hub_tick (Home: once a second) and hub_intro's count-up (every 28 ms for 0.65 s)
-    if x.hub.side.page.as_deref() == Some("home") && x.home.is_some() && x.slide.is_none() {
+    if x.hub.side.page.as_deref() == Some("home") && x.home.is_some() && !busy(x) {
         let counting = x.home_intro.is_some_and(|t0| n <= t0 + 0.75);
         if n >= x.home_next || counting {
             x.home_next = n + 1.0;
@@ -2034,6 +2071,9 @@ fn hover(x: &mut HubW, mx: i32, my: i32) {
     };
     if key != x.hub.side.hover {
         x.hub.side.hover = key.clone();
+        if let Some(k) = key.as_deref() {
+            hubworld::ahead(x, k);
+        }
         let c = x.ctx.clone();
         x.hub.side.nav(&c);
         x.hub.side_sync();
@@ -2134,6 +2174,7 @@ unsafe extern "system" fn proc_(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) ->
                         return;
                     }
                     hover(x, mx, my);
+                    hubworld::mouse(x, Some((mx, my)));
                     let n = now(x);
                     x.hub.ui.motion(&x.fonts, mx, my, n);
                     sb_event(x, mx, my, "move");
@@ -2153,7 +2194,7 @@ unsafe extern "system" fn proc_(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) ->
                     }
                     SetCursor(LoadCursorW(std::ptr::null_mut(), x.cursor));
                 });
-                redraw();
+                // (nothing to repaint here: the timer paints what a hover changed within a frame)
                 0
             }
             0x02A3 => {
@@ -2161,6 +2202,7 @@ unsafe extern "system" fn proc_(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) ->
                 with(|x| {
                     if x.rs.is_none() && x.drag.is_none() {
                         hover(x, -100, -100);
+                        hubworld::mouse(x, None);
                         hubmap::motion(x, -100, -100);
                         x.hub.ui.leave();
                     }
@@ -2171,8 +2213,11 @@ unsafe extern "system" fn proc_(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) ->
             WM_LBUTTONDOWN | WM_LBUTTONDBLCLK => {
                 let (mx, my) = pt();
                 let (sx, sy) = screen_pt();
-                SetCapture(hwnd);
                 SetFocus(hwnd);
+                if with(hubworld::opening_end) == Some(true) {
+                    return 0;
+                }
+                SetCapture(hwnd);
                 with(|x| {
                     let zone = x.hub.zone(mx, my, x.maxed);
                     let part = x.hub.part_at(mx, my);
@@ -2392,6 +2437,9 @@ unsafe extern "system" fn proc_(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) ->
             }
             WM_KEYDOWN => {
                 let vk = wp as u16;
+                if with(hubworld::opening_end) == Some(true) {
+                    return 0;
+                }
                 let shift = GetKeyState(VK_SHIFT as i32) < 0;
                 let ctrl = GetKeyState(VK_CONTROL as i32) < 0;
                 with(|x| {
@@ -2600,7 +2648,7 @@ fn palette_tick(x: &mut HubW, n: f64) -> bool {
         }
         dirty = true;
     }
-    if n >= x.prebuild_at && x.slide.is_none() && !x.minimized {
+    if n >= x.prebuild_at && !busy(x) && !x.minimized {
         x.prebuild_at = n + 0.2;
         if let Some(p) = PREBUILD.iter().find(|p| !x.pages.iter().any(|(k, _)| k == *p) && page_built(p)) {
             page_frame(x, p);
