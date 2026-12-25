@@ -15,6 +15,8 @@ use zenko_sound::mt::PyRandom;
 pub const BORDER: i32 = 11;
 pub const SHU: &str = "#c8372d";
 pub const SIDE_W: i32 = 244;
+/// the three mute buttons' widths with their words
+pub const MUTE_W: [i32; 3] = [82, 82, 74];
 
 /// ids of the hub's widgets in its Ui
 #[derive(Clone, Debug, Default)]
@@ -30,8 +32,8 @@ pub struct HubIds {
     pub bmax: Option<usize>,
     pub bclose: Option<usize>,
     pub pill: Option<usize>,
-    /// the shrine look's voice button in the title bar (her chirps and speech on / off)
-    pub voice: Option<usize>,
+    /// the shrine look's three mute buttons in the title bar: her sounds, her speech, her music
+    pub mutes: Vec<usize>,
     pub line: usize,
     pub tipbar: usize,
     pub tip: usize,
@@ -54,9 +56,11 @@ pub struct Hub {
     pub pill_hover: bool,
     /// which window button the mouse is over ("min", "max", "close")
     pub btn_hover: Option<&'static str>,
-    /// her voice is on (the title bar's voice button shows it)
-    pub voice_on: bool,
-    pub voice_hover: bool,
+    /// which of [sounds, speech, music] are muted (the title bar's buttons show it), and the button under the mouse
+    pub muted: [bool; 3],
+    pub mute_hover: Option<usize>,
+    /// the title bar is too narrow for the buttons' words: icons only
+    pub mute_small: bool,
 }
 
 /// zenko.py _lerp3 (int() truncation, t clamped)
@@ -166,11 +170,12 @@ impl Hub {
             (ids.bar, ids.title, ids.btns, ids.bmin, ids.bmax, ids.bclose, ids.pill) =
                 (Some(bar), Some(lab), Some(btns), Some(a), Some(b), Some(c), Some(pill));
             if t.shrine {
-                // Dec 2026: a voice button beside the search, so her chirps and lines can be hushed in one click
-                // while the Japanese background music plays on
-                let v = ui.canvas(bar, &night, 74, 26);
-                ui.pack(v, Pack::default().side(PSide::Left).padx(8, 0).pady(4, 4));
-                ids.voice = Some(v);
+                // Dec 2026: three buttons beside the search, each muting one thing and nothing else
+                for i in 0..3 {
+                    let v = ui.canvas(bar, &night, MUTE_W[i], 26);
+                    ui.pack(v, Pack::default().side(PSide::Left).padx(if i == 0 { 8 } else { 4 }, 0).pady(4, 4));
+                    ids.mutes.push(v);
+                }
             }
         }
         let line = ui.frame(right, &t.line);
@@ -195,7 +200,7 @@ impl Hub {
         }
         let mut hub = Hub { ui, ids, side: Side::new(navkeys, 2), t: t.clone(), font_ui: font_ui.into(), zk_f: 1.0,
                             tiles: None, border_wh: (0, 0), tip_i, tip_t0: now, tip_now: None, pill_hover: false,
-                            btn_hover: None, voice_on: true, voice_hover: false };
+                            btn_hover: None, muted: [false; 3], mute_hover: None, mute_small: false };
         hub.ui.ws[0].w = w;
         hub.ui.ws[0].h = h;
         hub.buttons_draw();
@@ -219,6 +224,18 @@ impl Hub {
     pub fn layout(&mut self, fonts: &dyn Fonts, w: i32, h: i32) {
         self.pill_draw(fonts);
         self.ui.layout_at(fonts, w, h);
+        if let (Some(bar), Some(pill), Some(btns)) = (self.ids.bar, self.ids.pill, self.ids.btns)
+            && !self.ids.mutes.is_empty() {
+            // the words only when all three buttons fit between the search and the window buttons
+            let ws = &self.ui.ws;
+            let room = ws[bar].w - ws[btns].w - (self.ui.abs(pill).0 - self.ui.abs(bar).0) - ws[pill].opt_w;
+            let small = room < MUTE_W.iter().sum::<i32>() + 24;
+            if small != self.mute_small {
+                self.mute_small = small;
+                self.mutes_draw();
+                self.ui.layout_at(fonts, w, h);
+            }
+        }
         if let Some(b) = self.ids.border {
             let (bw, bh) = (self.ui.ws[b].w, self.ui.ws[b].h);
             if (bw, bh) != self.border_wh {
@@ -342,29 +359,60 @@ impl Hub {
         self.ui.ws[id].opt_w = w;
     }
 
-    /// the voice button: a speaker with sound waves (on) or a small cross (off), and its word
-    pub fn voice_draw(&mut self) {
-        let Some(id) = self.ids.voice else { return };
+    /// the three mute buttons: a bell (sounds), a speech bubble (speech), a note (music), each with its word. Muted =
+    /// greyed, with a slash through the icon.
+    pub fn mutes_draw(&mut self) {
         let (night, ink, gold) = (self.t.night.clone(), self.t.ink.clone(), self.t.gold.clone());
-        let (on, hover) = (self.voice_on, self.voice_hover);
         let fu = self.font_ui.clone();
-        let cv = canvas_of(&mut self.ui, id);
-        *cv = Canvas::default();
-        let base = mixhex(&night, &ink, if hover { 0.10 } else { 0.05 });
-        let edge = mixhex(&night, &gold, if hover { 0.45 } else if on { 0.22 } else { 0.14 });
-        cv.poly(round_pts_flat(1.0, 1.0, 72.0, 24.0, 99, 2, "pill")).fill(&base).outline(&edge).join("miter");
-        let col = if on { gold.clone() } else { mixhex(&night, &ink, 0.45) };
-        // the speaker: a small box and its cone
-        cv.poly(vec![10.0, 10.0, 13.0, 10.0, 18.0, 6.0, 18.0, 20.0, 13.0, 16.0, 10.0, 16.0]).fill(&col).outline("");
-        if on {
-            cv.arc(14.0, 8.0, 24.0, 18.0, -50.0, 100.0, "arc").outline(&col).width(1.4);
-            cv.arc(13.0, 5.0, 28.0, 21.0, -50.0, 100.0, "arc").outline(&col).width(1.4);
-        } else {
-            cv.line(vec![21.0, 10.0, 26.0, 16.0]).fill(&col).width(1.6).cap("round");
-            cv.line(vec![26.0, 10.0, 21.0, 16.0]).fill(&col).width(1.6).cap("round");
+        for (i, id) in self.ids.mutes.clone().into_iter().enumerate() {
+            let (off, hover, small) = (self.muted[i], self.mute_hover == Some(i), self.mute_small);
+            let wide = if small { 30 } else { MUTE_W[i] };
+            self.ui.ws[id].opt_w = wide;
+            let cv = canvas_of(&mut self.ui, id);
+            *cv = Canvas::default();
+            let base = mixhex(&night, &ink, if hover { 0.10 } else { 0.05 });
+            let edge = mixhex(&night, &gold, if hover { 0.45 } else if off { 0.12 } else { 0.22 });
+            cv.poly(round_pts_flat(1.0, 1.0, wide as f64 - 2.0, 24.0, 99, 2, "pill")).fill(&base).outline(&edge).join("miter");
+            let col = if off { mixhex(&night, &ink, 0.42) } else { gold.clone() };
+            match i {
+                0 => {
+                    // a bell: the dome, its rim, the clapper
+                    cv.poly(vec![10.0, 16.0, 11.0, 14.0, 11.0, 10.5, 12.5, 8.0, 15.0, 7.0, 17.5, 8.0, 19.0, 10.5, 19.0, 14.0, 20.0, 16.0])
+                        .fill(&col).outline("");
+                    cv.oval(13.5, 16.5, 16.5, 19.5).fill(&col).outline("");
+                }
+                1 => {
+                    // a speech bubble with its tail
+                    cv.poly(round_pts_flat(8.0, 7.0, 21.0, 16.0, 3, 2, "round")).fill(&col).outline("");
+                    cv.poly(vec![11.0, 15.0, 11.0, 19.5, 15.5, 15.5]).fill(&col).outline("");
+                }
+                _ => {
+                    // a pair of notes
+                    cv.oval(9.0, 15.0, 13.0, 19.0).fill(&col).outline("");
+                    cv.oval(16.5, 14.0, 20.5, 18.0).fill(&col).outline("");
+                    cv.line(vec![12.5, 17.0, 12.5, 8.5, 20.0, 7.0, 20.0, 16.0]).fill(&col).width(1.6);
+                }
+            }
+            if off {
+                // the slash, with a dark edge so it reads over the icon
+                cv.line(vec![8.5, 19.5, 21.0, 6.5]).fill(&base).width(4.4).cap("round");
+                cv.line(vec![8.5, 19.5, 21.0, 6.5]).fill(&mixhex(&night, &ink, 0.7)).width(1.6).cap("round");
+            }
+            if !small {
+                cv.text(27.0, 13.0, crate::sound::MUTES[i].label()).anchor("w")
+                    .fill(&mixhex(&night, &ink, if hover { 0.85 } else if off { 0.38 } else { 0.62 })).font(Font::new(&fu, 9, false));
+            }
         }
-        cv.text(33.0, 13.0, if on { "Voice" } else { "Hushed" }).anchor("w")
-            .fill(&mixhex(&night, &ink, if hover { 0.85 } else { 0.62 })).font(Font::new(&fu, 9, false));
+    }
+
+    /// show the mutes as they are now; true when something changed
+    pub fn set_muted(&mut self, m: [bool; 3]) -> bool {
+        let ch = self.muted != m;
+        if ch {
+            self.muted = m;
+            self.mutes_draw();
+        }
+        ch
     }
 
     /// hub_anim's rotating tip: a new one every 9 s, fading in over 0.6 s and out over the last second
@@ -487,7 +535,9 @@ impl Hub {
         if inside(self.ids.bmax) { return "max"; }
         if inside(self.ids.bclose) { return "close"; }
         if inside(self.ids.pill) { return "pill"; }
-        if inside(self.ids.voice) { return "voice"; }
+        for (i, id) in self.ids.mutes.iter().enumerate() {
+            if inside(Some(*id)) { return ["mute0", "mute1", "mute2"][i]; }
+        }
         if inside(self.ids.title) { return "title"; }
         if inside(self.ids.bar) { return "bar"; }
         if inside(Some(self.ids.side_cv)) { return "side"; }
@@ -558,6 +608,23 @@ pub fn hub_title_draw(cv: &mut Canvas, w: i32, title: &str, sub: &str, t: &Theme
     let wtxt = fonts.width(&fsub, if sub.is_empty() { " " } else { sub });
     let lines = 1.max((wtxt as f64 / 100.0f64.max(w as f64 - 60.0)).ceil() as i32);
     let hh = (20.0 + ts as f64 * 1.9 + 14.0 + (lines * fonts.linespace(&fsub)) as f64 + 12.0) as i32;
+    if t.world {
+        // (a long subtitle breaks before it runs into the place on the right)
+        let room = (w as f64 * 0.60).max(300.0);
+        let lines = 1.max((wtxt as f64 * 1.04 / room).ceil() as i32);
+        let hh = (20.0 + ts as f64 * 1.9 + 14.0 + (lines * fonts.linespace(&fsub)) as f64 + 12.0) as i32;
+        // the painted world is the banner: the words, a gold rule, and room for the place to show
+        let hh = hh + (crate::stage::heading_h(zk_f) as i32 - (20.0 + ts as f64 * 1.9 + 26.0 + fonts.linespace(&fsub) as f64) as i32).max(0);
+        *cv = Canvas::default();
+        let y0 = 18.0 + (22.0 * zk_f).round();
+        cv.text(28.0, y0, title).anchor("nw").fill(&t.ink).font(Font::new(crate::theme::DISPLAY, ts + 5, false));
+        cv.text(30.0, y0 + (ts as f64 * 1.9 + 14.0).round(), sub).anchor("nw").wrap(room)
+            .fill(&mixhex(&t.grey, &t.ink, 0.35)).font(Font::new(font_ui, ss, false)).tags(&["status"]);
+        let hf = hh as f64;
+        cv.line(vec![0.0, hf - 2.0, w as f64, hf - 2.0]).fill(&mixhex(&t.banner, &t.gold, 0.6));
+        cv.poly(vec![28.0, hf - 6.0, 32.0, hf - 2.0, 28.0, hf + 2.0, 24.0, hf - 2.0]).fill(&t.gold).outline("");
+        return hh;
+    }
     *cv = Canvas::default();
     let mut y = 0;
     while y < hh {

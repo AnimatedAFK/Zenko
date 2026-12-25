@@ -131,6 +131,9 @@ fn today_iso() -> String {
 
 /// breath_play(kind, secs, vol): the tone file made once (in a thread) and played
 fn breath_play(kind: &str, secs: f64) {
+    if zenko_desktop::sound::SOUNDS_MUTED.load(std::sync::atomic::Ordering::Relaxed) {
+        return;
+    }
     let vol = crate::win::with_fox(|fox, _| zenko_desktop::sound::SoundCfg::from(&fox.cfg).vol).unwrap_or(2);
     let (kind, dir) = (kind.to_string(), zenko_desktop::sound::sound_dir());
     std::thread::spawn(move || {
@@ -239,7 +242,7 @@ pub(super) fn step(x: &mut HubW, n: f64) -> bool {
     if x.garden.is_none() {
         return false;
     }
-    if !on_page(x) || x.slide.is_some() {
+    if !on_page(x) || busy(x) {
         if !on_page(x) {
             if let Some(p) = x.garden.as_mut() {
                 p.anim_on = false;

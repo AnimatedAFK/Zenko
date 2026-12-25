@@ -12,6 +12,7 @@ use zenko_art::{Grid, Look, core, curl, rig, sit};
 
 pub mod apps;
 pub mod framefox;
+pub mod guide;
 pub mod play;
 pub mod pull;
 pub mod sources;
@@ -36,7 +37,9 @@ pub mod ptwin;
 pub mod frwin;
 pub mod casio;
 pub mod web;
+pub mod worldfx;
 pub mod biblefs;
+pub mod bibleview;
 pub mod biblewin;
 pub mod voice;
 pub mod unzip;
@@ -85,6 +88,7 @@ pub mod brainflow;
 pub mod nbbrain;
 pub mod eyes;
 pub mod files;
+pub mod filetalk;
 pub mod food;
 pub mod remarkable;
 pub mod routes17;
@@ -110,12 +114,17 @@ pub mod squareart;
 pub mod squarepage;
 pub mod squarelink;
 pub mod shrine;
+pub mod world;
+pub mod stage;
+pub mod opening;
 pub mod phone;
 pub mod phonesync;
 pub mod skin;
 pub mod dayscroll;
 pub mod booklet;
 pub mod syllabus;
+pub mod oral;
+pub mod oralwin;
 pub mod planpaste;
 pub use play::{Play, Pose, Prop};
 
@@ -203,7 +212,12 @@ pub fn update_config(cfg: &mut Cfg, f: impl Fn(&mut Value)) {
     f(&mut v);
     let dir = data_dir();
     let _ = std::fs::create_dir_all(&dir);
-    let _ = std::fs::write(dir.join("config.json"), py_json_ascii(&v));
+    // (written beside it, then swapped in: a crash or a power cut half way can't leave you with no settings)
+    let (p, tmp) = (dir.join("config.json"), dir.join("config.json.part"));
+    let s = py_json_ascii(&v);
+    if std::fs::write(&tmp, &s).is_err() || std::fs::rename(&tmp, &p).is_err() {
+        let _ = std::fs::write(&p, &s);
+    }
 }
 
 /// Read one of Zenko's data files fresh, change it and write it back the way zenko.py does (a .part file, then
@@ -337,7 +351,8 @@ impl Cfg {
             raw = serde_json::json!({});
         }
         // Rust-only defaults the golden tests (built with Cfg::from) keep off for zenko.py parity
-        for k in ["plan_smart", "smooth_anim", "peek_windows", "tt_popup", "shrine_look", "frame_fox"] {
+        for k in ["plan_smart", "smooth_anim", "peek_windows", "tt_popup", "shrine_look", "frame_fox", "focus_scene", "live_wallpaper",
+                  "painted_world", "world_sway", "opening_scene"] {
             if raw.get(k).is_none() {
                 raw[k] = serde_json::json!(true);
             }
@@ -526,6 +541,8 @@ pub struct Companion {
     images: HashMap<String, Image>,
     rng: Rng,
     pub session: Option<Session>,
+    /// (Rust) the last session ran to its end rather than being stopped (the full-screen scene asks)
+    pub last_session_done: bool,
     pub sleeping: bool,
     pub mood_override: Option<(String, f64)>,
     next_blink: f64,
@@ -642,6 +659,7 @@ impl Companion {
             images: HashMap::new(),
             rng: Rng::new(now.to_bits() ^ 0x9E3779B97F4A7C15),
             session: None,
+            last_session_done: false,
             sleeping: false,
             mood_override: None,
             next_blink: now + 3.0,

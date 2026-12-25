@@ -12,8 +12,8 @@ pub struct SoundCfg {
     pub clips: String,
     pub pitch: f64,
     pub vv_speaker: i64,
-    /// Dec 2026: her voice switched off (the chat's mute, the window's voice button): no chirps, no speech
-    pub voice_off: bool,
+    /// the three separate mutes are on (cfg `mute_split`, see `migrate_mutes`): `sound` covers interface sounds too
+    pub split: bool,
 }
 
 impl SoundCfg {
@@ -28,7 +28,7 @@ impl SoundCfg {
             clips: c.s("voice_clips", "synth"),
             pitch: if pitch == 0.0 { 1.0 } else { pitch },
             vv_speaker: if vv == 0 { 8 } else { vv },
-            voice_off: c.b("voice_muted", false),
+            split: c.b("mute_split", false),
         }
     }
 }
@@ -109,7 +109,7 @@ pub fn beep_file(kind: &str, variety: bool, v: &mut Variety, now: f64, sc: &Soun
         zenko_sound::voice_for(kind).or_else(|| zenko_sound::voice_extra(kind)).map(String::from)
     };
     let pick = pick?;
-    if !sc.on || sc.clips == "off" || sc.voice_off {
+    if !sc.on || sc.clips == "off" {
         return None;
     }
     pool_sound_file(&pick, sc)
@@ -117,26 +117,111 @@ pub fn beep_file(kind: &str, variety: bool, v: &mut Variety, now: f64, sc: &Soun
 
 /// ui_sound(kind): little interface sounds (Settings > General > Interface sounds).
 pub fn ui_file(kind: &str, sc: &SoundCfg) -> Option<PathBuf> {
-    if !sc.ui {
+    if !sc.ui || (sc.split && !sc.on) {
         return None;
     }
     sound_file(kind, sc)
 }
 
-/// Her voice's loudness, apart from the background music and interface sounds (Dec 2026, Settings > Voice and the
-/// window's voice button): `voice_volume` 0-100 (default 45: she was too loud over the Japanese background music).
+/// How loud she is (chirps and spoken lines), apart from the background music: `voice_volume` 0-100 (default 45: she
+/// was too loud over the Japanese background music). Muting is separate: see `Mute`.
 pub fn voice_pct(c: &Cfg) -> u32 {
-    if c.b("voice_muted", false) {
-        return 0;
-    }
     c.f("voice_volume", 45.0).clamp(0.0, 100.0).round() as u32
 }
 
-/// the loudness now, for the sound threads (set from the config on every app frame)
+/// The three mutes (Dec 2026). Each has exactly one setting, and none of them touches another:
+/// sounds = `sound` (chirps, greetings, bells, breathing tones, interface sounds), speech = `voice_muted` (every line she
+/// says out loud), music = `bgm` (the background music).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Mute {
+    Sounds,
+    Speech,
+    Music,
+}
+
+pub const MUTES: [Mute; 3] = [Mute::Sounds, Mute::Speech, Mute::Music];
+
+impl Mute {
+    pub fn key(self) -> &'static str {
+        match self {
+            Mute::Sounds => "sounds",
+            Mute::Speech => "speech",
+            Mute::Music => "music",
+        }
+    }
+    pub fn from_key(k: &str) -> Option<Mute> {
+        MUTES.into_iter().find(|m| m.key() == k)
+    }
+    pub fn label(self) -> &'static str {
+        match self {
+            Mute::Sounds => "Sounds",
+            Mute::Speech => "Speech",
+            Mute::Music => "Music",
+        }
+    }
+    pub fn muted(self, c: &Cfg) -> bool {
+        match self {
+            Mute::Sounds => !c.b("sound", true),
+            Mute::Speech => c.b("voice_muted", false),
+            Mute::Music => !c.b("bgm", true),
+        }
+    }
+    pub fn set(self, c: &mut Cfg, muted: bool) {
+        crate::update_config(c, |v| match self {
+            Mute::Sounds => v["sound"] = (!muted).into(),
+            Mute::Speech => v["voice_muted"] = muted.into(),
+            Mute::Music => v["bgm"] = (!muted).into(),
+        });
+    }
+}
+
+/// [sounds, speech, music] muted now
+pub fn mutes(c: &Cfg) -> [bool; 3] {
+    MUTES.map(|m| m.muted(c))
+}
+
+/// Once, at the first start with three mutes: `sound` off used to silence her speech too, and `voice_muted` her chirps
+/// too, so whoever had either stays as quiet as before and unmutes what they want back.
+pub fn migrate_mutes(c: &mut Cfg) {
+    if c.b("mute_split", false) {
+        return;
+    }
+    let quiet = !c.b("sound", true) || c.b("voice_muted", false);
+    crate::update_config(c, |v| {
+        v["mute_split"] = true.into();
+        if quiet {
+            v["sound"] = false.into();
+            v["voice_muted"] = true.into();
+        }
+    });
+}
+
+/// "mute the music", "unmute your voice", "mute everything" in the chat: (which, muted)
+pub fn mute_words(low: &str) -> Option<(Vec<Mute>, bool)> {
+    static RE: std::sync::OnceLock<regex::Regex> = std::sync::OnceLock::new();
+    let re = RE.get_or_init(|| regex::Regex::new(
+        r"^(?:please )?(mute|unmute|silence)(?: (?:your|the|her|my|zenko'?s?))?(?: (sounds?|sound effects|effects|speech(?:es)?|voice|talking|background music|music|everything|all|yourself))?(?: please)?[.!~]*$").unwrap());
+    let m = re.captures(low.trim())?;
+    let which = match m.get(2).map(|g| g.as_str()).unwrap_or("all") {
+        "speech" | "speeches" | "voice" | "talking" => vec![Mute::Speech],
+        "music" | "background music" => vec![Mute::Music],
+        "everything" | "all" => MUTES.to_vec(),
+        "yourself" => vec![Mute::Sounds, Mute::Speech],
+        _ => vec![Mute::Sounds],
+    };
+    Some((which, &m[1] != "unmute"))
+}
+
+/// the loudness and the sounds / speech mutes now, for the sound threads (set from the config on every app frame)
 pub static VOICE_PCT: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(45);
+pub static SOUNDS_MUTED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+pub static SPEECH_MUTED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 pub fn sync_voice(c: &Cfg) {
-    VOICE_PCT.store(voice_pct(c), std::sync::atomic::Ordering::Relaxed);
+    use std::sync::atomic::Ordering::Relaxed;
+    VOICE_PCT.store(voice_pct(c), Relaxed);
+    SOUNDS_MUTED.store(Mute::Sounds.muted(c), Relaxed);
+    SPEECH_MUTED.store(Mute::Speech.muted(c), Relaxed);
 }
 
 /// a .wav's 16-bit (or 8-bit) samples scaled by `gain` (0..1); other formats and broken files come back as they were
@@ -196,8 +281,6 @@ mod tests {
         let n = o.len();
         assert_eq!(i16::from_le_bytes([o[n - 4], o[n - 3]]), 500);
         assert_eq!(i16::from_le_bytes([o[n - 2], o[n - 1]]), -1500);
-        let c = crate::Cfg::from(serde_json::json!({"voice_muted": true}));
-        assert_eq!(super::voice_pct(&c), 0);
         assert_eq!(super::voice_pct(&crate::Cfg::from(serde_json::json!({}))), 45);
     }
 }

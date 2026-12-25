@@ -42,9 +42,10 @@
   [data-density="compact"] .tab { height: 2.15rem; }
   .tab:hover { background: color-mix(in srgb, var(--panel) 55%, transparent); color: var(--ink); }
   .tab.active { background: var(--panel); color: var(--ink); box-shadow: inset 0 2px 0 var(--gold), inset 2px 0 0 color-mix(in srgb, var(--gold) 35%, transparent), inset -2px 0 0 color-mix(in srgb, var(--gold) 35%, transparent); }
-  .tab.active::after { content: ""; position: absolute; left: 6px; right: 6px; top: 0; height: 2px; background: linear-gradient(90deg, transparent, #fff8, transparent); background-size: 40% 100%; background-repeat: no-repeat;
+  .tab.active::after { content: ""; position: absolute; left: 6px; width: calc((100% - 12px) * .4); top: 0; height: 2px; background: linear-gradient(90deg, transparent, #fff8, transparent);
     animation: shimmer 3.2s cubic-bezier(.2,.8,.2,1) infinite; }
-  @keyframes shimmer { from { background-position: -60% 0; } to { background-position: 160% 0; } }
+  /* endless animations only move, fade or filter: Chromium's compositor does those by itself, without redrawing */
+  @keyframes shimmer { from { transform: translateX(-90%); } to { transform: translateX(240%); } }
   .tab.leave { max-width: 0 !important; min-width: 0; opacity: 0; padding: 0; pointer-events: none; }
   .tab.drag { opacity: .45; }
   .tab.over::before { content: ""; position: absolute; left: 0; top: 20%; bottom: 20%; width: 2px; background: var(--gold); box-shadow: 0 0 8px var(--gold); }
@@ -93,7 +94,8 @@
   .lantern { width: 18px; flex: none; align-self: flex-start; margin: 0 .2rem 0 .1rem; position: relative; height: 2.7rem; }
   .lantern::before { content: ""; position: absolute; left: 6px; top: 0; width: 2px; height: 1rem; background: color-mix(in srgb, var(--gold) 60%, transparent); }
   .lantern i { position: absolute; left: -2px; top: 1rem; width: 18px; height: 20px; background: #d9472b; clip-path: var(--clips);
-    box-shadow: inset 0 3px 0 #8f2a1a, inset 0 -3px 0 #8f2a1a; animation: sway 3.4s cubic-bezier(.2,.8,.2,1) infinite alternate; transform-origin: 7px -1rem; }
+    box-shadow: inset 0 3px 0 #8f2a1a, inset 0 -3px 0 #8f2a1a; }
+  .lantern { transform-origin: 6px 0; animation: sway 3.4s cubic-bezier(.2,.8,.2,1) infinite alternate; }
   .lantern i::after { content: ""; position: absolute; left: 6px; top: 6px; width: 6px; height: 8px; background: #ffd27a; box-shadow: 0 0 10px 4px color-mix(in srgb, #ffb347 55%, transparent); animation: glowp 1.8s cubic-bezier(.2,.8,.2,1) infinite; }
   @keyframes sway { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
   @keyframes glowp { 50% { opacity: .65; } }
@@ -104,9 +106,7 @@
   .corner.bl { left: -4px; bottom: -4px; transform: scaleY(-1); } .corner.br { right: -4px; bottom: -4px; transform: scale(-1); }
   .corner i { position: absolute; left: 4px; top: 4px; width: 2px; height: 2px; background: var(--gold); box-shadow: 0 0 4px var(--gold); }
 
-  .glint { position: absolute; width: 10px; height: 2px; background: #fff; box-shadow: 0 0 6px var(--gold); z-index: 3; pointer-events: none; offset-path: inset(0 round 0); opacity: .8;
-    animation: orbit 14s linear infinite; }
-  @keyframes orbit { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+  .glint { position: absolute; width: 10px; height: 2px; background: #fff; box-shadow: 0 0 6px var(--gold); z-index: 3; pointer-events: none; left: 0; top: 0; opacity: .8; }   /* walks round the frame: see orbit() */
   #tools::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; pointer-events: none;
     background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--gold) 55%, transparent) 0 4px, transparent 4px 8px); opacity: .55; }
   [data-tabs="side"] #tools { background: color-mix(in srgb, var(--panel) 55%, transparent); margin: .5rem .55rem 0 0; clip-path: var(--clip); }
@@ -134,14 +134,15 @@
   #notice { display: none; height: 2rem; padding: 0 .3rem 0 .85rem; --b: var(--gold); --c: var(--accbg); color: var(--ink); font-size: .95rem; white-space: nowrap; animation: pop .4s cubic-bezier(.2,.8,.2,1); }
   #notice.on { display: inline-flex; align-items: center; gap: .5rem; }
   @keyframes pop { from { transform: scale(.4); opacity: 0; } }
-  #b-claude.on { animation: breathe 2.6s ease-in-out infinite; }
+  #b-claude.on::after, #b-focus.on::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 2px #fff6; opacity: 0; pointer-events: none; animation: breathe 2.6s ease-in-out infinite; }
   /* ---------- the Zenko link light */
   #b-zenko { position: relative; opacity: .5; transition: opacity .3s, color .3s; }
   #b-zenko.none { display: none; }
-  #b-zenko.linked { opacity: 1; color: var(--gold); background: color-mix(in srgb, var(--gold) 16%, transparent); animation: zglow 3.2s ease-in-out infinite; }
+  #b-zenko.linked { opacity: 1; color: var(--gold); background: color-mix(in srgb, var(--gold) 16%, transparent); }
+  #b-zenko.linked::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle, color-mix(in srgb, var(--gold) 38%, transparent), transparent 72%); opacity: 0; pointer-events: none; animation: zglow 3.2s ease-in-out infinite; }
   #b-zenko::after { content: ""; position: absolute; right: .28rem; bottom: .3rem; width: 5px; height: 5px; background: var(--grey); box-shadow: 0 0 0 1px var(--night); }
   #b-zenko.linked::after { background: #5fd38a; box-shadow: 0 0 0 1px var(--night), 0 0 6px #5fd38a; }
-  @keyframes zglow { 50% { filter: drop-shadow(0 0 5px color-mix(in srgb, var(--gold) 70%, transparent)); } }
+  @keyframes zglow { 50% { opacity: 1; } }
   /* ---------- a card over the page (summaries) */
   #zcard { position: absolute; display: none; left: 50%; top: 9vh; width: min(40rem, calc(100vw - 2rem)); max-height: 78vh; overflow-y: auto; transform: translateX(-50%);
     padding: 1.1rem 1.3rem 1rem; color: var(--ink); opacity: 0; --b: color-mix(in srgb, var(--gold) 80%, var(--line)); --c: var(--panel); }
@@ -156,7 +157,9 @@
   #zcard .foot { color: var(--grey); font-size: .8rem; margin-top: .7rem; }
   #zcard .row { display: flex; gap: .5rem; margin-top: .9rem; flex-wrap: wrap; }
   #zcard .row .btn { height: 2rem; padding: 0 .85rem; }
-  @keyframes breathe { 50% { box-shadow: inset 0 0 0 2px #fff6; } }
+  @keyframes breathe { 50% { opacity: 1; } }
+  /* another window is in front: everything rests */
+  [data-front="off"] *, [data-front="off"] *::before, [data-front="off"] *::after { animation-play-state: paused !important; }
 
   /* ---------- page + Claude panel */
   #main { flex: 1; display: flex; padding: .55rem; min-height: 0; gap: 0; }
@@ -166,6 +169,7 @@
   #frame .wisp { display: none; }
   #fire { position: absolute; left: 4px; right: 4px; top: 0; height: 2px; overflow: visible; opacity: 0; transition: opacity .3s; pointer-events: none; z-index: 2; }
   #fire.on { opacity: 1; }
+  #fire:not(.on)::before, #fire:not(.on)::after { animation: none; }
   #fire::before { content: ""; position: absolute; inset: 0; width: 30%; background: linear-gradient(90deg, transparent, var(--glow), #fff);
     animation: fire 1.2s cubic-bezier(.45,.05,.55,.95) infinite; }
   #fire::after { content: ""; position: absolute; top: -2px; width: 6px; height: 6px; background: #fff; box-shadow: 0 0 0 2px var(--glow), 0 0 12px 3px var(--glow);
@@ -313,7 +317,7 @@
   #b-shield b { position: absolute; right: -2px; bottom: 0; font-size: .66rem; line-height: 1; padding: 1px 3px; color: var(--night); background: var(--gold); clip-path: var(--clips); display: none; }
   #b-shield.has b { display: block; }
   #b-shield.off { opacity: .45; }
-  #b-focus.on { color: var(--night); background: var(--gold); animation: breathe 2.6s ease-in-out infinite; }
+  #b-focus.on { color: var(--night); background: var(--gold); }
   /* side panels drawn by the frame */
   .ptabs { display: flex; gap: 2px; flex: 1; min-width: 0; overflow: hidden; }
   .ptabs button { height: 1.9rem; padding: 0 .55rem; color: var(--grey); clip-path: var(--clips); display: flex; align-items: center; gap: .35rem; font-size: .88rem; white-space: nowrap; }
@@ -439,6 +443,7 @@
     requestAnimationFrame(layout);
     setTimeout(indicator, 60);
     setTimeout(art, 30);
+    setTimeout(orbit, 40);
   }
   // art: animated pixel sky behind everything + pixel waves in the command bar
   let rebuildSky = null;
@@ -446,6 +451,7 @@
     const css = getComputedStyle(document.documentElement), v = (k) => css.getPropertyValue(k).trim();
     const side = prefs.tabs === "side";
     const o = side ? { moon: [0.09, 0.6, 6], ridge: 0.16, torii: 0.035, wisps: 7 } : { moon: [0.8, 0.035, 5], ridge: 0, torii: false, wisps: 6 };
+    o.fps = 12;   // only thin strips of it show around the page, so half the pace of the new tab page is plenty
     if (!rebuildSky) rebuildSky = ZB.sky($("#sky"), o);
     else rebuildSky(o);
     ZB.seigaiha($("#pwaves"), v("--panel"), ZB.mix(v("--panel"), v("--acc"), 0.35));
@@ -464,6 +470,21 @@
       document.body.appendChild(s);
       setTimeout(() => s.remove(), 560);
     }
+  }
+  // the glint that walks once round the page's frame in 14 s, as plain moves the compositor can do alone
+  let orb = null, orbK = "";
+  function orbit() {
+    const g = $(".glint"), box = g && g.parentNode;
+    if (!g || !box) return;
+    const w = box.clientWidth, h = box.clientHeight, still = document.documentElement.dataset.motion === "reduced", k = w + "|" + h + "|" + still;
+    if (k === orbK) return;
+    orbK = k;
+    if (orb) { orb.cancel(); orb = null; }
+    if (still || !w || !h) return;
+    const all = 2 * (w + h), at = (x, y, a, d) => ({ transform: `translate(${x - 5}px, ${y - 1}px) rotate(${a}deg)`, offset: d / all });
+    orb = g.animate([at(0, 0, 0, 0), at(w, 0, 0, w), at(w, 0, 90, w), at(w, h, 90, w + h), at(w, h, 180, w + h), at(0, h, 180, 2 * w + h), at(0, h, 270, 2 * w + h), at(0, 0, 270, all)],
+      { duration: 14000, iterations: Infinity });
+    if (document.documentElement.dataset.front === "off") orb.pause();
   }
   function placeTabs() {
     const side = prefs.tabs === "side";
@@ -530,6 +551,7 @@
   }
   const ro = new ResizeObserver(() => requestAnimationFrame(layout));
   ro.observe($("#frame")); ro.observe($("#parea")); ro.observe(document.body);
+  if ($(".glint")) new ResizeObserver(orbit).observe($(".glint").parentNode);
   window.addEventListener("resize", () => { requestAnimationFrame(layout); indicator(); });
 
   // ---------------------------------------------------------------- tabs
@@ -774,7 +796,7 @@
     el.querySelector(".aud").addEventListener("click", (e) => { e.stopPropagation(); send({ c: "mute", id }); });
     el.addEventListener("contextmenu", (e) => { e.preventDefault(); openMenu(id, e.clientX, e.clientY); });
     el.addEventListener("dragstart", (e) => { dragId = id; el.classList.add("drag"); e.dataTransfer.effectAllowed = "move"; });
-    el.addEventListener("dragend", () => { el.classList.remove("drag"); document.querySelectorAll(".tab.over").forEach((x) => x.classList.remove("over")); });
+    el.addEventListener("dragend", () => { dragId = 0; el.classList.remove("drag"); document.querySelectorAll(".tab.over").forEach((x) => x.classList.remove("over")); });
     el.addEventListener("dragover", (e) => { if (dragId) { e.preventDefault(); el.classList.add("over"); } });
     el.addEventListener("dragleave", () => el.classList.remove("over"));
     el.addEventListener("drop", (e) => {
@@ -783,10 +805,8 @@
       const vis = S.tabs.filter(inSpace), G = groupNames(vis), src = S.tabs.find((t) => t.id === dragId) || {};
       const tg = G.get(id) || "", sg = G.get(dragId) || "";
       if (tg !== sg) send({ c: "group", id: dragId, name: tg || (src.group || src.subject ? "-" : "") });
-      const from = S.tabs.findIndex((t) => t.id === dragId);
-      let to = S.tabs.findIndex((t) => t.id === id);
-      if (from < to) to -= 1;
-      send({ c: "move", id: dragId, to: Math.max(0, to) });
+      // dragged right: lands after the tab it was dropped on; dragged left: before it (so both ends can be reached)
+      send({ c: "move", id: dragId, to: S.tabs.findIndex((t) => t.id === id) });
       dragId = 0;
     });
   }
@@ -826,7 +846,8 @@
     $("#b-focus").title = S.focus ? "Focus mode is on (click to turn off)" : "Focus mode: block distracting sites";
     document.documentElement.dataset.split = S.split ? "on" : "off";
     document.documentElement.dataset.pmode = S.panelMode || "claude";
-    if (S.battery) document.documentElement.dataset.motion = "low";
+    const bat = S.battery ? "on" : "off";
+    if (document.documentElement.dataset.battery !== bat) { document.documentElement.dataset.battery = bat; ZB.apply(prefs); }
     renderSpaces();
     peekNote();
     if (S.panel && S.panelMode && S.panelMode !== "claude") renderPanel();
@@ -988,8 +1009,7 @@
       ["Import from Edge again", "reload", () => send({ c: "importEdge", close: true })],
     ];
   }
-  let zoomF = 1;
-  function zoom(d) { zoomF = d === 0 ? 1 : Math.min(3, Math.max(0.3, zoomF + d)); send({ c: "zoom", f: zoomF }); note("Zoom " + Math.round(zoomF * 100) + "%", 1500); }
+  function zoom(d) { send({ c: "zoom", d }); }   // Rust knows this page's own zoom and says the new one
   function fuzzy(text, qq) {
     text = (text || "").toLowerCase();
     if (!qq) return 1;
@@ -1523,16 +1543,20 @@
   }
   const MON = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
   const WD = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+  // whole month and day names only: "20 marks" is not 20 March and "money" is not Monday
+  const MRE = "(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)(?:uary|ruary|ch|il|e|y|ust|t|tember|ober|ember)?\\b\\.?";
+  const RE_DM = new RegExp("\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?" + MRE + "(?:,?\\s+(\\d{4}))?");
+  const RE_MD = new RegExp("\\b" + MRE + "\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b(?:,?\\s+(\\d{4}))?");
   function parseWhen(text) {
     const s = text.toLowerCase(), now = new Date();
     let d = null, m;
     if (/\btomorrow\b|\bdemain\b/.test(s)) { d = new Date(now); d.setDate(d.getDate() + 1); }
     else if (/\btoday\b|\btonight\b|\baujourd/.test(s)) d = new Date(now);
     else if ((m = s.match(/\b(\d{4})-(\d{1,2})-(\d{1,2})\b/))) d = new Date(+m[1], +m[2] - 1, +m[3]);
-    else if ((m = s.match(/\b(\d{1,2})(?:st|nd|rd|th)?\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?(?:\s+(\d{4}))?/))) d = new Date(m[3] ? +m[3] : now.getFullYear(), MON.indexOf(m[2]), +m[1]);
-    else if ((m = s.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s+(\d{4}))?/))) d = new Date(m[3] ? +m[3] : now.getFullYear(), MON.indexOf(m[1]), +m[2]);
+    else if ((m = s.match(RE_DM))) d = new Date(m[3] ? +m[3] : now.getFullYear(), MON.indexOf(m[2]), +m[1]);
+    else if ((m = s.match(RE_MD))) d = new Date(m[3] ? +m[3] : now.getFullYear(), MON.indexOf(m[1]), +m[2]);
     else if ((m = s.match(/\b(\d{1,2})[\/.](\d{1,2})(?:[\/.](\d{2,4}))?\b/))) { let y = m[3] ? +m[3] : now.getFullYear(); if (y < 100) y += 2000; d = new Date(y, +m[2] - 1, +m[1]); }
-    else if ((m = s.match(/\b(sun|mon|tue|wed|thu|fri|sat)[a-z]*\b/))) { d = new Date(now); const want = WD.indexOf(m[1]); let add = (want - d.getDay() + 7) % 7; if (add === 0) add = 7; d.setDate(d.getDate() + add); }
+    else if ((m = s.match(/\b(sun|mon|tue|wed|thu|fri|sat)(?:day|s|sday|nesday|r|rs|rsday|urday)?\b/))) { d = new Date(now); const want = WD.indexOf(m[1]); let add = (want - d.getDay() + 7) % 7; if (add === 0) add = 7; d.setDate(d.getDate() + add); }
     if (!d || isNaN(d)) return null;
     if (d < new Date(now.toDateString()) && !/\d{4}/.test(s)) d.setFullYear(d.getFullYear() + 1);
     let h = 8, mi = 0;
@@ -1682,6 +1706,9 @@
     },
     maximized(m) { S.max = m; renderTools(); },
     focusAddress() { openPal("here", ""); },
+    esc() { if (palOpen) closePal(); },
+    // another window is in front: the sky and the little fox rest
+    front(on) { document.documentElement.dataset.front = on ? "on" : "off"; if (orb) on ? orb.play() : orb.pause(); },
     toast(m) { note(m, 3500); },
     // a page's right-click, drawn in Zenko's look (Edge's own entries plus ours); the pick goes back to the page
     ctx(id, x, y, list) {
@@ -1748,7 +1775,7 @@
       const was = new Set(DL.filter((d) => d.done).map((d) => d.path + d.at));
       DL = Array.isArray(l) ? l : [];
       DL.filter((d) => d.done && d.ok && !was.has(d.path + d.at)).forEach((d) => {
-        const folder = (d.path.match(/[\/]Zenko[\/]([^\/]+)[\/][^\/]+$/) || [])[1];
+        const folder = (d.path.match(/[\\/]Zenko[\\/]([^\\/]+)[\\/][^\\/]+$/) || [])[1];
         note("Downloaded " + d.name + (folder ? " into Zenko\\" + folder : ""), 6000, [["Open", () => send({ c: "openPath", p: d.path })], ["Show", () => send({ c: "showPath", p: d.path })]]);
       });
       if (S.panelMode === "downloads") renderPanel();
@@ -1793,7 +1820,7 @@
     const NAP = [
       ".......d.d....", "......ooooo...", "....oooookkooww", "..ooooooooooowww", ".oooooooooooowww", ".wwooooooooowww.", "..wwwwwwwwwww..."];
     const st = { mode: "", t0: 0, x: 0, dir: 1, tx: 0, until: 0, next: performance.now() + 120000 + Math.random() * 120000, mx: -999, my: -999, flee: false, zz: 0 };
-    let u = 2, area = null, last = 0;
+    let u = 2, area = null;
     function enabled() { return prefs.foxLife !== "off" && document.documentElement.dataset.motion !== "reduced"; }
     function free() {   // the empty strip she may use, in css px: {x, y (floor), w}
       if (prefs.tabs === "side") {
@@ -1850,9 +1877,10 @@
       return Math.abs(st.mx - fx) < 60 && Math.abs(st.my - fy) < 40;
     }
     function frame(now) {
-      requestAnimationFrame(frame);
-      if (now - last < 66 || document.hidden) return;   // ~15 frames a second is plenty for her
-      last = now;
+      // ~15 frames a second while she is out, one look a second while she isn't
+      setTimeout(() => requestAnimationFrame(frame), st.mode ? 62 : 1000);
+      if (document.hidden) return;
+      if (document.documentElement.dataset.front === "off" && !st.mode) return;
       if (!st.mode) { if (enabled() && now > st.next && !palOpen) start(now); else if (now > st.next) st.next = now + 60000; return; }
       if (!enabled() || palOpen || now > st.until + 20000) { stop(now); return; }
       if ((st.chk = (st.chk || 0) + 1) % 8 === 0) {   // tabs opened and filled her strip: she slips away
@@ -1912,7 +1940,6 @@
   })();
   icons();
   applyPrefs();
-  ZB.starfield && ZB.starfield($("#stars"));
 
   send({ c: "ready" });
   setTimeout(() => { if (!routineDone) routine(); }, 2500);

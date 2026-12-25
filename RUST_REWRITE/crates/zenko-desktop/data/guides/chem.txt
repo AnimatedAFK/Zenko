@@ -1,0 +1,1784 @@
+# start | 図 | The map of chemistry | Start | Two halves: what matter is, and what it does
+@net 74 Structure explains reactivity
+s1 | m | 16,8 | S1 Particles | atoms, moles, gases
+s2 | v | 16,36 | S2 Bonding | ionic, covalent, metallic
+s3 | n | 16,64 | S3 Classification | periodic table, organic families
+r1 | a | 84,8 | R1 Energy | why reactions go
+r2 | s | 84,36 | R2 How much, fast, far | amounts, rate, equilibrium
+r3 | e | 84,64 | R3 Mechanisms | protons, electrons, pairs, radicals
+s1 > r2 | moles
+s2 > r1 | bond energies | v
+s2 > r3 | polarity | e
+s3 > r3 | groups react alike | n
+s1 > s2
+s2 > s3
+r1 > r2
+r2 > r3
+@keys One colour, one job, on every page
+m | negative charge, electrons, base
+e | positive charge, acid, heat
+s | key idea, metals
+v | covalent bonds, organic chains
+o | oxygen, products
+n | transition metals, HL ideas
+@bars Where the marks are (HL)
+m | Paper 1 | 36 | 2 h, 75 marks: 40 multiple choice + data questions
+v | Paper 2 | 44 | 2 h 30, 90 marks: short and long answers
+g | IA | 20 | your investigation, already done
+@steps How to use a page
+s | Look | the drawing first
+o | Cover | press Test me
+v | Work it | do the example on paper
+e | Check | click it open
+n | Answer | the questions at the end
+@tip The booklet is allowed
+You have the {k:data booklet} in both papers. Learn where each table is: bond enthalpies, E° values, Ka and Kb, spectra.
+@qa
+Are calculators allowed in Paper 1? | Yes, and the data booklet too.
+Which paper has multiple choice? | Paper 1.
+What does "structure explains reactivity" mean? | How particles are built and bonded decides how they react.
+
+# exam | 試 | Answering chemistry questions | Start | Numbers, units, and the word "because"
+@table Command terms
+Word | ?What to do
+State | short answer, no reason
+Outline | the main points in short
+Explain | cause and effect: forces, collisions, charge
+Deduce | use the given facts to reach the answer
+Determine / Calculate | show the working and the unit
+Sketch | shape with labelled axes, no scale needed
+Suggest | use what you know in a new case
+@tree Which equation do I need?
+What are you given?
+> mass :: n = m ÷ M | s
+> volume and concentration :: n = c × V (V in dm³) | m
+> gas volume :: At STP?
+>> yes :: n = V ÷ 22.7 dm³ | o
+>> no :: PV = nRT, in Pa, m³, K | a
+> temperature change :: q = mcΔT | e
+@table Significant figures and units
+Do | Example
+Match the data with the fewest figures | 0.25 × 1.234 = 0.31
+Convert before using R | 25 °C = 298 K, 100 kPa = 100 000 Pa
+Energy per mole in kJ | divide J by 1000
+@list Marks people lose
+e | Saying {k:covalent bonds break} when water boils. It is hydrogen bonds.
+e | Forgetting {k:signs}: ΔH is negative for exothermic.
+e | Forgetting {k:state symbols} in enthalpy equations.
+e | Drawing curly arrows from the atom: they start at a {k:pair or bond}.
+e | Writing "it is stable" without saying why.
+@math Errors
+\text{% error} = \frac{\abs{\text{yours} - \text{accepted}}}{\text{accepted}} \times 100 | bigger than the uncertainty? Look for a systematic error
+\text{% uncertainty} = \frac{\text{uncertainty}}{\text{reading}} \times 100 | add them when you multiply or divide
+@qa
+What unit must volume have in PV = nRT with P in Pa? | m³.
+Where does a curly arrow begin? | At a lone pair or a bond.
+Random or systematic error: a badly set balance? | Systematic.
+What reduces random error? | Repeating and taking the mean.
+
+# s11 | 粒 | S1.1 Particles of matter | S1 Particles | Solid, liquid, gas, and how to separate them
+@fig 40 Three states
+rect m. 6,4 22,24 1
+row m* 9,9 4,0 5 1.8
+row m* 9,13 4,0 5 1.8
+row m* 9,17 4,0 5 1.8
+row m* 9,21 4,0 5 1.8
+row m* 9,25 4,0 5 1.8
+rect o. 39,4 22,24 1
+row o* 42,18 4.6,0 4 1.8
+row o* 43.5,22 4.6,0 4 1.8
+row o* 41.5,26 4.6,0 4 1.8
+circ o* 48,14 1.8
+rect e. 72,4 22,24 1
+circ e* 76,9 1.8
+circ e* 87,7 1.8
+circ e* 82,16 1.8
+circ e* 90,21 1.8
+circ e* 76,24 1.8
+arrow e 82,16 86,12
+arrow e 76,24 80,21
+text m 17,33 | Solid (s)
+text o 50,33 | Liquid (l)
+text e 83,33 | Gas (g)
+small g 17,38 | fixed places, vibrate
+small g 50,38 | touch, slide past
+small g 83,38 | far apart, fast
+@plot 0 10 -20 120 | Heating curve of water | heat added | temperature / °C
+curve m 0,-20 1,-1 | solid warms
+seg s 1,0 3,0
+seg o 3,0 5,100 | liquid warms
+seg e 5,100 9,100
+seg n 9,100 10,118 | gas warms
+note s 2.2,9 | melting
+note e 7,90 | temperature stays the same
+@table Which separation?
+Method | m:?Uses a difference in | Example
+Filtration | solubility, solid from liquid | sand from water
+Crystallisation | solubility with temperature | salt from solution
+Distillation | boiling point | ethanol from water
+Paper chromatography | attraction to paper or solvent | dyes, amino acids
+@table What is it made of?
+Kind | ?Meaning
+Element | one kind of atom
+Compound | elements bonded in a fixed ratio
+Mixture | not bonded, any ratio: homogeneous (even) or heterogeneous (you see parts)
+@math Kelvin
+T / \text{K} = \theta / \text{°C} + 273 | kelvin measures average kinetic energy: 0 K is the least possible
+@qa
+Convert 25 °C to kelvin. | 298 K.
+Why is temperature constant during boiling? | Energy goes into overcoming forces between molecules, not into kinetic energy.
+Is salt water homogeneous? | Yes, the same everywhere.
+Name the changes: solid to gas, gas to solid. | Sublimation, deposition.
+Which method gets the solvent back? | Distillation.
+
+# s12 | 核 | S1.2 The nuclear atom | S1 Particles | Tiny nucleus, wide empty space
+@fig 46 Lithium-7
+circ g- 32,23 20
+circ g- 32,23 12
+circ e* 30,21 2.4
+circ e* 34,21 2.4
+circ e* 32,25 2.4
+circ g* 28,24.5 2.4
+circ g* 32,18 2.4
+circ g* 36,24.5 2.4
+circ g* 32,29 2.4
+circ m* 20,23 1.6
+circ m* 44,23 1.6
+circ m* 32,3 1.6
+lab e 34,21 62,8 20 | proton: charge +1, mass 1
+lab g 36,25 66,24 22 | neutron: charge 0, mass 1
+lab m 44,23 62,40 22 | electron: charge −1, mass almost 0
+lab s 29,23 10,40 18 | nucleus: nearly all the mass
+@fig 26 Reading a symbol
+big m 30,12 | $\text{ }^{37}_{17}\text{Cl}^{-}$
+lab e 26,7 10,5 18 | A = 37: protons + neutrons
+lab n 26,16 10,20 18 | Z = 17: protons
+lab m 35,7 58,5 18 | charge: one extra electron
+text s 74,18 40 | p⁺ 17, n⁰ 20, e⁻ 18
+@table Isotopes
+Same | Different
+Protons, electrons | neutrons
+Chemical behaviour | mass, density, rate of diffusion
+@plot 34 38 0 100 | HL: mass spectrum of chlorine | m/z | abundance / %
+bar m 35 0.25 75.8
+bar o 37 0.25 24.2
+note m 35.4,86 | ³⁵Cl
+note o 37.3,36 | ³⁷Cl
+@math Relative atomic mass
+A_r = \frac{\sum (\text{mass} \times \text{%})}{100} | a weighted mean
+@work Chlorine
+35 is 75.8%, 37 is 24.2%. Find Ar.
+\frac{35 \times 75.8 + 37 \times 24.2}{100} | mass × abundance
+= 35.48 | between 35 and 37, nearer 35
+@list Good to know
+s | Rutherford: most alpha particles went straight through gold, a few bounced back, so the atom is mostly empty with a small positive nucleus.
+n | HL: in a mass spectrum the highest m/z peak of a molecule is the {k:molecular ion} M⁺.
+@qa
+How many neutrons in ³⁷Cl? | 20.
+Why do isotopes react the same? | Same electron configuration.
+Particles in ²⁴Mg²⁺? | 12 protons, 12 neutrons, 10 electrons.
+What do peaks in a mass spectrum show? | The mass (m/z) and the abundance of each isotope.
+Which particle has almost no mass? | The electron.
+
+# s13 | 電 | S1.3 Electron configurations | S1 Particles | Light tells you where electrons live
+@fig 56 Hydrogen: falling electrons give lines
+line k 10,50 70,50
+line k 10,28 70,28
+line k 10,18 70,18
+line k 10,13 70,13
+line k 10,10 70,10
+dash g 10,6 70,6
+arrow n 18,28 18,49.5
+arrow n 23,18 23,49.5
+arrow n 28,13 28,49.5
+arrow e 40,18 40,27.5
+arrow o 45,13 45,27.5
+arrow m 50,10 50,27.5
+arrow a 60,13 60,18
+small k 5,50 | n = 1
+small k 5,28 | n = 2
+small k 5,18 | n = 3
+small k 5,13 | n = 4
+small k 5,6 | ∞
+lab n 28,42 48,42 20 | to n = 1: ultraviolet
+lab e 50,24 80,30 18 | to n = 2: visible
+lab a 60,16 82,16 18 | to n = 3: infrared
+lab g 68,6 84,4 18 | lines meet here: ionisation
+@plot 400 700 0 1 | Hydrogen's visible lines | wavelength / nm | 
+bare
+vline n 410 | 410
+vline m 434 | 434
+vline o 486 | 486
+vline e 656 | 656
+@orb Filling the boxes
+C | 1s2 2s2 2p2
+N | 1s2 2s2 2p3
+O | 1s2 2s2 2p4
+Fe | [Ar] 4s2 3d6
+Cr (exception) | [Ar] 4s1 3d5
+Cu (exception) | [Ar] 4s1 3d10
+@cards 3 Three rules
+s | Aufbau | lowest energy first: 1s 2s 2p 3s 3p 4s 3d 4p
+m | Pauli | at most two electrons per orbital, opposite spins
+e | Hund | one in each orbital of a sublevel before pairing
+@fig 34 Shapes of orbitals
+circ m 20,14 9
+ell e 57,14 8,5
+ell e 41,14 8,5
+ell n 82,6 4,6
+ell n 82,22 4,6
+text m 20,29 | s: a sphere
+text e 49,29 | p: a dumb-bell (x, y, z)
+text n 82,31 | one of the p set, turned
+@table Sublevels
+Sublevel | Orbitals | Electrons
+s | 1 | 2
+p | 3 | 6
+d | 5 | 10
+f | 7 | 14
+@plot 0 12 0 6 | HL: successive ionisation energies of aluminium | electron removed | log IE
+curve g 1,2.76 2,3.26 3,3.44 4,4.06 5,4.17 6,4.26 7,4.37 8,4.44 9,4.5 10,4.58 11,4.63
+pt m 3,3.44 d | three easy ones
+pt e 4,4.06 u | big jump: new shell, group 13
+@math Energy of light
+E = h f | h is Planck's constant
+c = \lambda f | f in Hz, λ in m
+\Delta E = h f \quad \text{(convergence limit)} | HL: gives the first ionisation energy per atom
+@list Watch out
+e | Atoms lose {k:4s before 3d}: Fe²⁺ is [Ar] 3d⁶.
+e | A {k:continuous} spectrum has all colours; a {k:line} spectrum only some, because energy levels are fixed.
+@qa
+Why is an emission spectrum made of lines? | Electrons fall between fixed levels, so only certain photon energies are given out.
+Configuration of Fe³⁺? | [Ar] 3d⁵.
+Which transition series of hydrogen is visible? | To n = 2.
+Why is Cr [Ar] 4s¹ 3d⁵? | A half-filled d sublevel is more stable.
+A big jump after the second ionisation: which group? | Group 2.
+
+# s14 | 量 | S1.4 The mole | S1 Particles | A chemist's dozen
+@net 62 Everything goes through moles
+n | s | 50,28 | n / mol | the middle
+m | m | 14,8 | Mass / g | 
+v | o | 86,8 | Gas volume / dm³ | at STP
+c | v | 14,54 | Solution | c and V
+p | e | 86,54 | Particles | atoms, molecules, ions
+m = n | ÷ M or × M | m
+v = n | ÷ 22.7 or × 22.7 | o
+c = n | c × V | v
+p = n | ÷ 6.02 × 10²³ or × | e
+@math The equations
+n = \frac{m}{M} | M in g mol⁻¹
+n = \frac{N}{N_A} | Avogadro: 6.02 × 10²³ mol⁻¹
+n = c V | V in dm³: divide cm³ by 1000
+n = \frac{V}{22.7} | gas at STP (273 K, 100 kPa), dm³
+@work Empirical, then molecular formula
+A compound is 40.0% C, 6.7% H, 53.3% O. M = 180. Find both formulas.
+\frac{40.0}{12.01} : \frac{6.7}{1.01} : \frac{53.3}{16.00} | divide by Ar
+= 3.33 : 6.63 : 3.33 | divide by the smallest
+\text{CH}_2\text{O, mass 30} | the empirical formula
+\frac{180}{30} = 6 \quad \text{so C}_6\text{H}_{12}\text{O}_6 | the molecular formula
+@fig 44 Diluting: moles stay the same
+rect m 10,8 16,28 1
+rect m* 10,22 16,14 1
+rect m. 60,2 24,36 1
+rect m 60,10 24,28 1
+row s* 13,26 4,0 4 1
+row s* 13,31 4,0 4 1
+row s* 64,16 5.3,0 4 1
+row s* 64,30 5.3,0 4 1
+arrow k 32,22 54,22
+small k 43,18 | add water
+lab s 21,26 36,38 18 | same number of particles
+text o 72,42 40 | c₁V₁ = c₂V₂
+@list Avogadro's law
+o | Equal volumes of gases at the same T and P hold equal numbers of molecules: volumes react in the ratio of the equation.
+o | N₂ + 3H₂ → 2NH₃: 10 cm³ + 30 cm³ gives 20 cm³.
+@qa
+Moles in 11.0 g of CO₂ (M = 44.0)? | 0.250 mol.
+Number of molecules in 0.50 mol? | 3.0 × 10²³.
+Moles in 25.0 cm³ of 0.100 mol dm⁻³? | 0.00250 mol.
+Empirical formula of C₆H₁₂? | CH₂.
+How do you make 100 cm³ of 0.10 from 1.0 mol dm⁻³? | Take 10 cm³ and add water up to 100 cm³.
+
+# s15 | 気 | S1.5 Ideal gases | S1 Particles | Points that never attract
+@fig 36 Pressure is collisions
+rect o. 8,4 34,26 1
+circ o* 14,10 1.8
+circ o* 30,8 1.8
+circ o* 24,20 1.8
+circ o* 36,24 1.8
+arrow e 30,8 41,13
+arrow e 24,20 14,29
+arrow e 14,10 9,20
+rect o. 64,4 17,26 1
+circ o* 68,10 1.8
+circ o* 76,8 1.8
+circ o* 71,20 1.8
+circ o* 77,24 1.8
+arrow e 76,8 80.5,13
+arrow e 71,20 65,27
+text s 25,34 | big volume: fewer hits, low P
+text s 73,34 | half the volume: twice the hits
+@plot 0 10 0 10 | P and V: inverse | volume | pressure
+fn m 8/x 0.8 10 | cooler
+fn e 16/x 1.6 10 | hotter
+@plot -300 300 0 10 | V and T: straight | temperature / °C | volume
+bare
+seg o -273,0 300,9 | constant pressure
+pt e -273,0 u | −273 °C
+@math Gas equations
+PV = nRT | P in Pa, V in m³, T in K, R = 8.31
+\frac{P_1 V_1}{T_1} = \frac{P_2 V_2}{T_2} | same amount of gas; any matching units, but T in K
+M = \frac{mRT}{PV} | molar mass from an experiment
+@work Molar mass of a gas
+0.55 g of gas fills 250 cm³ at 100 kPa and 300 K. Find M.
+M = \frac{0.55 \times 8.31 \times 300}{100000 \times 0.000250} | 250 cm³ = 2.50 × 10⁻⁴ m³
+= 55 \text{ g mol}^{-1} | sensible size
+@table Ideal and real
+ | s:Ideal | o:Real
+Volume of the molecules | none | some: matters at high pressure
+Forces between them | none | some: matter at low temperature
+Best match | small, non-polar gases, high T, low P | H₂, He
+@plot 0 10 0 2 | When real gases differ | pressure | PV ÷ RT for 1 mol
+fn s 1 | ideal
+curve m 0,1 2,0.8 4,0.85 6,1.1 10,1.7 | nitrogen, cold
+curve e 0,1 3,1.05 6,1.18 10,1.4 | nitrogen, hot
+@qa
+When does a gas act most ideally? | High temperature, low pressure.
+What happens to P if V halves at constant T? | It doubles.
+Convert 500 cm³ to m³. | 5.00 × 10⁻⁴ m³.
+Why does ammonia deviate more than helium? | Hydrogen bonds between its molecules.
+What two things does the ideal model ignore? | The volume of the particles and forces between them.
+
+# s21 | 塩 | S2.1 The ionic model | S2 Bonding | Give, take, then lock into a lattice
+@fig 34 Sodium gives chlorine one electron
+circ e 18,14 10
+circ m 48,14 10
+circ m* 27.4,11 1.4
+carrow s 28,9 33,3 39,8
+arrow k 62,14 68,14
+circ e* 78,14 6
+circ m* 92,14 8
+text k 18,14 | Na
+text k 48,14 | Cl
+text k 78,14 | Na⁺
+text k 92,14 | Cl⁻
+lab s 33,4 34,29 30 | transfer: both reach a noble gas arrangement
+@fig 44 The lattice
+row e* 16,8 12,0 3 2.8
+row m* 22,8 12,0 3 4.2
+row m* 16,17 12,0 3 4.2
+row e* 22,17 12,0 3 2.8
+row e* 16,26 12,0 3 2.8
+row m* 22,26 12,0 3 4.2
+row m* 16,35 12,0 3 4.2
+row e* 22,35 12,0 3 2.8
+lab s 31,17 72,8 26 | strong attraction in every direction: high melting point
+lab m 46,26 74,24 24 | each ion has six opposite neighbours
+lab e 40,35 74,38 26 | a sharp knock lines up like charges: brittle
+@table Properties, explained
+Property | ?Because
+High melting point | strong attraction between opposite ions
+Conducts when molten or dissolved | ions are free to move
+Doesn't conduct when solid | ions are fixed
+Often soluble in water | ions attract the poles of water
+@table Ions to know by heart
+Ion | ?Formula
+Ammonium | NH₄⁺
+Hydroxide | OH⁻
+Nitrate | NO₃⁻
+Hydrogencarbonate | HCO₃⁻
+Carbonate | CO₃²⁻
+Sulfate | SO₄²⁻
+Phosphate | PO₄³⁻
+@tree How strong is the lattice?
+Compare the charges
+> bigger charge :: stronger: MgO above NaCl | e
+> same charge :: Compare the sizes
+>> smaller ions :: stronger: NaF above NaI | s
+>> bigger ions :: weaker | m
+@work A formula
+What is the formula of aluminium sulfate?
+\text{Al}^{3+} \quad \text{SO}_4^{2-} | the charges
+2 \times 3 = 3 \times 2 | they must cancel
+\text{Al}_2(\text{SO}_4)_3 | brackets round the group
+@qa
+Why does solid NaCl not conduct? | Its ions can't move.
+Formula of magnesium nitrate? | Mg(NO₃)₂.
+Which has the higher lattice enthalpy: MgO or NaCl? | MgO: 2+ and 2− ions, and smaller.
+Which elements form ionic bonds? | Usually metal + non-metal, with a big electronegativity difference (over about 1.8).
+Name NH₄Cl. | Ammonium chloride.
+
+# s22 | 結 | S2.2 Covalent bonds and shape | S2 Bonding | Shared pairs, pushed as far apart as possible
+@fig 38 Lewis structures
+text k 12,16 | O
+text k 24,16 | C
+text k 36,16 | O
+bond v 2 14.5,16 21.5,16
+bond v 2 26.5,16 33.5,16
+dots m 7,13 1,6 2 0.7
+dots m 40,13 1,6 2 0.7
+text k 62,14 | N
+bond v 1 59.5,14 53,14
+bond v 1 64.5,14 71,14
+bond v 1 62,18 62,25
+text k 51,14 | H
+text k 73,14 | H
+text k 62,28 | H
+circ m* 61,10 0.7
+circ m* 63.4,10 0.7
+lab m 62,10 80,4 20 | lone pair
+lab v 30,16 30,32 26 | double bond: 2 shared pairs
+small s 12,28 | CO₂
+small s 76,30 | NH₃
+@fig 70 Five shapes to start with
+bond v 1 8,14 16,14
+bond v 1 16,14 24,14
+atom k 16,14 | A
+text v 16,28 | linear 180°
+bond v 1 50,14 50,5
+bond v 1 50,14 42,20
+bond v 1 50,14 58,20
+atom k 50,14 | A
+text v 50,28 | trigonal planar 120°
+bond v 1 84,13 84,4
+bond v 1 84,13 75,18
+wedge v 84,13 88,21
+wedge v- 84,13 93,17
+atom k 84,13 | A
+text v 84,28 | tetrahedral 109.5°
+circ m* 31,41 1
+circ m* 34,41 1
+bond v 1 32.5,46 23,52
+wedge v 32.5,46 33,55
+wedge v- 32.5,46 42,52
+atom k 32.5,46 | A
+text m 32,62 | trigonal pyramidal 107°
+circ m* 66,41 1
+circ m* 63.5,43 1
+circ m* 71,41 1
+circ m* 73.5,43 1
+bond v 1 68.5,46 60,54
+bond v 1 68.5,46 77,54
+atom k 68.5,46 | A
+text m 68,62 | bent 104.5°
+@table Count the domains (VSEPR)
+Domains | Lone pairs | Shape | Example
+2 | 0 | linear | CO₂, BeCl₂
+3 | 0 | trigonal planar | BF₃
+3 | 1 | bent, about 118° | SO₂
+4 | 0 | tetrahedral | CH₄
+4 | 1 | trigonal pyramidal | NH₃
+4 | 2 | bent | H₂O
+@tree Is the molecule polar?
+Are there polar bonds?
+> no :: Non-polar: Cl₂ | g
+> yes :: Do the dipoles cancel?
+>> yes :: Non-polar: CO₂, CCl₄ | g
+>> no :: Polar: H₂O, NH₃, CHCl₃ | e
+@pyramid Forces between molecules, strongest at the top
+e | Hydrogen bonds | H on N, O or F with a lone pair
+o | Dipole-dipole | polar molecules
+g | London (dispersion) | all molecules, bigger = stronger
+@table Giant covalent carbon and silicon
+Material | Structure | ?Result
+Diamond | each C to 4 | hardest, insulator
+Graphite | layers, each C to 3 | conducts, slippery
+Graphene | one layer | strong, conducts
+C₆₀ | molecules | low melting, soluble in some solvents
+SiO₂ | giant, each Si to 4 O | very high melting
+@list Remember
+v | Triple bond is shorter and stronger than double, and double than single.
+v | {k:Coordination bond}: both electrons from one atom, as in NH₄⁺, CO, H₃O⁺.
+v | {k:Chromatography}: Rf = spot distance ÷ solvent distance. It depends on forces with each phase.
+@qa
+Why is water bent? | 4 domains with 2 lone pairs that push the bonds together to 104.5°.
+Is CO₂ polar? | No: linear, so its dipoles cancel.
+Why does H₂O boil higher than H₂S? | Hydrogen bonds between H₂O molecules.
+Why does graphite conduct? | Each carbon uses 3 electrons, so one is delocalised.
+What shape is PCl₃? | Trigonal pyramidal.
+
+# s22h | 軌 | S2.2 HL: resonance, charge, hybrids | S2 Bonding | When one Lewis structure is not enough
+@fig 36 Resonance in the carbonate ion
+bond v 2 16,16 16,7
+bond v 1 16,16 8,22
+bond v 1 16,16 24,22
+atom k 16,16 | C
+atom k 16,5 | O
+atom k 6,23 | O⁻
+atom k 26,23 | O⁻
+arrow s 33,15 40,15
+arrow s 40,15 33,15
+bond v 1 50,16 50,7
+bond v 2 50,16 42,22
+bond v 1 50,16 58,22
+atom k 50,16 | C
+atom k 50,5 | O⁻
+atom k 40,23 | O
+atom k 60,23 | O⁻
+arrow s 66,15 73,15
+arrow s 73,15 66,15
+bond v 1 84,16 84,7
+bond v 1 84,16 76,22
+bond v 2 84,16 92,22
+atom k 84,16 | C
+atom k 84,5 | O⁻
+atom k 74,23 | O⁻
+atom k 94,23 | O
+text o 50,32 90 | the real ion is a mix: all three bonds are equal, order 1⅓
+@fig 36 Sigma and pi
+ell m 16,13 9,5
+ell m 28,13 9,5
+circ s* 14,13 1.4
+circ s* 30,13 1.4
+ell e 66,6 3.5,5
+ell e 66,21 3.5,5
+ell e 78,6 3.5,5
+ell e 78,21 3.5,5
+line k 66,13.5 78,13.5
+curve e 66,3 72,1 78,3
+curve e 66,24 72,26 78,24
+circ s* 66,13.5 1.4
+circ s* 78,13.5 1.4
+text m 22,30 40 | σ: overlap head-on, along the axis
+text e 72,31 44 | π: p orbitals overlap sideways
+@table Five and six domains
+Domains | Lone | Shape | Angles | Example
+5 | 0 | trigonal bipyramidal | 90°, 120° | PCl₅
+5 | 1 | see-saw | <90°, <120° | SF₄
+5 | 2 | T-shaped | <90° | ClF₃
+5 | 3 | linear | 180° | I₃⁻
+6 | 0 | octahedral | 90° | SF₆
+6 | 1 | square pyramidal | <90° | BrF₅
+6 | 2 | square planar | 90° | XeF₄
+@fig 40 The two parent shapes
+bond e 1 24,18 24,5
+bond e 1 24,18 24,31
+bond v 1 24,18 12,18
+wedge v 24,18 32,24
+wedge v- 24,18 33,14
+atom k 24,18 | P
+bond v 1 74,18 74,5
+bond v 1 74,18 74,31
+wedge v 74,18 64,24
+wedge v 74,18 84,24
+wedge v- 74,18 65,13
+wedge v- 74,18 83,13
+atom k 74,18 | S
+text v 24,37 | trigonal bipyramidal
+text v 74,37 | octahedral
+@math Formal charge
+FC = V - \left( N + \frac{B}{2} \right) | V valence, N lone electrons, B bonding electrons. The best structure has FC near 0 and any negative one on the more electronegative atom
+@table Hybrid orbitals
+Domains | Hybrid | Example
+4 | sp³ | CH₄, NH₃, H₂O
+3 | sp² | C₂H₄, benzene, graphite
+2 | sp | C₂H₂, CO₂
+@list More HL
+n | {k:Benzene}: six equal bonds (140 pm, between single and double), planar, and it reacts by substitution, not addition.
+n | {k:Ozone} O₃ bond order 1.5, so longer-wavelength UV breaks it than O₂ (order 2).
+n | A single bond = 1 σ. Double = 1 σ + 1 π. Triple = 1 σ + 2 π.
+@qa
+How many σ and π bonds in C₂H₄? | 5 σ and 1 π.
+Hybridisation of carbon in CO₂? | sp.
+Shape of XeF₄? | Square planar (6 domains, 2 lone pairs).
+One physical proof that benzene is delocalised? | All C–C bonds have the same length.
+Formal charge of N in NH₄⁺? | 5 − (0 + 8/2) = +1.
+
+# s23 | 金 | S2.3 The metallic model | S2 Bonding | Positive ions in a sea of electrons
+@fig 40 A metal
+row e 14,8 12,0 5 4.4
+row e 20,18 12,0 5 4.4
+row e 14,28 12,0 5 4.4
+dots m 10,4 62,28 46 0.9
+lab e 62,8 86,6 20 | fixed positive ions
+lab m 69,24 86,22 20 | delocalised electrons
+lab s 38,28 86,36 22 | attraction in all directions
+@table Property and reason
+Property | ?Because
+Conducts electricity | delocalised electrons move
+Conducts heat | electrons and vibrations pass energy
+Malleable | layers slide, the sea still holds them
+High melting | strong electrostatic attraction
+@plot 0 5 0 1500 | More charge, higher melting point | group | melting point / K
+bare
+bar m 1 0.6 371
+bar o 2 0.6 923
+bar s 3 0.6 933
+note m 1,470 | Na⁺
+note o 2,1020 | Mg²⁺
+note s 3,1030 | Al³⁺
+@tree Which metal is stronger?
+Compare the ion's charge
+> higher :: stronger, more electrons in the sea | e
+> same :: Compare the ion's radius
+>> smaller :: stronger: Li above Cs | s
+@list HL
+n | {k:Transition metals} have delocalised d electrons too, so they melt high (tungsten 3695 K) and conduct well.
+@qa
+Define metallic bonding. | Electrostatic attraction between a lattice of positive ions and delocalised electrons.
+Why is Mg harder than Na? | Mg²⁺ has a higher charge, is smaller, and gives two electrons.
+Why are metals malleable? | Layers slide without breaking the bonding, which is non-directional.
+Why do transition metals have high melting points? | d electrons join the delocalised sea.
+
+# s24 | 材 | S2.4 From models to materials | S2 Bonding | One triangle, every material
+@fig 62 The bonding triangle
+poly g. 50,6 90,54 10,54
+line s 50,6 90,54
+line m 90,54 10,54
+line e 10,54 50,6
+circ m* 50,10 2
+circ v* 84,52 2
+circ e* 16,52 2
+circ s* 48,40 2
+circ o* 70,45 2
+lab m 50,10 74,8 16 | ionic: CsF
+lab v 84,52 88,38 14 | covalent: F₂
+lab e 16,52 12,38 14 | metallic: Cs
+lab s 48,40 36,22 18 | metalloids and semiconductors: Si
+lab o 70,45 74,28 16 | polar covalent: SiO₂
+text g 50,59 60 | mean electronegativity: goes up to the right
+@math Where to put a compound
+\Delta\chi = \abs{\chi_a - \chi_b} | up the side
+\bar{\chi} = \frac{\chi_a + \chi_b}{2} | along the bottom
+@cards 2 Alloys and polymers
+e | Alloys | Mixtures of metals. ;; Different sized atoms stop layers sliding: harder. Steel, brass, bronze.
+v | Polymers | Long chains of monomers. ;; Plastics: light, insulating, don't rot.
+@fig 34 Addition polymer: ethene
+bond v 2 12,14 20,14
+bond v 1 12,14 7,7
+bond v 1 12,14 7,21
+bond v 1 20,14 25,7
+bond v 1 20,14 25,21
+atom k 12,14 | C
+atom k 20,14 | C
+small k 5,6 | H
+small k 5,22 | H
+small k 27,6 | H
+small k 27,22 | H
+arrow s 36,14 50,14
+bond v 1 60,14 68,14
+bond v 1 68,14 78,14
+bond v 1 78,14 86,14
+bond v 1 68,14 68,6
+bond v 1 68,14 68,22
+bond v 1 78,14 78,6
+bond v 1 78,14 78,22
+atom k 68,14 | C
+atom k 78,14 | C
+small k 68,4 | H
+small k 68,24 | H
+small k 78,4 | H
+small k 78,24 | H
+big s 62,14 | [
+big s 84.5,14 | ]
+text s 88,22 | n
+text s 73,31 40 | the double bond opens: 100% atom economy
+@table HL: two ways to polymerise
+ | v:Addition | o:Condensation
+Monomer | C=C | two functional groups
+By-product | none | water or HCl
+Links | C–C | ester or amide
+Examples | poly(ethene), PVC | polyester, nylon, proteins
+@qa
+Why is an alloy harder than the pure metal? | Atoms of different size disrupt the layers, so they can't slide easily.
+What is the monomer of poly(propene)? | Propene, CH₂=CHCH₃.
+What leaves in a condensation polymerisation? | A small molecule, usually water.
+A compound has big Δχ. Where in the triangle? | Near the top: ionic.
+Which materials lie in the middle of the metallic-covalent side? | Metalloids and semiconductors.
+
+# s31 | 表 | S3.1 The periodic table | S3 Classification | A map where position tells the story
+@ptab Trends: which way does each grow?
+m | right | ionisation energy, electronegativity
+e | down | atomic radius
+s | left | metallic character
+o | up | reactivity of halogens
+@plot 0 21 0 2600 | First ionisation energy: read the bumps | atomic number | kJ mol⁻¹
+seg m 1,1312 2,2372
+seg m 2,2372 3,520
+seg m 3,520 4,900
+seg m 4,900 5,801
+seg m 5,801 6,1086
+seg m 6,1086 7,1402
+seg m 7,1402 8,1314
+seg m 8,1314 9,1681
+seg m 9,1681 10,2081
+seg m 10,2081 11,496
+seg m 11,496 12,738
+seg m 12,738 13,578
+seg m 13,578 14,787
+seg m 14,787 15,1012
+seg m 15,1012 16,1000
+seg m 16,1000 17,1251
+seg m 17,1251 18,1521
+seg m 18,1521 19,419
+seg m 19,419 20,590
+pt s 2,2372 r | He
+pt s 10,2081 r | Ne
+pt e 3,520 d | Li
+pt e 11,496 d | Na
+pt n 5,801 d | B: 2p
+pt n 8,1314 d | O: paired
+@table The reasons
+Trend | ?Because
+Radius falls across | more protons, same shielding
+Radius grows down | more shells
+Ionisation energy falls down | outer electron further, more shielding
+Group 1 more reactive down | outer electron easier to lose
+Group 17 less reactive down | harder to attract an extra electron
+@steps Oxides across period 3
+m | Na₂O, MgO | basic: ionic
+s | Al₂O₃ | amphoteric
+e | SiO₂, P₄O₁₀, SO₂, SO₃, Cl₂O₇ | acidic: covalent
+@table Equations worth learning
+Reaction | ?Equation
+Sodium oxide + water | Na₂O + H₂O → 2NaOH
+Sulfur trioxide + water | SO₃ + H₂O → H₂SO₄
+Potassium + water | 2K + 2H₂O → 2KOH + H₂
+Halogen displacement | Cl₂ + 2I⁻ → 2Cl⁻ + I₂
+@list Oxidation numbers
+s | Element 0; simple ion = its charge; O −2 (−1 in peroxides); H +1 (−1 in hydrides); F −1.
+s | The sum equals the charge. S in SO₄²⁻: x + 4(−2) = −2, so +6.
+@qa
+Why does radius fall across a period? | Nuclear charge rises while shielding stays about the same.
+Why is the first ionisation energy of O below N? | O has a pair in a 2p orbital, which repels, so an electron leaves more easily.
+Oxidation number of Mn in MnO₄⁻? | +7.
+Is P₄O₁₀ acidic or basic? | Acidic: with water it makes H₃PO₄.
+Which halogen can displace bromide? | Chlorine (and fluorine).
+
+# s31h | 彩 | S3.1 HL: transition metals | S3 Classification | Half-full d, full of colour
+@fig 58 Why a complex has colour
+line k 8,30 26,30
+small k 17,25 | five equal d orbitals
+arrow s 30,30 40,30
+line e 48,14 68,14
+line m 48,44 76,44
+arrow n 58,43 58,15
+circ m* 58,44 1.4
+lab e 52,14 30,8 20 | d orbitals split by ligands
+lab n 58,28 82,24 26 | absorbs light of energy ΔE
+lab v 76,44 82,46 24 | the colour you see is the one opposite
+text s 40,54 60 | more splitting: shorter wavelength absorbed
+@fig 56 A colour wheel
+circ e* 50,8 4
+circ a* 66,17 4
+circ s* 66,35 4
+circ v* 50,44 4
+circ m* 34,35 4
+circ n* 34,17 4
+line g 50,13 50,39
+line g 61,20 39,32
+line g 61,32 39,20
+text e 50,2 | red 650 nm
+text a 80,17 | orange
+text s 80,35 | yellow
+text v 50,51 | green
+text m 20,35 | blue
+text n 20,17 | violet
+@table What makes them special
+Property | ?Because
+Many oxidation states | 4s and 3d are close in energy: Fe²⁺, Fe³⁺
+Coloured compounds | d electrons jump between split levels
+Catalysts | change oxidation state, hold reactants on a surface
+Magnetic | unpaired electrons
+Complex ions | small, charged, empty orbitals accept pairs
+@fig 40 A complex: [Cu(H₂O)₆]²⁺
+bond v 1 50,19 50,6
+bond v 1 50,19 50,32
+wedge v 50,19 40,25
+wedge v 50,19 60,25
+wedge v- 50,19 41,13
+wedge v- 50,19 59,13
+circ a* 50,19 3
+text m 50,3 | OH₂
+text m 50,36 | OH₂
+text m 34,27 | H₂O
+text m 66,27 | OH₂
+text m 34,11 | H₂O
+text m 66,11 | OH₂
+lab a 50,19 14,20 16 | central ion: Lewis acid
+lab m 64,27 88,30 16 | ligand: gives a lone pair
+@table Not every d-block element
+Ion | d electrons | Transition metal?
+Sc³⁺ | 3d⁰ | no, colourless
+Zn²⁺ | 3d¹⁰ | no, colourless
+Cu²⁺ | 3d⁹ | yes, blue
+@list What changes the splitting
+n | The metal, its charge, the ligand (spectrochemical series: I⁻ < Cl⁻ < H₂O < NH₃ < CN⁻) and the shape.
+@qa
+Why is Zn²⁺ colourless? | Its d sublevel is full, so no d-d jump is possible.
+Complex absorbs orange light. What colour do you see? | Blue.
+What is a ligand? | An ion or molecule that donates a lone pair to the metal.
+Oxidation state of Fe in [Fe(CN)₆]³⁻? | +3.
+Why can transition metals be catalysts? | They change oxidation state easily and adsorb reactants.
+
+# s32 | 有 | S3.2 Organic families | S3 Classification | Spot the group, know the reaction
+@table Functional groups
+Class | Group | Ending | Example
+Alkane | C–C | -ane | ethane
+Alkene | C=C | -ene | ethene
+Alkyne | C≡C | -yne | ethyne
+Halogenoalkane | –X | chloro-, bromo- | bromoethane
+Alcohol | –OH | -ol | ethanol
+Aldehyde | –CHO | -al | ethanal
+Ketone | C–CO–C | -one | propanone
+Carboxylic acid | –COOH | -oic acid | ethanoic acid
+Ester | –COO– | -yl -oate | methyl ethanoate
+Ether | C–O–C | -oxy- | methoxyethane
+Amine | –NH₂ | -amine | ethanamine
+Amide | –CONH₂ | -amide | ethanamide
+@fig 30 Read a skeletal formula: 3-methylbutan-1-ol
+bond v 1 10,20 24,10
+bond v 1 24,10 38,20
+bond v 1 38,20 52,10
+bond v 1 52,10 64,20
+bond v 1 24,10 24,1
+atom o 68,21 | OH
+lab v 38,20 38,28 24 | each corner is a carbon with its H
+lab o 68,18 86,8 18 | the group gets the lowest number
+@steps How to name
+s | Longest chain | with the main group: meth, eth, prop, but, pent, hex
+o | Number | main group gets the lowest number
+v | Side groups | in alphabetical order, di, tri
+e | Ending | from the main group
+@table Kinds of isomer
+Kind | ?What differs
+Chain | the skeleton: butane, methylpropane
+Position | where the group is: propan-1-ol, propan-2-ol
+Functional group | the class: ethanol, methoxymethane
+@plot 0 9 -200 150 | Homologous series: boiling point climbs | number of carbons | °C
+pt m 1,-161 r
+pt m 2,-89 r
+pt m 3,-42 r
+pt m 4,-1 r
+pt m 5,36 r
+pt m 6,69 r
+pt m 7,98 r
+pt m 8,126 l
+curve m 1,-161 2,-89 3,-42 4,-1 5,36 6,69 7,98 8,126 | alkanes: stronger London forces
+@fig 34 Primary, secondary, tertiary alcohol
+bond v 1 12,14 12,6
+bond v 1 12,14 4,18
+atom k 12,14 | C
+text o 12,4 | OH
+small g 24,14 | H, H
+bond v 1 48,14 48,6
+bond v 1 48,14 40,18
+bond v 1 48,14 56,18
+atom k 48,14 | C
+text o 48,4 | OH
+small g 58,10 | H
+bond v 1 84,14 84,6
+bond v 1 84,14 76,18
+bond v 1 84,14 92,18
+bond v 1 84,14 84,23
+atom k 84,14 | C
+text o 84,4 | OH
+text s 14,29 | 1°: one C
+text s 48,29 | 2°: two C
+text s 84,29 | 3°: three C
+@qa
+Name CH₃CH(OH)CH₃. | Propan-2-ol (a secondary alcohol).
+What is a homologous series? | Same functional group, each member differs by CH₂, similar chemistry, gradual change in physical properties.
+Which isomers are C₂H₆O? | Ethanol and methoxymethane.
+Class of CH₃COOCH₃? | Ester.
+Why do boiling points rise along the alkanes? | More electrons, stronger London forces.
+
+# s32h | 鏡 | S3.2 HL: mirrors and spectra | S3 Classification | Left hand, right hand, and how machines see bonds
+@fig 40 Two enantiomers
+bond v 1 24,16 24,5
+bond v 1 24,16 13,22
+wedge v 24,16 28,26
+wedge v- 24,16 35,20
+atom k 24,16 | C
+text e 24,3 | COOH
+text o 9,23 | H
+text n 28,29 | NH₂
+text a 40,21 | CH₃
+dash s 50,2 50,34
+bond v 1 76,16 76,5
+bond v 1 76,16 87,22
+wedge v 76,16 72,26
+wedge v- 76,16 65,20
+atom k 76,16 | C
+text e 76,3 | COOH
+text o 91,23 | H
+text n 72,29 | NH₂
+text a 60,21 | CH₃
+text s 50,38 80 | four different groups: a chiral carbon, can't be placed on its mirror image
+@fig 32 cis and trans
+bond v 2 18,12 30,12
+bond v 1 18,12 11,5
+bond v 1 18,12 11,19
+bond v 1 30,12 37,5
+bond v 1 30,12 37,19
+atom k 18,12 | C
+atom k 30,12 | C
+text a 8,4 | CH₃
+text a 41,4 | CH₃
+small k 9,20 | H
+small k 39,20 | H
+bond v 2 68,12 80,12
+bond v 1 68,12 61,5
+bond v 1 68,12 61,19
+bond v 1 80,12 87,5
+bond v 1 80,12 87,19
+atom k 68,12 | C
+atom k 80,12 | C
+text a 58,4 | CH₃
+small k 59,20 | H
+small k 89,4 | H
+text a 91,20 | CH₃
+text s 24,28 | cis: same side
+text s 74,28 | trans: opposite sides
+@table What does each machine tell?
+Machine | m:?Tells you
+Mass spectrometry | M⁺ gives the molar mass; lost pieces: 15 CH₃, 17 OH, 29 C₂H₅ or CHO, 31 CH₂OH or OCH₃, 45 COOH
+Infrared | which bonds: O–H, C=O
+¹H NMR | how many kinds of H, how many of each, and their neighbours
+X-ray crystallography | the full shape
+@plot 500 4000 0 100 | Infrared of ethanoic acid | wavenumber / cm⁻¹ (real charts run the other way) | transmittance / %
+curve m 500,85 900,70 1100,85 1280,30 1450,60 1600,88 1715,12 1850,90 2300,86 2700,50 3000,28 3300,52 3600,90 4000,93 | trace
+note e 1900,9 | C=O 1700 to 1750
+note o 3000,20 | broad O–H (acid)
+@fig 40 ¹H NMR of ethanol: three groups
+line k 4,30 96,30
+line m 74,30 74,14
+line m 77,30 77,5
+line m 80,30 80,14
+line e 36,30 36,18
+line e 39,30 39,10
+line e 42,30 42,10
+line e 45,30 45,18
+line o 58,30 58,8
+line g 94,30 94,16
+text m 77,35 | CH₃: triplet
+text e 40,35 | CH₂: quartet
+text o 58,35 | OH: singlet
+small g 94,35 | TMS 0
+small g 8,35 | δ / ppm
+lab s 41,10 18,12 24 | n + 1 rule: 3 neighbours give 4 lines
+@list The rules
+n | {k:Area} under a signal = number of H. {k:Splitting} = neighbours + 1. {k:Shift} = what is nearby.
+n | {k:Enantiomers} turn plane-polarised light in opposite ways; a 50:50 mix is {k:racemic}. They differ in biology.
+n | {k:IHD} (degree of unsaturation): each ring or double bond is 1. $\frac{2C + 2 + N - H - X}{2}$
+@work Find the molecule
+C₃H₆O, IR peak at 1715 cm⁻¹, NMR shows one singlet.
+IHD = \frac{2 \times 3 + 2 - 6}{2} = 1 | one double bond or ring
+\text{C=O} | the 1715 peak
+\text{Propanone, CH}_3\text{COCH}_3 | six equal H: one signal, no neighbours
+@qa
+What makes a carbon chiral? | Four different groups on it.
+¹H NMR signals of propan-2-ol? | 3: six CH₃ hydrogens, one CH, one OH.
+A CH₂ next to a CH₃ shows what splitting? | A quartet.
+M⁺ is 46 and there is a peak at 31. What is it? | Ethanol: loss of CH₃ (15) gives CH₂OH⁺ 31.
+Can but-1-ene be cis or trans? | No: one carbon of the double bond has two H.
+
+# r11 | 熱 | R1.1 Measuring enthalpy change | R1 Energy | Heat in, heat out
+@plot 0 10 0 10 | Exothermic: the products sit lower | progress | enthalpy
+bare
+curve e 0,6 2,6 4,8.6 5,9.2 6,8 8,2.5 10,2.5 | gives out heat
+note k 1,6.7 | reactants
+note k 9,3.2 | products
+segarrow s 9.2,6 9.2,2.6
+note s 8.1,4.8 | ΔH < 0
+segarrow a 5,6 5,9.1
+note a 6.1,9.6 | Ea
+@plot 0 10 0 10 | Endothermic: the products sit higher | progress | enthalpy
+bare
+curve m 0,2.5 2,2.5 4,7 5,9.2 6,8.6 8,6 10,6 | takes in heat
+note k 1,3.2 | reactants
+note k 9,6.7 | products
+segarrow s 9.2,2.5 9.2,5.9
+note s 8.1,4 | ΔH > 0
+segarrow a 5,2.5 5,9.1
+note a 6.1,9.7 | Ea
+@table Compare
+ | e:Exothermic | m:Endothermic
+Surroundings | get hotter | get colder
+Sign of ΔH | − | +
+Bonds | more energy released making them | more energy needed breaking them
+Examples | combustion, neutralisation, respiration | photosynthesis, melting, NH₄NO₃ in water
+@fig 48 A coffee-cup calorimeter
+poly t. 28,12 60,12 56,44 32,44
+poly m* 29.3,22 58.7,22 56,44 32,44
+rect t* 26,9 36,3 1
+line k 40,1 40,36
+line e* 40,24 40,36
+curve g 50,1 50,30 46,34 54,34 50,30
+lab e 40,28 12,24 16 | thermometer
+lab t 60,10 80,8 20 | lid: less heat lost
+lab t 57,38 82,34 24 | polystyrene insulates
+lab m 44,40 14,42 20 | solution: use the mass of water and c = 4.18
+@math Two steps
+q = m c \Delta T | m in g, c in J g⁻¹ K⁻¹, q in J
+\Delta H = - \frac{q}{n} | divide by 1000 for kJ mol⁻¹; minus because heat gained by water is lost by the reaction
+@work Neutralisation
+50.0 cm³ of 1.00 mol dm⁻³ HCl and 50.0 cm³ of 1.00 NaOH warm by 6.8 K. Find ΔH.
+q = 100 \times 4.18 \times 6.8 = 2842 \text{ J} | 100 g of solution
+n = 1.00 \times 0.0500 = 0.0500 \text{ mol} | water formed
+\Delta H = - \frac{2.842}{0.0500} = -57 \text{ kJ mol}^{-1} | exothermic: negative
+@plot 0 10 15 45 | Correct for heat loss: draw back | time / min | T / °C
+seg m 0,20 3,20
+dfn e 42-0.9*x 3 10 | cooling line drawn back
+curve e 3,20 3.4,30 4,36.5 5,37.2 6,36.6 8,34.8 10,33 | measured
+vline s 3 | mixing
+pt s 3,39.3 r | true maximum
+@qa
+Is bond breaking exo or endothermic? | Endothermic.
+Why is the measured ΔH of combustion too small? | Heat is lost to the surroundings and combustion is incomplete.
+Which is hotter afterwards: surroundings of an endothermic reaction? | They get colder.
+Heat needed to warm 200 g of water by 10 K? | 200 × 4.18 × 10 = 8360 J = 8.4 kJ.
+Which are more stable in an exothermic reaction? | The products.
+
+# r12 | 環 | R1.2 Energy cycles | R1 Energy | Hess: the road doesn't matter
+@net 48 Hess's law
+a | m | 14,8 | Reactants | 
+b | e | 86,8 | Products | 
+c | s | 50,40 | Elements or CO₂ + H₂O | the other road
+a > b | ΔH, the direct road | n
+c > a | ΔH₁ | m
+c > b | ΔH₂ | e
+@math Three ways
+\Delta H = \sum E(\text{broken}) - \sum E(\text{made}) | average bond enthalpies, gases only
+\Delta H = \sum \Delta H_f(\text{products}) - \sum \Delta H_f(\text{reactants}) | HL: formation. Elements are 0
+\Delta H = \sum \Delta H_c(\text{reactants}) - \sum \Delta H_c(\text{products}) | HL: combustion, the other way round
+@work Bond enthalpies: CH₄ + 2O₂ → CO₂ + 2H₂O
+C–H 414, O=O 498, C=O 804, O–H 463 kJ mol⁻¹. Find ΔH.
+4 \times 414 + 2 \times 498 = 2652 | broken
+2 \times 804 + 4 \times 463 = 3460 | made
+2652 - 3460 = -808 \text{ kJ mol}^{-1} | bonds made release more
+@fig 82 HL: Born-Haber cycle for NaCl
+line k 24,74 76,74
+line k 24,60 54,60
+line k 24,49 54,49
+line k 24,32 54,32
+line k 24,10 76,10
+line k 54,24 76,24
+arrow m 30,74 30,60.5
+arrow m 34,60 34,49.5
+arrow e 38,49 38,10.5
+arrow v 66,10 66,23.5
+arrow n 71,24 71,73.5
+arrow s 60,74 60,79
+small k 40,77 | Na(s) + ½Cl₂(g)
+small k 54,7 | Na⁺(g) + Cl(g) + e⁻
+small k 84,21 | Na⁺(g) + Cl⁻(g)
+text s 60,81 | NaCl(s)
+lab m 30,67 12,67 18 | atomise Na +107
+lab m 34,54 12,54 18 | ½ Cl–Cl +121
+lab e 38,30 12,30 18 | ionise Na +496
+lab v 66,17 88,12 18 | electron affinity −349
+lab n 71,50 88,50 18 | minus the lattice enthalpy −790
+@table HL: names to know
+Name | ?Meaning
+Lattice enthalpy (IB) | solid to gaseous ions: always +
+Electron affinity | gas atom + electron: first is −, second +
+Atomisation | one mole of gas atoms from the element: +
+Standard formation | one mole from elements in standard states
+@list Tips
+s | Reverse an equation: change the {k:sign}. Multiply it: multiply {k:ΔH}.
+s | Average bond enthalpies are {k:averages}, so answers are approximate, and don't work for liquids or solids.
+@qa
+State Hess's law. | The enthalpy change depends only on the start and end, not on the route.
+Why is using bond enthalpies approximate? | They are averages over many compounds, for the gas state.
+ΔHf of O₂(g)? | 0, it is an element in its standard state.
+What happens to ΔH when an equation is reversed? | The sign changes.
+Bigger lattice enthalpy: MgO or NaF? | MgO, higher charges.
+
+# r13 | 燃 | R1.3 Energy from fuels | R1 Energy | Burning, and what comes with it
+@tree What burns, and how?
+Is there enough oxygen?
+> yes :: Complete: CO₂ + H₂O, blue flame | v
+> no :: Incomplete: CO or soot + H₂O, yellow flame, less energy | e
+@table Fuels compared
+Fuel | Specific energy | Good | Bad
+Coal | low | cheap | most CO₂ per kJ, SO₂
+Crude oil products | high | easy to carry | CO₂, spills
+Natural gas | high | cleanest fossil fuel | CO₂, methane leaks
+Biofuel (ethanol) | medium | renewable | needs farmland
+Hydrogen | highest per kg | only water at use | hard to store
+@fig 44 A hydrogen fuel cell
+rect g. 34,6 32,32 1
+rect k 38,8 6,28 0
+rect k 56,8 6,28 0
+rect o. 44.5,8 11,28 0
+curve m 41,8 41,2 50,0.5 59,2 59,8
+arrow e 45,22 55,22
+arrow m 47,0.8 52,0.8
+arrow e 14,14 36,14
+arrow o 86,14 64,14
+arrow o 64,31 84,31
+text e 10,9 24 | H₂ in
+text o 88,9 24 | O₂ in
+text o 90,31 18 | H₂O out
+small e 50,18 | H⁺
+small m 50,5 | electrons
+text e 28,42 40 | anode: H₂ → 2H⁺ + 2e⁻
+text o 74,42 48 | cathode: O₂ + 4H⁺ + 4e⁻ → 2H₂O
+@cards 2 Renewable or not
+v | Renewable | Biofuel, solar, wind. ;; C₆H₁₂O₆ → 2C₂H₅OH + 2CO₂ (yeast makes bioethanol).
+e | Non-renewable | Coal, oil, gas: made over millions of years. ;; Use puts old carbon into the air: greenhouse effect.
+@list Points to quote
+s | CO₂ and H₂O molecules absorb {k:infrared} because their bonds vibrate and change the dipole.
+s | A longer alkane burns less completely: more carbon for each hydrogen.
+s | {k:Carbon footprint}: mass of CO₂ from an activity. Compare fuels per kJ, not per gram.
+@work CO₂ per kJ
+Methane: ΔHc = −891 kJ mol⁻¹. What mass of CO₂ is made per 1000 kJ?
+\frac{1000}{891} = 1.12 \text{ mol CH}_4 | same moles of CO₂
+1.12 \times 44.0 = 49 \text{ g} | compare with other fuels
+@qa
+Products of incomplete combustion of propane? | CO and/or C, and H₂O.
+Balance: C₃H₈ + O₂ | C₃H₈ + 5O₂ → 3CO₂ + 4H₂O.
+What moves through the membrane of a hydrogen fuel cell? | H⁺ ions; electrons go round the wire.
+Why is bioethanol called nearly carbon neutral? | The plants took in the CO₂ that burning releases (but farming and transport add some).
+Which fossil fuel releases least CO₂ per kJ? | Natural gas.
+
+# r14 | 乱 | R1.4 HL: entropy and spontaneity | R1 Energy | Spread out, if you can
+@fig 34 Entropy: ways to spread
+rect m. 6,4 22,22 1
+row m* 9,14 4,0 5 1.8
+row m* 9,18 4,0 5 1.8
+row m* 9,22 4,0 5 1.8
+arrow s 34,15 42,15
+rect e. 48,4 40,22 1
+circ e* 53,9 1.8
+circ e* 65,7 1.8
+circ e* 79,10 1.8
+circ e* 58,19 1.8
+circ e* 72,16 1.8
+circ e* 84,21 1.8
+circ e* 66,23 1.8
+text m 17,31 | low S: ordered
+text e 68,31 | high S: many arrangements
+@table Does entropy rise?
+Change | ΔS
+Solid to liquid to gas | +
+Dissolving a solid | usually +
+More moles of gas | +
+Fewer moles of gas | −
+Heating | +
+@math The key equation
+\Delta G = \Delta H - T \Delta S | T in K, and ΔS in kJ: divide J by 1000
+\Delta G = -RT \ln K | R = 8.31, answer in J
+\Delta S = \sum S(\text{products}) - \sum S(\text{reactants}) | S of an element is not 0
+@table When does it go? (ΔG < 0)
+ΔH | ΔS | ?Spontaneous
+− | + | always
++ | − | never
+− | − | only when cold
++ | + | only when hot
+@plot 0 1000 -100 150 | ΔG against temperature | T / K | ΔG / kJ mol⁻¹
+fn e 120-0.2*x | ΔH +, ΔS +
+fn m -80+0.15*x | ΔH −, ΔS −
+pt e 600,0
+pt m 533,0
+note e 780,60 | spontaneous above 600 K
+note m 230,-90 | spontaneous below 533 K
+@work When does limestone break down?
+CaCO₃ → CaO + CO₂: ΔH = +178 kJ mol⁻¹, ΔS = +161 J K⁻¹ mol⁻¹. Find T.
+0 = 178 - T \times 0.161 | at the turning point ΔG = 0
+T = \frac{178}{0.161} = 1106 \text{ K} | above this it is spontaneous
+@list As it reacts
+n | ΔG falls as the reaction goes and reaches 0 at {k:equilibrium}. If Q < K, ΔG is negative and it goes forward.
+@qa
+Sign of ΔS for 2H₂(g) + O₂(g) → 2H₂O(l)? | Negative: gas molecules disappear.
+A reaction has ΔH −, ΔS +. When is it spontaneous? | At all temperatures.
+ΔG at equilibrium? | Zero.
+Does spontaneous mean fast? | No, it says nothing about rate.
+What does a large K mean for ΔG°? | It is very negative.
+
+# r21 | 比 | R2.1 How much? Amounts in reactions | R2 How much, fast, far | Moles in, moles out
+@steps The path for every stoichiometry question
+m | Moles of what you know | m ÷ M, cV, V ÷ 22.7
+s | Ratio | from the balanced equation
+v | Moles of what you want | 
+o | Change back | mass, volume, concentration
+@fig 32 Limiting reactant: 2H₂ + O₂ → 2H₂O
+ell m* 8,8 3.4,2.4
+ell m* 18,8 3.4,2.4
+ell m* 8,15 3.4,2.4
+ell m* 18,15 3.4,2.4
+ell e* 32,8 3.4,2.4
+ell e* 42,8 3.4,2.4
+ell e* 32,15 3.4,2.4
+arrow k 52,12 60,12
+circ o* 68,8 2.8
+circ o* 78,8 2.8
+circ o* 68,15 2.8
+circ o* 78,15 2.8
+ell e* 92,12 3.4,2.4
+text m 13,22 | 4 H₂: limiting
+text e 37,22 | 3 O₂: excess
+text o 73,22 | 4 H₂O
+text e 92,22 | 1 O₂ left
+small g 50,28 90 | divide the moles by the number in the equation: the smallest is limiting
+@math Percentages
+\text{% yield} = \frac{\text{actual}}{\text{theoretical}} \times 100 | how well you did it
+\text{% atom economy} = \frac{M(\text{wanted product})}{M(\text{all reactants})} \times 100 | how little is wasted: green chemistry
+@work Titration
+25.0 cm³ of NaOH needs 20.0 cm³ of 0.100 mol dm⁻³ H₂SO₄. Find c(NaOH).
+n(\text{acid}) = 0.100 \times 0.0200 = 0.00200 | cV
+n(\text{NaOH}) = 2 \times 0.00200 = 0.00400 | 2NaOH + H₂SO₄
+c = \frac{0.00400}{0.0250} = 0.160 \text{ mol dm}^{-3} | back to concentration
+@work Limiting
+5.0 g of Mg (24.3) and 5.0 g of O₂ (32.0). Mass of MgO?
+\frac{5.0}{24.3} = 0.206 \quad \frac{5.0}{32.0} = 0.156 | moles
+\frac{0.206}{2} = 0.103 < \frac{0.156}{1} | Mg is limiting: 2Mg + O₂ → 2MgO
+0.206 \times 40.3 = 8.3 \text{ g} | mass of MgO
+@qa
+How do you find the limiting reactant? | Divide moles of each by its coefficient; the smallest limits.
+Theoretical 8.0 g, you get 6.0 g. Yield? | 75%.
+Atom economy of an addition reaction? | 100%.
+What volume does 0.10 mol of gas take at STP? | 2.27 dm³.
+Balance: Fe₂O₃ + CO | Fe₂O₃ + 3CO → 2Fe + 3CO₂.
+
+# r22 | 速 | R2.2 How fast? Rates | R2 How much, fast, far | Hit hard enough, the right way round
+@cards 3 A successful collision needs
+s | Contact | particles must collide
+e | Energy | at least the activation energy Ea
+v | Orientation | the right ends must meet
+@plot 0 10 0 3 | Maxwell-Boltzmann: hotter means more over the line | kinetic energy | number of particles
+bare
+fn m 5.4*x^2*exp(-x*1.15) | lower temperature
+fn e 2.55*x^2*exp(-x*0.82) | higher temperature
+vline s 7 | Ea
+vline v 5 | with catalyst
+@table Speed it up
+Change | ?Why the rate rises
+Higher concentration or pressure | more collisions per second
+Higher temperature | many more have E ≥ Ea, and more collisions
+More surface area | more particles exposed
+Catalyst | another path with lower Ea
+@plot 0 10 0 10 | Two pathways | progress | energy
+bare
+curve e 0,5 2,5 4,8.8 5,9.4 6,8.4 8,2.5 10,2.5 | no catalyst
+curve v 0,5 2,5 3.3,6.6 4.4,6 5.4,6.8 8,2.5 10,2.5 | with catalyst
+@plot 0 10 0 10 | Reading a curve | time | volume of gas
+curve m 0,0 1,3.5 2,5.5 4,7.4 6,8 8,8 10,8 | normal
+curve e 0,0 0.7,4.5 1.5,6.8 3,7.9 4,8 10,8 | hotter: steeper, same end
+curve o 0,0 1,1.8 2,2.8 4,3.7 6,4 10,4 | half the acid (limiting)
+@math Rate
+\text{rate} = \frac{\Delta [\text{product}]}{\Delta t} = - \frac{\Delta [\text{reactant}]}{\Delta t} | mol dm⁻³ s⁻¹: slope of the tangent
+@list Ways to measure
+s | Gas volume (syringe), loss of mass, colour (colorimeter), titrating samples, conductivity, "clock" reactions.
+@qa
+Why does a small rise in temperature speed a reaction so much? | Many more particles have energy above Ea.
+Does a catalyst change ΔH? | No, only Ea.
+What happens to the peak of the Maxwell-Boltzmann curve when hotter? | Lower and to the right; the area stays the same.
+How do you find the initial rate from a graph? | The gradient of the tangent at t = 0.
+Why does powder react faster than lumps? | More surface area, so more frequent collisions.
+
+# r22h | 則 | R2.2 HL: rate equations | R2 How much, fast, far | The slow step decides
+@plot 0 5 0 5 | Rate against concentration | [A] | rate
+fn s 2 | zero order
+fn m x | first order
+fn e 0.45*x^2 0 3.3 | second order
+@plot 0 10 0 10 | Concentration against time | time | [A]
+seg s 0,9 6,0
+fn m 9*exp(-0.35*x) | first: constant half-life
+fn e 9/(1+0.9*x) | second: falls fast, then slow
+note s 3.6,5.2 | zero: straight
+@math The rate equation
+\text{rate} = k [A]^m [B]^n | orders come from experiments, never from the equation
+\text{units of } k = \text{(mol dm}^{-3})^{1-(m+n)} \text{ s}^{-1} | overall order m + n
+k = A e^{-E_a / RT} | Arrhenius
+\ln k = - \frac{E_a}{R} \cdot \frac{1}{T} + \ln A | straight line: slope −Ea ÷ R
+@table Reading a data table
+Exp | [A] | [B] | Rate
+1 | 0.10 | 0.10 | 2.0
+2 | 0.20 | 0.10 | 4.0
+3 | 0.10 | 0.20 | 8.0
+@work Find the orders
+Use the table above.
+\text{A: doubled, rate doubled} | first order in A
+\text{B: doubled, rate ×4} | second order in B
+\text{rate} = k[A][B]^2 | overall order 3
+@fig 48 Two-step mechanism
+curve k 4,34 16,34 30,4 42,24 52,20 64,12 74,18 86,42 96,42
+lab e 30,5 46,3 20 | step 1 slow: biggest Ea, rate-determining
+lab o 45,23 46,36 16 | intermediate: a dip
+lab n 64,12 82,8 16 | transition state: a peak
+small k 8,30 | reactants
+small k 92,46 | products
+@plot 0 10 0 10 | Arrhenius plot | 1/T | ln k
+bare
+fn m 9-0.8*x | slope = −Ea ÷ R
+@list Remember
+n | Only particles up to the {k:rate-determining step} appear in the rate equation.
+n | {k:Molecularity}: number of particles in one step: uni, bi, (rarely) termolecular.
+@qa
+Doubling [A] makes the rate 8 times faster. Order? | Third.
+Units of k for a first order reaction? | s⁻¹.
+What is on the axes of an Arrhenius plot? | ln k against 1/T.
+Intermediate or transition state: which can be isolated? | An intermediate.
+Slope = −6000 K. What is Ea? | 6000 × 8.31 = 49 900 J ≈ 50 kJ mol⁻¹.
+
+# r23 | 衡 | R2.3 How far? Equilibrium | R2 How much, fast, far | Both ways at once, at the same speed
+@plot 0 10 0 10 | Getting there | time | rate
+curve m 0,9 1,6.5 2.5,4.8 4,4.2 6,4 10,4 | forward
+curve e 0,0 1,2.2 2.5,3.4 4,3.85 6,4 10,4 | backward
+vline s 6 | equal: dynamic equilibrium
+@math Equilibrium constant for aA + bB ⇌ cC + dD
+K = \frac{[C]^c [D]^d}{[A]^a [B]^b} | products over reactants; leave out pure solids and liquids
+@table How big is K?
+K | ?Position
+much more than 1 | mostly products
+about 1 | both
+much less than 1 | mostly reactants
+@table Le Chatelier: it pushes back
+Change | Shifts | Does K change?
+Add a reactant | to products | no
+Remove product | to products | no
+Raise pressure | to the side with fewer gas moles | no
+Raise temperature | in the endothermic direction | yes
+Catalyst | no shift, just faster | no
+@fig 34 N₂ + 3H₂ ⇌ 2NH₃, exothermic
+rect m. 8,4 30,22 1
+row m* 13,9 6,0 4 1.8
+row m* 13,15 6,0 4 1.8
+row e* 13,21 6,0 2 1.8
+arrow s 42,15 54,15
+rect m. 60,10 26,16 1
+row m* 65,14 6,0 3 1.8
+row e* 65,21 6,0 3 1.8
+small s 48,10 | squeeze
+text s 50,31 90 | 4 moles of gas become 2: pressure moves it right
+@tree HL: compare Q with K
+Work out Q now
+> Q < K :: goes forward, more products | v
+> Q = K :: at equilibrium | s
+> Q > K :: goes back, more reactants | e
+@work HL: an ICE table
+H₂ + I₂ ⇌ 2HI, K = 49. Start with 1.0 mol of each in 1 dm³. Find [HI].
+K = \frac{(2x)^2}{(1-x)^2} = 49 | I: 1, 1, 0. C: −x, −x, +2x
+\frac{2x}{1-x} = 7 | square root of both sides
+x = 0.78, \quad [HI] = 1.56 \text{ mol dm}^{-3} | put x back
+@list Relations
+n | Reverse reaction: 1/K. Double the equation: K². Add equations: multiply the K values.
+n | HL: ΔG° = −RT ln K links energy and equilibrium.
+@qa
+Write K for N₂ + 3H₂ ⇌ 2NH₃. | [NH₃]² ÷ ([N₂][H₂]³).
+What alone changes K? | Temperature.
+What does "dynamic" mean? | Both reactions keep going at equal rates.
+More pressure on 2SO₂ + O₂ ⇌ 2SO₃? | Shifts right, to fewer moles of gas.
+K for the reverse if K = 4? | 0.25.
+
+# r31 | 酸 | R3.1 Acids and bases | R3 Mechanisms | A proton changes hands
+@net 36 Conjugate pairs
+a | e | 10,8 | CH₃COOH | acid
+b | m | 37,8 | H₂O | base
+c | m | 63,8 | CH₃COO⁻ | conjugate base
+d | e | 90,8 | H₃O⁺ | conjugate acid
+p | s | 50,30 | An H⁺ moves | acid gives, base takes
+a > p
+p > d
+a - b
+b = c
+c - d
+@fig 36 The pH scale: each step is ten times
+rect e* 4,10 13,8 0
+rect a* 17,10 13,8 0
+rect s* 30,10 13,8 0
+rect v* 43,10 14,8 0
+rect o* 57,10 13,8 0
+rect m* 70,10 13,8 0
+rect n* 83,10 13,8 0
+small k 5,22 | 0
+small k 24,22 | 3
+small k 50,22 | 7
+small k 76,22 | 11
+small k 95,22 | 14
+text e 10,5 20 | HCl
+text a 24,5 20 | vinegar
+text v 50,5 20 | water
+text o 66,5 24 | sea, soap
+text n 90,5 20 | NaOH
+text e 24,30 40 | [H⁺] above [OH⁻]
+text m 76,30 40 | [OH⁻] above [H⁺]
+@math pH
+\text{pH} = - \log [H^+] | and [H⁺] = 10^{−pH}
+K_w = [H^+][OH^-] = 1.0 \times 10^{-14} | at 298 K
+@table Strong or weak?
+ | e:Strong | m:Weak
+Ionises | fully | partly, ⇌
+Examples | HCl, HNO₃, H₂SO₄, NaOH, KOH | CH₃COOH, H₂CO₃, NH₃
+Same concentration: pH of acid | lower | higher
+Conducts, reacts | well, fast | poorly, slowly
+Volume of base to neutralise | same | same
+@table Reactions of acids
+Acid + | Gives
+Metal | salt + H₂
+Base (oxide, hydroxide) | salt + H₂O
+Carbonate | salt + H₂O + CO₂
+Ammonia | ammonium salt
+@plot 0 50 0 14 | Strong acid with strong base | cm³ of NaOH added | pH
+curve m 0,1 10,1.4 18,1.9 23,2.7 24.6,3.9 25,7 25.4,10.1 27,11.3 32,12 50,12.5 | HCl + NaOH
+pt s 25,7 r | equivalence, pH 7
+@list Words
+s | {k:Amphiprotic}: can give or take H⁺, like H₂O and HCO₃⁻. All are {k:amphoteric} too, but Al₂O₃ is only amphoteric.
+@work pH of NaOH
+Find the pH of 0.010 mol dm⁻³ NaOH.
+[OH^-] = 0.010 \quad \text{(strong)} | fully ionised
+[H^+] = \frac{1.0 \times 10^{-14}}{0.010} = 1.0 \times 10^{-12} | Kw
+\text{pH} = 12 | basic
+@qa
+Conjugate base of HSO₄⁻? | SO₄²⁻.
+pH of 0.0010 mol dm⁻³ HCl? | 3.
+From pH 3 to pH 5, how does [H⁺] change? | It falls 100 times.
+How do you tell a strong acid from a weak one of the same concentration? | Conductivity, pH, or rate with a metal.
+Name the salt from nitric acid and calcium carbonate. | Calcium nitrate (with H₂O and CO₂).
+
+# r31h | 緩 | R3.1 HL: weak acids, buffers, curves | R3 Mechanisms | A sponge for protons
+@math Constants
+K_a = \frac{[H^+][A^-]}{[HA]} \approx \frac{[H^+]^2}{c} | weak acid: assume [HA] stays about c
+K_b = \frac{[BH^+][OH^-]}{[B]} | weak base
+K_a \times K_b = K_w \qquad \text{p}K_a + \text{p}K_b = 14 | for a conjugate pair, 298 K
+\text{pH} = \text{p}K_a + \log \frac{[A^-]}{[HA]} | buffer: Henderson-Hasselbalch
+@plot 0 50 0 14 | Weak acid with strong base | cm³ of NaOH added | pH
+curve m 0,2.9 3,3.8 7,4.3 12.5,4.76 18,5.2 22,5.7 24.4,6.6 25,8.7 25.6,11 28,11.7 35,12.2 50,12.5 | CH₃COOH + NaOH
+pt s 12.5,4.76 d | half way: pH = pKa
+pt e 25,8.7 r | equivalence above 7
+note o 8,6.5 | buffer region: flat
+@table Which indicator?
+Titration | pH at equivalence | Indicator
+Strong acid, strong base | 7 | almost any
+Weak acid, strong base | above 7 | phenolphthalein
+Strong acid, weak base | below 7 | methyl orange
+Weak, weak | no sharp jump | none works
+@fig 38 How a buffer works
+rect e. 8,8 34,22 2
+rect m. 58,8 34,22 2
+text e 25,15 34 | HA: takes OH⁻
+text m 75,15 34 | A⁻: takes H⁺
+small k 25,24 40 | HA + OH⁻ → A⁻ + H₂O
+small k 75,24 40 | A⁻ + H⁺ → HA
+arrow s 43,16 57,16
+arrow s 57,22 43,22
+text s 50,35 90 | weak acid + its salt: the ratio changes only a little, so pH hardly moves
+@table pH of salts
+Salt from | pH | Example
+Strong acid + strong base | 7 | NaCl
+Weak acid + strong base | > 7 | CH₃COONa
+Strong acid + weak base | < 7 | NH₄Cl
+Small, highly charged ion | < 7 | AlCl₃, FeCl₃
+@work pH of a weak acid
+0.10 mol dm⁻³ ethanoic acid, Ka = 1.74 × 10⁻⁵. Find pH.
+[H^+] = \sqrt{1.74 \times 10^{-5} \times 0.10} | from Ka ≈ [H⁺]² ÷ c
+= 1.32 × 10⁻³ | under 5% ionised, so the assumption is fine
+\text{pH} = 2.88 | above 1, the value for a strong acid
+@list How to make a buffer
+n | Mix a weak acid with its salt, or half neutralise it with a strong base. Best near pH = pKa. Dilution hardly changes pH.
+n | An {k:indicator} is a weak acid HIn with another colour from In⁻. It changes at pH ≈ its pKa ± 1.
+@qa
+At half equivalence, pH equals? | pKa.
+Why is a solution of CH₃COONa basic? | CH₃COO⁻ takes H⁺ from water and leaves OH⁻.
+Which has the stronger acid: pKa 3 or pKa 5? | pKa 3.
+Does Kw change with temperature? | Yes, it rises when hotter (ionisation is endothermic), so neutral pH falls below 7.
+What two things must a buffer contain? | A weak acid and its conjugate base (or weak base and its conjugate acid), in similar amounts.
+
+# r32 | 還 | R3.2 Electron transfer | R3 Mechanisms | OIL RIG: loss, gain
+@cards 2 OIL RIG
+e | Oxidation is loss | of electrons; oxidation number goes up ;; Zn → Zn²⁺ + 2e⁻ ;; the reducing agent is oxidised
+m | Reduction is gain | of electrons; oxidation number goes down ;; Cu²⁺ + 2e⁻ → Cu ;; the oxidising agent is reduced
+@steps Balance a half-equation in acid
+s | Main atom | balance it first
+o | O | add H₂O
+e | H | add H⁺
+m | Charge | add e⁻
+@work MnO₄⁻ with Fe²⁺
+Acidified manganate(VII) oxidises iron(II). Write the full equation.
+\text{MnO}_4^- + 8\text{H}^+ + 5e^- \to \text{Mn}^{2+} + 4\text{H}_2\text{O} | reduction
+\text{Fe}^{2+} \to \text{Fe}^{3+} + e^- \quad ×5 | oxidation, same electrons
+\text{MnO}_4^- + 8\text{H}^+ + 5\text{Fe}^{2+} \to \text{Mn}^{2+} + 4\text{H}_2\text{O} + 5\text{Fe}^{3+} | add them up
+@fig 62 A voltaic cell: chemical to electrical
+poly m. 10,22 38,22 38,54 10,54
+poly m. 62,22 90,22 90,54 62,54
+rect m- 10.5,28 27,25.5 0
+rect o- 62.5,28 27,25.5 0
+rect g* 20,14 6,34 0
+rect a* 74,14 6,34 0
+line k 23,14 23,6 44,6
+line k 56,6 77,6 77,14
+circ s 50,6 5
+text k 50,6 | V
+arrow m 30,3 42,3
+thick t 3 32,40 32,18 68,18 68,40
+text g 17,58 30 | Zn, anode (−)
+text a 78,58 30 | Cu, cathode (+)
+lab e 23,40 8,36 16 | oxidation: Zn → Zn²⁺ + 2e⁻
+lab m 77,40 92,36 16 | reduction: Cu²⁺ + 2e⁻ → Cu
+lab t 50,18 50,32 20 | salt bridge: ions keep charge balanced
+lab m 34,3 26,0 14 | electrons
+@table Two kinds of cell
+ | v:Voltaic (galvanic) | e:Electrolytic
+Reaction | spontaneous | forced by a power supply
+Changes | chemical to electrical | electrical to chemical
+Anode | − , oxidation | + , oxidation
+Cathode | + , reduction | − , reduction
+@fig 44 Electrolysis of molten NaCl
+poly s. 22,12 78,12 78,40 22,40
+rect k 34,4 5,30 0
+rect k 61,4 5,30 0
+circ e* 46,20 3
+arrow e 49,20 58,20
+circ m* 54,30 3
+arrow m 51,30 41,30
+small e 46,14 | Na⁺
+small m 54,36 | Cl⁻
+lab m 36,30 12,26 20 | anode +: 2Cl⁻ → Cl₂ + 2e⁻
+lab e 63,30 88,26 20 | cathode −: Na⁺ + e⁻ → Na
+@list Organic redox
+v | {k:Primary alcohol} → aldehyde (distil) → carboxylic acid (reflux). {k:Secondary} → ketone. {k:Tertiary}: no reaction. Acidified K₂Cr₂O₇: orange to green.
+v | {k:Reduction}: NaBH₄ or LiAlH₄ turn C=O back to alcohols. H₂ with Ni turns alkenes into alkanes.
+s | {k:Reactivity}: a more reactive metal displaces a less reactive one. Li > K > Ca > Na > Mg > Al > Zn > Fe > Pb > H > Cu > Ag.
+@qa
+In Zn + Cu²⁺ → Zn²⁺ + Cu, what is oxidised? | Zn; Cu²⁺ is the oxidising agent.
+At which electrode does oxidation happen? | The anode, always.
+Which way do electrons flow in a voltaic cell? | From anode to cathode through the wire.
+What does propan-2-ol become when oxidised? | Propanone.
+Change of oxidation number of Mn from MnO₄⁻ to Mn²⁺? | +7 to +2.
+
+# r32h | 池 | R3.2 HL: cell potentials and electrolysis | R3 Mechanisms | Numbers that say which way
+@fig 54 The standard hydrogen electrode
+poly m. 14,20 50,20 50,50 14,50
+rect m- 14.5,28 35,21.5 0
+rect g 26,10 10,34 1
+rect k* 29,36 4,7 0
+arrow e 12,14 26,14
+line k 31,36 31,4 60,4
+text s 74,12 40 | E° = 0.00 V by agreement
+lab e 16,14 8,6 18 | H₂ gas, 100 kPa
+lab g 33,40 64,40 20 | platinum with platinum black
+lab m 44,46 68,50 24 | H⁺ 1 mol dm⁻³, 298 K
+@math Cell potential
+E_{\text{cell}} = E(\text{cathode}) - E(\text{anode}) | both read as reductions from the booklet; positive = spontaneous
+\Delta G = -n F E_{\text{cell}} | F = 96 500 C mol⁻¹, answer in J
+Q = I t \qquad n(e^-) = \frac{I t}{F} | electrolysis: A, s
+@work Zn and Ag
+Zn²⁺/Zn −0.76 V, Ag⁺/Ag +0.80 V. Find Ecell and ΔG.
+E = 0.80 - (-0.76) = 1.56 \text{ V} | the higher one is the cathode
+\Delta G = -2 \times 96500 \times 1.56 | two electrons
+= −301 000 J = −301 kJ mol⁻¹ | spontaneous
+@tree Aqueous electrolysis: what forms?
+At which electrode?
+> cathode (−) :: Metal above hydrogen in reactivity?
+>> yes, such as Na⁺ :: H₂ forms | m
+>> no, such as Cu²⁺ :: the metal forms | a
+> anode (+) :: Concentrated halide?
+>> yes :: Cl₂, Br₂ or I₂ | v
+>> no :: O₂ forms from water | o
+@work Copper plating
+2.00 A for 965 s through CuSO₄. Mass of copper?
+Q = 2.00 \times 965 = 1930 \text{ C} | charge
+n(e^-) = \frac{1930}{96500} = 0.0200 | moles of electrons
+\frac{0.0200}{2} \times 63.55 = 0.636 \text{ g} | Cu²⁺ needs two
+@list Electroplating
+n | The object is the {k:cathode}. The anode is the plating metal, and the solution has its ions.
+n | With {k:copper electrodes}, the anode dissolves and the cathode grows: the colour stays. With {k:graphite}, O₂ forms and the blue fades.
+@qa
+What does a positive Ecell mean? | Spontaneous (ΔG negative).
+Ecell for Mg (−2.37) and Cu (+0.34)? | 2.71 V.
+What forms at the cathode in aqueous KBr? | H₂ (and OH⁻).
+How many coulombs in one mole of electrons? | 96 500.
+Why is platinum used in the hydrogen electrode? | It is inert, conducts and catalyses the reaction.
+
+# r33 | 基 | R3.3 Electron sharing: radicals | R3 Mechanisms | One unpaired electron, always hungry
+@steps Chlorine and methane in UV light
+s | Initiation | Cl₂ → 2Cl• (UV breaks the bond)
+v | Propagation 1 | Cl• + CH₄ → •CH₃ + HCl
+v | Propagation 2 | •CH₃ + Cl₂ → CH₃Cl + Cl•
+e | Termination | two radicals join: Cl₂, CH₃Cl, C₂H₆
+@fig 40 Two ways to break a bond
+atom k 20,8 | Cl
+atom k 34,8 | Cl
+bond v 1 23,8 31,8
+carrow e 26,6 24,2 19,4
+carrow e 28,6 30,2 35,4
+arrow k 27,12 27,22
+text e 20,28 | Cl•
+text e 34,28 | Cl•
+text s 27,35 40 | homolytic: one electron each (fish-hook arrows)
+atom k 66,8 | C
+atom k 80,8 | Br
+bond v 1 69,8 77,8
+carrow m 73,6 77,1 81,4
+arrow k 73,12 73,22
+text e 66,28 | C⁺
+text m 80,28 | Br⁻
+text s 73,35 40 | heterolytic: both go to one atom
+@net 42 A chain that feeds itself
+a | s | 50,6 | Cl• | 
+b | v | 86,22 | •CH₃ | 
+c | o | 14,22 | CH₃Cl + Cl• | 
+m | g | 86,6 | CH₄ in, HCl out | 
+n | g | 50,38 | Cl₂ in | 
+a > b
+b > c
+c > a
+m > b
+n > c
+@list Know
+s | {k:Alkanes} are unreactive: strong, non-polar C–C and C–H bonds. Radicals can attack them.
+s | More Cl₂ gives CH₂Cl₂, CHCl₃, CCl₄: a mixture.
+s | {k:Ozone}: Cl• from CFCs breaks O₃ again and again: Cl• + O₃ → ClO• + O₂.
+@qa
+What is a radical? | A species with an unpaired electron.
+Why is UV light needed? | It has the energy to break Cl–Cl homolytically.
+Which step makes no new radicals? | Termination.
+Write one propagation step for ethane + Br₂. | Br• + C₂H₆ → •C₂H₅ + HBr (or •C₂H₅ + Br₂ → C₂H₅Br + Br•).
+Homolytic fission gives what? | Two radicals.
+
+# r34 | 対 | R3.4 Electron-pair sharing | R3 Mechanisms | Rich in electrons attacks poor
+@cards 2 Who attacks whom
+m | Nucleophile | Gives an electron pair. Loves positive. ;; OH⁻, H₂O, NH₃, CN⁻ ;; also a Lewis base
+e | Electrophile | Takes an electron pair. Loves negative. ;; H⁺, Br₂ (polarised), NO₂⁺, δ⁺ carbon ;; also a Lewis acid
+@fig 34 Nucleophilic substitution: OH⁻ and bromomethane
+text m 10,14 | HO⁻
+atom k 42,14 | C
+bond v 1 45,14 55,14
+text a 59,14 | Br
+small e 42,8 | δ⁺
+small a 65,12 | δ⁻
+bond v 1 42,17 42,24
+bond v 1 39,12 33,7
+bond v 1 39,16 33,20
+carrow m 13,12 24,4 39,11
+carrow e 50,12 55,5 59,10
+arrow k 68,14 74,14
+text v 84,14 | HO–CH₃
+text a 84,21 | + Br⁻
+lab m 24,6 16,27 24 | the arrow starts at the lone pair
+@fig 34 Electrophilic addition: ethene and HBr
+atom k 12,18 | C
+atom k 26,18 | C
+bond v 2 15,18 23,18
+bond v 1 10,20 5,25
+bond v 1 10,16 5,11
+bond v 1 28,20 33,25
+bond v 1 28,16 33,11
+atom k 19,5 | H
+atom k 33,5 | Br
+bond v 1 22,5 30,5
+carrow m 19,16 15,11 17,7.5
+carrow e 27,4 30,0 33,3
+arrow k 42,14 49,14
+atom k 60,16 | C⁺
+atom k 72,16 | CH₃
+bond v 1 63,16 68,16
+text a 60,5 | :Br⁻
+carrow m 61,7 66,10 61.5,14
+arrow k 80,16 86,16
+text v 93,16 14 | C₂H₅Br
+@table Alkenes add things across the double bond
+Add | Product | Note
+H₂ (Ni) | alkane | hydrogenation
+Br₂ | dibromoalkane | orange goes colourless: the test
+HBr | bromoalkane | 
+H₂O (acid) | alcohol | steam, H₃PO₄
+itself | polymer | 
+@net 60 A map of organic reactions
+a | g | 10,10 | Alkane | 
+h | a | 50,10 | Halogenoalkane | 
+l | o | 90,10 | Alcohol | 
+e | v | 50,34 | Alkene | 
+d | e | 90,34 | Aldehyde or ketone | 
+c | e | 90,56 | Carboxylic acid | 
+s | n | 50,56 | Ester | 
+a > h | X₂, UV | e
+h > l | OH⁻ | m
+e > h | HX | a
+e > l | H₂O | o
+e > a | H₂ | g
+l > d | [O] | e
+d > c | [O] | e
+c > s | + alcohol | n
+@qa
+What does a curly arrow show? | The movement of a pair of electrons.
+Why can water be a nucleophile? | Oxygen has lone pairs.
+Test for an alkene? | Shake with bromine water: orange to colourless.
+What forms from ethene and steam? | Ethanol.
+What is the leaving group in CH₃CH₂I + OH⁻? | I⁻.
+
+# r34h | 機 | R3.4 HL: SN1, SN2, benzene | R3 Mechanisms | Follow the arrows
+@table SN1 or SN2?
+ | m:SN2 | e:SN1
+Halogenoalkane | primary | tertiary
+Steps | one | two, via a carbocation
+Rate | k[RX][Nu⁻] | k[RX]
+Shape | inverted (umbrella) | racemic mix
+Best solvent | aprotic polar: propanone | protic polar: water, ethanol
+@fig 42 SN2: in one go
+text m 6,16 | HO⁻
+atom k 26,16 | C
+bond v 1 29,16 37,16
+text a 41,16 | Br
+bond v 1 26,13 26,6
+wedge v 25,18 20,26
+wedge v- 27,18 31,26
+carrow m 9,14 16,8 23,14
+carrow a 33,14 37,8 41,12
+arrow k 46,16 51,16
+text m 57,16 | HO
+dash m 60,16 65,16
+atom k 67,16 | C
+dash a 69,16 74,16
+text a 77,16 | Br
+bond v 1 67,13 67,6
+bond v 1 66,19 63,26
+bond v 1 68,19 71,26
+arrow k 82,16 87,16
+text v 94,16 14 | HO–C + Br⁻
+lab s 67,8 67,36 40 | transition state: five things round the carbon, charge −1
+@fig 36 SN1: leave first
+atom k 14,14 | C
+bond v 1 17,14 24,14
+text a 28,14 | Br
+bond v 1 14,11 14,5
+bond v 1 12,16 6,21
+bond v 1 15,17 18,23
+carrow a 21,12 25,6 28,10
+arrow k 34,14 42,14
+atom e 54,14 | C⁺
+bond v 1 54,11 54,5
+bond v 1 52,16 46,21
+bond v 1 56,16 62,21
+arrow k 68,14 74,14
+text v 84,14 | C–OH
+text m 71,9 | OH⁻
+text e 54,28 30 | flat carbocation: attack from both sides
+text s 22,30 36 | slow: decides the rate
+text s 86,28 26 | fast
+@steps Carbocations: which is most stable?
+g | methyl | least stable
+m | primary | one alkyl group
+s | secondary | two push electrons in
+v | tertiary | most stable: three push in
+@tip Markovnikov
+When HX adds to an unsymmetrical alkene, H goes to the carbon with {k:more H}, because that gives the more stable carbocation. Propene + HBr gives mostly 2-bromopropane.
+@fig 40 Benzene: electrophilic substitution (nitration)
+ring v 14,18 9
+circ v- 14,18 5
+text e 34,6 | NO₂⁺
+carrow m 20,14 26,6 30,6
+arrow k 34,18 40,18
+hex e 54,18 9
+curve e 49,14 48,20 54,24 60,20 59,14
+text e 54,18 | +
+small k 66,9 | H, NO₂
+arrow k 70,18 76,18
+ring v 88,18 9
+circ v- 88,18 5
+text n 88,5 | NO₂
+text g 14,34 30 | delocalised ring
+text g 54,34 30 | ring broken for a moment
+text g 88,34 24 | H⁺ leaves, ring is back
+@list Lewis and rates
+n | {k:Lewis acid} takes a pair, {k:Lewis base} gives it; together they form a {k:coordination bond}: BF₃ + NH₃, [Cu(H₂O)₆]²⁺.
+n | {k:Leaving group}: I⁻ > Br⁻ > Cl⁻, because the C–I bond is weakest.
+n | {k:Nitration}: conc. HNO₃ + H₂SO₄ make NO₂⁺, at about 50 °C.
+@qa
+Which mechanism has rate = k[RX]? | SN1.
+Main product of propene + HCl? | 2-chloropropane.
+Why does benzene not add bromine easily? | Addition would break the stable delocalised ring.
+Why does tertiary RX not go by SN2? | Three bulky groups block the attack (steric hindrance).
+What is the electrophile in nitration? | NO₂⁺, the nitronium ion.

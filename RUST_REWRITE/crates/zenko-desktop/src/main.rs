@@ -61,6 +61,8 @@ mod install;
 mod tkpaint;
 #[cfg(windows)]
 mod hubw;
+#[cfg(windows)]
+mod scenes;
 
 #[cfg(windows)]
 fn main() {
@@ -148,6 +150,11 @@ mod win {
         /// hub_tick / z19_hub_loop: the hub's sidebar news, once a second
         next_hub: f64,
         vv_started: bool,
+        /// (Rust) scenes.rs: a session was running last tick; she is hidden while the full-screen scene is up or she
+        /// is inside the wallpaper; when she may next step into it
+        had_session: bool,
+        hidden: bool,
+        next_visit: f64,
         hwnd: HWND,
     }
 
@@ -523,7 +530,7 @@ mod win {
         app.fox.events.extend(due);
         let evs: Vec<Ev> = app.fox.events.drain(..).collect();
         let sc = SoundCfg::from(&app.fox.cfg);
-        zenko_desktop::sound::sync_voice(&app.fox.cfg);
+        crate::voicehost::mute_changed(&mut app.fox);
         for e in evs {
             match e {
                 Ev::Say { text, secs, choices } => {
@@ -550,6 +557,7 @@ mod win {
                 Ev::Bgm(None) => crate::bgm::stop(),
                 Ev::Media(k) => crate::bgm::media_key(&k),
                 Ev::Speak(text) => crate::voicehost::speak(&mut app.fox, &text),
+                Ev::SayAloud(_) if app.fox.cfg.b("voice_muted", false) => {}
                 Ev::SayAloud(text) => {
                     let c = &app.fox.cfg;
                     crate::speak::say(&text, &c.s("tts_voice", ""), c.f("tts_speed", 0.0) as i64, c.f("tts_pitch", 0.0) as i64);
@@ -572,6 +580,71 @@ mod win {
         }
     }
 
+    fn focus_timer(fox: &Companion) -> Option<zenko_desktop::worldfx::Timer> {
+        let s = fox.session.as_ref()?;
+        Some(zenko_desktop::worldfx::Timer { elapsed: s.elapsed, planned: s.planned, paused: s.paused || s.idle_paused,
+                                              on_break: fox.brk.is_some(), task: s.task.clone() })
+    }
+
+    /// (Rust) scenes.rs: the full-screen scene follows the session, the wallpaper follows the settings and the
+    /// weather, and she is in one place at a time (on the desktop, in the scene, or in the painting)
+    fn scenes_tick(hwnd: HWND, app: &mut App, t: f64) {
+        use crate::scenes as sc;
+        use zenko_desktop::worldfx::{Visit, night};
+        let (_, month, _, hour, min, _) = zenko_desktop::local_now();
+        let real = app.fox.cfg.b("seasons_weather", true);
+        sc::set_look(sc::Look {
+            weather: app.fox.slow.wx.code.filter(|_| real),
+            season: zenko_desktop::slow::season(month).into(),
+            month,
+            tint: zenko_desktop::skin::hex3(&theme(&app.fox.cfg).night),
+            festive: zenko_desktop::stage::festive_now(),
+            on_battery: app.fox.cfg.b("wall_battery", false),
+        });
+        sc::wall_set(app.fox.cfg.b("live_wallpaper", false));
+        if sc::wall_failed() {
+            app.fox.say("Gomen, Windows wouldn't let me hang the living shrine behind your icons. Your own wallpaper is still there.", 9.0);
+        }
+        match focus_timer(&app.fox) {
+            Some(tm) => {
+                if !app.had_session && app.fox.cfg.b("focus_scene", false) && app.fgw.1.is_none() {
+                    sc::focus_open(tm);
+                } else {
+                    sc::focus_timer(tm);
+                }
+                app.had_session = true;
+            }
+            None if app.had_session => {
+                app.had_session = false;
+                sc::focus_end(app.fox.last_session_done);
+            }
+            None => {}
+        }
+        if sc::take_pause() && app.fox.session.is_some() {
+            if app.fox.brk.is_some() { app.fox.end_break(t, false) } else { app.fox.toggle_pause() }
+        }
+        // her strolls through the wallpaper: only when nothing needs her on the desktop
+        let fox = &app.fox;
+        let free = sc::wall_seen() && fox.session.is_none() && fox.brk.is_none() && fox.lockin.is_none() && fox.play.is_none()
+            && fox.peek.is_none() && fox.life.roam.is_none() && app.drag.is_none() && app.eating.is_none()
+            && !app.bubble.as_ref().is_some_and(|b| b.shown) && !sc::focus_is_open();
+        if sc::visiting() {
+            app.next_visit = t + 240.0 + 300.0 * app.fox.rand();
+            if !free {
+                sc::visit_recall();
+            }
+        } else if free && t >= app.next_visit {
+            app.next_visit = t + 240.0;
+            let (a, b) = (app.fox.rand(), app.fox.rand());
+            sc::visit_start(Visit { left: a < 0.5, nap: night(hour as f64 + min as f64 / 60.0) > 0.5, rest: 35.0 + 50.0 * b });
+        }
+        let hide = sc::focus_front() || sc::visiting();
+        if hide != app.hidden {
+            app.hidden = hide;
+            unsafe { ShowWindow(hwnd, if hide { SW_HIDE } else { SW_SHOWNOACTIVATE }) };
+        }
+    }
+
     unsafe fn tick(hwnd: HWND) {
         APP.with(|a| {
             let Ok(mut g) = a.try_borrow_mut() else { return };
@@ -584,7 +657,9 @@ mod win {
                 app.next_tick = t + 1.0;
                 app.fg = foreground_info();
                 let (title, proc_) = app.fg.clone();
-                app.fox.tick_1s(t, dt, idle_seconds(), &title, &proc_);
+                // with the full-screen scene up you're studying away from the PC: that isn't idling
+                let idle = if crate::scenes::focus_front() { 0.0 } else { idle_seconds() };
+                app.fox.tick_1s(t, dt, idle, &title, &proc_);
                 app.fox.study_tick(t);
                 zenko_desktop::brain::online_set(&app.fox.cfg.raw);
                 let (hwnd, own) = unsafe {
@@ -804,12 +879,14 @@ mod win {
             // (she is still most of the time: the same picture in the same place isn't sent to Windows again; a timer
             // panel or the battery meter changes by itself, so those always go)
             let key = (app.x, app.y, format!("{:?}{:?}", app.fox.battery, app.fox.batt_at));
-            let same = app.fox.session.is_none() && app.shown.as_ref().is_some_and(|(k, px)| *k == key && *px == f.px);
+            // (hidden behind the full-screen scene, or out in the wallpaper: nothing to draw at all)
+            let same = app.hidden || app.fox.session.is_none() && app.shown.as_ref().is_some_and(|(k, px)| *k == key && *px == f.px);
             if !same {
                 unsafe { present(hwnd, app, &f) };
-                app.shown = Some((key, f.px.clone()));
+                app.shown = Some((key, f.px));
             }
             handle_events(app, t);
+            scenes_tick(hwnd, app, t);
             let root = (app.x, app.y);
             if let Some(b) = app.bubble.as_mut() {
                 if b.shown && t >= b.hide_at {
@@ -825,7 +902,7 @@ mod win {
     /// opens again with it), a voice test
     fn hub_run(app: &mut App, c: &str) {
         if c.starts_with("size:") || c.starts_with("ema_edit\t") || c.starts_with("open_syllabus") || matches!(c, "plan_paste" | "paste_plan" | "ptable" | "calc" | "open_bible" | "french_dict" | "open_ptable" | "open_calc"
-                                                   | "open_french_dict" | "french" | "bible" | "open_chem_booklet" | "open_math_booklet") {
+                                                   | "open_french_dict" | "open_french_oral" | "french" | "bible" | "open_chem_booklet" | "open_math_booklet") {
             run_command(app, c);
         } else if c.starts_with("theme:") {
             // set_theme: the window opens again on the page it was on
@@ -901,6 +978,9 @@ mod win {
         } else if c == "speak_test" {
             // speak_test: the voice says hello with the chosen voice and speed
             let c = &app.fox.cfg;
+            if c.b("voice_muted", false) {
+                return app.fox.say("My speech is muted. Press the Speech button at the top to hear me~", 5.0);
+            }
             let name = app.fox.user_short();
             let text = format!("Kon kon! Hi {}! This is how I sound. Ready to focus?", if name.is_empty() { "there" } else { &name });
             crate::speak::say(&text, &c.s("tts_voice", ""), c.f("tts_speed", 0.0) as i64, c.f("tts_pitch", 0.0) as i64);
@@ -909,7 +989,7 @@ mod win {
             // (Rust) anything else the hub asks for is one of the app's own commands (the palette's Talk and Export
             // timetable as PDF, the Notes page's reMarkable button): these used to stop here and do nothing
             let c = if c == "talk" { "conv_start" } else { c };
-            if matches!(c, "conv_start" | "export_pdf" | "rm_window") || c.starts_with("music_preset:")
+            if matches!(c, "conv_start" | "export_pdf" | "rm_window") || c.starts_with("mute:") || c.starts_with("music_preset:")
                 || (c.starts_with("open_") && !c.starts_with("open_hub")) {
                 run_command(app, c);
             }
@@ -945,6 +1025,12 @@ mod win {
             }
         }
         if crate::eyeshost::command(&mut app.fox, t, c, (app.x, app.y), app.dpi) {
+            return;
+        }
+        if c == "focus_scene" {
+            if let Some(tm) = focus_timer(&app.fox) {
+                crate::scenes::focus_open(tm);
+            }
             return;
         }
         if c == "focus" {
@@ -1024,8 +1110,12 @@ mod win {
         } else if let Some(n) = c.strip_prefix("mode:") {
             update_config(&mut fox.cfg, |v| v["mode"] = n.into());
         } else if let Some(k) = c.strip_prefix("toggle:") {
-            let on = !fox.cfg.b(k, true);
+            // (the wallpaper is off unless it was switched on, so its tick has to start from off too)
+            let on = !fox.cfg.b(k, k != "live_wallpaper");
             update_config(&mut fox.cfg, |v| v[k] = on.into());
+        } else if let Some(m) = c.strip_prefix("mute:").and_then(zenko_desktop::sound::Mute::from_key) {
+            let off = !m.muted(&fox.cfg);
+            crate::voicehost::mute(fox, m, off);
         } else if let Some(rest) = c.strip_prefix("close:") {
             let (kind, site) = rest.split_once(':').unwrap_or((rest, ""));
             let ok = close_distraction(kind);
@@ -1083,6 +1173,14 @@ mod win {
         } else if c == "wotd" {
             let m = fox.extra_route_pub(t, "word of the day").unwrap_or_default();
             fox.fox_reply(t, &m);
+        } else if c == "autostart" {
+            let on = !crate::install::autostart_enabled();
+            let ok = crate::install::set_autostart(on).is_ok();
+            fox.say(match (ok, on) {
+                (true, true) => "I'll start with Windows from now on~",
+                (true, false) => "Okay, I won't start with Windows any more.",
+                _ => "Uu~ Windows didn't let me change that (a school PC may block it).",
+            }, 5.0);
         } else if c == "edit_settings" {
             // save_config, then os.startfile(CONFIG_PATH): Notepad opens it
             update_config(&mut fox.cfg, |_| {});
@@ -1097,6 +1195,10 @@ mod win {
             if let Some(dir) = fox.export_pdf(t, day) {
                 crate::toolwins::open_url(&dir);
             }
+        } else if c.starts_with("summarise_file:") {
+            fox.summarise_file(t);
+        } else if c == "update_check_now" {
+            crate::install::check_now(fox, false, false);
         } else if c == "quit" {
             unsafe { DestroyWindow(app.hwnd) };
         }
@@ -1255,6 +1357,7 @@ mod win {
         if let Some(s) = &fox.session {
             m.push(cmd(if s.paused { "Resume" } else { "Pause" }, "pause"));
             m.push(cmd("Stop session", "stop"));
+            m.push(cmd("Full-screen shrine", "focus_scene"));
         } else {
             m.push(cmd("Start focus session...", "focus"));
         }
@@ -1338,7 +1441,7 @@ mod win {
         for (lab, key) in [("Roaming", "roam"), ("Seasons and weather", "seasons"), ("Day and night", "daynight")] {
             lm.push(check(lab, &format!("toggle:{key}"), c.b(key, true)));
         }
-        lm.push(check("Background music", "toggle:bgm", c.b("bgm", true)));
+        lm.push(check("Living shrine wallpaper", "toggle:live_wallpaper", c.b("live_wallpaper", false)));
         m.push(sub("Daily life", lm));
         m.push(Item::Sep);
         let size = c.f("size", 4.0) as i64;
@@ -1351,11 +1454,13 @@ mod win {
         let mode = c.s("mode", "mixed");
         m.push(sub("Fox mood", [("Gentle", "gentle"), ("Mixed (kind, then savage)", "mixed"), ("Savage", "savage")]
             .iter().map(|(l, v)| radio(*l, &format!("mode:{v}"), mode == *v)).collect()));
-        m.push(check("Sound", "toggle:sound", c.b("sound", true)));
+        for (k, m_) in ["sounds", "speech", "music"].iter().zip(zenko_desktop::sound::MUTES) {
+            m.push(check(&format!("Mute her {k}"), &format!("mute:{k}"), m_.muted(c)));
+        }
         m.push(check("Nag me even without a session", "toggle:watch_without_session", c.b("watch_without_session", true)));
         m.push(check("Auto-close distractions (in a session)", "toggle:auto_close", c.b("auto_close", true)));
         m.push(check("Fox looks at my mouse", "toggle:look_at_mouse", c.b("look_at_mouse", true)));
-        m.push(Item::Check { label: "Start with Windows".into(), cmd: String::new(), on: false, enabled: false });
+        m.push(check("Start with Windows", "autostart", crate::install::autostart_enabled()));
         m.push(Item::Sep);
         m.push(check("Internet lookups (weather, search...)", "toggle:web_enabled", c.b("web_enabled", true)));
         m.push(cmd("Smart brain (offline AI) setup...", "open_brain"));
@@ -1499,7 +1604,8 @@ mod win {
             crate::gdi::load_fonts();
             crate::net::register();
             let t0 = Instant::now();
-            let cfg = Cfg::load();
+            let mut cfg = Cfg::load();
+            zenko_desktop::sound::migrate_mutes(&mut cfg);
             let family = if cfg.s("bubble_font", "app") == "app" {
                 crate::gdi::app_font(&cfg)
             } else {
@@ -1578,6 +1684,9 @@ mod win {
                     next_top: 1002.5,
                     next_hub: 1001.0,
                     vv_started: false,
+                    had_session: false,
+                    hidden: false,
+                    next_visit: 1075.0,
                     hwnd,
                 })
             });
@@ -1611,6 +1720,7 @@ mod win {
             }
             // quit: the hub's Notes page saved and the scratchpad filed quietly (nb_page_save, nb_flush(quiet=True))
             crate::hubw::quit();
+            crate::scenes::quit();
             crate::voicehost::stop_engine();
         }
     }

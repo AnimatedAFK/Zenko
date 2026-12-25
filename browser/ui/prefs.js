@@ -118,7 +118,7 @@
     root.dataset.pixel = p.pixel || "subtle";
     root.dataset.tabs = p.tabs;
     root.dataset.density = p.density;
-    root.dataset.motion = p.motion;
+    root.dataset.motion = p.motion === "reduced" ? "reduced" : root.dataset.battery === "on" ? "low" : p.motion;
     root.dataset.glow = p.glow ? "on" : "off";
     root.dataset.stars = p.stars ? "on" : "off";
     root.style.fontSize = (p.uiScale || 100) * 0.14 + "px";
@@ -166,7 +166,7 @@
     function prim() {
       ws();
       if (peek() === "(") { i++; const v = expr(); ws(); if (s[i] !== ")") throw 0; i++; return v; }
-      if (peek() === "-") { i++; return -prim(); }
+      if (peek() === "-") { i++; return -pow(); }   // -2^2 is -4
       const m = /^[a-z]+/.exec(s.slice(i));
       if (m) {
         i += m[0].length;
@@ -419,9 +419,14 @@
       ff = document.documentElement.dataset.palette === "nightshrine";
       for (let i = 0; i < (ff ? opt.wisps * 2 + 4 : opt.wisps); i++) wisps.push({ x: Math.random() * w, y: h * (0.3 + Math.random() * 0.65), vx: (Math.random() - 0.5) * 0.12, ph: Math.random() * 6.28, life: Math.random() });
     }
+    // Wakes only as often as it draws (not at the screen's full rate) and rests while the page is hidden or the
+    // window is behind others. k = how many 1/24 s steps passed, so everything drifts at the same speed at any rate.
+    const next = () => setTimeout(() => requestAnimationFrame(frame), 1000 / (document.documentElement.dataset.motion === "low" ? opt.fps / 2 : opt.fps) - 4);
     function frame(t) {
-      requestAnimationFrame(frame);
-      if (t - last < 1000 / opt.fps || document.hidden || (document.documentElement.dataset.motion === "reduced" && last)) return;
+      next();
+      const root = document.documentElement.dataset;
+      if (document.hidden || (last && (root.motion === "reduced" || root.front === "off"))) return;
+      const k = last ? Math.min(4, (t - last) * 0.024) : 1;
       last = t;
       ctx.drawImage(base, 0, 0);
       const sec = t / 1000;
@@ -433,8 +438,8 @@
       }
       if (ff) {   // Night shrine: fireflies drift low and blink slowly, green-gold, never bright
         for (const p of wisps) {
-          p.ph += 0.018; p.life += 0.0016;
-          p.x += (Math.sin(p.ph * 0.7 + p.vx * 40) * 0.12 + p.vx) * u; p.y += Math.cos(p.ph * 0.9) * 0.08 * u;
+          p.ph += 0.018 * k; p.life += 0.0016 * k;
+          p.x += (Math.sin(p.ph * 0.7 + p.vx * 40) * 0.12 + p.vx) * u * k; p.y += Math.cos(p.ph * 0.9) * 0.08 * u * k;
           if (p.x < -4 * u) p.x = w + 2 * u; if (p.x > w + 4 * u) p.x = -2 * u;
           if (p.y < h * 0.25) p.y = h * 0.25; if (p.y > h - u) p.y = h - u;
           const blink = Math.max(0, Math.sin(p.ph * 2.2 + p.life * 9));
@@ -449,7 +454,7 @@
           ctx.globalAlpha = a; ctx.fillStyle = "#d8f08a"; ctx.fillRect(x, y, u, u);
         }
       } else for (const p of wisps) {
-        p.ph += 0.03; p.x += (p.vx + Math.sin(p.ph) * 0.06) * u; p.y -= 0.05 * u; p.life += 0.002;
+        p.ph += 0.03 * k; p.x += (p.vx + Math.sin(p.ph) * 0.06) * u * k; p.y -= 0.05 * u * k; p.life += 0.002 * k;
         if (p.y < h * 0.15 || p.x < -4 * u || p.x > w + 4 * u || p.life > 1) { p.x = Math.random() * w; p.y = h * (0.55 + Math.random() * 0.4); p.life = 0; }
         const a = Math.sin(p.life * Math.PI) * (0.6 + 0.4 * Math.sin(p.ph * 3));
         const x = Math.round(p.x / u) * u, y = Math.round(p.y / u) * u;
@@ -464,7 +469,7 @@
       if (opt.shoot) {
         if (!shot && sec > nextShot) { shot = { x: w * (0.3 + Math.random() * 0.6), y: Math.random() * h * 0.3, k: 0 }; nextShot = sec + 9 + Math.random() * 14; }
         if (shot) {
-          shot.k += 1;
+          shot.k += k;
           for (let i = 0; i < 12; i++) { ctx.globalAlpha = (1 - i / 12) * Math.max(0, 1 - shot.k / 24); ctx.fillStyle = i < 2 ? "#ffffff" : col.ink; ctx.fillRect(Math.round(shot.x - (shot.k * 2 - i * 2) * u), Math.round(shot.y + (shot.k - i) * u), u, u); }
           if (shot.k > 24) shot = null;
         }

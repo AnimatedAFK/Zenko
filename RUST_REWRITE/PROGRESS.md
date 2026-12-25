@@ -20,6 +20,18 @@ Branch `claude/project-thread-cxqzjv` (PR #18). Full plan: docs/MIGRATION_PLAN.m
 14. 6: final checks. Done here: full test run (86 pass), clean Windows build, docs/LEFTOVERS.md (tools/leftovers.py). Still needs the user: running ZenkoRust.exe on real Windows and the side-by-side look check
 
 ## Done
+- **Focus scene + living wallpaper (2026-12-22, new features, user's call):** the shrine from world.rs (`home`, painted by the tab-redesign thread) comes alive full screen.
+  - src/worldfx.rs (lib, platform free): `Painted::shrine` flattens the layers into one BGRA picture plus masks (open sky, open water, far back); `Stage::draw(&Shot)` adds moon, stars, ripples, lantern flicker, mist, rain/snow/petals/leaves/fireflies, Zenko, fire, umbrella, foxfire. Every effect is a function of time (no state), so any frame rate works. `focus_fox`, `Visit`, `moon_arc`, `sky_of`, `Timer` are the logic.
+  - src/scenes.rs (bin): each scene has its own thread and window. Focus: covers the pointer's screen when a session starts (cfg `focus_scene`), the moon crosses the sky as the timer, Esc/click leaves, Space pauses, she wakes when time is up; while it's in front idle time isn't counted. Wallpaper (cfg `live_wallpaper`): a child of WorkerW, or on Windows 11 24H2+ (Progman has WS_EX_NOREDIRECTIONBITMAP) a layered child of Progman right under SHELLDLL_DefView; needs the supportedOS manifest in build.rs. The user's own wallpaper setting is never touched. 24 fps (15 above 3 MP), still picture on battery unless `wall_battery`, nothing drawn while a window fills the screen or the PC is locked.
+  - main.rs `scenes_tick` keeps her in one place at a time: desktop window hidden while the scene is in front or while she strolls in the painting (every 4-9 min when free).
+  - Decisions: the release profile aborts on panic, so scene threads must never panic (tests draw every weather at odd sizes in debug). `Look.festive` is 0 until the living-shrine exam count lands.
+  - Tests: tests/worldfx.rs (6); full suite passes. Preview: `examples/sceneshot` (stills, or raw frames for ffmpeg). Frame cost here: about 10-18 ms at 1080p.
+  - Open: not run on real Windows (attaching behind the icons, fades, focus changes); main screen only for the wallpaper.
+- **Living painted world (2026-12-22):** user found the tabs blank and boring; picked the living shrine (time of day, season, more festive as exams finish), one layered landscape with the camera gliding between tabs, and the opening scene. NOT picked: see-through cards, ink/gold touches, music-reactive scenery; cards stay solid.
+  - Files: world.rs (16 places in 7 layers, `PLACES`), stage.rs (pictures behind a tab, glide, mouse sway, `over` = page pixels over moving scenery), opening.rs (mist, torii, one-stroke name, seal), hubworld.rs (window side of it), `Draw::Scene` + `Ui.scenery` (plain paper/banner backgrounds let it through), ttpage.rs `widen` (Timetable centred and growing to full screen).
+  - Decisions: cfg `painted_world`, `world_sway`, `opening_scene` (on in Cfg::load, off in Cfg::from), toggles + "Play the opening scene" in Settings > Sky, seasons and motion. The back buffer always holds the page at rest; motion is drawn in a second buffer, so no page is repainted while moving. Mouse moves no longer repaint the whole window. Sway slows itself, then stops, on a slow PC; none at the "saver" motion level. An exam counts as finished 3 h after its start (festive_of: 0..4). The Study books tab keeps its own page art.
+  - Tests: tests/world.rs (contrast of text on the scenery for every tab, hour and theme; glide, page over scenery, sizes to 3560x2100, exams, opening, Timetable). Speed here (4 cores): glide 12.7 ms, sway 9.8 ms a frame at 1920x1040. Previews: examples/hubshot (any page, WORLD_AT=hour,month,festive), examples/worldshot (place, opening, speed).
+  - Problems: not run on real Windows (compiled only). Next: focus scene/wallpaper thread builds on world.rs (keep its names and signatures).
 - **Icons v2 (2026-12-22):** user said the three logos looked "mid" because each was the same fox in the same pose. make_icons.py now takes a different pose from frames.bin for each (pose()): app = ema-plaque shape, Zenko "happy" under a moon focus ring with lantern, Fuji, sakura, book, 狐 seal; browser = round gold compass badge, Zenko "dive" dashing over the world with foxfire and floating windows; phone = Zenko-red phone, bedside clock + alarm, Zenko "sleep" on a cushion, night sky. Kanji fonts in the repo are subsets: jp_font() checks the glyphs exist.
 - **Icons redesign (2026-12-20):** user asked for detailed, recognisable (not minimalist) icons for all three apps. tools/make_icons.py (Pillow only, run from RUST_REWRITE/) now draws them from the handmade fox master.png at whole-pixel scale: app = Zenko on study books, moon in a gold focus-timer ring, dusk shrine roofs; browser = Zenko sitting on a globe with a vermilion orbit; phone = a phone with Zenko's bedside clock on vermilion (Android adaptive layers in android/.../mipmap-*/ic_launcher_{foreground,background}.png, monochrome kept). Sizes <=32 px use a simpler drawing. Previews in assets/icons/preview/. examples/icon_sprite.rs is no longer needed by it.
 - **zenko24 Shrine sync (2026-12-08):** the user made ZenkoRust the only app ("from here onwards, only use zenkorust").
@@ -350,6 +362,22 @@ Run with `cargo test --release`. The golden files are made by the tools/ scripts
   Network parts (Ollama, online brains, rmapi, USDA/OFF, the web) are tested against stub servers only.
 - The rewards test doesn't replay the 5 s follow-up badge check (in these cases it awards nothing in Python either).
 
+## Three mutes + full check + speed (2026-12-25)
+- Done: three title-bar buttons (bell = sounds, bubble = speech, note = music), also in the fox's right-click menu, Ctrl+K,
+  Settings and chat ("mute speech"). They no longer touch each other. `sound.rs` has `Mute`, `mutes()`, `migrate_mutes()`
+  (cfg `mute_split`, set once: whoever had the old Voice pill off starts with sounds and speech muted); `voicehost.rs`
+  `mute_changed` stops what is playing. French oral practice audio stays audible on purpose.
+- Settings that did nothing now work: look at the mouse, sound volume, watch without a session, idle yawn, clear art cache,
+  prebuild pages, planner options (replan at once), Start with Windows (`install.rs` `set_autostart`).
+- New `filetalk.rs`: "summarise that file" and flashcards from a file (zenko.py had them; they answered nothing here).
+- config.json is written whole (.part + rename), so a crash can't empty it.
+- Speed: the hub's timer is 60/s only while you use it, 20/s behind another program, 4/s minimized (it was 60/s with a 1 ms
+  system timer always); nothing is drawn for the desktop fox while she is hidden. `examples/idle_cost`: 0.3 ms a frame,
+  about 0.5% of one core here.
+- This branch holds PRs 37, 39, 40 and 41 merged together plus the laptop half of the phone sync.
+- Tests: tests/mutes.rs (6), tests/phonesync.rs; the full suite passes (187).
+- Problems: not run on real Windows (compiled only). Next: the user's Windows test, then merge.
+
 ## Phone holds everything (2026-12-25, new feature beyond zenko.py)
 - Done: the phone app is the website now (android/ packs website/), so the laptop shares the whole shrine document with it,
   both ways. `src/phonesync.rs` (lib): diff (same patches as website/js/sync.js), z1p pieces for messages over 3800
@@ -462,6 +490,30 @@ The user tries ZenkoRust.exe on Windows and reports differences; then fix what t
   time.monotonic/random.random only inside `_final`, and ends with zk_fit (a panel rebuilt there misses its Map scaling).
 - Cross-compile with `cargo build --release --target x86_64-pc-windows-gnu`.
 
+## Study guides for every subject + the Bible window (2026-12-22, new beyond zenko.py)
+- User: "PROPER diagrams for EVERYTHING ... bigger text, questions at the end, works full screen, thorough tests, THIS INCLUDES the Bible".
+- Guides: French 63, Bio HL 42, Chem HL 31, Math AA SL 32, Psych SL 28, English 33, Bible 93 (27 topics + one per book). Every page ends with `@qa` questions. All text is original; Bible quotes are KJV.
+- Files:
+  - data/guides/*.txt and data/french/*.txt: the content. Block format is at the top of src/guide.rs (was frguide.rs); bible_books.txt is a compact form that guide.rs `bible_books()` expands into `b_<code>` pages.
+  - src/guide.rs (blocks, search, cards, `STYLES` = one look per book), src/guide/fig.rs (figures, graphs, nets), bookpage.rs `Guide` (the tab), src/bibleview.rs (Bible window: Read, Study, Guide; `BibleWin.sh`, only with `th.shrine`).
+- Decisions: letters A-/A+ shared by all books (life.book_state.guide.size); a small book page (under 720 px) shows the page or the list, not both; the Bible view is saved in life.bible_view; zenko.py's look is untouched (goldens pass).
+- Tests: tests/guide.rs (8): text well formed, all pages at 5 widths/sizes with and without Test me stay inside the canvas, links and verses exist, every chapter of 66 books covered, book tab and Bible window by clicks in several window sizes. All 81 test groups pass. Preview: examples/hubshot `frg_<page>` (FRG_BOOK, FRG, FRG_FULL, FRG_LIST) and `bible_read|study|<page>`.
+- Problems: not run on real Windows. Exam paper marks/timings in the guides are from Claude's knowledge, not checked against an IB document.
+- Next: the user's Windows look; teacher's copy for the exam numbers; merge after PRs 39/40 (hubshot.rs may need a small merge).
+
+## French guide tab (2026-12-22, new beyond zenko.py)
+- User: "add more stuff for French ... colour coded, many visual stimuli (not pictures but arrows, flowcharts, diagrams) ... everything I ever need for French in a French tab in the study book".
+- The French book opens on "French guide" (63 pages); "Tutor & practice" is the old page, unchanged. Pages: basics 9, verbs 15 (with a verb explorer), sentences 9, IB words 19 (all 20 prescribed topics + false friends), exam 11. All text is original.
+- Files:
+  - data/french/*.txt: the content, in a small block format (documented at the top of src/guide.rs). To add a page, add a `# id | kanji | Title | Group | subtitle` section; no code needed.
+  - src/guide.rs: parser, layout and drawing on one canvas (24 block kinds: steps, tree, timeline, tiles, swap, mind, boot, house ...), search, flashcards, verb tenses.
+  - src/bookpage.rs `Guide` + `bk:frg:*` commands; src/hubbook.rs `frg_say` / `frg_cards`; src/speak.rs `say_french` (needs a French Windows voice); src/study.rs `verb_parts` (split out of conjugate_fr, same results).
+- Decisions: only with Theme.shrine, so the zenko.py goldens still match. One colour per job everywhere (masculine blue, feminine pink, subject gold, verb green, helper orange, ending coral, negative violet ...). A narrow page turns trees into indented lists and hides the blackboard.
+- Test me covers answers (click to open); the page and tab are remembered in life.book_state.french.
+- Tests: tests/frguide.rs (6: text format, every page at 4 widths with and without Test me, covers, search/cards, verbs, the tab by clicks). Preview: `FRG_FULL=1 hubshot out.png frg_<id> 1400 900` (FRG=test|tutor|find:word).
+- Limits: not run on real Windows yet; Paper 1's split of marks per task is from general knowledge (the page says the teacher's copy wins).
+- Next: user's look check; more model texts or topics as text sections.
+
 ## Exam prep: syllabus window + paste a plan (2026-12-19, new beyond zenko.py)
 - Done:
   - `src/syllabus.rs` + `data/syllabus/{bio,chem,math,psych,english,french}.txt`: one tool window ("syllabus") for the
@@ -543,3 +595,13 @@ The user tries ZenkoRust.exe on Windows and reports differences; then fix what t
   carry/peek/ledge still use the old sprite.
 - Tools: tools/framefox_build/ (README), tools/framefox_pack.py. Tests: tests/framefox.rs.
 - Next: user's look check on Windows; carry/peek/ledge and hub sidebar poses in the new art; outfits.
+
+## French oral practice (2026-12-22, new beyond zenko.py)
+- User picked it from a list of ideas (school mock oral 8-10 Feb 2027, final oral 1-3 Mar). Opens from the French book's "Oral practice" button (shrine look only), Ctrl+K, or "french oral" / "mock oral" in chat.
+- Modes: full mock (choose 1 of 2 pictures, 15 min of preparation, presentation, questions on the picture, general talk on another theme), quick 5 questions, one picture. She asks aloud, times each answer, then shows points, fixes, richer phrases and a spoken model answer. Report at the end; weak and unseen questions come first next time.
+- Files: src/oral.rs (bank, checks, records), src/oralwin.rs (window), toolwins.rs (host), ears.rs / voice.rs (French whisper), voicehost.rs (clips), data/oral/ (french.txt = all the text, 10 pictures, voice.bin), tests/oral.rs. hubshot page `oral`.
+- To change the text: edit data/oral/french.txt, then run tools/make_oral_voice.py (it re-records only changed lines). Pictures: tools/make_oral_scenes.py.
+- Decisions: the voice is pre-recorded (Supertonic 3, model OpenRAIL-M, code MIT), so no French Windows voice is needed. Answers are heard by offline whisper with a multilingual model, a one-time download; without it you type. The built-in check is rules only (tense, opinion, reason, linking words, length, common slips); "Ask Zenko" uses the online brain or Ollama. Its points are not IB marks. New dependency: lewton (Ogg Vorbis).
+- Problems: nothing here has run on real Windows (microphone, model download, playback). The Hugging Face download links couldn't be reached from the build machine.
+- Tests: the full suite passes on top of PR 37. Zip: rust_rewrite/ZenkoRust-2026-12-22-all.zip (a trial app with PRs 37, 39, 40 and 41 together; 178 tests pass on that mix).
+- Next: the user's Windows try; adding pictures and questions like the ones their teacher uses.

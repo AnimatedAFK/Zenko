@@ -128,6 +128,25 @@ pub fn autostart_enabled() -> bool {
     reg_get(RUN_KEY, NAME).is_some()
 }
 
+/// Settings > General > Start with Windows: this app's own line in the per-user Run list, for the installed exe when
+/// there is one. Only one of the two Zenkos can run at a time, so the old zenko.py app's line goes when this one starts.
+pub fn set_autostart(on: bool) -> Result<(), String> {
+    if !on {
+        reg_del_value(RUN_KEY, NAME);
+        return if autostart_enabled() { Err("still there".into()) } else { Ok(()) };
+    }
+    let inst = install_dir().join(exe_name());
+    let exe = if inst.exists() { inst } else { app_file() };
+    reg_set(RUN_KEY, &[(NAME, RegV::S(&format!("\"{}\"", exe.display())))])?;
+    if !autostart_enabled() {
+        return Err("not saved".into());
+    }
+    if NAME != "Zenko" {
+        reg_del_value(RUN_KEY, "Zenko");
+    }
+    Ok(())
+}
+
 /// install_zenko(desktop, startmenu, autostart): the installed exe's path
 pub fn install(desktop: bool, startmenu: bool, autostart: bool) -> Result<PathBuf, String> {
     let dir = install_dir();

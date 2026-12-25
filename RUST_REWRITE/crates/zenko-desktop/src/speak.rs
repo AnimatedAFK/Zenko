@@ -110,6 +110,11 @@ fn run(name: String, rate: i32, rx: std::sync::mpsc::Receiver<String>) {
         let speak: unsafe extern "system" fn(P, *const u16, u32, *mut u32) -> i32 = std::mem::transmute(vt(v, 20));
         let set_volume: unsafe extern "system" fn(P, u16) -> i32 = std::mem::transmute(vt(v, 30));
         for item in rx {
+            if item.is_empty() {
+                // hush(): what is being said stops
+                speak(v, [0u16].as_ptr(), 1 | 2, std::ptr::null_mut());
+                continue;
+            }
             // the voice volume (Dec 2026), checked before every line
             set_volume(v, zenko_desktop::sound::VOICE_PCT.load(std::sync::atomic::Ordering::Relaxed).min(100) as u16);
             let w = wide(&item);
@@ -173,6 +178,48 @@ fn run_piper(id: String, speed: i32, rx: std::sync::mpsc::Receiver<String>) {
 }
 
 static SPK: Mutex<Option<((String, i32), Sender<String>)>> = Mutex::new(None);
+
+/// (Rust) the names Windows gives its French voices
+const FRENCH: [&str; 9] = ["hortense", "julie", "paul", "caroline", "claude", "nathalie", "guillaume", "harmonie", "french"];
+
+static FR: Mutex<Option<Sender<String>>> = Mutex::new(None);
+
+/// read French aloud with this PC's French voice, a little slowly; false when it has none
+pub fn say_french(text: &str) -> bool {
+    let mut g = FR.lock().unwrap();
+    if g.is_none() {
+        // (the voices are looked up on their own thread: COM is set up there)
+        let name = std::thread::spawn(|| {
+            unsafe { CoInitializeEx(std::ptr::null(), 0) };
+            let toks = unsafe { tokens() };
+            let n = toks.iter().map(|t| t.0.clone()).find(|n| FRENCH.iter().any(|f| n.to_lowercase().split_whitespace().any(|w| w == *f)));
+            for (_, t) in toks {
+                unsafe { release(t) };
+            }
+            n
+        }).join().ok().flatten();
+        let Some(name) = name else { return false };
+        let (tx, rx) = channel();
+        std::thread::spawn(move || run(name, -2, rx));
+        *g = Some(tx);
+    }
+    let line: String = text.trim_start_matches('<').chars().take(600).collect();
+    if g.as_ref().is_some_and(|tx| tx.send(line).is_err()) {
+        *g = None;
+    }
+    true
+}
+
+/// her speech was muted: the line being said stops now (a natural voice's helper is closed; it opens again when needed)
+pub fn hush() {
+    let mut g = SPK.lock().unwrap();
+    let Some(((voice, _), tx)) = g.as_ref() else { return };
+    if voice.starts_with("piper:") {
+        *g = None;
+    } else {
+        let _ = tx.send(String::new());
+    }
+}
 
 /// Speaker.say(text, voice, speed, pitch)
 pub fn say(text: &str, voice: &str, speed: i64, pitch: i64) {
