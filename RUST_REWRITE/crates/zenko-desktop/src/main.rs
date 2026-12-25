@@ -879,10 +879,11 @@ mod win {
             // (she is still most of the time: the same picture in the same place isn't sent to Windows again; a timer
             // panel or the battery meter changes by itself, so those always go)
             let key = (app.x, app.y, format!("{:?}{:?}", app.fox.battery, app.fox.batt_at));
-            let same = app.fox.session.is_none() && app.shown.as_ref().is_some_and(|(k, px)| *k == key && *px == f.px);
+            // (hidden behind the full-screen scene, or out in the wallpaper: nothing to draw at all)
+            let same = app.hidden || app.fox.session.is_none() && app.shown.as_ref().is_some_and(|(k, px)| *k == key && *px == f.px);
             if !same {
                 unsafe { present(hwnd, app, &f) };
-                app.shown = Some((key, f.px.clone()));
+                app.shown = Some((key, f.px));
             }
             handle_events(app, t);
             scenes_tick(hwnd, app, t);

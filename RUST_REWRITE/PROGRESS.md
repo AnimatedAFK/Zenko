@@ -362,6 +362,22 @@ Run with `cargo test --release`. The golden files are made by the tools/ scripts
   Network parts (Ollama, online brains, rmapi, USDA/OFF, the web) are tested against stub servers only.
 - The rewards test doesn't replay the 5 s follow-up badge check (in these cases it awards nothing in Python either).
 
+## Three mutes + full check + speed (2026-12-25)
+- Done: three title-bar buttons (bell = sounds, bubble = speech, note = music), also in the fox's right-click menu, Ctrl+K,
+  Settings and chat ("mute speech"). They no longer touch each other. `sound.rs` has `Mute`, `mutes()`, `migrate_mutes()`
+  (cfg `mute_split`, set once: whoever had the old Voice pill off starts with sounds and speech muted); `voicehost.rs`
+  `mute_changed` stops what is playing. French oral practice audio stays audible on purpose.
+- Settings that did nothing now work: look at the mouse, sound volume, watch without a session, idle yawn, clear art cache,
+  prebuild pages, planner options (replan at once), Start with Windows (`install.rs` `set_autostart`).
+- New `filetalk.rs`: "summarise that file" and flashcards from a file (zenko.py had them; they answered nothing here).
+- config.json is written whole (.part + rename), so a crash can't empty it.
+- Speed: the hub's timer is 60/s only while you use it, 20/s behind another program, 4/s minimized (it was 60/s with a 1 ms
+  system timer always); nothing is drawn for the desktop fox while she is hidden. `examples/idle_cost`: 0.3 ms a frame,
+  about 0.5% of one core here.
+- This branch holds PRs 37, 39, 40 and 41 merged together plus the laptop half of the phone sync.
+- Tests: tests/mutes.rs (6), tests/phonesync.rs; the full suite passes (187).
+- Problems: not run on real Windows (compiled only). Next: the user's Windows test, then merge.
+
 ## Phone holds everything (2026-12-25, new feature beyond zenko.py)
 - Done: the phone app is the website now (android/ packs website/), so the laptop shares the whole shrine document with it,
   both ways. `src/phonesync.rs` (lib): diff (same patches as website/js/sync.js), z1p pieces for messages over 3800

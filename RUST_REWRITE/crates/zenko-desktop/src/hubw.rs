@@ -1625,9 +1625,7 @@ pub fn open(page: Option<&str>, init: HubInit) {
         });
         ShowWindow(hwnd, SW_SHOW);
         SetForegroundWindow(hwnd);
-        // 60 frames a second (Dec 2026): a 16 ms timer with the system timer at 1 ms while the window is open
-        windows_sys::Win32::Media::timeBeginPeriod(1);
-        SetTimer(hwnd, 1, 16, None);
+        pace(hwnd, 16);
         crate::eyeshost::accept_files(hwnd);
         out("sound:open");
     }
@@ -1668,7 +1666,7 @@ pub fn close() {
                 DeleteDC(mdc);
             }
             DestroyWindow(x.hwnd);
-            windows_sys::Win32::Media::timeEndPeriod(1);
+            hires(false);
         };
         crate::win::with_fox(|fox, _| fox.hub_page = None);
         out("closed");
@@ -1869,6 +1867,31 @@ fn damage(x: &mut HubW) -> Option<RECT> {
         return None;
     }
     Some(RECT { left: 0, top: 0, right: w, bottom: h })
+}
+
+thread_local! {
+    static HIRES: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// Windows' timer at 1 ms (needed for 60 frames a second, but it keeps the processor from resting)
+unsafe fn hires(on: bool) {
+    if HIRES.with(|h| h.replace(on)) != on {
+        unsafe {
+            if on {
+                windows_sys::Win32::Media::timeBeginPeriod(1);
+            } else {
+                windows_sys::Win32::Media::timeEndPeriod(1);
+            }
+        }
+    }
+}
+
+/// how often the window moves on: 60 times a second while you use it, 20 while you work in another program, 4 minimized
+unsafe fn pace(hwnd: HWND, ms: u32) {
+    unsafe {
+        hires(ms <= 16);
+        SetTimer(hwnd, 1, ms, None);
+    }
 }
 
 /// one animation step (hub_anim's frame parts at the "smooth" motion level), the fade-in and a pending zk_fit
@@ -2130,6 +2153,7 @@ unsafe extern "system" fn proc_(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) ->
             WM_SIZE => {
                 let (w, h) = ((lp & 0xffff) as i32, ((lp >> 16) & 0xffff) as i32);
                 with(|x| x.minimized = wp as u32 == SIZE_MINIMIZED);
+                pace(hwnd, if wp as u32 == SIZE_MINIMIZED { 250 } else { 16 });
                 if wp as u32 != SIZE_MINIMIZED {
                     with(|x| resized(x, w, h));
                     redraw();
@@ -2439,7 +2463,14 @@ unsafe extern "system" fn proc_(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) ->
             }
             WM_ACTIVATE => {
                 let on = (wp & 0xffff) != 0;
-                with(|x| x.hub.ui.active = on);
+                let small = with(|x| {
+                    x.hub.ui.active = on;
+                    x.minimized
+                });
+                // (lp = the window taking over: one of our own, such as Ctrl+K, keeps the full pace)
+                if small == Some(false) {
+                    pace(hwnd, if on || lp != 0 { 16 } else { 50 });
+                }
                 redraw();
                 0
             }
