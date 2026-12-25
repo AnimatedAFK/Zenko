@@ -1,15 +1,13 @@
 name: Zenko phone (Android)
 
-# Builds the phone companion (android/). Every push that touches android/ runs the tests and builds the APK
-# (downloadable from the run's artifacts). On main it also leaves a DRAFT pre-release "phone-vX.Y.Z" with the APK,
-# so the desktop's own updater (which only looks at normal releases) never mistakes it for a Zenko update.
-# Signing: set the repository secrets ZENKO_KEYSTORE_B64 (base64 of a .jks) and ZENKO_KEYSTORE_PASSWORD to sign
-# every build with one key (then updates install over each other). Without them the build uses a throwaway key.
+# Checks the phone app (android/, which packs website/): tests, bedside screenshots, and that the APK builds.
+# The APK people install is website/app/Zenko.apk, signed by hand with the permanent key (see android/README.md). On main
+# that same file is attached to a pre-release "phone-vX.Y.Z", which the desktop's own updater never looks at.
 on:
   push:
-    paths: ["android/**", ".github/workflows/android.yml"]
+    paths: ["android/**", "website/**", ".github/workflows/android.yml"]
   pull_request:
-    paths: ["android/**", ".github/workflows/android.yml"]
+    paths: ["android/**", "website/**", ".github/workflows/android.yml"]
   workflow_dispatch:
 
 permissions:
@@ -37,8 +35,8 @@ jobs:
         run: |
           V=$(grep -m1 -oP '^version=\K.+' version.properties)
           echo "name=$V" >> "$GITHUB_OUTPUT"
-          echo "ZENKO_VERSION_NAME=$V" >> "$GITHUB_ENV"
-          echo "ZENKO_VERSION_CODE=${{ github.run_number }}" >> "$GITHUB_ENV"
+          # the app on the website must be the one its version.json talks about
+          if [ -f ../website/app/version.json ]; then jq -e '.code and .name' ../website/app/version.json; test -s ../website/app/Zenko.apk; fi
       - name: Tests (shared logic, incl. the laptop's message format)
         run: ./gradlew --no-daemon :core:test
       - name: Screenshots of the bedside clock (printed into the log for review)
@@ -47,34 +45,22 @@ jobs:
           # Robolectric downloads its Android jar on first use; try again if Maven Central hiccups
           for i in 1 2 3; do ./gradlew --no-daemon :app:testDebugUnitTest --tests zenko.phone.ShotsTest && break; sleep 20; done
           for f in app/build/shots/*.png; do echo "SHOT-BEGIN $(basename $f)"; base64 -w 0 "$f"; echo; echo "SHOT-END"; done
-      - name: Signing key
-        env:
-          KS: ${{ secrets.ZENKO_KEYSTORE_B64 }}
-          KSP: ${{ secrets.ZENKO_KEYSTORE_PASSWORD }}
-        run: |
-          if [ -n "$KS" ]; then
-            echo "$KS" | base64 -d > "$RUNNER_TEMP/zenko.jks"
-            echo "ZENKO_KEYSTORE=$RUNNER_TEMP/zenko.jks" >> "$GITHUB_ENV"
-            echo "ZENKO_KEYSTORE_PASSWORD=$KSP" >> "$GITHUB_ENV"
-          else
-            echo "No ZENKO_KEYSTORE_B64 secret: signing with a throwaway key"
-          fi
       - name: Build the APK
         run: |
           ./gradlew --no-daemon :app:assembleRelease
-          mkdir -p out
-          cp app/build/outputs/apk/release/app-release.apk out/Zenko-phone.apk
-          (cd out && sha256sum Zenko-phone.apk | cut -d' ' -f1 > Zenko-phone.apk.sha256)
       - uses: actions/upload-artifact@v4
         with:
-          name: Zenko-phone-${{ steps.v.outputs.name }}
-          path: android/out/*
+          name: Zenko-phone-check-${{ steps.v.outputs.name }}
+          path: android/app/build/outputs/apk/release/app-release.apk
       - name: Public pre-release (the phone downloads it from a plain link; pre-releases never reach the desktop updater)
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: phone-v${{ steps.v.outputs.name }}
         run: |
+          [ "$(jq -r .name ../website/app/version.json)" = "${{ steps.v.outputs.name }}" ] || { echo "no signed APK for this version yet"; exit 0; }
+          mkdir -p out && cp ../website/app/Zenko.apk out/Zenko-phone.apk
+          (cd out && sha256sum Zenko-phone.apk | cut -d' ' -f1 > Zenko-phone.apk.sha256)
           STATE=$(gh release view "$TAG" --json isDraft -q '.isDraft' 2>/dev/null || echo none)
           if [ "$STATE" = "false" ]; then echo "$TAG is already published"; exit 0; fi
           awk '/^## /{if(p)exit} /^## '"${{ steps.v.outputs.name }}"'/{p=1;next} p' CHANGES.md > notes.md || true
@@ -86,3 +72,35 @@ jobs:
             gh release create "$TAG" out/* --prerelease --target "$GITHUB_SHA" --title "Zenko phone ${{ steps.v.outputs.name }}" --notes-file notes.md
           fi
           gh release view "$TAG" --json url -q .url
+
+  # the APK people install, started on real Android (an older and a newer one)
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    if: github.event_name != 'push' || github.ref == 'refs/heads/main'
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [33, 35]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start it on Android API ${{ matrix.api }}
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH" ANDROID_AVD_HOME="$HOME/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          IMG="system-images;android-${{ matrix.api }};google_apis;x86_64"
+          (yes || true) | sdkmanager "$IMG" emulator platform-tools > /dev/null
+          echo no | avdmanager create avd -n z -k "$IMG" -d pixel_4a
+          emulator -avd z -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emu.log 2>&1 &
+          for i in $(seq 90); do
+            [ "$(timeout 10 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break
+            sleep 4
+          done
+          [ "$(timeout 10 adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] || { echo "the emulator never started"; tail -40 emu.log; exit 1; }
+          echo "booted after $SECONDS s"
+          sleep 15
+          R=0; timeout 480 bash android/smoke.sh website/app/Zenko.apk || R=$?
+          timeout 10 adb emu kill || true; kill %1 2>/dev/null || true
+          exit $R

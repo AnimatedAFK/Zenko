@@ -1,3 +1,4 @@
+import java.util.Properties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -6,8 +7,11 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-// Release signing comes from CI secrets (one fixed key, so every new APK installs over the last one);
-// without them the release build is signed with the debug key.
+// one place for the version: raise both numbers for every release (website/app/version.json carries the same)
+val appVersion = Properties().apply { rootProject.file("version.properties").inputStream().use { load(it) } }
+
+// Release signing comes from the environment (one fixed key, so every new APK installs over the last one);
+// without it the release build is signed with the debug key.
 val ks = System.getenv("ZENKO_KEYSTORE")?.takeIf { it.isNotBlank() }?.let { file(it) }
 
 android {
@@ -15,10 +19,10 @@ android {
     compileSdk = 36
     defaultConfig {
         applicationId = "app.zenko.phone"
-        minSdk = 28
+        minSdk = 26
         targetSdk = 35
-        versionCode = (System.getenv("ZENKO_VERSION_CODE") ?: "1").toInt()
-        versionName = System.getenv("ZENKO_VERSION_NAME") ?: "1.0.0"
+        versionCode = appVersion.getProperty("code").toInt()
+        versionName = appVersion.getProperty("version")
     }
     signingConfigs {
         if (ks != null && ks.exists()) {
@@ -42,18 +46,28 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    buildFeatures { compose = true }
+    buildFeatures { compose = true; buildConfig = true }
     testOptions {
         unitTests.isIncludeAndroidResources = true
     }
+    sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("site"))
     packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
 }
+
+// the app shows the website itself: website/ goes into the APK as it is, minus what only the web needs
+val site = tasks.register<Sync>("site") {
+    from(rootProject.file("../website")) { exclude("app/**", "sw.js", "vercel.json", "manifest.webmanifest", "icons/maskable-512.png", "icons/icon-512.png", "favicon.ico", "img/og*") }
+    into(layout.buildDirectory.dir("site/web"))
+}
+tasks.named("preBuild") { dependsOn(site) }
 
 kotlin { compilerOptions { jvmTarget.set(JvmTarget.JVM_17) } }
 
 dependencies {
     implementation(project(":core"))
     implementation("androidx.core:core-ktx:1.16.0")
+    implementation("androidx.fragment:fragment:1.8.6") // Play services brings an old one that breaks permission results
+    implementation("androidx.webkit:webkit:1.13.0")
     implementation("androidx.activity:activity-compose:1.10.1")
     implementation(platform("androidx.compose:compose-bom:2025.05.01"))
     implementation("androidx.compose.ui:ui")

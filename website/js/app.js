@@ -16,6 +16,11 @@
   /* ——— entrance ——— */
   function intro() {
     const el = $('#intro');
+    if (Z.app) { // an app opens where you left off, without the entrance
+      el.remove(); document.body.classList.remove('locked'); $('#nav').classList.add('show');
+      if (!/^#\/[a-z]+$/.test(location.hash)) history.replaceState(null, '', '#/sanctuary');
+      const b = $('.brand'); b.setAttribute('href', '#/sanctuary'); b.setAttribute('aria-label', 'Sanctuary'); route(); return;
+    }
     const finish = () => { if (el.classList.contains('done')) return; el.classList.add('done'); document.body.classList.remove('locked'); $('#nav').classList.add('show'); Z.reveal(); setTimeout(() => el.remove(), 1400); route(); heroIn(); };
     const dust = introDust();
     if (S.settings.skipIntro) { $('#introChoice').querySelector('p').textContent = 'Welcome back.'; }
@@ -56,11 +61,11 @@
   function navLinks(mode) {
     const box = $('#navlinks');
     const items = mode === 'home'
-      ? [['#tale', 'The tale', 'scroll'], ['#halls', 'Halls', 'crest'], ['#desk', 'Desktop', 'windows'], ['#/sanctuary', 'Sanctuary', 'torii']]
+      ? [['#tale', 'The tale', 'scroll'], ['#halls', 'Halls', 'crest'], ['#desk', 'Desktop', 'windows'], ['#phone', 'Phone', 'phone'], ['#/sanctuary', 'Sanctuary', 'torii']]
       : HALLS.map((h) => ['#/' + h[0], h[1], h[2]]);
     const sig = mode + items.length; if (box.dataset.sig !== sig) {
       box.dataset.sig = sig;
-      box.innerHTML = '<i class="nav-ind" id="navInd"></i>' + items.map(([href, lb, ic]) => `<a href="${href}" data-sfx="tick" ${href.startsWith('#/') ? '' : 'data-scroll'}>${Z.ico(ic)}<span class="lbl">${lb}</span></a>`).join('');
+      box.innerHTML = '<i class="nav-ind" id="navInd"></i>' + items.map(([href, lb, ic]) => `<a href="${href}" aria-label="${lb}" data-sfx="tick" ${href.startsWith('#/') ? '' : 'data-scroll'}>${Z.ico(ic)}<span class="lbl">${lb}</span></a>`).join('');
       box.style.animation = 'none'; box.offsetWidth; box.style.animation = 'hallIn 700ms var(--e-out) both';
     }
   }
@@ -76,7 +81,7 @@
   let curView = null, curHall = null, busy = false;
   function gate(kanji, label) {
     return new Promise((res) => {
-      const g = $('#gate'); if (Z.reduced()) return res(() => {});
+      const g = $('#gate'); if (Z.reduced() || Z.app) return res(() => {}); // in the app, tabs answer at once
       $('#gateK').innerHTML = `${kanji}<small>${label}</small>`; g.classList.add('shut'); Z.sfx('close');
       setTimeout(() => res(() => { g.classList.remove('shut'); Z.sfx('open'); }), 700);
     });
@@ -87,6 +92,7 @@
     if (!h.startsWith('#/')) return;
     const name = h.slice(2) || '';
     const hall = HALLS.find((x) => x[0] === name);
+    if (!hall && Z.app) { location.hash = '#/sanctuary'; return; }
     if (busy) return; busy = true;
     if (hall) {
       if (curView !== 'sanct' || curHall !== hall[0]) {
@@ -96,6 +102,7 @@
         Z.renderHall && Z.renderHall(hall[0]);
         W.go(hall[0]); A.scene(hall[4]);
         requestAnimationFrame(() => placeInd('#/' + hall[0]));
+        if (Z.app && !Z.reduced()) $('#halls-root').animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.16,1,.3,1)' });
         open();
       }
     } else {
@@ -105,6 +112,7 @@
       }
     }
     busy = false;
+    if ((location.hash || '#/') !== h) route(); // tapped somewhere else during the gate
   }
   addEventListener('hashchange', route);
   document.addEventListener('click', (e) => {
@@ -145,16 +153,16 @@
       <h4>Motion and performance</h4>
       <div class="seg" id="stPerf"><button data-v="full">Full</button><button data-v="balanced">Balanced</button><button data-v="still">Still</button></div>
       <p class="small" style="margin:12px 0 0">Full renders the whole world. Balanced halves the particles and resolution. Still keeps the world as a quiet painting${matchMedia('(prefers-reduced-motion: reduce)').matches ? '. Your system asks for reduced motion, so movement is already minimal' : ''}.</p>
-      <label class="toggle"><span>Light ring around the cursor</span><input type="checkbox" id="stCursor" ${st.cursor ? 'checked' : ''}><span class="sw"><i></i></span></label>
-      <label class="toggle"><span>Skip the entrance</span><input type="checkbox" id="stSkip" ${st.skipIntro ? 'checked' : ''}><span class="sw"><i></i></span></label>
+      ${Z.fine ? `<label class="toggle"><span>Light ring around the cursor</span><input type="checkbox" id="stCursor" ${st.cursor ? 'checked' : ''}><span class="sw"><i></i></span></label>` : ''}
+      ${Z.app ? '' : `<label class="toggle"><span>Skip the entrance</span><input type="checkbox" id="stSkip" ${st.skipIntro ? 'checked' : ''}><span class="sw"><i></i></span></label>`}
       <h4>You</h4>
       <label class="field"><input id="stName" placeholder=" " value="${Z.esc(S.name)}" maxlength="40"><span>Your name, for greetings</span></label>
-      <label class="toggle"><span>Reminders for timetable blocks</span><input type="checkbox" id="stNotify" ${st.notify ? 'checked' : ''}><span class="sw"><i></i></span></label>
-      <h4>Zenko on this PC</h4>
+      ${Z.native ? '' : `<label class="toggle"><span>Reminders for timetable blocks</span><input type="checkbox" id="stNotify" ${st.notify ? 'checked' : ''}><span class="sw"><i></i></span></label>`}
+      ${Z.mobile ? Z.phone.settings() : `<h4>Zenko on this PC</h4>
       <div class="sync-box"><span data-sync>${Z.sync.chip()}</span>
-      <p class="small" style="margin:12px 0 0;line-height:1.7">${Z.sync.linked() ? 'Timetable, upcoming deadlines and emas, study time, check-ins and body weight are shared with Zenko live. Everything else here is kept in Zenko too, so every browser on this PC shows the same sanctuary.' : 'With Zenko open on this PC (zenko24 or newer), link them once and everything moves both ways, live. The page talks to Zenko directly on your computer; nothing is uploaded.'}</p></div>
+      <p class="small" style="margin:12px 0 0;line-height:1.7">${Z.sync.linked() ? 'Timetable, upcoming deadlines and emas, study time, check-ins and body weight are shared with Zenko live. Everything else here is kept in Zenko too, so every browser on this PC shows the same sanctuary.' : 'With Zenko open on this PC (zenko24 or newer), link them once and everything moves both ways, live. The page talks to Zenko directly on your computer; nothing is uploaded.'}</p></div>`}
       <h4>Your data</h4>
-      <p class="small" style="margin:0 0 12px">${Z.sync.linked() ? 'Kept in this browser and in Zenko.' : 'Everything stays in this browser.'} Export a copy to move it or keep it safe.</p>
+      <p class="small" style="margin:0 0 12px">${Z.relay.paired() ? 'Kept on this phone and in Zenko.' : Z.mobile ? 'Everything stays on this phone.' : Z.sync.linked() ? 'Kept in this browser and in Zenko.' : 'Everything stays in this browser.'} Export a copy to move it or keep it safe.</p>
       <div class="row"><button class="btn small ghost" id="stExport"><span class="shine"></span><span>${Z.ico('export')}Export</span></button><label class="btn small ghost"><span class="shine"></span><span>Import</span><input type="file" accept="application/json" id="stImport" hidden></label><button class="btn small danger" id="stReset"><span class="shine"></span><span>Erase</span></button></div>
     </div>`;
     const d = $('#settings');
@@ -165,16 +173,17 @@
     $$('#stTracks .opt', d).forEach((b) => (b.onclick = () => { st.track = b.dataset.k; Z.save(true); $$('#stTracks .opt', d).forEach((x) => x.classList.toggle('on', x === b)); const cur = A.current(); const hall = curView === 'sanct' ? (HALLS.find((h) => h[0] === curHall) || HALLS[0])[4] : 'sanctuary'; A.scene('__'); A.scene(hall); Z.sfx('tick'); if (!st.sound) Z.toast('Sound is off', 'Turn on sound to hear your choice.', 'volume'); }));
     $$('#stAmb .opt', d).forEach((b) => (b.onclick = () => { A.setAmbient(b.dataset.k); $$('#stAmb .opt', d).forEach((x) => x.classList.toggle('on', x === b)); Z.sfx('tick'); }));
     Z.seg($('#stPerf', d), st.perf, (v) => { st.perf = v; Z.save(true); Z.applyPerf(); W.rebuild(); Z.setCursor && Z.setCursor(st.cursor && v !== 'still'); });
-    $('#stCursor', d).onchange = (e) => { st.cursor = e.target.checked; Z.save(true); Z.setCursor(e.target.checked); };
-    $('#stSkip', d).onchange = (e) => { st.skipIntro = e.target.checked; Z.save(true); };
+    if ($('#stCursor', d)) $('#stCursor', d).onchange = (e) => { st.cursor = e.target.checked; Z.save(true); Z.setCursor(e.target.checked); };
+    if ($('#stSkip', d)) $('#stSkip', d).onchange = (e) => { st.skipIntro = e.target.checked; Z.save(true); };
     $('#stName', d).oninput = (e) => { S.name = e.target.value.trim(); Z.save(); };
-    $('#stNotify', d).onchange = async (e) => {
+    if ($('#stNotify', d)) $('#stNotify', d).onchange = async (e) => {
       if (e.target.checked) { if (!('Notification' in window)) { Z.toast('Not supported', 'This browser has no notifications.', 'info'); e.target.checked = false; return; } const p = await Notification.requestPermission(); if (p !== 'granted') { e.target.checked = false; Z.toast('Reminders blocked', 'Allow notifications for this site in your browser to use them.', 'info'); return; } }
       st.notify = e.target.checked; Z.save(true); if (st.notify) Z.toast('Reminders on', 'While this tab is open, Zenko will ring five minutes before each block.', 'bell');
     };
     $('#stExport', d).onclick = () => { Z.exportData(); Z.toast('Exported', 'A copy of your sanctuary was saved as JSON.', 'export'); };
     $('#stImport', d).onchange = (e) => { const f = e.target.files[0]; if (!f) return; Z.importData(f).then(() => location.reload()).catch(() => Z.toast('That file did not open', 'Choose a JSON file exported from Zenko.', 'info')); };
     $('#stReset', d).onclick = async () => { if (await Z.confirm('Erase your sanctuary?', 'Every block, session, log and reflection in this browser will be removed. This cannot be undone.', 'Erase everything')) Z.resetAll(); };
+    if (Z.mobile) Z.phone.bindSettings(d);
     Z.bindPointer(d);
   }
 
@@ -260,9 +269,10 @@
 
   /* ——— boot ——— */
   Z.applyPerf(); document.body.classList.toggle('sound-on', S.settings.sound);
-  W.init(); Z.cursor(); Z.edges(); Z.bindPointer(); dial(); tale(); mandala(); road(); Z.syncWorld(); Z.onChange(Z.syncWorld);
+  W.init(); Z.cursor(); Z.edges(); Z.bindPointer(); if (!Z.app) { dial(); tale(); mandala(); road(); } Z.syncWorld();
+  if (Z.ios && $('#iosHow')) { $('#iosHow').open = true; $$('#phone [data-apk],#apkInfo').forEach((x) => (x.style.display = 'none')); } Z.onChange(Z.syncWorld);
   addEventListener('resize', () => placeInd(curView === 'sanct' ? '#/' + curHall : null));
   intro();
   // notifications for timetable blocks while open
-  setInterval(() => { if (!S.settings.notify || !('Notification' in window) || Notification.permission !== 'granted' || !Z.blocksOn) return; const now = new Date(), m = now.getHours() * 60 + now.getMinutes(); Z.blocksOn(now).forEach((b) => { const key = Z.dkey() + b.id; if (b.start - m === 5 && !sessionStorage.getItem(key)) { sessionStorage.setItem(key, 1); new Notification('Zenko · ' + b.title, { body: `Begins at ${Z.hm(b.start)}.`, icon: 'favicon.svg' }); Z.sfx('bell'); } }); }, 20000);
+  setInterval(() => { if (!S.settings.notify || !Z.canNotify() || !Z.blocksOn) return; const now = new Date(), m = now.getHours() * 60 + now.getMinutes(); Z.blocksOn(now).forEach((b) => { const key = Z.dkey() + b.id; if (b.start - m === 5 && !sessionStorage.getItem(key)) { sessionStorage.setItem(key, 1); Z.notify('Zenko · ' + b.title, `Begins at ${Z.hm(b.start)}.`); Z.sfx('bell'); } }); }, 20000);
 })();

@@ -23,11 +23,18 @@
   Z.MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   Z.fmtDate = (d) => `${['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][d.getDay()]}, ${d.getDate()} ${Z.MONTHS[d.getMonth()]}`;
 
+  /* ——— where the page runs: the Android app (native bridge), a home-screen app, or a phone's browser ——— */
+  Z.native = window.ZenkoApp || null;
+  Z.app = document.documentElement.classList.contains('app');
+  const ua = navigator.userAgent;
+  Z.ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  Z.mobile = !!Z.native || /Android/.test(ua) || Z.ios;
+
   /* ——— store ——— */
   const KEY = 'zenko.sanctuary.v1';
   const fresh = () => ({
     v: 1, name: '', created: Date.now(),
-    settings: { sound: false, music: 0.55, sfx: 0.7, track: 'auto', ambient: 'wind', perf: 'full', skipIntro: false, notify: false, cursor: true },
+    settings: { sound: false, music: 0.55, sfx: 0.7, track: 'auto', ambient: 'wind', perf: Z.mobile ? 'balanced' : 'full', skipIntro: false, notify: false, cursor: true },
     blocks: [], objectives: {}, subjects: [], sessions: [], books: [], notes: [],
     gym: { routines: [], logs: [], weights: [], goal: { weight: null, sessions: 3 } },
     reflect: { entries: {}, habits: [] }, ward: { leaves: [], env: 'moon', mins: 25, sessions: 0 }, badges: {}
@@ -47,14 +54,14 @@
   Z.save = (quiet) => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { Z.toast('Could not save', 'This browser is refusing local storage.', 'info'); } }, 120); if (!quiet) subs.forEach((f) => f()); };
   Z.onChange = (f) => subs.add(f);
   Z.resetAll = () => { localStorage.removeItem(KEY); location.hash = '#/'; location.reload(); };
-  Z.exportData = () => { const b = new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `zenko-sanctuary-${Z.dkey()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
+  Z.exportData = () => { if (Z.native) return Z.native.save(`zenko-sanctuary-${Z.dkey()}.json`, JSON.stringify(S, null, 2)); const b = new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `zenko-sanctuary-${Z.dkey()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
   Z.importData = (file) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => { try { const d = JSON.parse(r.result); if (!d || typeof d !== 'object' || !('blocks' in d)) throw 0; localStorage.setItem(KEY, JSON.stringify(deepMerge(fresh(), d))); res(); } catch (e) { rej(e); } }; r.readAsText(file); });
 
   /* ——— environment flags ——— */
   const mq = matchMedia('(prefers-reduced-motion: reduce)');
   Z.reduced = () => mq.matches || S.settings.perf === 'still';
   Z.fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
-  Z.applyPerf = () => { document.body.classList.toggle('perf-still', S.settings.perf === 'still'); document.body.classList.toggle('perf-balanced', S.settings.perf === 'balanced'); };
+  Z.applyPerf = () => { document.documentElement.classList.toggle('mobile', Z.mobile); document.body.classList.toggle('perf-still', S.settings.perf === 'still'); document.body.classList.toggle('perf-balanced', S.settings.perf === 'balanced'); };
 
   /* ——— easing + tween ——— */
   Z.ease = { out: (t) => 1 - Math.pow(1 - t, 4), io: (t) => (t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2), outBack: (t) => 1 + 2.2 * Math.pow(t - 1, 3) + 1.2 * Math.pow(t - 1, 2) };
@@ -115,11 +122,19 @@
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
   Z.reveal = (root = document) => Z.$$('[data-rv]:not(.in),.reveal-line', root).forEach((el) => io.observe(el.closest('h1,h2,[data-rv]') || el));
 
+  /* ——— system notifications: Android browsers only allow them through a service worker, iPhones only in the home-screen app ——— */
+  Z.canNotify = () => !Z.native && 'Notification' in window && Notification.permission === 'granted';
+  Z.notify = async (title, body) => {
+    if (!Z.canNotify()) return;
+    const opt = { body, icon: 'icons/icon-192.png', badge: 'icons/badge-96.png' };
+    try { const reg = navigator.serviceWorker && (await navigator.serviceWorker.getRegistration()); if (reg) return await reg.showNotification(title, opt); new Notification(title, opt); } catch (e) {}
+  };
+
   /* ——— toasts ——— */
   Z.toast = (title, body = '', icon = 'spark') => {
     const t = document.createElement('div'); t.className = 'toast';
     t.innerHTML = `<span class="t-ico">${Z.ico(icon)}</span><div><b>${Z.esc(title)}</b>${body ? `<p>${Z.esc(body)}</p>` : ''}</div>`;
-    $('#toasts').append(t);
+    const box = $('#toasts'); while (box.children.length > 2) box.firstChild.remove(); box.append(t);
     Z.sfx && Z.sfx(icon === 'spark' ? 'chime' : 'soft');
     const kill = () => { t.classList.add('out'); setTimeout(() => t.remove(), 400); };
     t.addEventListener('click', kill); setTimeout(kill, 4800);

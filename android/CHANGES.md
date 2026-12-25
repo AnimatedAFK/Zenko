@@ -1,5 +1,14 @@
 # Zenko phone
 
+## 2.0.0
+- A proper app now: the whole Zenko Shrine website lives in it, with the same look, halls and sounds, and it works offline. Timetable, reminders, exams, subjects, notes, study time, training and check-ins are all here to see, tick off, add and change.
+- A new **Today** list on the first page: every block, reminder and deadline of the day with its own tick, and the exams on the horizon.
+- Ticks and edits go to Zenko on the laptop and come back, both ways. If the laptop is off they wait for it.
+- "The laptop didn't answer" is fixed: the old app used up the relay's free daily messages. This one only speaks when something changed.
+- The laptop remote (focus, breaks, lock-in), the bedside clock, health from your watch, Ask Zenko and ringing reminders are still here.
+- Runs on phones and tablets from Android 8, in portrait and landscape. It tells you when a newer version is ready.
+- Signed with one permanent key: uninstall the old app once, and from here on updates install over it. Needs ZenkoRust from 25 Dec 2026 or later on the laptop.
+
 ## 1.3.0
 - Another new icon, different from the laptop apps: a Zenko-red phone showing the bedside clock and alarm, with Zenko curled up asleep on her cushion under the moon, on a starry night sky.
 
