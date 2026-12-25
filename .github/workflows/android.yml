@@ -72,3 +72,27 @@ jobs:
             gh release create "$TAG" out/* --prerelease --target "$GITHUB_SHA" --title "Zenko phone ${{ steps.v.outputs.name }}" --notes-file notes.md
           fi
           gh release view "$TAG" --json url -q .url
+
+  # the APK people install, started on real Android (an older and a newer one)
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [33, 35]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start it on Android API ${{ matrix.api }}
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH" ANDROID_AVD_HOME="$HOME/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          IMG="system-images;android-${{ matrix.api }};google_apis;x86_64"
+          (yes || true) | sdkmanager "$IMG" emulator platform-tools > /dev/null
+          echo no | avdmanager create avd -n z -k "$IMG" -d pixel_4a
+          emulator -avd z -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emu.log 2>&1 &
+          timeout 400 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          sleep 15
+          bash android/smoke.sh website/app/Zenko.apk

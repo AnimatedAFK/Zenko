@@ -518,7 +518,7 @@ input[type=range]:active::-webkit-slider-thumb{box-shadow:0 0 0 8px rgba(212,177
 .tt-head div.today b{color:var(--gold-hi)}
 .tt-scroll{padding-top:10px;max-height:620px;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent;position:relative}
 .blk{position:absolute;left:4px;right:4px;padding:6px 8px 6px 10px;overflow:hidden;cursor:grab;touch-action:none;
-  background:linear-gradient(180deg,color-mix(in srgb,var(--c) 30%,#101320),color-mix(in srgb,var(--c) 16%,#0c0e18));border-left:2px solid var(--c);
+  background:#161b30;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 30%,#101320),color-mix(in srgb,var(--c) 16%,#0c0e18));border-left:2px solid var(--c);
   transition:box-shadow var(--d2),transform var(--d2) var(--e-out),opacity var(--d2);animation:blkIn 600ms var(--e-out) both}
 @keyframes blkIn{from{opacity:0;transform:scaleY(.6);transform-origin:top}}
 .blk:hover{box-shadow:0 8px 24px rgba(0,0,0,.4),0 0 0 1px color-mix(in srgb,var(--c) 60%,transparent)}
@@ -576,7 +576,7 @@ input[type=range]:active::-webkit-slider-thumb{box-shadow:0 0 0 8px rgba(212,177
 .timer .controls{display:flex;gap:var(--s3);flex-wrap:wrap;justify-content:center}
 .books{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:var(--s4)}
 .book{position:relative;aspect-ratio:3/4.2;padding:var(--s4) var(--s3);display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;
-  background:linear-gradient(100deg,rgba(0,0,0,.35) 0 6%,transparent 9%),linear-gradient(160deg,color-mix(in srgb,var(--c) 55%,#141726),color-mix(in srgb,var(--c) 25%,#0a0c14));
+  background:#1a2036;background:linear-gradient(100deg,rgba(0,0,0,.35) 0 6%,transparent 9%),linear-gradient(160deg,color-mix(in srgb,var(--c) 55%,#141726),color-mix(in srgb,var(--c) 25%,#0a0c14));
   box-shadow:inset 0 0 0 1px rgba(244,228,180,.12),0 10px 24px rgba(0,0,0,.4);transform:perspective(700px) rotateY(var(--ry,0deg)) rotateX(var(--rx,0deg));transition:transform var(--d3) var(--e-out),box-shadow var(--d3)}
 .book:hover{box-shadow:inset 0 0 0 1px rgba(244,228,180,.3),0 18px 34px rgba(0,0,0,.5)}
 .book b{font:400 1rem/1.2 var(--f-display);text-align:center}
@@ -837,7 +837,7 @@ input[type=range]:active::-webkit-slider-thumb{box-shadow:0 0 0 8px rgba(212,177
   /* what you came to tick is first */
   #sanct .g-12>.strip{order:-3}#sanct .g-12>.p-today{order:-2}#sanct .g-12>.p-obj{order:-1}#sanct .g-12>.p-hour{order:0}
   .modal{padding:var(--s4);padding-top:calc(var(--s4) + var(--sat));place-items:end center}
-  .modal .panel{max-height:calc(100dvh - 32px - var(--sat));padding:var(--s5)}
+  .modal .panel{max-height:calc(100vh - 32px - var(--sat));max-height:calc(100dvh - 32px - var(--sat));padding:var(--s5)}
   .strip.panel{padding:var(--s4);gap:var(--s3)}
   .panel-h{gap:var(--s2)}
 }
