@@ -451,9 +451,9 @@ background:rgba(12,14,24,.62);color:var(--moon);font:12px/1.5 Consolas,monospace
 </style></head><body><main>
 <div class="qr">{svg}</div>
 <div><div class="k">稲荷 · Zenko on your phone</div><h1>Pair your phone</h1>
-<ol><li>Install <b>Zenko</b> on your phone and open it.</li>
-<li>Tap <b>Scan the code</b> and point the camera at this square.</li>
-<li>That's it. Your plans, emas and study blocks appear on the phone, and your Fitbit data comes back to the Exercise tab.</li></ol>
+<ol><li>Get <b>Zenko</b> on your phone from <b>zenkoshrine.vercel.app</b> and open it.</li>
+<li>Tap <b>Link your laptop</b>, then <b>Scan the code</b>, and point the camera at this square.</li>
+<li>That's it. Everything you plan here appears on the phone, what you tick there is ticked here, and your Fitbit data comes back to the Exercise tab.</li></ol>
 <p class="s">The code holds a private channel and a secret key. Everything between the laptop and the phone is locked with it, so keep this page to yourself.
 {gem} Say <b>new phone code</b> to Zenko to make a fresh code (the old phone stops syncing).</p>
 <details><summary>Can't scan? Paste this code into the phone instead</summary><code>{code}</code></details>

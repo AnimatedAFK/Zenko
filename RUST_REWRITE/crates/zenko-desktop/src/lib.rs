@@ -118,6 +118,7 @@ pub mod world;
 pub mod stage;
 pub mod opening;
 pub mod phone;
+pub mod phonesync;
 pub mod skin;
 pub mod dayscroll;
 pub mod booklet;

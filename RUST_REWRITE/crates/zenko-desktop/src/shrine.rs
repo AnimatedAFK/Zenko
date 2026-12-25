@@ -34,6 +34,20 @@ pub fn shrine_id(rand: f64) -> String {
     format!("{:x}{:03x}", (unix_now() * 1000.0) as i64, (rand * 4096.0) as i64 & 0xfff)
 }
 
+/// every item gets a "zid" of its own; true when something was given one. A long plan is numbered within one
+/// millisecond, so two items can draw the same id: the later one draws again (patches find items by id)
+fn give_ids(items: &mut [Value], mut rand: impl FnMut() -> f64) -> bool {
+    let mut seen = std::collections::HashSet::new();
+    let mut grew = false;
+    for it in items {
+        while !truthy(&it["zid"]) || !seen.insert(it["zid"].to_string()) {
+            it["zid"] = json!(shrine_id(rand()));
+            grew = true;
+        }
+    }
+    grew
+}
+
 pub fn shrine_load() -> Value {
     match read_json("shrine.json") {
         v @ Value::Object(_) => v,
@@ -333,26 +347,14 @@ impl Companion {
         let today = crate::today_iso();
         let td = parse_iso(&today).unwrap_or(0);
         // ---- timetable <-> blocks
-        let mut grew = false;
-        for it in self.tt.iter_mut() {
-            if !truthy(&it["zid"]) {
-                it["zid"] = json!(shrine_id(self.brain.rng.random()));
-                grew = true;
-            }
-        }
+        let grew = give_ids(&mut self.tt, || self.brain.rng.random());
         if grew {
             crate::tt::save_tt(&self.tt);
         }
         doc.insert("blocks".into(), Value::Array(self.tt.iter().map(shrine_tt_block).collect()));
         // ---- upcoming: deadlines + emas <-> goals
         let mut dls = load_deadlines();
-        let mut grew = false;
-        for d in dls.iter_mut() {
-            if !truthy(&d["zid"]) {
-                d["zid"] = json!(shrine_id(self.brain.rng.random()));
-                grew = true;
-            }
-        }
+        let grew = give_ids(&mut dls, || self.brain.rng.random());
         if grew {
             save_deadlines(&mut dls);
         }
