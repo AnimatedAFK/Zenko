@@ -174,6 +174,37 @@ fn run_piper(id: String, speed: i32, rx: std::sync::mpsc::Receiver<String>) {
 
 static SPK: Mutex<Option<((String, i32), Sender<String>)>> = Mutex::new(None);
 
+/// (Rust) the names Windows gives its French voices
+const FRENCH: [&str; 9] = ["hortense", "julie", "paul", "caroline", "claude", "nathalie", "guillaume", "harmonie", "french"];
+
+static FR: Mutex<Option<Sender<String>>> = Mutex::new(None);
+
+/// read French aloud with this PC's French voice, a little slowly; false when it has none
+pub fn say_french(text: &str) -> bool {
+    let mut g = FR.lock().unwrap();
+    if g.is_none() {
+        // (the voices are looked up on their own thread: COM is set up there)
+        let name = std::thread::spawn(|| {
+            unsafe { CoInitializeEx(std::ptr::null(), 0) };
+            let toks = unsafe { tokens() };
+            let n = toks.iter().map(|t| t.0.clone()).find(|n| FRENCH.iter().any(|f| n.to_lowercase().split_whitespace().any(|w| w == *f)));
+            for (_, t) in toks {
+                unsafe { release(t) };
+            }
+            n
+        }).join().ok().flatten();
+        let Some(name) = name else { return false };
+        let (tx, rx) = channel();
+        std::thread::spawn(move || run(name, -2, rx));
+        *g = Some(tx);
+    }
+    let line: String = text.trim_start_matches('<').chars().take(600).collect();
+    if g.as_ref().is_some_and(|tx| tx.send(line).is_err()) {
+        *g = None;
+    }
+    true
+}
+
 /// Speaker.say(text, voice, speed, pitch)
 pub fn say(text: &str, voice: &str, speed: i64, pitch: i64) {
     if text.is_empty() {

@@ -1,0 +1,2165 @@
+# start | 図 | The map of biology | Start here | Four themes, four levels: every topic has one square
+@table How the course fits together
+| m:Molecules | v:Cells | a:Organisms | n:Ecosystems
+A Unity and diversity | water, nucleic acids | origins, cell structure, viruses | diversity, classification | evolution, conservation
+B Form and function | carbohydrates, lipids, proteins | membranes, organelles, specialization | gas exchange, transport, muscle | adaptation, niches
+C Interaction | enzymes, respiration, photosynthesis | chemical and neural signalling | body systems, defence | populations, energy flow
+D Continuity and change | DNA, protein synthesis, mutation | division, gene expression, water potential | reproduction, inheritance, homeostasis | selection, stability, climate
+@keys One colour, one job, on every page
+m | water, transport, blue labels
+v | membranes, plants, "yes"
+a | energy, ATP, heat
+o | proteins, carriers, enzymes
+n | nucleus, DNA, genes
+e | danger, blood, inhibition
+s | key idea
+@bars Where the marks are
+a | Paper 1 | 36 | 2 h, 75 marks: 40 multiple choice + data questions
+v | Paper 2 | 44 | 2 h 30, 80 marks: data, short and long answers
+o | IA | 20 | your investigation, already done
+@steps How to use a page
+s | Look | the drawing first
+o | Cover | press Test me
+v | Say it | name each label out loud
+a | Check | click it open
+n | Answer | the questions at the end
+@tip Diagrams are marks
+IB asks you to draw, label and annotate. Copy one drawing a day from memory onto paper.
+@qa
+Name the four themes, A to D. | Unity and diversity, form and function, interaction and interdependence, continuity and change.
+Name the four levels. | Molecules, cells, organisms, ecosystems.
+What should you do with every drawing? | Cover the labels, name them aloud, then draw it from memory.
+
+# exam | 試 | Answering biology questions | Start here | Command terms decide how much you write
+@table Command terms
+Word | m:What to do | Marks look like
+State / List | one fact, no reason | 1 point = 1 mark
+Outline | short account of the main points | 2 to 4 points
+Describe | say what happens, with data or stages | trends, turning points, numbers with units
+Explain | say why or how: cause, then effect | each "because" can score
+Compare and contrast | similarities AND differences | "both..." and "whereas..."
+Distinguish | differences only | pairs in the same sentence
+Evaluate | strengths, limits, then a judgement | end with a conclusion
+Annotate | labels plus a note of function | drawing with notes
+@tree What do I do with a graph question?
+What does it ask?
+> describe :: Trend, peak, numbers with units, exceptions | m
+> explain :: What is the reason?
+>> living thing :: link to structure or process you learned | v
+>> variable :: say what limits the rate at each part | a
+> evaluate :: sample size, overlap of error bars, other variables, correlation is not cause | e
+@steps A 7-mark long answer in Section B
+s | Read the split | (4 + 7 + 5 marks, choose 2 of 3 questions)
+o | List | one more idea than the marks
+v | Draw | a labelled diagram counts
+m | Order | cause, step, result
+n | Check | every term spelled and used
+@list Easy marks people lose
+e | Writing "it" or "they": name the molecule or cell each time.
+e | Saying "energy is produced". Energy is {v:released}, {v:transferred} or {v:converted}.
+e | Reading a value with no unit.
+e | Describing when the word is explain.
+@qa
+How many extended questions do you answer in HL Paper 2 Section B? | Two, from a choice of three.
+Which command term needs similarities as well as differences? | Compare and contrast.
+What does overlap of error bars suggest? | The difference may not be significant.
+Why is "energy is produced" wrong? | Energy cannot be created, only transferred or converted.
+
+# a11 | 水 | A1.1 Water | A Unity and diversity | One bent molecule explains rivers, sweat and tall trees
+@fig 46 Water molecules hold hands with hydrogen bonds
+circ e* 30,18 6
+circ m* 21,26 3.6
+circ m* 39,26 3.6
+circ e* 62,30 6
+circ m* 53,37 3.6
+circ m* 71,38 3.6
+dash s 42,26 56,29
+text e 30,8 | Oδ⁻
+text m 14,29 | Hδ⁺
+text m 45,20 | Hδ⁺
+lab s 49,27 52,12 | hydrogen bond (weak, but many)
+lab v 26,22 10,14 | polar covalent bond
+lab e 66,27 84,14 20 | shared electrons sit nearer oxygen
+lab m 71,38 87,42 20 | slightly positive hydrogen
+@mind One cause, many properties
+m | Cohesion | water sticks to water: unbroken columns in xylem, surface tension for pond skaters
+o | Adhesion | water sticks to polar surfaces: capillary action in cell walls and soil
+v | Solvent | dissolves ions, glucose, amino acids; medium for metabolism, blood and sap
+a | Thermal | high specific heat capacity and latent heat: stable seas, cooling by sweat
+n | Density | ice floats and insulates the lake below
+t | Viscosity and buoyancy | supports whales and seals, but costs energy to swim through
+@table Water against air as a home
+Property | m:Water | o:Air | Who feels it
+Buoyancy | high | almost none | ringed seal floats; loon must fly
+Viscosity | high | low | streamlined bodies
+Thermal conductivity | high | low | blubber and trapped air insulate
+Specific heat capacity | high | low | sea temperature changes slowly
+@tree Will it dissolve in water?
+Is it polar or charged?
+> yes :: Hydrophilic: glucose, Na⁺, amino acids, haemoglobin's surface | v
+> no :: Hydrophobic: fats, cholesterol, O₂ dissolves only a little, so blood needs carriers | e
+@list Beyond the cell (HL)
+n | Earth's water probably came from {k:asteroids}, delivered while the planet was hot and retained because of gravity and distance from the Sun.
+n | The {k:Goldilocks zone} is the distance from a star where water stays liquid: the first thing to check when looking for life.
+@qa
+Why is water polar? | Oxygen attracts the shared electrons more strongly than hydrogen, and the molecule is bent.
+Which property keeps the water column in xylem unbroken? | Cohesion.
+Why does sweating cool you? | Evaporation breaks hydrogen bonds, which takes a lot of heat from the skin (high latent heat).
+Explain why ice protects pond life. | It is less dense than liquid water, so it floats and insulates the water below.
+Why is blood a good transport medium? | Water dissolves many substances, and carriers or lipoproteins move the ones that don't.
+
+# a12 | 核 | A1.2 Nucleic acids | A Unity and diversity | A sugar, a phosphate and a base, repeated
+@fig 40 One nucleotide
+circ s* 20,14 5
+poly o 36,14 45,9 53,14 50,24 39,24
+rect n 66,8 20,12 1
+line k 25,14 36,14
+line k 53,14 66,14
+lab s 20,9 14,32 | phosphate
+lab o 44,24 44,35 26 | pentose sugar: deoxyribose or ribose
+lab n 76,20 78,33 24 | nitrogenous base: A T G C, or U in RNA
+@fig 38 The double helix, unrolled
+line s 8,8 92,8
+line s 8,30 92,30
+rect v 14,8 9,11
+rect e 14,19 9,11
+rect a 32,8 9,11
+rect m 32,19 9,11
+rect e 50,8 9,11
+rect v 50,19 9,11
+rect m 68,8 9,11
+rect a 68,19 9,11
+text v 18.5,13.5 | A
+text e 18.5,24.5 | T
+text a 36.5,13.5 | G
+text m 36.5,24.5 | C
+text e 54.5,13.5 | T
+text v 54.5,24.5 | A
+text m 72.5,13.5 | C
+text a 72.5,24.5 | G
+small s 4,8 | 5'
+small s 96,8 | 3'
+small s 4,30 | 3'
+small s 96,30 | 5'
+lab s 86,8 86,2 30 | sugar-phosphate backbone
+lab n 36.5,19 88,19 18 | hydrogen bonds: A=T two, G≡C three
+@venn DNA | RNA
+l | deoxyribose
+l | A T G C
+l | double strand
+l | stores genes
+m | nucleotides
+m | phosphate + sugar + base
+m | 5' to 3' direction
+r | ribose
+r | A U G C
+r | single strand
+r | mRNA, tRNA, rRNA
+@list The clever parts
+n | {k:Complementary pairing}: a purine (A, G) always faces a pyrimidine (C, T, U), so the helix has one width and copies itself exactly.
+n | {k:Antiparallel}: one strand runs 5' to 3', the other 3' to 5'.
+n | Any order of bases fits, so DNA stores a nearly unlimited amount of information.
+n | {k:Conserved code}: nearly all life uses the same code, evidence for one common ancestor.
+@list HL evidence
+a | {k:Hershey and Chase}: phages labelled with ³²P (DNA) or ³⁵S (protein). Only ³²P entered the bacteria, so DNA is the genetic material.
+a | {k:Chargaff}: %A = %T and %G = %C, and the ratio differs between species. It ruled out the idea of a repeating tetranucleotide.
+a | {k:Nucleosome}: DNA wound around eight histone proteins, held by H1.
+@qa
+Name the three parts of a nucleotide. | Phosphate, pentose sugar, nitrogenous base.
+If 30% of the bases are A, what % are G? | 20% (A = T = 30, so G + C = 40).
+Two differences between DNA and RNA? | Deoxyribose/ribose, T/U, double/single strand (any two).
+What did Hershey and Chase show? | That DNA, not protein, is the genetic material.
+What is a nucleosome? | DNA wrapped around a core of eight histones.
+
+# a21 | 源 | A2.1 Origins of cells | A Unity and diversity | HL: from a hot young Earth to LUCA
+@timeline !- Billions of years ago
+4 | v | 4.5 bya | Earth forms: hot, no ozone, no O₂
+28 | o | about 4 bya | carbon compounds and first cells
+46 | n | 3.5 bya | stromatolite fossils
+66 | s | about 2.4 bya | oxygen from photosynthesis
+82 | a | about 2 bya | eukaryotes
+95 | e | about 1.5 bya | multicellular life
+@steps What had to happen before a cell could exist
+e | 1. Carbon compounds | from simple gases with energy: lightning, UV, vents
+a | 2. Polymers | monomers join, perhaps on mineral surfaces
+o | 3. Self-replication | RNA can copy itself and catalyse
+v | 4. Compartment | fatty acids form vesicles by themselves
+@fig 40 Miller and Urey, 1953
+circ m 22,28 9
+text m 22,28 | water, heated
+line k 22,19 22,8 68,8 68,12
+circ e 68,18 7
+line a 62,18 67,17 65,19 74,18
+line k 68,25 68,34 31,34
+rect o 60,26 16,5 1
+lab e 68,14 86,6 22 | spark = lightning; gases CH₄, NH₃, H₂
+lab o 74,29 90,28 16 | cooling condenser
+lab v 48,34 46,26 22 | amino acids collect here
+lab m 40,8 44,14 20 | water vapour rises
+@cards 2 Two big ideas
+o | RNA first | RNA stores information AND acts as an enzyme (ribozyme). ;; Ribosomes still use rRNA to make peptide bonds.
+s | LUCA | The last universal common ancestor. ;; Evidence: the shared genetic code and hundreds of shared genes. ;; It probably lived near hydrothermal vents.
+@warn Limits of the evidence
+Miller and Urey's gas mixture may not match the real early atmosphere, and no one can observe the event itself. Claims must stay {k:testable}.
+@qa
+Why could carbon compounds form on early Earth but not today? | No oxygen to break them down, more UV (no ozone), high temperature, lightning.
+What does a cell do that a virus can't? | Carry out metabolism and reproduce itself without a host.
+Why is RNA thought to have come first? | It can both store information and catalyse reactions.
+How do vesicles form without life? | Fatty acids with a hydrophilic head and hydrophobic tail assemble into bilayers in water.
+What is LUCA? | The last universal common ancestor of all living cells.
+
+# a22 | 胞 | A2.2 Cell structure | A Unity and diversity | Draw these two cells until you can do it in the dark
+@fig 62 An animal cell
+blob v. 6,30 14,10 36,4 64,5 88,14 95,32 86,52 60,58 30,57 11,48
+circ n 50,30 11
+circ n* 53,32 3.5
+blob a 20,17 26,13 34,16 32,22 23,23
+curve a 23,18 25,20 27,16 29,20 31,17
+blob a 70,44 78,40 84,44 80,50 72,50
+curve a 72,46 75,48 77,43 80,48 82,45
+curve o 64,20 68,28 65,36 68,42
+curve o 67,19 71,28 68,36 71,43
+row o* 62,22 0.9,2.6 7 0.6
+curve s 24,40 30,37 37,40
+curve s 24,43 30,40 37,43
+curve s 24,46 30,43 37,46
+circ e 44,49 2.6
+circ s 41,41 1.5
+dots l 15,26 20,12 16 0.45
+dots l 74,14 12,16 12 0.45
+lab n 44,22 47,7 18 | nucleus: holds DNA
+lab n 53,33 58,57 18 | nucleolus: makes ribosomes
+lab a 27,18 10,6 20 | mitochondrion: aerobic respiration
+lab o 70,26 90,8 18 | rough ER: makes proteins to export
+lab s 27,43 12,58 17 | Golgi: modifies and packs
+lab e 44,49 38,60 14 | lysosome: digests
+lab l 80,22 93,24 14 | 80S ribosomes
+lab v 92,42 90,58 14 | plasma membrane
+@fig 56 A bacterium (prokaryote)
+rect t. 16,12 62,30 14
+rect v 18,14 58,26 12
+blob n 34,26 42,20 52,23 60,20 62,28 52,33 42,30 36,33
+circ n- 67,32 2.4
+dots o 24,18 46,18 30 0.5
+curve s 78,27 84,22 88,32 94,26 98,30
+line t 26,12 24,6
+line t 40,12 40,6
+line t 56,12 57,6
+lab n 46,26 42,50 19 | nucleoid: naked, circular DNA
+lab n 67,32 66,52 12 | plasmid
+lab o 28,24 10,50 14 | 70S ribosomes
+lab t 18,18 8,8 14 | cell wall of peptidoglycan
+lab s 88,30 90,46 14 | flagellum
+lab t 40,8 62,4 10 | pili
+lab v 74,20 90,12 16 | plasma membrane
+@table Compare
+Feature | m:Prokaryote | v:Plant | a:Animal | n:Fungus
+Nucleus | none (nucleoid) | yes | yes | yes, often many
+Ribosomes | 70S | 80S | 80S | 80S
+Cell wall | peptidoglycan | cellulose | none | chitin
+Vacuole | none | large, permanent | small, temporary | large
+Plastids | none | chloroplasts, amyloplasts | none | none
+Store | glycogen granules | starch | glycogen | glycogen
+@math Magnification
+\text{magnification} = \frac{\text{size of image}}{\text{actual size}} | same units first: 1 mm = 1000 μm = 1 000 000 nm
+@work
+A mitochondrion is 36 mm long in a micrograph marked ×12 000. How long is it really?
+$36 \ mm = 36 000 \ μm$ | change the unit first
+$\frac{36 000}{12 000} = 3 \ μm$ | actual = image ÷ magnification
+@table Which microscope?
+Type | Good for | Limit
+Light | living cells, colour, movement | resolution about 200 nm
+Electron (TEM / SEM) | organelles, surfaces | dead sample, vacuum, black and white
+Fluorescent stains, immunofluorescence | show where one molecule is | needs a tag
+Freeze fracture | membrane surfaces and their proteins | breaks the sample
+Cryogenic electron microscopy | shapes of single proteins | expensive
+@list HL: endosymbiosis
+n | Mitochondria and chloroplasts have {k:their own circular DNA, 70S ribosomes, a double membrane} and divide by binary fission.
+n | So a larger cell took in an aerobic bacterium (then, in plants, a photosynthetic one) and kept it.
+n | {k:Cell differentiation} and {k:multicellularity} evolved many times: bigger bodies, division of labour.
+@qa
+Give three features found only in prokaryotes. | 70S ribosomes in the cytoplasm, naked circular DNA in a nucleoid, peptidoglycan wall (also plasmids, pili).
+Which organelle modifies and packs proteins? | The Golgi apparatus.
+Name an atypical eukaryotic cell and why. | Red blood cell (no nucleus), skeletal muscle or aseptate hyphae (many nuclei), phloem sieve tube (no nucleus).
+A cell is 50 μm wide and drawn 10 cm wide. Magnification? | 10 cm = 100 000 μm, so ×2000.
+Two pieces of evidence for endosymbiosis? | Own circular DNA, 70S ribosomes, double membrane, binary fission (any two).
+
+# a23 | 毒 | A2.3 Viruses | A Unity and diversity | HL: not cells, but very good at using them
+@fig 50 Three viruses
+poly n 20,8 27,12 27,20 20,24 13,20 13,12
+curve e 16,15 20,12 24,16 18,19 22,21
+line o 20,24 20,38
+line o 18,24 18,38 22,38 22,24
+line t 18,38 9,32 6,44
+line t 22,38 31,32 34,44
+circ v 52,22 12
+circ n 52,22 6.5
+curve e 48,22 51,19 54,24 57,21
+line v 52,10 52,6
+line v 60,13 63,10
+line v 64,22 68,22
+line v 60,31 63,34
+line v 44,13 41,10
+line v 40,22 36,22
+line v 44,31 41,34
+circ m 84,22 11
+circ n 84,22 7
+curve e 80,20 84,18 88,22 83,26
+line m 84,11 84,6
+line m 94,18 98,16
+line m 74,18 70,16
+line m 92,30 96,34
+line m 76,30 72,34
+text s 20,48 | Bacteriophage lambda
+text s 52,48 | HIV
+text s 84,48 | SARS-CoV-2
+lab n 26,14 34,5 14 | capsid of protein
+lab e 53,22 52,40 20 | RNA + reverse transcriptase
+lab m 98,16 93,4 18 | spike protein binds the host
+lab t 8,40 8,22 10 | tail fibres
+@table What they share and don't
+Feature | n:All viruses | Differs
+Size | tiny (20 to 300 nm), fixed | shape: helical, icosahedral, complex
+Genome | nucleic acid in a capsid | DNA or RNA, single or double strand
+Own metabolism | none, no cytoplasm | few or no enzymes
+Envelope | no | some have one, taken from the host membrane
+@cycle Lytic cycle | Phage lambda: the lytic cycle
+m | 1. Attach | tail fibres bind the host
+n | 2. Inject | DNA enters
+o | 3. Take over | host enzymes copy phage DNA and proteins
+v | 4. Assemble | new phages built
+e | 5. Lysis | cell bursts, phages escape
+@tree Lytic or lysogenic?
+What does the viral DNA do?
+> uses the host at once :: Lytic: many copies, the cell bursts | e
+> joins the host DNA :: Lysogenic: a prophage, copied each time the cell divides
+>> later stress :: it comes out and turns lytic | a
+@list Why viruses evolve fast
+e | Short generation time and huge numbers.
+e | RNA viruses copy with many errors: high mutation rate.
+e | Strong selection from the immune system. {k:Influenza} also reassorts its RNA segments, so vaccines change every year. {k:HIV} mutates inside one patient.
+@list Where did they come from?
+n | Probably {k:several origins} (convergent evolution): escaped genes or cells that lost parts. They all need cells, so they came after cells.
+@qa
+Two features all viruses share? | Nucleic acid and a protein capsid; no cytoplasm; obligate parasites; small fixed size (any two).
+What is a prophage? | Viral DNA built into the host's DNA in the lysogenic cycle.
+Why is HIV hard to vaccinate against? | It mutates very quickly, so its surface proteins change.
+Why must viruses have appeared after cells? | They can't reproduce without a host cell.
+
+# a31 | 種 | A3.1 Diversity of organisms | A Unity and diversity | What is a species, and how do we count them?
+@tree Are they the same species?
+Can they breed together?
+> yes :: Are the offspring fertile?
+>> yes :: Same species (biological species concept) | v
+>> no :: Different species: a horse and a donkey make a sterile mule | e
+> can't tell :: Fossils, asexual organisms, separated populations: use shape or DNA | a
+@tiles How to write a name
+n|Panthera|genus: capital letter ; v|leo|species: small letter ; k|both in italics|underline by hand
+@table Karyotypes
+Fact | v:Human | a:Chimpanzee
+Chromosomes (2n) | 46 | 48
+Pairs | 23 | 24
+Explanation | human chromosome 2 looks like two chimp chromosomes joined end to end | two shorter chromosomes, 12 and 13
+@fig 34 The fused chromosome
+rect m 18,4 6,22 3
+rect o 30,6 6,18 3
+line k 18,14 24,14
+line k 30,13 36,13
+arrow s 42,15 54,15
+rect m 62,2 6,16 3
+rect o 62,16 6,14 3
+line k 62,9 68,9
+dash e 62,24 68,24
+lab m 21,20 14,31 12 | chimp 12
+lab o 33,20 36,31 12 | chimp 13
+lab s 65,17 86,14 22 | telomere DNA in the middle
+lab e 65,24 86,27 22 | leftover second centromere
+@table Genomes
+Term | Meaning
+Genome | all the genetic information of an organism
+Genome size | differs hugely and does not match complexity (some plants beat humans)
+Within a species | almost the same genes, with SNPs: single base differences
+Between species | the longer since the split, the more differences
+Whole genome sequencing | faster and cheaper each year: evolution research, personal medicine
+@steps Dichotomous key
+s | 1 | Has feathers: bird. If not, go to 2
+o | 2 | Has scales: go to 3. If not, go to 4
+v | 3 | Has fins: fish. If not: reptile
+a | 4 | Has hair: mammal. If not: amphibian
+@list HL
+n | Bacteria swap genes by {k:horizontal gene transfer}, so the biological species concept fails for them.
+n | {k:DNA barcoding}: one short gene identifies a species, even from soil or water ({k:environmental DNA}).
+@qa
+Define species (biological concept). | A group that can interbreed and produce fertile offspring.
+Humans have 46 chromosomes. What evidence links us to a 48-chromosome ancestor? | Chromosome 2 has telomere sequences in the middle and a second centromere.
+Write the name for humans correctly. | {k:Homo sapiens}, in italics or underlined.
+What is an SNP? | A difference in one base between members of a species.
+Why is the species concept hard for asexual organisms? | They don't interbreed at all.
+
+# a32 | 系 | A3.2 Classification and cladistics | A Unity and diversity | HL: trees built from evidence
+@pyramid Traditional ranks, from few to many
+n | Species | one kind
+m | Genus | close relatives
+o | Family, order, class | share fewer features
+v | Phylum, kingdom | very broad
+s | Domain | Archaea, Bacteria, Eukarya
+@fig 48 Reading a cladogram
+line s 8,40 88,4
+line m 22,33.7 38,40
+line v 40,25.6 62,40
+line a 60,16.6 84,40
+line n 72,11.2 92,40
+circ s* 8,40 1.4
+circ e* 40,25.6 1.4
+circ e* 60,16.6 1.4
+circ e* 72,11.2 1.4
+circ e* 22,33.7 1.4
+text m 38,44 | lamprey
+text v 62,44 | frog
+text a 82,44 | lizard
+text n 95,44 12 | mouse
+lab s 8,40 8,28 16 | root: common ancestor of all
+lab e 40,25.6 30,12 20 | node: where two groups split
+lab n 80,24 95,20 12 | terminal branch
+@table Two reasons to look alike
+Kind | v:Homologous | e:Analogous
+Origin | same ancestor | different ancestors
+Example | bat wing and whale flipper bones | bat wing and insect wing
+Process | divergence | convergent evolution
+Use in a tree | yes | misleads you
+@list How trees are made now
+n | Compare {k:base sequences} or {k:amino acid sequences}. Differences build up at a roughly steady rate: the {k:molecular clock}.
+n | Choose the tree with the fewest changes: {k:parsimony}.
+n | A {k:clade} is an ancestor and all its descendants.
+n | Reclassified: the {k:figwort family} (Scrophulariaceae) was split after DNA showed it was not one clade.
+n | {k:Three domains}: rRNA showed Archaea are as different from Bacteria as we are.
+@qa
+What is a clade? | A common ancestor and all of its descendants.
+What does a node represent? | The point where a hypothetical common ancestor split.
+Why are DNA sequences better than looks? | Convergent evolution can make unrelated organisms look alike.
+What is parsimony? | Choosing the cladogram that needs the fewest sequence changes.
+Name the three domains. | Archaea, Bacteria, Eukarya.
+
+# a41 | 進 | A4.1 Evolution and speciation | A Unity and diversity | Change in heritable characteristics over time
+@mind Evidence for evolution
+n | DNA and protein sequences | closer relatives, fewer differences
+v | Homologous structures | the pentadactyl limb: one plan, many jobs
+a | Selective breeding | wolves to dogs, wild mustard to kale and broccoli
+s | Fossils | a sequence in dated rocks
+@fig 44 One limb plan, four uses
+line k 10,4 10,14
+line m 10,14 10,24
+line m 12,14 12,24
+line o 10,24 6,34
+line o 11,24 9,36
+line o 11,24 12,36
+line o 12,24 15,35
+line o 12,24 18,31
+line k 34,4 34,9
+line m 34,9 34,14
+line m 37,9 37,14
+line o 34,14 30,34
+line o 35,14 33,37
+line o 36,14 36,38
+line o 37,14 39,34
+line k 56,4 60,12
+line m 60,12 66,20
+line m 61,11 68,18
+line o 67,20 86,10
+line o 67,20 88,22
+line o 67,20 84,34
+line o 67,20 74,38
+line o 67,18 68,12
+text s 11,41 | human: grip
+text s 35,41 | whale: swim
+text s 74,42 | bat: fly
+lab k 57,6 74,4 10 | humerus
+lab m 62,14 50,18 12 | radius and ulna
+lab o 80,13 94,14 10 | fingers
+@steps Speciation: one species becomes two
+s | One population | genes mix freely
+m | Isolation | river, mountain or behaviour stops gene flow
+v | Different selection | each side adapts to its own place
+e | Reproductive isolation | they can no longer breed: two species
+@table Kinds of isolation
+Kind | Example
+Geographical (allopatric) | bonobos and chimpanzees, either side of the Congo river
+Behavioural (sympatric) | different courtship songs
+Temporal (sympatric) | breed at different times of year
+@list HL
+n | {k:Adaptive radiation}: one ancestor fills many niches, such as Darwin's finches.
+n | {k:Hybrids} are often sterile; courtship helps avoid them.
+n | {k:Polyploidy}: extra chromosome sets make a new plant species in one step ({k:Persicaria}, smartweed).
+@warn Lamarck was wrong
+A giraffe does not pass on a stretched neck. Only {n:heritable} changes evolve.
+@qa
+Define evolution. | Change in the heritable characteristics of a population over time.
+What do homologous structures show? | Common ancestry with divergent evolution.
+What two things are needed for speciation? | Reproductive isolation and differential selection.
+Sympatric or allopatric: a new mountain range? | Allopatric.
+How can polyploidy cause instant speciation? | The polyploid can't make fertile offspring with the original species.
+
+# a42 | 護 | A4.2 Conservation of biodiversity | A Unity and diversity | The sixth mass extinction is ours
+@mind Why species disappear
+e | Overexploitation | hunting, fishing, logging
+a | Habitat loss | farms, towns, mining
+o | Pollution | plastics, fertiliser, pesticide
+n | Alien species | predators, competitors, disease
+s | Climate change | too fast to adapt
+v | Human population growth | behind all the others
+@cards 3 Three levels of biodiversity
+v | Ecosystem diversity | how many kinds of place
+m | Species diversity | richness (how many) and evenness (how balanced)
+n | Genetic diversity | how many alleles in one species
+@math Simpson's reciprocal index
+D = \frac{N(N-1)}{\sum n(n-1)} | N = all organisms, n = number of each species. Higher D = more diverse
+@work
+A pond has 10 snails, 6 beetles and 4 newts. Find D.
+$N(N-1) = 20 × 19 = 380$ | total first
+$\sum n(n-1) = 90 + 30 + 12 = 132$ | 10×9, 6×5, 4×3
+$D = \frac{380}{132} = 2.9$ | no units; compare it with another pond
+@table In situ or ex situ?
+ | v:In situ (in its place) | a:Ex situ (outside)
+What | nature reserves, national parks, rewilding | zoos, botanic gardens, seed banks, tissue banks
+Good | keeps the whole ecosystem and natural behaviour | saves the last few; safe from poaching
+Limit | poachers, edge effects, needs space | small gene pool, may not survive release
+@list Named cases to quote
+e | {k:North Island giant moa}: hunted to extinction in New Zealand. {k:Caribbean monk seal}: also gone.
+e | {k:Ecosystem loss}: mixed dipterocarp forest in Southeast Asia, cleared for timber and palm oil.
+v | {k:EDGE of Existence}: puts species first that are evolutionarily distinct AND globally endangered.
+@qa
+What does species evenness mean? | How equal the numbers of each species are.
+Two advantages of in situ conservation? | Natural habitat and behaviour kept, whole ecosystem protected.
+What two things does EDGE score? | Evolutionary distinctness and global endangerment.
+Why do seed banks count as ex situ? | The plants are kept outside their natural habitat.
+What does a high Simpson's index suggest? | High diversity and usually a more stable ecosystem.
+
+# b11 | 糖 | B1.1 Carbohydrates and lipids | B Form and function | Rings of sugar, tails of fat
+@fig 34 Two sugars join: condensation
+hex o 22,16 7
+hex o 78,16 7
+small o 22,16 | glucose
+small o 78,16 | glucose
+arrow s 36,13 64,13
+arrow m 64,19 36,19
+lab m 50,13 50,5 24 | condensation: water leaves, a glycosidic bond forms
+lab e 50,19 50,28 24 | hydrolysis: water is added, the bond breaks
+@table Polysaccharides: same glucose, different shape
+Name | Glucose | Shape | m:?Why it suits the job
+Starch (amylose, amylopectin) | alpha | coiled, some branches | compact, insoluble store in plants
+Glycogen | alpha | many branches | fast release in liver and muscle
+Cellulose | beta, every second one flipped | straight chains, cross-linked by H bonds | strong cell walls
+@fig 44 A triglyceride and a phospholipid
+rect s 8,6 5,30 1
+line a 13,9 44,9
+line a 13,20 44,20
+line a 13,31 28,31 40,38
+circ m* 66,12 5
+line a 64,17 64,40
+line a 68,17 68,26 74,40
+lab s 10,21 24,14 14 | glycerol
+lab a 30,20 32,25 20 | fatty acid tails, joined by ester bonds
+lab e 32,33 46,40 18 | a C=C double bond makes a kink
+lab m 66,10 86,8 18 | phosphate head: hydrophilic
+lab a 72,34 90,30 18 | tails: hydrophobic
+@table Fatty acids
+Type | C=C bonds | Melting point | Found in
+Saturated | none, straight | high: solid fat | animals, long-term stores
+Monounsaturated | one | lower | olive oil
+Polyunsaturated | two or more | lowest: liquid | fish and seed oils
+Trans | one or more, straight | high | hydrogenated oils
+@table Energy store: fat or carbohydrate?
+ | a:Lipid | o:Carbohydrate
+Energy per gram | about double | less
+In water | insoluble, no osmotic effect | glycogen also insoluble, glucose dissolves
+Speed | slow to use | fast
+Extra jobs | insulation, buoyancy, protection | quick fuel, cell recognition
+@list More to know
+n | {k:Steroids} (oestradiol, testosterone) have four fused rings and are hydrophobic, so they pass through membranes.
+n | {k:Glycoproteins} on cells act as name tags: ABO blood groups.
+n | Carbon makes {k:four covalent bonds}: chains, branches and rings.
+@qa
+What bond joins two glucose molecules? | A glycosidic bond, made by condensation.
+Why is cellulose strong? | Straight beta-glucose chains lie side by side, held by many hydrogen bonds.
+Two reasons fat is a better long-term store than glycogen? | About twice the energy per gram; insoluble and stored without water, so lighter.
+Saturated or unsaturated: which has kinks? | (Cis) unsaturated, because of C=C double bonds.
+Why are phospholipids called amphipathic? | They have a hydrophilic head and hydrophobic tails.
+
+# b12 | 蛋 | B1.2 Proteins | B Form and function | A chain that folds into a machine
+@fig 34 An amino acid
+circ s 50,17 5
+circ m 28,17 6
+circ e 74,17 7
+circ v 50,30 4
+circ g 50,4 3
+line k 34,17 45,17
+line k 55,17 67,17
+line k 50,12 50,7
+line k 50,22 50,26
+text m 28,17 | NH₂
+text e 74,17 | COOH
+text s 50,17 | C
+text v 50,30 | R
+small g 50,4 | H
+lab m 24,20 12,29 16 | amine group
+lab e 78,20 90,29 16 | carboxyl group
+lab v 53,31 68,31 22 | R group: 20 kinds, sets the properties
+@steps Four levels of structure
+s | Primary | order of amino acids, peptide bonds
+v | Secondary | alpha helix, beta pleated sheet: H bonds along the backbone
+o | Tertiary | 3D folding from R groups
+n | Quaternary | two or more chains, sometimes with a non-protein part
+@table What holds the tertiary structure
+Bond | Between | Broken by
+Hydrogen bonds | polar R groups | heat, pH
+Ionic bonds | charged R groups | pH
+Disulfide bridges | two cysteines | strong, hard to break
+Hydrophobic interactions | non-polar R groups, inside | heat, solvents
+@cards 2 Shape decides job
+o | Globular | Rounded, soluble, specific shape. ;; Insulin (hormone), haemoglobin (4 chains + haem, conjugated), enzymes.
+a | Fibrous | Long, insoluble, repeating. ;; Collagen: three chains wound into a rope. Tough skin and tendons.
+@plot 0 80 0 10 | Heat denatures a protein | temperature / °C | enzyme activity
+curve o 0,0.6 10,1.3 20,2.8 30,5.5 38,9 42,8.4 47,4.5 52,1.2 58,0.2 75,0 | activity
+note e 65,4 | shape lost: denatured
+pt s 38,9 u | optimum
+@list Remember
+s | A protein is one or more {k:polypeptides}. Making a peptide bond is condensation on ribosomes.
+s | {k:Essential amino acids} can't be made by the body and must be eaten. A vegan diet needs a mix of plants.
+s | 20 amino acids in any order give practically infinite proteins.
+@qa
+Draw or describe a peptide bond. | C(=O)–N(H), between the carboxyl carbon of one amino acid and the amine nitrogen of the next.
+What is denaturation? | A change in the 3D shape of a protein, so it can no longer do its job, caused by heat or pH.
+Why is insulin called globular? | It is folded into a rounded, soluble shape.
+Why do non-polar amino acids sit inside a globular protein? | They are hydrophobic, so they stay away from water.
+What makes haemoglobin a conjugated protein? | It contains non-protein haem groups.
+
+# b21 | 膜 | B2.1 Membranes and transport | B Form and function | A sea of lipid with protein boats
+@fig 56 The fluid mosaic model
+layer m 4,24 92,15
+ell o* 30,31.5 5,10
+rect a* 54,22 3,19 1.4
+rect a* 60,22 3,19 1.4
+ell n* 82,25 4,4
+line v 30,21.5 27,14 23,12
+line v 27,14 30,9
+row e* 14,28 25,0 3 1.1
+text s 50,54 | cytoplasm
+text s 50,3 | outside the cell
+lab m 8,25.5 9,10 16 | phospholipid heads: hydrophilic
+lab t 22,31 12,47 18 | fatty acid tails: hydrophobic core
+lab o 32,36 34,47 14 | integral protein
+lab v 27,14 40,12 14 | glycoprotein: recognition
+lab a 58.5,31 60,48 20 | channel protein (pore for ions)
+lab n 84,24 88,13 16 | peripheral protein
+lab e 64,28 78,46 16 | cholesterol: steadies fluidity
+@table Five ways across
+Way | Needs ATP? | Down or up the gradient | Example
+Simple diffusion | no | down | O₂, CO₂, steroids
+Facilitated diffusion | no | down, through a protein | glucose, Na⁺, K⁺
+Osmosis | no | water, to higher solute | through aquaporins
+Active transport | yes | up, by a protein pump | sodium-potassium pump
+Vesicles | yes | bulk | endocytosis, exocytosis
+@tree How does it cross?
+Is it small and non-polar?
+> yes :: Simple diffusion: O₂, CO₂ | v
+> no :: Is it moving down its gradient?
+>> yes :: Facilitated diffusion or osmosis | m
+>> no :: Active transport: ATP and a pump | e
+@steps HL: the sodium-potassium pump
+a | 3 Na⁺ bind inside | the pump faces in
+e | ATP gives a phosphate | the pump changes shape
+s | 3 Na⁺ leave | the pump faces out
+m | 2 K⁺ bind outside | phosphate drops off
+v | 2 K⁺ enter | back to the start
+@list HL
+n | {k:Fluidity}: unsaturated tails keep membranes fluid in the cold; cholesterol stops them getting too fluid in heat or too stiff in cold.
+n | {k:Gated channels}: nicotinic acetylcholine receptors open for a neurotransmitter; sodium and potassium channels open with voltage.
+n | {k:Indirect active transport}: the sodium-glucose cotransporter uses the Na⁺ gradient to pull glucose in (gut, kidney).
+n | {k:Cell adhesion molecules} join cells into tissues.
+@qa
+Why can't ions pass through the bilayer? | They are charged and the core of the membrane is hydrophobic.
+How many of each ion does one Na⁺/K⁺ pump cycle move? | 3 Na⁺ out, 2 K⁺ in, for one ATP.
+What does "fluid mosaic" mean? | Phospholipids and proteins move sideways (fluid), and proteins are scattered in it (mosaic).
+What does cholesterol do in animal membranes? | It regulates fluidity and lowers permeability to some solutes.
+Is glucose uptake in the gut active? | Yes, indirectly: it uses the sodium gradient made by the pump.
+
+# b22 | 器 | B2.2 Organelles and compartments | B Form and function | Why a cell is full of rooms
+@cards 3 Why have compartments?
+v | Concentrate | enzymes and substrates close together
+e | Separate | keep dangerous enzymes away: lysosomes
+a | Conditions | each room has its own best pH
+@fig 50 Mitochondrion
+ell a. 46,24 40,19
+curve a 12,24 16,14 24,12 27,28 30,12 34,10 37,34 41,9 45,8 48,38 52,8 56,8 59,37 63,10 67,11 69,32 73,14 78,18 80,25 74,34 64,38 50,40.5 34,39 20,34 12,24
+row o* 49,22 1.4,2.2 6 0.6
+circ n- 33,32 1.6
+lab a 7,20 8,6 16 | outer membrane
+lab a 48,34 40,47 26 | cristae: large area for electron carriers and ATP synthase
+lab v 65,24 90,12 18 | matrix: Krebs cycle enzymes
+lab s 86.5,24 93,30 14 | small intermembrane space: H⁺ builds up fast
+lab n 33,33 14,46 16 | own DNA and 70S ribosomes
+@fig 50 Chloroplast
+ell v. 46,24 40,18
+ell v- 46,24 38,16.4
+rect v* 20,16 10,2 1
+rect v* 20,19 10,2 1
+rect v* 20,22 10,2 1
+rect v* 20,25 10,2 1
+rect v* 40,14 10,2 1
+rect v* 40,17 10,2 1
+rect v* 40,20 10,2 1
+rect v* 60,18 10,2 1
+rect v* 60,21 10,2 1
+rect v* 60,24 10,2 1
+rect v* 60,27 10,2 1
+line v 30,20 40,18
+line v 50,19 60,22
+ell s* 48,32 4,2
+lab v 25,17 14,5 22 | granum: stack of thylakoids, absorbs light
+lab v 55,20.5 58,5 18 | lamella joins grana
+lab o 75,28 91,14 16 | stroma: Calvin cycle enzymes
+lab s 48,32 48,47 16 | starch grain
+lab n 84,24 92,40 16 | double membrane
+@net 46 The way out: making a protein for export
+n | n | 12,8 | Nucleus | mRNA leaves by pores
+r | o | 45,8 | Rough ER | ribosomes make it, it folds inside
+v | s | 82,8 | Vesicle | carries it
+g | s | 82,36 | Golgi | modifies, sorts, packs
+w | a | 45,36 | Vesicle | clathrin helps form them
+x | v | 12,36 | Membrane | exocytosis
+n > r
+r > v
+v > g
+g > w
+w > x
+@list Structure and function
+n | {k:Double nuclear membrane with pores}: transcription and translation are apart, so mRNA can be processed first.
+n | {k:Free ribosomes} make proteins for the cell; {k:bound ribosomes} make proteins to export or for membranes.
+n | {k:Fractionation}: ultracentrifuges separate organelles so each can be studied.
+@qa
+Why are lysosomal enzymes kept in a vesicle? | They would digest the cell's own molecules.
+How does the shape of cristae help? | A larger surface for the electron transport chain and ATP synthase.
+What joins grana? | Lamellae (unstacked thylakoids).
+Free or bound ribosomes for insulin? | Bound to rough ER, because insulin is exported.
+What is clathrin for? | It helps shape vesicles from the membrane.
+
+# b23 | 特 | B2.3 Cell specialization | B Form and function | Every cell has the whole book and reads one chapter
+@net 48 From one cell to many kinds
+z | s | 12,24 | Zygote | totipotent: can become anything
+e | v | 40,24 | Embryonic stem cell | pluripotent: any body cell
+b | e | 78,6 | Blood stem cell | multipotent
+n | n | 78,24 | Neuron | long axon
+m | a | 78,42 | Muscle fibre | contractile proteins
+z > e | divides | s
+e > b | gradients | o
+e > n
+e > m
+@table Stem cells
+Kind | v:Can become | Found
+Totipotent | any cell and a placenta | first divisions of the embryo
+Pluripotent | any body cell | inner cell mass
+Multipotent | a few related types | bone marrow, hair follicles (stem cell niches)
+Unipotent | one type | for example sperm-making cells
+@plot 0 10 0 6 | Bigger cells have a smaller SA:V ratio | side of a cube / μm | surface area ÷ volume
+fn m 6/x 1 10 | SA:V = 6 ÷ side
+pt v 1,6 r | 1 μm: ratio 6
+pt e 6,1 u | 6 μm: ratio 1
+@table Cubes, by numbers
+Side | Surface | Volume | s:?SA:V
+1 | 6 | 1 | 6 : 1
+2 | 24 | 8 | 3 : 1
+4 | 96 | 64 | 1.5 : 1
+@table Adapted cells
+Cell | ?What it has | ?Why
+Red blood cell | biconcave, no nucleus | more surface, more haemoglobin
+Proximal tubule cell | microvilli, many mitochondria | absorb a lot, active transport
+Type I pneumocyte | extremely thin | short diffusion path
+Type II pneumocyte | many lamellar bodies | make surfactant
+Cardiac muscle | branched, intercalated discs | impulse spreads, beats together
+Skeletal muscle | long, many nuclei | long contraction
+Sperm | flagellum, many mitochondria, acrosome | swim and enter the egg
+Egg | huge, full of food | feeds the embryo
+@qa
+Why do cells stop growing and divide? | Volume grows faster than surface, so exchange can't keep up with needs.
+What sets which genes a cell uses early in an embryo? | Gradients of signalling chemicals (morphogens).
+What is a stem cell niche? | A place that keeps stem cells and controls when they divide: bone marrow, hair follicles.
+Difference between type I and II pneumocytes? | Type I are thin for diffusion; type II secrete surfactant.
+Totipotent or pluripotent: embryonic stem cells from the inner cell mass? | Pluripotent.
+
+# b31 | 息 | B3.1 Gas exchange | B Form and function | Thin, moist, large, with a gradient kept steep
+@fig 54 An alveolus and its capillary
+circ m. 36,24 19
+curve e 6,46 20,48 38,46 54,38 62,22 60,6
+curve e 6,53 24,55 44,52 60,43 69,24 67,6
+circ e* 26,50.5 2.6
+circ e* 41,48.5 2.6
+circ e* 55,41 2.6
+circ e* 63.5,28 2.6
+arrow o 42,30 50,37
+arrow s 60,30 47,20
+lab o 46,34 35,20 16 | O₂ diffuses into blood
+lab s 54,25 82,18 18 | CO₂ diffuses into the alveolus
+lab m 21,12 10,4 18 | type I cell: one very thin layer
+lab e 63.5,28 86,32 20 | red blood cell squeezes through
+lab v 18,34 6,30 14 | film of moisture with surfactant
+lab a 30,53 56,56 20 | capillary wall: one cell thick
+@steps Breathing in
+a | External intercostals and diaphragm contract | ribs up and out, diaphragm flat
+o | Volume of the thorax rises | 
+m | Pressure falls below the air outside | 
+v | Air flows in | breathing out: internal intercostals and abdominal muscles when forced
+@table Lung volumes on a spirometer
+Name | ?Meaning
+Tidal volume | air in one normal breath
+Vital capacity | the most you can breathe out after the deepest breath in
+Inspiratory reserve | extra you can breathe in
+Expiratory reserve | extra you can breathe out
+@fig 50 A leaf in section
+rect t* 8,3 82,2 0
+row v 13,9 8.2,0 10 3.6
+rect v 10,14 5,11 2
+rect v 17,14 5,11 2
+rect v 24,14 5,11 2
+rect v 31,14 5,11 2
+rect v 38,14 5,11 2
+rect v 45,14 5,11 2
+rect v 60,14 5,11 2
+rect v 67,14 5,11 2
+rect v 74,14 5,11 2
+rect v 81,14 5,11 2
+circ m* 55,20 3
+circ s* 55,27 2.5
+circ v 14,31 3.5
+circ v 25,33 3.5
+circ v 36,30 3.5
+circ v 46,34 3.5
+circ v 66,33 3.5
+circ v 77,30 3.5
+row v 13,41 8.2,0 4 3.4
+row v 62,41 8.2,0 4 3.4
+ell o* 46,42 2,3
+ell o* 54,42 2,3
+lab t 86,4 95,10 12 | waxy cuticle
+lab v 78,18 94,22 13 | palisade mesophyll
+lab v 66,33 90,34 14 | spongy layer: air spaces
+lab m 55,20 55,11 10 | xylem
+lab s 55,27 60,33 10 | phloem
+lab o 50,42 50,49 20 | stoma between guard cells
+@plot 0 14 0 100 | Haemoglobin holds, then lets go (HL) | partial pressure of O₂ / kPa | saturation / %
+fn e 100*x^2.7/(x^2.7+3.5^2.7) | adult haemoglobin
+fn o 100*x^2.7/(x^2.7+2.4^2.7) | fetal: takes O₂ from the mother
+dfn a 100*x^2.7/(x^2.7+5^2.7) | more CO₂: Bohr shift to the right
+@list Adaptations and plants
+v | {k:Transpiration} rises with temperature, wind and light, and falls with humidity.
+v | {k:Stomatal density} = stomata counted ÷ area of the field of view. Repeat for several fields.
+e | HL: haemoglobin shows {k:cooperative binding}. Each O₂ makes the next one bind more easily, so the curve is S-shaped.
+@qa
+Name four features of a good gas exchange surface. | Large, thin, moist, permeable (with a good blood supply or ventilation to keep the gradient).
+What does surfactant do? | Lowers surface tension so alveoli don't collapse.
+Why does fetal haemoglobin's curve lie to the left? | Higher affinity, so it takes oxygen from the mother's blood.
+What is the Bohr shift good for? | Active tissues make CO₂, which makes haemoglobin release more O₂ there.
+Where are most stomata, and why? | On the lower side, which is cooler and shaded, so less water is lost.
+
+# b32 | 運 | B3.2 Transport | B Form and function | A pump, pipes and, in plants, a pull
+@fig 62 The heart, seen from the front
+blob e. 50,6 70,10 78,28 66,46 50,58 36,46 24,30 30,10
+line k 50,14 51,52
+rect m 32,14 15,13 3
+rect e 54,14 15,13 3
+poly m 32,30 48,30 48,48 40,42
+poly e 53,30 70,30 62,46 53,54
+thick m 2.2 36,12 34,3
+thick e 3 56,14 54,3 66,1
+arrow m 39,24 39,34
+arrow e 61,24 61,34
+line v 34,28.5 46,28.5
+line v 55,28.5 68,28.5
+lab m 38,18 10,10 16 | right atrium
+lab m 39,40 9,42 16 | right ventricle: to the lungs
+lab e 63,18 91,14 14 | left atrium
+lab e 61,42 90,46 16 | left ventricle: thick wall, whole body
+lab v 38,28.5 9,26 16 | atrioventricular valve
+lab s 37,15.5 22,2 14 | SA node: pacemaker
+lab e 60,2 82,3 14 | aorta
+lab k 50.5,46 36,60 22 | septum: keeps blood apart
+@cycle Cardiac cycle | One heartbeat, about 0.8 s
+m | Diastole | all relaxed, blood fills
+o | Atria contract | AV valves open, ventricles top up
+e | Ventricles contract | AV valves shut (lub), semilunar valves open
+a | Ventricles relax | semilunar valves shut (dub)
+@table Three pipes
+ | e:Artery | o:Capillary | m:Vein
+Wall | thick: muscle and elastic | one cell, with pores | thin, flexible
+Lumen | narrow, round | about one red cell wide | wide
+Pressure | high, pulse | falling | low
+Valves | no | no | yes, plus muscles squeeze it
+@steps How water climbs a tree
+v | Transpiration | water evaporates from leaf cell walls
+o | Tension | adhesion to walls pulls water out of xylem
+m | Cohesion | molecules pull the ones below
+a | Supply | roots absorb more by osmosis
+@table Xylem and phloem
+ | m:Xylem | s:Phloem
+Carries | water and minerals | sucrose, amino acids
+Direction | up | source to sink, either way
+Cells | dead, no end walls, lignin rings, pits | living sieve tubes + companion cells
+Force | tension (pull) | HL: pressure (push)
+@list HL
+n | {k:Phloem loading}: H⁺ pumped out, sucrose comes in with H⁺, water follows, pressure rises at the source.
+n | {k:Root pressure}: roots pump in ions, water follows. Useful at high humidity or before leaves open.
+n | {k:Tissue fluid} forms at the artery end of a capillary (high pressure) and returns at the vein end. The rest drains into {k:lymph}.
+n | Fish have a {k:single} circulation; mammals a {k:double} one, so blood reaches the body at high pressure.
+e | {k:Coronary heart disease}: plaque narrows coronary arteries. Risk: smoking, high blood pressure, saturated fat, diabetes, age, genes.
+@qa
+Why is the left ventricle wall thicker? | It pumps blood to the whole body at high pressure.
+How do veins move blood at low pressure? | Valves stop backflow and nearby muscles squeeze them.
+What starts each heartbeat? | The sinoatrial node in the right atrium.
+What keeps the water column in xylem from collapsing? | Lignin thickening in the walls (and cohesion holds the column).
+Source or sink: a growing root? | A sink.
+
+# b33 | 筋 | B3.3 Muscle and motility | B Form and function | HL: filaments slide, they don't shrink
+@fig 48 One sarcomere
+line s 10,6 10,38
+line s 90,6 90,38
+line o 10,10 40,10
+line o 10,22 40,22
+line o 10,34 40,34
+line o 60,10 90,10
+line o 60,22 90,22
+line o 60,34 90,34
+thick e 1.6 26,16 74,16
+thick e 1.6 26,28 74,28
+line n 50,8 50,36
+curve t 10,16 14,14 18,18 22,14 26,16
+curve t 74,16 78,14 82,18 86,14 90,16
+lab s 10,34 10,45 12 | Z line
+lab o 34,10 34,2 20 | actin (thin)
+lab e 62,28 66,44 20 | myosin (thick, with heads)
+lab n 50,36 46,45 10 | M line
+lab t 82,16 88,45 18 | titin: spring that stops overstretching
+@cycle One stroke | The cross-bridge cycle
+a | Ca²⁺ arrives | troponin moves tropomyosin away
+e | Head binds actin | a cross-bridge
+o | Power stroke | ADP + Pi leave, actin slides
+v | ATP binds | head lets go
+s | ATP splits | head is cocked again
+@table What changes when it shortens?
+Part | ?Contraction
+Sarcomere | shorter
+Actin and myosin | same length
+Light band (actin only) | shorter
+Dark band (myosin) | same length
+@steps From nerve to pull
+n | Motor neuron | releases acetylcholine
+m | Fibre depolarises | the impulse runs down T tubules
+a | Sarcoplasmic reticulum | releases Ca²⁺
+o | Filaments slide | needs ATP
+@list Joints and moving
+s | {k:Synovial joint}: cartilage (less friction), synovial fluid (lubricates), ligaments (bone to bone), tendons (muscle to bone).
+s | {k:Antagonistic pair}: internal and external intercostals pull the ribs in opposite directions, and one stretches the titin of the other.
+s | {k:Motor unit}: one motor neuron and all the fibres it controls.
+s | {k:Range of motion} is measured with a goniometer. {k:Marine mammals}: streamlined, flippers, blubber, long dives.
+@qa
+What does calcium do in contraction? | It binds troponin, which moves tropomyosin and uncovers binding sites on actin.
+What makes a myosin head let go? | ATP binding.
+Do filaments get shorter? | No, they slide past each other.
+What is titin's role? | Recoil after stretching and preventing overstretching.
+Why does muscle need antagonistic pairs? | Muscles can only pull, not push.
+
+# b41 | 適 | B4.1 Adaptation to environment | B Form and function | Harsh places, clever bodies
+@fig 34 Two extremes
+curve s 2,28 14,22 26,28 38,22 48,28
+line v 20,25 20,8
+line v 26,25 26,12
+curve m 52,24 60,22 68,24 76,22 84,24 96,22
+line v 72,24 72,6
+curve a 72,16 66,20 64,30
+curve a 72,16 78,20 80,30
+lab v 20,14 8,6 18 | marram grass: rolled leaves, sunken stomata, thick cuticle
+lab s 40,24 40,32 16 | sand dune: dry
+lab a 66,26 56,8 18 | mangrove: stilt roots, salt excreted or kept out
+lab m 90,23 90,32 16 | salty, no O₂ in the mud
+@table Abiotic factors that set limits
+Factor | v:Plants | a:Animals
+Temperature | freezing, enzyme rates | size, fur, behaviour
+Water | wilting | loss through skin and urine
+Light | photosynthesis | activity by day or night
+Salinity and pH | uptake of minerals | salt balance
+@plot 0 20 0 10 | A limit of tolerance | environmental factor | number of organisms
+curve v 1,0 3,0.4 6,3.5 10,9 14,3.5 17,0.4 19,0 | population
+note e 2.4,3 | stress
+note s 10,4 | best range
+note e 17.7,3 | stress
+@table Two big biomes
+Biome | Conditions | Plant | Animal
+Hot desert | dry, hot days, cold nights | saguaro cactus: spines, water store, CAM | fennec fox: large ears lose heat
+Tropical rainforest | warm, wet, all year | meranti: buttress roots, tall trunk | flying lemur (colugo): glides between trees
+@list Coral reefs need
+m | Warm (about 23 to 29 °C), clear, shallow, salty water with pH above about 7.8.
+m | Too hot: algae leave and the coral {k:bleaches}.
+@list Sampling
+s | {k:Transect}: quadrats along a line to see how species change with an abiotic factor. Sensors log the factor.
+@qa
+Define habitat. | The place where a community, species or organism lives.
+Two adaptations of a mangrove? | Salt glands or salt exclusion, stilt or air roots, large buoyant seeds (any two).
+Why do big ears help the fennec fox? | More surface to lose heat (and to hear prey).
+Which method shows change along a gradient? | A transect.
+What makes a biome? | Similar climate (temperature and rainfall) and so similar communities.
+
+# b42 | 位 | B4.2 Ecological niches | B Form and function | Address plus occupation
+@mind A species' niche
+s | Where it lives | habitat, zone, tolerance limits
+v | How it eats | autotroph, heterotroph, mixotroph
+a | When it is active | day, night, season
+o | Who it meets | prey, predators, competitors, partners
+@table Respiration groups
+Group | o:Oxygen | Example
+Obligate aerobe | must have it | most animals and plants
+Obligate anaerobe | killed by it | Clostridium, methanogens
+Facultative anaerobe | uses it if there | yeast, E. coli
+@tree How does it feed?
+Does it make its own carbon compounds?
+> yes :: Where from?
+>> light :: Photoautotroph: plants, algae, cyanobacteria | v
+>> chemicals :: Chemoautotroph: iron-oxidising bacteria | a
+> no :: How does it digest?
+>> inside :: Holozoic: animals | e
+>> outside :: Saprotroph: fungi and bacteria | n
+> both :: Mixotroph: Euglena | o
+@plot 0 10 0 10 | Fundamental and realised niche | height on the shore | how common
+dfn s 9*exp(-(x-4.5)^2/9) | fundamental: could live here
+curve v 4.3,0 5,1.2 6,5.5 7.2,6.2 8.4,3 9.6,0.5 | realised: lives here, with a competitor below
+@cards 3 Teeth and bodies
+e | Hominid teeth | flat molars: plants; cutting teeth and big canines: meat and display ;; Paranthropus: huge molars for tough plants
+v | Herbivore and plant | piercing mouthparts against spines and toxins
+a | Predator and prey | fangs and venom, chasing against camouflage and mimicry
+@tip Competitive exclusion
+Two species can't share {k:exactly} the same niche: one dies out, or both shrink to different realised niches.
+@qa
+Define ecological niche. | The role of a species in its ecosystem: its needs, tolerance and interactions.
+Fundamental or realised: which is bigger? | Fundamental, because it ignores competition.
+What is a mixotroph? | An organism that can be autotrophic and heterotrophic, such as Euglena.
+How do forest plants compete for light? | Tall trees, lianas climbing, epiphytes on branches, shade-tolerant shrubs.
+What is holozoic nutrition? | Food is eaten, digested inside, absorbed and assimilated.
+
+# c11 | 酵 | C1.1 Enzymes and metabolism | C Interaction | Lower the hill and the reaction runs
+@plot 0 10 0 10 | Activation energy | progress of the reaction | energy
+bare
+curve e 0,4 1.5,4 3,6 4.5,9.2 6,5.5 7.5,2 10,2 | without enzyme
+curve v 0,4 1.5,4 3,5 4.5,6.3 6,4.4 7.5,2 10,2 | with enzyme
+note k 0.9,4.7 | substrate
+note k 9,2.7 | product
+segarrow e 4.5,4 4.5,9.1
+note e 5.7,8.6 | activation energy
+@fig 36 Induced fit
+blob o 6,8 22,5 27,13 20,16 21,22 28,24 22,32 8,30 4,18
+poly s* 30,16 37,14 37,23 30,22
+arrow k 32,30 42,30
+blob o 46,8 62,6 65,14 59,16 60,21 65,23 62,31 48,30 44,18
+poly s* 60,16 67,15 67,22 60,21
+arrow k 70,18 77,18
+poly v* 82,8 88,7 88,12 82,12
+poly v* 84,22 90,21 90,26 84,26
+lab o 20,19 14,19 10 | active site
+lab s 34,14 34,5 12 | substrate
+lab o 56,8 56,2 22 | both change shape to fit
+lab v 86,12 86,33 14 | products leave
+@plot 0 60 0 10 | Temperature | °C | rate
+curve a 0,0.8 15,2.6 28,6 37,9.2 42,8 47,3.5 52,0.6 58,0 | rises with collisions, falls with denaturing
+@plot 0 10 0 10 | Substrate concentration and inhibitors (HL) | substrate concentration | rate
+fn v 9*x/(1+x) | no inhibitor
+fn a 9*x/(3+x) | competitive: same top rate, reached later
+fn e 4.5*x/(1+x) | non-competitive: lower top rate
+@table Inhibitors
+ | a:Competitive | e:Non-competitive
+Binds | active site | allosteric site
+Looks like the substrate? | yes | no
+More substrate helps? | yes | no
+Example | statins on HMG-CoA reductase | isoleucine on threonine deaminase (feedback)
+@cards 2 Anabolic and catabolic
+v | Anabolism | small to large, condensation, needs energy ;; protein synthesis, glycogen formation, photosynthesis
+e | Catabolism | large to small, hydrolysis, releases energy ;; digestion, cell respiration
+@list HL extras
+n | {k:Mechanism-based inhibition}: penicillin bonds permanently to transpeptidase, so bacteria can't build walls.
+n | {k:Pathways}: linear (glycolysis) or cycles (Krebs, Calvin). End product inhibition stops overproduction.
+n | Metabolism makes heat: warm animals use it to hold body temperature.
+@math Rate
+\text{rate} = \frac{\text{change in substrate or product}}{\text{time}} | take the slope at the start: the initial rate
+@qa
+How does an enzyme speed up a reaction? | It lowers the activation energy by binding the substrate in its active site.
+Which inhibitor can be beaten by more substrate? | A competitive one.
+Why does rate level off at high substrate concentration? | All active sites are occupied.
+What is feedback inhibition? | The end product inhibits an early enzyme of its own pathway.
+What happens to an enzyme at 60 °C? | Vibrations break bonds, the active site changes shape and it is denatured.
+
+# c12 | 息 | C1.2 Cell respiration | C Interaction | Glucose in, ATP out
+@net 72 The whole road (HL)
+g | s | 14,6 | Glucose | 6C
+p | a | 50,6 | 2 pyruvate | 3C each
+l | e | 86,6 | Lactate | no O₂: NAD⁺ again
+a | v | 50,26 | 2 acetyl CoA | 2C
+k | o | 50,46 | Krebs cycle | in the matrix
+e | n | 14,46 | Electron transport chain | cristae
+t | a | 14,66 | ATP | chemiosmosis
+w | m | 50,66 | Water | O₂ takes the electrons
+c | g | 86,36 | CO₂ | breathed out
+g > p | glycolysis: 2 ATP net, 2 NADH | s
+p > l | anaerobic | e
+p > a | link reaction: NADH | v
+a > k
+p > c
+a > c
+k > c | 2 per turn
+k > e | NADH, FADH₂ | n
+e > t | H⁺ gradient | a
+e > w
+@bars Where the ATP comes from (about 30 to 32 per glucose)
+s | Glycolysis | 2 | net
+o | Krebs | 2 | direct
+a | Oxidative phosphorylation | 28 | needs O₂
+@table Aerobic or anaerobic?
+ | v:Aerobic | e:Anaerobic in humans | a:Anaerobic in yeast
+Oxygen | yes | no | no
+Products | CO₂ + H₂O | lactate | ethanol + CO₂
+ATP per glucose | about 30 | 2 | 2
+Where | cytoplasm + mitochondria | cytoplasm | cytoplasm
+Used for | normal life | short, hard effort | bread, beer, bioethanol
+@fig 50 Chemiosmosis
+layer t 4,20 92,12
+rect n* 12,18 7,16 2
+rect n* 32,18 7,16 2
+rect n* 52,18 7,16 2
+rect a* 76,19 6,14 2
+circ a* 79,38 5
+arrow e 15,33 15,12
+arrow e 35,33 35,12
+arrow e 55,33 55,12
+arrow e 79,12 79,18
+dots e 8,2 84,9 34 0.7
+curve s 6,26 15,28 25,24 35,28 45,24 55,28 60,36
+lab n 14,27 14,43 18 | electron carriers pump H⁺
+lab s 44,25 40,43 16 | electrons lose energy step by step
+lab m 60,36 62,46 14 | O₂ + H⁺ make water
+lab a 82,38 91,44 14 | ATP synthase turns: ADP + Pi to ATP
+lab e 88,5 90,13 16 | high H⁺ in the intermembrane space
+@list HL precise steps
+s | {k:Glycolysis}: phosphorylation (uses 2 ATP), lysis, oxidation (NADH), ATP formation (makes 4).
+s | {k:Link}: decarboxylation and oxidation of pyruvate, then joined to CoA.
+s | {k:Krebs}: 2C + 4C = 6C citrate, back to 4C. Per turn: 3 NADH, 1 FADH₂, 1 ATP, 2 CO₂.
+s | {k:Lipids} give more energy per gram (more C–H bonds) but only aerobically, entering as acetyl CoA.
+@qa
+Net ATP from glycolysis? | 2 (4 made, 2 used).
+Where is the electron transport chain? | On the inner mitochondrial membrane (cristae).
+Role of oxygen? | The final electron acceptor; it combines with H⁺ and electrons to make water.
+Why must pyruvate become lactate without oxygen? | To regenerate NAD⁺ so glycolysis can go on.
+What drives ATP synthase? | H⁺ flowing down its gradient (chemiosmosis).
+
+# c13 | 光 | C1.3 Photosynthesis | C Interaction | Light in, sugar out, oxygen as waste
+@plot 400 700 0 100 | Absorption and action spectrum | wavelength / nm | %
+curve v 400,60 430,92 455,55 480,22 520,6 560,5 600,14 640,34 662,80 680,30 700,4 | absorbed by chlorophyll a
+curve a 400,55 440,88 470,75 500,42 550,20 600,38 650,68 675,82 690,40 700,15 | action: rate of photosynthesis
+note m 445,97 | blue
+note e 665,92 | red
+note v 555,30 | green reflected
+@net 44 Two linked halves (HL)
+l | s | 10,8 | Light
+w | m | 10,34 | Water
+i | v | 40,20 | Light-dependent | thylakoids
+c | o | 75,20 | Calvin cycle | stroma
+o | e | 40,42 | O₂ | waste
+d | g | 75,42 | CO₂ | in through stomata
+s | a | 94,6 | Sugar | glucose, starch, cellulose
+l > i
+w > i | photolysis | m
+i = c | ATP and NADPH, then ADP and NADP⁺ back | a
+i > o
+d > c | carbon fixation | o
+c > s
+@cycle Calvin cycle | Three steps, one enzyme to know: Rubisco
+o | Fixation | CO₂ + RuBP (5C) makes two glycerate 3-phosphate (3C), by Rubisco
+a | Reduction | ATP and NADPH turn it into triose phosphate
+v | Way out | one in six triose phosphates leaves to make sugar
+s | Regeneration | the rest, with ATP, rebuild RuBP
+@plot 0 10 0 10 | Limiting factors | light intensity | rate
+curve v 0,0 1.5,3 3,5 4.5,5.8 6,6 10,6 | low CO₂, 20 °C
+curve a 0,0 1.5,3.1 3,6 4.5,8 6,8.8 10,9 | high CO₂, 20 °C
+note s 1.3,6 | light limits here
+note e 8,7 | something else limits
+@table The light-dependent reactions in order
+Step | What happens
+Photosystem II | light excites electrons; water is split to replace them, O₂ leaves
+Electron transport | electrons move along carriers, H⁺ is pumped into the thylakoid
+Chemiosmosis | H⁺ flows back through ATP synthase: ATP
+Photosystem I | light excites electrons again, NADP⁺ becomes NADPH
+Cyclic option | only photosystem I: ATP but no NADPH
+@list Experiments
+v | {k:Chromatography}: Rf = distance moved by the pigment ÷ distance moved by the solvent.
+v | {k:Rate}: O₂ made, CO₂ taken up, or increase in biomass. Change one factor and control the others.
+v | {k:FACE} experiments release CO₂ over open fields to predict future growth.
+@qa
+Where does the oxygen come from? | From water, by photolysis.
+Which enzyme fixes CO₂? | Rubisco.
+What do the light reactions give to the Calvin cycle? | ATP and NADPH.
+Why are leaves green? | Chlorophyll reflects green and absorbs red and blue.
+Name three limiting factors. | Light intensity, CO₂ concentration, temperature.
+
+# c21 | 信 | C2.1 Chemical signalling | C Interaction | HL: a message, a receptor, a chain reaction
+@table Four kinds of signal
+Signal | Travels | Example | m:?Effect
+Hormone | in blood, far | insulin, testosterone, oestradiol | many organs
+Neurotransmitter | across a synapse | acetylcholine | next cell, fast
+Cytokine | near cells | interleukins from white cells | inflammation, immunity
+Calcium ions | inside a cell | in muscle and synapses | contraction, release
+@fig 58 The adrenaline cascade (a GPCR)
+layer t 4,14 92,11
+curve m 20,10 22,20 24,30 26,12 28,30 30,12 32,30 34,20 36,10
+circ e* 28,6 3.4
+ell n* 44,28 6,4
+rect o* 64,15 9,15 2
+arrow n 51,28 63,26
+arrow o 69,31 69,38
+text o 69,41 | cAMP
+arrow o 75,41 84,41
+text v 90,41 | kinases
+arrow v 90,44 90,50
+text s 78,53 | glycogen to glucose
+lab e 28,6 8,6 16 | adrenaline: stays outside
+lab m 22,24 10,34 18 | receptor changes shape
+lab n 44,29 40,44 20 | G protein swaps GDP for GTP
+lab o 68,18 84,6 18 | adenylyl cyclase makes cAMP from ATP
+@table Two places for a receptor
+ | m:On the membrane | n:Inside the cell
+Signal | hydrophilic: peptides, adrenaline | lipid-soluble steroids
+How it works | second messenger, cascade | hormone + receptor binds DNA
+Speed | fast, amplified | slower, changes transcription
+Example | insulin, adrenaline | oestradiol, progesterone, testosterone
+@steps Insulin and a tyrosine kinase receptor
+m | Insulin binds | two halves of the receptor join
+e | Phosphates added | the tails phosphorylate each other
+o | Cascade | signal passes inside
+v | Vesicles move | glucose transporters go to the membrane
+s | Glucose enters | blood glucose falls
+@list Remember
+n | {k:Ligand}: any molecule that binds a receptor. {k:Quorum sensing}: Vibrio fischeri glow only when many are together.
+n | {k:Amplification}: one hormone molecule leads to thousands of product molecules.
+n | {k:Positive feedback} increases a change; {k:negative feedback} reverses it. Pathways use both.
+@qa
+Why can steroid hormones use receptors inside cells? | They are hydrophobic and pass through the membrane.
+What is a second messenger? Example? | A small molecule that carries the signal inside the cell: cAMP.
+How does insulin lower blood glucose? | Its receptor's cascade moves glucose transporters to the membrane, so more glucose enters.
+What is quorum sensing? | Bacteria change behaviour when enough signal builds up, showing there are many of them.
+Hormone or neurotransmitter: which is quicker? | Neurotransmitter.
+
+# c22 | 神 | C2.2 Neural signalling | C Interaction | Salt in, potassium out, message sent
+@fig 46 A motor neuron
+blob n. 14,8 22,12 25,20 21,28 12,30 6,24 5,14
+circ n* 15,19 4
+curve n 6,12 2,6 3,2
+curve n 14,8 14,3 18,1
+curve n 6,26 2,32 3,38
+curve n 13,30 14,36 10,40
+line n 25,20 88,20
+ell s* 34,20 5,3.4
+ell s* 48,20 5,3.4
+ell s* 62,20 5,3.4
+ell s* 76,20 5,3.4
+curve n 88,20 93,14 96,12
+curve n 88,20 94,21 97,22
+curve n 88,20 93,27 96,30
+arrow e 36,29 64,29
+lab n 4,34 12,43 14 | dendrites: receive
+lab n 15,19 32,7 14 | cell body with nucleus
+lab s 48,18 52,8 20 | myelin sheath: insulates
+lab m 55,20 72,36 20 | node of Ranvier: impulse jumps here
+lab n 95,22 90,38 14 | axon terminals
+text e 50,33 | impulse
+@plot 0 5 -90 50 | An action potential | time / ms | membrane potential / mV
+curve n 0,-70 0.8,-70 1.1,-55 1.5,35 2.1,-20 2.6,-75 3,-80 3.8,-71 5,-70 | voltage
+dfn e -55 | threshold -55 mV
+note m 0.45,-79 | rest: -70
+note e 0.75,5 | Na⁺ in
+note o 2.65,5 | K⁺ out
+note s 3.7,-84 | refractory
+@steps At a synapse
+m | Impulse arrives | Ca²⁺ channels open
+o | Ca²⁺ enters | vesicles move
+n | Exocytosis | neurotransmitter crosses the gap by diffusion
+v | It binds receptors | Na⁺ enters the next cell
+e | It is broken down | acetylcholinesterase, so the signal ends
+@table Faster or slower?
+Feature | ?Effect
+Wider axon | less resistance: faster (giant squid)
+Myelin | saltatory conduction: up to about 100 m s⁻¹
+Correlation | r near 1 or -1 is strong; r² says how much of the variation is explained
+@list HL
+n | {k:Excitatory} transmitters depolarise (Na⁺ in); {k:inhibitory} hyperpolarise (Cl⁻ in, such as GABA). They {k:sum}: all or nothing at threshold.
+n | {k:Neonicotinoids} block receptors in insects. {k:Cocaine} blocks reuptake of dopamine.
+n | {k:Pain}: free nerve endings have channels that open for heat, acid or capsaicin. {k:Consciousness} is an emergent property.
+n | An {k:oscilloscope trace} shows rest, depolarisation and repolarisation. Impulses per second = count the peaks.
+@qa
+What creates the resting potential? | The Na⁺/K⁺ pump (3 out, 2 in), leaky K⁺ channels and negative proteins inside.
+What happens at threshold? | Voltage-gated Na⁺ channels open and Na⁺ rushes in.
+Why does the impulse go one way? | The part behind is in its refractory period.
+What is saltatory conduction? | The impulse jumps from node to node in a myelinated axon.
+Why does acetylcholinesterase matter? | It removes the neurotransmitter so the next signal can be separate.
+
+# c31 | 統 | C3.1 Body systems together | C Interaction | Nerves for speed, hormones for staying power
+@pyramid Levels of organisation
+s | Organism | emergent properties, such as a cheetah hunting
+o | Organ system | digestive, nervous
+v | Organ | heart, brain
+m | Tissue | muscle
+n | Cell | neuron
+@table Two message systems
+ | n:Nervous | a:Hormonal
+Carried by | impulses and transmitters | blood
+Speed | milliseconds | seconds to hours
+Lasts | short | long
+Reaches | one target | all cells with the receptor
+@net 56 A reflex arc: hand on a hot pan
+p | e | 12,8 | Heat | pain receptor
+s | o | 12,36 | Sensory neuron | to the spinal cord
+i | n | 50,48 | Interneuron | in grey matter
+m | m | 88,36 | Motor neuron | out to the arm
+b | v | 88,8 | Biceps | pulls the hand away
+c | g | 50,18 | Brain | feels pain later
+p > s
+s > i | synapse | n
+i > m | synapse | n
+m > b
+i > c
+@cards 3 Brain parts
+n | Cerebrum | thinking, memory, voluntary movement, senses
+m | Cerebellum | coordinates muscles and balance
+v | Hypothalamus + pituitary | links nerves to hormones, body temperature, water
+@table Glands and jobs
+Hormone | Gland | ?Job
+Melatonin | pineal | sleep: rises at night
+Adrenaline | adrenal | heart rate, airways, glucose for hard activity
+ADH | pituitary | keeps water
+Insulin, glucagon | pancreas | blood glucose
+@cycle Heart rate | Control without thinking
+m | Baroreceptors | feel blood pressure in aorta and carotid
+o | Chemoreceptors | feel CO₂, pH, O₂
+n | Medulla | decides
+e | SA node | sympathetic: faster. Vagus: slower
+@list HL: plants
+v | {k:Phototropism}: auxin is pumped to the shaded side by PIN carriers; it makes cells pump out H⁺, walls loosen, that side grows and the shoot bends to light.
+v | {k:Cytokinin} from roots and {k:auxin} from shoots balance growth of both.
+v | {k:Ethylene} ripens fruit: positive feedback, so all ripen together.
+@qa
+Why do reflexes skip the brain? | Fewer synapses, so the response is faster and avoids damage.
+Which part of the brain sets breathing and heart rate? | The medulla (brain stem).
+What does auxin do in the shaded side of a shoot? | It makes cells elongate, so the shoot bends towards light.
+Two differences between nerves and hormones? | Speed and duration (also carrier and number of targets).
+Which hormone rises at night? | Melatonin.
+
+# c32 | 守 | C3.2 Defence against disease | C Interaction | Walls, eaters, then specialists
+@pyramid Three lines of defence
+s | Barriers | skin, sebum, mucus, clotting
+o | Innate | phagocytes eat anything foreign, quickly
+n | Adaptive | lymphocytes for one antigen, slow, with memory
+@steps How blood clots
+e | Cut | platelets stick and release clotting factors
+o | Cascade | thrombin is made from prothrombin
+s | Fibrin | thrombin turns fibrinogen into fibrin
+v | Clot | mesh traps red cells and dries into a scab
+@net 76 Making antibodies
+a | e | 14,8 | Pathogen | with antigens
+b | o | 14,36 | Phagocyte | shows the antigen
+h | n | 50,36 | Helper T cell | matching one is activated
+c | m | 86,36 | B cell | with the matching antibody
+p | v | 58,68 | Plasma cells | make antibodies
+m | s | 94,68 | Memory cells | stay for years
+a > b | eaten | e
+b > h | presents | o
+h > c | activates | n
+c > p | mitosis | m
+c > m | mitosis | m
+@plot 0 60 0 10 | First and second meeting | days | antibodies
+curve m 0,0 6,0 10,1.6 14,2.5 20,1.5 28,0.6 30,0.6 33,4 37,9 44,8 60,6 | antibody level
+note s 12,3.4 | first: slow, small
+note e 47,9.3 | second: fast, big
+@table Words that sound alike
+Word | ?Meaning
+Antigen | a molecule that starts an immune response (glycoprotein on the surface)
+Antibody | Y-shaped protein that binds one antigen
+Antibiotic | drug that blocks bacterial processes; useless on viruses
+Vaccine | antigens, or mRNA for them, without the disease
+Herd immunity | enough immune people to stop spread
+Zoonosis | disease from animals: TB, rabies, Japanese encephalitis, COVID-19
+@list HIV and resistance
+e | {k:HIV} infects helper T cells, so antibodies fail: {k:AIDS}. Spread by blood, semen, breast milk, birth.
+e | {k:Antibiotic resistance}: rare resistant bacteria survive and multiply. Finish the course and don't use them for viruses.
+@math Herd immunity (percentage needed)
+\left(1 - \frac{1}{R}\right) \times 100 | R = people infected by one case
+@qa
+What do memory cells do? | They stay after infection and respond faster to the same antigen.
+Why don't antibiotics work on viruses? | Viruses have no metabolism or cell wall of their own to block.
+How does HIV weaken immunity? | It destroys helper T cells, which activate B cells.
+What turns fibrinogen into fibrin? | Thrombin.
+How does a vaccine give immunity? | It shows antigens so memory cells form, without causing the disease.
+
+# c41 | 群 | C4.1 Populations and communities | C Interaction | Counting them, and who does what to whom
+@plot 0 10 0 12 | Population growth | time | number
+fn v 10/(1+60*exp(-0.95*x)) | real: sigmoid
+dfn e 0.17*exp(0.9*x) 0 4.7 | exponential, no limits
+dfn s 10 | carrying capacity (K)
+note v 1.6,2.6 | lag, then exponential
+note m 5.8,6 | slowing
+note s 8.4,11 | plateau
+@table Counting
+Living thing | Method | Watch out
+Plants, slow animals | random quadrats | random, enough of them
+Moving animals | capture, mark, release, recapture | marks must not harm or fall off
+@math Lincoln index
+N = \frac{M \times n}{m} | M marked first, n caught second time, m of those already marked
+@work Worked example
+40 beetles are marked. Later 50 are caught and 8 are marked. Estimate the population.
+N = \frac{40 \times 50}{8} | put in the numbers
+$N = 250$ | assumes no births, deaths or migration
+@table Relationships
+Kind | A | B | Example
+Mutualism | + | + | root nodules (Rhizobium), mycorrhiza, coral + algae
+Predation | + | − | wolf and moose
+Herbivory | + | − | limpet and seaweed
+Parasitism | + | − | tick on a deer
+Pathogenicity | + | − | potato blight
+Competition | − | − | two barnacles
+@plot 0 20 0 10 | Predator and prey | years | number
+fn m 5.5+3*sin(0.9*x) | prey
+fn e 3.5+2.2*sin(0.9*x-1.3) | predator follows later
+@tree What controls the size?
+Does density change the effect?
+> yes :: Density-dependent: disease, competition, predation: negative feedback | v
+> no :: Density-independent: fire, flood, frost | o
+@list Tests and terms
+s | {k:Chi-squared} for association of two species: presence and absence in quadrats. Expected = row total × column total ÷ grand total. If χ² is above the critical value, they are associated.
+s | {k:Top-down} control: predators; {k:bottom-up}: nutrients. {k:Allelopathy} and {k:antibiotics} are chemical weapons.
+s | {k:Invasive species} outcompete the endemic: they lack predators.
+@qa
+What is carrying capacity? | The largest population the environment can support.
+Mark 30, catch 40, 6 marked: estimate? | 30 × 40 ÷ 6 = 200.
+What does a predator curve do compared with the prey's? | It follows it, with a delay.
+Name two density-dependent factors. | Competition, predation, disease (any two).
+Why use random quadrats? | To avoid bias in the sample.
+
+# c42 | 環 | C4.2 Energy and matter | C Interaction | Energy flows through, matter goes round
+@net 44 A food chain with losses
+s | s | 8,12 | Sun | 
+p | v | 32,12 | Grass | producer
+c | a | 58,12 | Rabbit | primary consumer
+f | e | 86,12 | Fox | secondary consumer
+d | n | 58,36 | Decomposers | saprotrophs and detritivores
+h | g | 14,36 | Heat | lost in respiration
+s > p | light | s
+p > c | about 10% | v
+c > f | about 10% | a
+p > d
+c > d
+f > d
+d > h
+@pyramid Energy pyramid / kJ m⁻² yr⁻¹
+e | Tertiary consumers | 20
+o | Secondary consumers | 200
+s | Primary consumers | 2 000
+v | Producers | 20 000
+@net 84 The carbon cycle
+a | m | 50,8 | CO₂ in the air | 
+p | v | 16,40 | Plants | 
+n | o | 50,44 | Animals | 
+d | n | 50,76 | Soil and decomposers | 
+f | t | 16,76 | Coal, oil, gas, peat | 
+w | a | 86,40 | Ocean | carbonates, algae
+r | g | 86,76 | Limestone | shells
+a > p | photosynthesis | v
+n > a | respiration | e
+p > n | feeding | o
+p > d | death | n
+n > d | death | n
+p > f | millions of years | t
+a = w | diffusion | a
+w > r | shells | g
+@list Know the difference
+s | {k:Food chain} is one line; a {k:food web} shows all. Arrows point where the energy goes.
+s | {k:Autotrophs} use light or oxidation; {k:heterotrophs} eat carbon compounds.
+s | {k:Gross production} is all that is made; {k:net} = gross − respiration. Both in g or kJ m⁻² yr⁻¹.
+s | Chains are short because energy is lost at each level: heat, not eaten, faeces.
+s | {k:Carbon sink}: takes in more than it gives out. {k:Keeling curve}: CO₂ rises every year and wiggles with the seasons.
+@math Energy transfer
+\text{efficiency} = \frac{\text{energy in this level}}{\text{energy in the level below}} \times 100
+@qa
+Why are food chains rarely longer than five levels? | About 90% of energy is lost at each step, so too little is left.
+What does an arrow in a food web mean? | The direction energy and matter move (is eaten by).
+Why does energy need a constant supply while nutrients don't? | Energy leaves as heat; nutrients are recycled.
+What do saprotrophs do? | Digest dead matter externally and return minerals to the soil.
+Why does the Keeling curve fall every northern summer? | Plants photosynthesise more than is respired.
+
+# d11 | 写 | D1.1 DNA replication | D Continuity and change | One half old, one half new
+@fig 62 A replication fork (HL detail)
+line s 4,24 34,24 92,8
+line s 4,36 34,36 92,52
+line v 88,14 44,26
+arrow v 60,21.5 46,25.5
+line o 44,34 60,38.5
+line o 66,40 84,45
+arrow o 44,34 59,38.2
+arrow o 66,40 82,44.5
+circ e* 34,30 4.5
+circ m* 47,25 3.2
+circ m* 62,39 3.2
+rect n* 63,38.5 5,3 1
+small g 4,20 | 3'
+small g 4,40 | 5'
+lab e 34,30 22,12 20 | helicase unzips: breaks H bonds
+lab v 70,18.6 64,5 26 | leading strand: continuous, 5' to 3' towards the fork
+lab m 47,25 48,48 20 | DNA polymerase III adds nucleotides
+lab o 78,43 86,30 20 | lagging strand: Okazaki fragments
+lab n 66,40 74,57 24 | primase laid an RNA primer
+@table The enzyme team
+Enzyme | ?Job
+Helicase | unwinds and separates the strands
+Primase | makes a short RNA primer
+DNA polymerase III | adds nucleotides to the 3' end, proofreads
+DNA polymerase I | swaps RNA primers for DNA
+Ligase | joins the fragments
+@fig 40 Semi-conservative
+rect s* 46,2 3,14 0
+rect s* 51,2 3,14 0
+arrow k 46,18 32,23
+arrow k 54,18 68,23
+rect s* 26,24 3,14 0
+rect v* 31,24 3,14 0
+rect v* 66,24 3,14 0
+rect s* 71,24 3,14 0
+lab s 27,32 12,30 14 | old strand
+lab v 67.5,32 50,33 14 | new strand
+@steps PCR: copying in a tube
+e | 95 °C | strands separate
+m | about 55 °C | primers join
+v | 72 °C | Taq polymerase builds
+s | Repeat 30 times | doubles each time: 2ⁿ copies
+@fig 40 Gel electrophoresis
+rect m. 20,4 60,32 1
+rect k- 25,6 8,2 0
+rect k- 39,6 8,2 0
+rect k- 53,6 8,2 0
+rect k- 67,6 8,2 0
+rect s* 25,13 8,1.4 0
+rect s* 25,19 8,1.4 0
+rect s* 25,24 8,1.4 0
+rect s* 25,30 8,1.4 0
+rect v* 39,15 8,1.4 0
+rect v* 39,27 8,1.4 0
+rect v* 53,15 8,1.4 0
+rect v* 53,22 8,1.4 0
+rect v* 67,15 8,1.4 0
+rect v* 67,27 8,1.4 0
+arrow o 86,6 86,34
+lab g 41,7 8,8 14 | wells, negative end
+lab o 86,30 92,20 14 | small pieces go further
+lab s 27,30 8,32 14 | ladder of known sizes
+@list Uses
+n | {k:DNA profiling}: tandem repeats differ between people: paternity, crime scenes.
+n | {k:Evidence}: Meselson and Stahl, ¹⁵N then ¹⁴N: after one round all DNA was in a middle band.
+@qa
+Why is replication semi-conservative? | Each new molecule keeps one old strand and has one new strand.
+In which direction does DNA polymerase build? | 5' to 3'.
+Why does the lagging strand have fragments? | It is built away from the fork, so it needs a new start each time more DNA opens.
+What do primers do in PCR? | Mark the start and give polymerase a 3' end to add to.
+How many copies after 10 cycles from one molecule? | 2¹⁰ = 1024.
+
+# d12 | 訳 | D1.2 Protein synthesis | D Continuity and change | DNA to RNA to protein
+@net 14 The central path
+d | n | 12,7 | DNA | in the nucleus
+m | o | 50,7 | mRNA | codons
+p | a | 88,7 | Polypeptide | amino acids
+d > m | transcription | n
+m > p | translation | o
+@fig 34 Transcription
+line m 4,8 30,8 38,3 70,3 78,8 96,8
+line m 4,14 30,14 38,20 70,20 78,14 96,14
+blob o. 32,0 76,0 82,11 76,24 32,24 27,11
+curve e 66,17.5 52,17 42,17 30,24 18,29
+lab o 76,4 90,24 16 | RNA polymerase
+lab m 50,20 56,30 18 | template strand
+lab m 14,8 14,2 18 | coding strand
+lab e 20,28 36,31 18 | mRNA grows 5' to 3'
+@fig 58 Translation at a ribosome
+ell s. 50,24 30,18
+ell s 50,40 34,6
+line e 4,40 96,40
+rect n* 32,28 11,10 2
+rect n* 46,28 11,10 2
+circ a* 37.5,21 3
+circ a* 51.5,21 3
+circ a* 34,14 3
+circ a* 27,9 3
+circ a* 19,7 3
+line a 37.5,21 34,14 27,9 19,7
+small k 37.5,33 | UAC
+small k 51.5,33 | GGA
+small e 37.5,43 | AUG
+small e 51.5,43 | CCU
+small e 65.5,43 | GAA
+arrow o 60,52 78,52
+lab s 74,18 88,10 16 | large subunit: A, P, E sites
+lab n 56,30 72,30 14 | tRNA with its anticodon
+lab a 20,7 10,18 16 | growing polypeptide
+lab e 12,40 12,50 16 | mRNA, read 5' to 3'
+lab a 44,20 48,5 20 | peptide bond forms here
+@table Codon facts
+Word | ?Meaning
+Codon | three bases on mRNA, one amino acid
+Anticodon | three bases on tRNA that pair with the codon
+Degenerate | many codons for one amino acid (64 codons, 20 amino acids)
+Universal | nearly all life uses the same code
+Start / stop | AUG (methionine) / UAA, UAG, UGA
+@steps HL: what happens to RNA first
+s | 5' cap and poly-A tail | protect it
+e | Splicing | introns cut out
+v | Exons joined | in different ways: many proteins from one gene
+o | Out through a pore | to a ribosome
+@list HL
+n | {k:Promoter}: where RNA polymerase and transcription factors bind.
+n | {k:tRNA-activating enzymes} load each tRNA with its amino acid, using ATP.
+n | {k:Pre-proinsulin} to proinsulin to insulin: the chain is cut and folded after translation.
+n | {k:Proteasomes} recycle proteins, so cells keep the right mix.
+@work Read a gene
+Template DNA is 3' TAC GGA CTT 5'. What is the mRNA?
+\text{AUG CCU GAA} | A pairs with U, T with A, G with C
+\text{Met, Pro, Glu} | from the codon table
+@qa
+Where does translation start? | At the start codon AUG on mRNA.
+Why is the code degenerate? | There are 64 codons and only 20 amino acids, so several codons give the same one.
+How does the mRNA differ from the coding strand? | It has U instead of T (and ribose).
+What is alternative splicing for? | One gene can make several proteins.
+Role of the promoter? | Tells RNA polymerase where to start.
+
+# d13 | 変 | D1.3 Mutation and gene editing | D Continuity and change | A typing error that may matter
+@table Kinds of mutation
+Kind | Before | After | e:?Result
+Substitution, silent | GAA | GAG | same amino acid
+Substitution, missense | GAG | GUG | glutamic acid to valine
+Substitution, nonsense | UAC | UAA | stop: short protein
+Insertion | AUG CCU | AUG ACC U | frameshift
+Deletion | AUG CCU | AUG CU | frameshift
+@steps Sickle cell: one base, big change
+n | DNA | GAG to GTG in the beta-globin gene
+o | Protein | Glu to Val at position 6
+e | Haemoglobin | sticks together in low O₂
+a | Red cells | sickle shape, block capillaries
+v | Upside | carriers resist malaria
+@mind What raises the mutation rate?
+e | Radiation | UV, X-rays, gamma
+o | Chemicals | tobacco smoke, mustard gas
+n | Copying errors | cytosine to thymine is common
+s | Never on demand | mutations are random, not on purpose
+@table Which cell?
+Where | Passed on? | Result
+Body (somatic) cell | no | maybe cancer
+Sex (germ) cell | yes | new alleles: raw material for evolution
+@fig 40 HL: CRISPR-Cas9
+line m 4,14 42,14
+line m 58,14 96,14
+line m 4,20 42,20
+line m 58,20 96,20
+blob n. 36,6 64,6 70,17 64,30 36,30 30,17
+curve o 38,24 44,17 54,17 62,24 72,31
+lab n 60,8 82,5 20 | Cas9 cuts both strands
+lab o 70,30 86,32 20 | guide RNA finds the sequence
+lab m 12,14 14,4 16 | target gene
+lab e 50,17 30,37 26 | cut: gene knocked out, or a new piece put in
+@list HL
+n | {k:Gene knockout}: turn a gene off in a model organism to learn its job.
+n | {k:Conserved sequences}: stay the same between species because they are vital, or mutate slowly.
+n | Editing human embryos is mostly illegal: the change would be inherited.
+@qa
+Why is a frameshift worse than a substitution? | Every codon after it changes.
+Which mutation causes sickle cell? | GAG to GTG: glutamic acid to valine in beta-globin.
+Are all mutations harmful? | No: many are neutral and a few help.
+Somatic or germ cell: which can be inherited? | Germ cell.
+What does guide RNA do in CRISPR? | It leads Cas9 to the matching DNA sequence.
+
+# d21 | 分 | D2.1 Cell and nuclear division | D Continuity and change | Mitosis copies, meiosis shuffles
+@cycle Cell cycle | One turn
+v | G₁ | grows, makes proteins
+m | S | DNA replicates
+s | G₂ | checks, more organelles
+e | Mitosis | nucleus divides
+o | Cytokinesis | cytoplasm divides
+@fig 44 Mitosis, with four chromosomes
+circ n. 12,18 10
+circ g- 37,18 10
+circ g- 62,18 10
+ell g- 87,18 11,10
+line e 9,13 12,19
+line e 12,13 9,19
+line m 13,17 16,23
+line m 16,17 13,23
+dash g 37,8 37,28
+line e 35,11 39,15
+line e 39,11 35,15
+line m 35,20 39,24
+line m 39,20 35,24
+line e 57,14 54,12
+line e 57,14 55,17
+line e 67,14 70,12
+line e 67,14 69,17
+line m 57,22 54,20
+line m 57,22 55,25
+line m 67,22 70,20
+line m 67,22 69,25
+circ n- 81,18 4
+circ n- 93,18 4
+text s 12,34 22 | Prophase
+text s 37,34 22 | Metaphase
+text s 62,34 22 | Anaphase
+text s 87,34 22 | Telophase
+small g 12,40 23 | condense, nuclear envelope goes
+small g 37,40 23 | line up in the middle
+small g 62,40 23 | sister chromatids pulled apart
+small g 87,40 23 | two nuclei form
+@table Mitosis or meiosis?
+ | m:Mitosis | e:Meiosis
+Divisions | 1 | 2
+Cells made | 2, identical | 4, all different
+Chromosomes | stays 2n | halves to n
+Pairs and crossing over | no | yes, in prophase I
+For | growth, repair, asexual reproduction | gametes
+@fig 34 Crossing over makes new mixes
+thick m 2 20,6 20,28
+thick m 2 24,6 24,28
+thick e 2 28,6 28,28
+thick e 2 32,6 32,28
+arrow k 40,17 54,17
+thick m 2 64,6 64,28
+thick m 2 68,6 68,19
+thick e 2 68,19 68,28
+thick m 2 72,19 72,28
+thick e 2 72,6 72,19
+thick e 2 76,6 76,28
+lab s 26,20 10,20 14 | chiasma between non-sister chromatids
+lab v 70,24 88,22 16 | recombinant chromatids
+@list Meiosis details
+e | {k:Meiosis I} separates homologous pairs. {k:Meiosis II} separates sister chromatids.
+e | {k:Variety}: crossing over, random orientation (2ⁿ mixes) and random fertilisation.
+e | {k:Non-disjunction}: a pair doesn't separate. Three copies of 21 = Down syndrome.
+e | {k:Cytokinesis}: animals pinch with actin and myosin; plants build a cell plate from vesicles. Yeast budding and oogenesis are {k:unequal}.
+@list HL: control
+n | {k:Cyclins} rise and fall and bind CDKs to pass each checkpoint.
+n | {k:Proto-oncogenes} mutated = {k:oncogenes}: accelerator stuck. {k:Tumour suppressor} genes: brakes lost.
+n | {k:Mitotic index} = cells in mitosis ÷ all cells. High in tumours. {k:Metastasis}: cancer spreads.
+@qa
+In which phase does DNA replicate? | S phase of interphase.
+How does meiosis make variety? | Crossing over and random orientation (then random fertilisation).
+What separates in anaphase I and anaphase II? | I: homologous chromosomes. II: sister chromatids.
+12 of 60 cells are in mitosis. Mitotic index? | 12 ÷ 60 = 0.20.
+What causes Down syndrome? | Non-disjunction, giving three copies of chromosome 21.
+
+# d22 | 現 | D2.2 Gene expression | D Continuity and change | HL: same DNA, different genes switched on
+@net 66 Where a cell can turn the tap
+g | n | 14,8 | Gene | DNA
+t | m | 50,8 | Transcription factors | promoters, enhancers, silencers
+e | s | 86,8 | Epigenetic tags | methyl on DNA, histones
+r | o | 50,34 | mRNA | made, then broken down by nucleases
+p | a | 50,60 | Protein | phenotype
+v | v | 14,34 | Environment | temperature, food, stress
+t > r | control | m
+g > r
+e > r | open or shut | s
+r > p | translation | o
+v > e
+v > t
+@fig 38 Methyl tags
+curve m 4,10 14,10 24,10 34,10 46,10
+circ o* 12,16 5
+circ o* 24,16 5
+circ o* 36,16 5
+curve m 56,10 66,4 76,10 86,4 96,10
+circ o* 62,18 5
+circ o* 78,18 5
+circ o* 93,18 5
+row e* 10,8 6,0 6 1.2
+lab e 22,8 24,30 26 | methylated DNA, tight: gene silent
+lab v 76,9 78,30 26 | acetylated histones, loose: gene active
+@table Genotype, phenotype, epigenotype
+Word | ?Meaning
+Genome | all the DNA
+Transcriptome | all the RNA made in a cell now
+Proteome | all the proteins it makes now
+Epigenetics | tags that change expression, not the base sequence
+@list Examples
+n | {k:Himalayan rabbits}: the pigment enzyme works only in the cold, so ears and paws are dark.
+n | {k:Imprinting}: the ligers and tigons differ because some genes keep the parent's tags.
+n | {k:Air pollution} can change methylation in immune genes.
+n | {k:Lactose in E. coli}: with lactose, the repressor lets go and the genes for using lactose are transcribed.
+n | {k:Tryptophan}: present, so the repressor binds and shuts the gene.
+n | {k:Identical twins} differ more with age as tags change.
+@qa
+What does DNA methylation usually do? | Silences the gene.
+Does an epigenetic change alter the base sequence? | No.
+Why do a neuron and a liver cell differ? | They express different genes from the same genome.
+What happens to lac genes when lactose is present? | The repressor is removed, so they are transcribed.
+What is the proteome? | All proteins being made by a cell at a time.
+
+# d23 | 滲 | D2.3 Water potential | D Continuity and change | Water runs downhill to the lower potential
+@fig 42 Three solutions, two cells
+circ e* 16,12 6
+circ e* 50,12 4.4
+poly e* 80,6 88,8 86,13 90,17 82,18 78,15 74,17 76,11 73,8
+rect v 8,24 17,14 1
+rect a- 9,25 15,12 1
+rect v 42,24 17,14 1
+rect a- 43.5,26 14,10 1
+rect v 74,24 17,14 1
+blob a* 78,27 85,27 87,32 84,36 78,35
+arrow m 4,8 10,11
+arrow m 90,13 97,9
+text s 16,2 | Hypotonic
+text s 50,2 | Isotonic
+text s 82,2 | Hypertonic
+lab e 16,16 30,13 14 | bursts
+lab v 24,30 32,34 14 | turgid
+lab v 81,34 97,30 16 | plasmolysed
+@plot 0 1 -30 30 | Finding the isotonic point | sucrose / mol dm⁻³ | change in mass / %
+bare
+curve v 0,24 0.2,13 0.4,1 0.5,-5 0.6,-11 0.8,-19 1,-23 | potato cylinders
+dfn g 0 | no change
+pt s 0.42,0
+note s 0.66,4 | isotonic: same water potential
+@math Water potential
+\Psi = \Psi_s + \Psi_p | solute potential is 0 or negative; pressure potential is usually positive in plants
+\text{% change} = \frac{\text{final} - \text{start}}{\text{start}} \times 100 | lets you compare cylinders of different size
+@table Signs to know
+Place | ?Ψ
+Pure water, open air | 0 kPa, the highest
+Salty solution | negative
+Turgid plant cell | Ψₚ positive, balances Ψₛ
+Xylem under tension | Ψₚ negative
+@list Uses
+m | {k:Isotonic saline}: organs for transplant and drips stay in it, so cells don't swell or shrink.
+m | {k:Contractile vacuoles} in Paramecium pump water out all the time.
+m | {k:Solvation}: water surrounds ions with its charged ends.
+@qa
+Which way does water move? | From higher to lower water potential.
+Why don't plant cells burst? | The cell wall holds the pressure.
+What does a mass change of zero mean? | The solution is isotonic with the tissue.
+Water potential of pure water at atmospheric pressure? | Zero.
+What is plasmolysis? | The membrane pulls away from the wall because water has left.
+
+# d31 | 生 | D3.1 Reproduction | D Continuity and change | Two parents, new mixes
+@table One parent or two?
+ | m:Asexual | e:Sexual
+Offspring | identical | varied
+Good when | place is stable | place changes, disease
+Cost | quick, no mate | slower, energy for mates
+Division | mitosis | meiosis, then fertilisation
+@plot 0 28 0 10 | The menstrual cycle | day | hormone level
+curve a 0,1.5 5,2 9,4.5 12,8.8 14,5 16,3 21,5.5 25,3 28,1.5 | oestradiol
+curve n 0,0.5 12,0.6 15,2 19,7 22,8.6 25,5 28,0.6 | progesterone
+curve m 0,0.8 11,1 12.6,5 13.3,9.8 14.2,5 16,1 28,0.8 | LH
+curve v 0,2 4,2.8 9,1.8 13,3.6 15,1.6 28,1.8 | FSH
+vline s 14 | ovulation
+@cards 2 Who does what
+v | FSH and LH (pituitary) | FSH grows follicles. ;; LH peak causes ovulation and the corpus luteum.
+a | Oestradiol and progesterone (ovary) | Oestradiol rebuilds the lining, then triggers the LH peak (positive feedback). ;; Progesterone keeps the lining and blocks FSH and LH (negative feedback).
+@fig 60 A flower that insects visit
+curve v 50,58 50,44
+blob v 44,44 56,44 60,36 56,29 44,29 40,36
+line v 50,30 50,14
+ell s* 50,12 5,2
+line t 40,42 32,20
+line t 60,42 68,20
+ell a* 32,17 3,4
+ell a* 68,17 3,4
+curve f 40,46 20,40 8,20 16,8 28,26 40,42
+curve f 60,46 80,40 92,20 84,8 72,26 60,42
+circ n* 50,37 3
+lab s 50,12 50,3 14 | stigma: sticky
+lab v 50,22 62,10 10 | style
+lab v 56,33 78,48 16 | ovary, becomes the fruit
+lab n 50,37 24,52 16 | ovule, becomes the seed
+lab a 32,17 24,4 16 | anther makes pollen
+lab f 88,18 90,32 14 | petal: colour, scent
+@steps From pollen to plant
+a | Pollination | pollen lands on a stigma
+s | Fertilisation | a tube carries the nucleus to the ovule
+o | Seed dispersal | away from the parent
+v | Germination | water in, starch to maltose, root first
+@list Humans
+e | {k:Fertilisation}: acrosome enzymes, sperm and egg membranes fuse, cortical granules block other sperm, then chromosomes join.
+e | {k:IVF}: normal cycle paused, FSH for many eggs, fertilised outside, embryo placed in the uterus.
+e | HL {k:hCG} from the embryo keeps the corpus luteum; later the {k:placenta} makes progesterone. {k:Birth}: oxytocin and contractions, positive feedback.
+e | HL {k:Spermatogenesis}: four small sperm all the time. {k:Oogenesis}: one big egg and polar bodies, a fixed number started before birth.
+v | {k:Avoiding self-pollination}: separate flowers, different times, or genes that reject own pollen.
+@qa
+What causes ovulation? | A peak of LH.
+Which hormone keeps the uterus lining? | Progesterone.
+Give one benefit and one cost of sexual reproduction. | Benefit: variation. Cost: slower, needs a mate.
+Pollination or fertilisation: pollen reaching a stigma? | Pollination.
+What stops a second sperm entering? | The cortical reaction hardens the coat of the egg.
+
+# d32 | 遺 | D3.2 Inheritance | D Continuity and change | Squares, ratios and family trees
+@fig 48 A Punnett square: Tt × Tt
+rect m 36,14 16,14 0
+rect m 52,14 16,14 0
+rect m 36,28 16,14 0
+rect f 52,28 16,14 0
+big m 44,9 | T
+big f 60,9 | t
+big m 31,21 | T
+big f 31,35 | t
+big k 44,21 | TT
+big k 60,21 | Tt
+big k 44,35 | Tt
+big f 60,35 | tt
+lab m 52,3 78,6 20 | gametes of one parent
+lab s 31,40 12,40 20 | gametes of the other
+lab v 66,20 86,22 22 | 3 tall (dominant)
+lab f 66,36 86,38 22 | 1 short (recessive)
+@table Words
+Word | ?Meaning
+Allele | a version of a gene
+Genotype | the alleles: Tt
+Phenotype | what you see: tall
+Homozygous / heterozygous | TT or tt / Tt
+Carrier | has a recessive allele, not affected
+Codominant | both show: IᴬIᴮ gives AB
+Phenotypic plasticity | same genes, different look by environment
+@table ABO blood groups
+Group | Genotype
+A | IᴬIᴬ or Iᴬi
+B | IᴮIᴮ or Iᴮi
+AB | IᴬIᴮ
+O | ii
+@fig 54 A pedigree: a recessive condition
+rect m- 24,4 7,8 0
+circ e- 44,8 4
+line k 31,8 40,8
+line k 35.5,8 35.5,18
+line k 14,18 60,18
+line k 14,18 14,24
+line k 36,18 36,24
+line k 60,18 60,24
+circ e- 14,28 4
+rect m* 32.5,24 7,8 0
+circ e- 60,28 4
+rect m- 76,24 7,8 0
+line k 64,28 76,28
+line k 70,28 70,40
+circ e* 70,44 4
+lab m 36,28 34,44 20 | affected son of two healthy parents: recessive
+lab e 70,44 88,46 16 | so both parents are carriers
+lab k 30,4 12,6 16 | square: male, circle: female
+@tree Which kind of inheritance?
+Do two unaffected parents have an affected child?
+> yes :: Recessive: mostly males affected? | s
+>> yes :: Likely sex-linked: haemophilia, colour blindness | e
+>> no :: Autosomal recessive: PKU | m
+> no :: Affected parents, healthy child?
+>> yes :: Dominant | o
+@list HL
+n | {k:Dihybrid cross} AaBb × AaBb gives 9 : 3 : 3 : 1 when genes are on different chromosomes.
+n | {k:Linked genes} travel together: fewer recombinants than expected. Recombinants come from crossing over.
+n | {k:Polygenic}: skin colour, many genes, continuous variation, bell curve. {k:Box plots}: outlier if beyond 1.5 × IQR.
+n | {k:Chi-squared}: χ² = Σ(O − E)² ÷ E. Degrees of freedom = classes − 1.
+@work Is it 3 : 1?
+Out of 80 peas, 68 are round and 12 wrinkled. Expected 60 and 20.
+\frac{(68-60)^2}{60} + \frac{(12-20)^2}{20} | (O − E)² ÷ E for each class
+\chi^2 = 1.07 + 3.2 = 4.27 | critical value at df 1 is 3.84
+\text{Reject 3 : 1} | 4.27 is larger, so the difference is significant
+@qa
+Cross Tt × tt: what ratio? | 1 tall : 1 short.
+Why are more males colour-blind? | The gene is on X and males have only one X.
+A man of group AB and a woman of group O: which groups can the children have? | A or B.
+What ratio shows two unlinked heterozygous genes? | 9 : 3 : 3 : 1.
+What is a carrier? | A heterozygote for a recessive condition: not affected but can pass it on.
+
+# d33 | 恒 | D3.3 Homeostasis | D Continuity and change | Keep the inside steady
+@cycle Blood glucose about 5 mmol dm⁻³ | Negative feedback
+e | Too high | after a meal
+m | Beta cells: insulin | liver and muscle store glycogen
+v | Falls back | to the set point
+o | Too low | after exercise
+a | Alpha cells: glucagon | liver breaks glycogen
+s | Rises back | to the set point
+@table Diabetes
+ | m:Type 1 | a:Type 2
+Cause | immune system destroys beta cells | cells stop responding to insulin
+Starts | often young | often adult, linked to diet and weight
+Treatment | insulin injections | diet, exercise, medicines
+@table Temperature
+ | e:Too hot | m:Too cold
+Skin vessels | vasodilation | vasoconstriction
+Sweat | yes, evaporation cools | no
+Muscles | rest | shiver
+Other | | brown fat burns fuel without ATP: uncoupled respiration
+@fig 66 A nephron (HL)
+circ e. 16,14 9
+curve e 6,4 12,10 18,8 14,14 20,16 14,19 10,14 4,20
+curve v 25,14 32,10 36,18 42,8 48,18 46,24 40,26 40,34 40,52 43,58 46,52 46,30 52,22 58,12 64,20 70,12 76,18
+line v 80,8 80,62
+arrow m 50,40 58,40
+arrow s 47,50 55,50
+arrow m 79,46 69,46
+dash g 2,30 98,30
+lab e 14,12 14,28 18 | glomerulus + Bowman's capsule: ultrafiltration
+lab v 36,16 38,3 24 | proximal tubule: glucose, amino acids, most water back
+lab s 46,46 64,55 20 | ascending limb: salt pumped out, no water
+lab m 40,46 18,46 20 | descending limb: water leaves
+lab o 66,18 62,4 18 | distal tubule: pH, salts
+lab v 80,40 91,42 14 | collecting duct: ADH opens aquaporins
+lab g 95,30 91,24 12 | medulla below
+@steps When you are thirsty
+e | Osmoreceptors | hypothalamus senses concentrated blood
+m | ADH | released by the pituitary
+o | Aquaporins | move into the duct membrane
+v | Water back | little, dark urine; then ADH falls
+@list More HL
+n | {k:Blood flow} changes: at rest more to kidneys and gut; in exercise more to muscles, heart and skin; brain stays steady.
+@qa
+What is negative feedback? | A change starts a response that reverses it, back towards the set point.
+Which cells make insulin? | Beta cells in the pancreas.
+How does vasodilation cool the body? | More blood near the skin loses heat.
+What does ADH do? | Adds aquaporins to the collecting duct, so more water is reabsorbed.
+Why is there no glucose in healthy urine? | It is all reabsorbed in the proximal tubule by active transport.
+
+# d41 | 選 | D4.1 Natural selection | D Continuity and change | The best suited leave more young
+@steps Natural selection in six boxes
+n | Variation | from mutation, meiosis, sex
+s | Too many young | more than can live
+e | Struggle | for food, light, mates
+v | Survival | the better adapted live and breed
+o | Inheritance | their alleles pass on
+m | Change | allele frequency shifts over time
+@fig 40 Three kinds of selection (HL)
+curve g 4,30 10,28 17,10 24,28 30,30
+curve e 10,30 16,28 23,8 28,26 32,30
+curve g 36,30 42,28 50,14 58,28 64,30
+curve v 42,30 46,28 50,5 54,28 58,30
+curve g 68,30 74,28 82,12 90,28 97,30
+curve o 68,30 74,11 78,16 82,26 86,16 90,11 97,30
+text e 17,36 | Directional
+text v 50,36 | Stabilising
+text o 82,36 | Disruptive
+small g 17,2 26 | shifts one way
+small g 50,1 26 | extremes lost
+small g 82,4 26 | middle lost
+@table What selects?
+Kind | ?Example
+Abiotic | cold, drought, floods
+Biotic | predators, disease, competition
+Sexual | bright tails of peacocks
+Artificial (people) | crops, dogs
+@list Evidence
+v | {k:Endler's guppies}: with many predators males are dull; with few they are bright. Change took a few generations.
+v | {k:Fitness} = survival + reproduction, not strength. Acquired traits are not inherited.
+@math HL: Hardy-Weinberg
+p + q = 1 | allele frequencies
+p^2 + 2pq + q^2 = 1 | genotypes: homozygous dominant, heterozygous, homozygous recessive
+@work Carriers
+1 in 2500 babies has a recessive condition. How many people are carriers?
+q^2 = \frac{1}{2500} = 0.0004 | affected babies are q²
+q = 0.02, \quad p = 0.98 | square root, then 1 − q
+2pq = 2 \times 0.98 \times 0.02 = 0.039 | about 1 in 25
+@list Conditions for no change (HL)
+n | Big population, random mating, no mutation, no migration, no selection. If the real numbers differ, evolution is happening.
+@qa
+Where does variation come from? | Mutation, meiosis and sexual reproduction.
+What is biological fitness? | How well an organism survives and reproduces.
+Birth weight: which selection? | Stabilising: very small and very big babies survive less.
+If q = 0.3, what fraction are heterozygous? | 2 × 0.7 × 0.3 = 0.42.
+Why do predators make guppies dull? | Bright males are eaten more, so dull alleles spread.
+
+# d42 | 安 | D4.2 Stability and change | D Continuity and change | Ecosystems bend, then break
+@mind What keeps an ecosystem stable
+s | Energy | a steady supply
+v | Recycling | nutrients go round
+o | Diversity | genes and species
+a | Climate | within the limits
+@plot 0 10 0 10 | A tipping point | stress (deforestation) | forest cover
+curve v 0,9 2,8.7 4,8.1 5.5,7 6.2,5.5 6.6,2.5 7.4,1.2 10,0.8 | forest
+note e 8.4,5 | tipping point
+@net 40 Why the Amazon can dry itself
+a | e | 12,8 | Trees cut | 
+b | m | 50,8 | Less transpiration | 
+c | s | 86,8 | Less rain | 
+d | o | 50,32 | Trees die, fires | 
+a > b
+b > c
+c > d
+d > b | makes it worse | e
+@fig 40 Eutrophication, left to right
+rect m. 2,16 96,20 1
+row v 28,17 3,0 8 1.6
+row n 58,33 3,0 7 1.4
+line e 84,30 90,30
+poly e* 78,24 86,21 92,24 86,27
+poly e* 92,24 96,21 96,27
+text s 12,9 24 | 1 fertiliser runs in
+text v 38,9 22 | 2 algae cover
+text n 66,9 24 | 3 algae die, bacteria use O₂ (BOD up)
+text e 90,9 20 | 4 fish suffocate
+@steps HL: primary succession
+g | Bare rock | no soil
+s | Pioneers | lichens and moss
+v | Grasses | soil gets deeper
+o | Shrubs | more species
+a | Climax forest | stable, complex webs
+@list Examples and words
+s | {k:Keystone species}: small number, huge effect. Sea stars and sea otters. Remove them and the web collapses.
+s | {k:Sustainable harvest}: take less than what grows back (Brazil nuts, cod limits).
+s | {k:Biomagnification}: DDT and mercury get more concentrated up the chain, because they are not excreted.
+s | {k:Microplastics} get into food webs. {k:Rewilding}: bring back predators, connect habitats, stop farming.
+s | {k:Mesocosm}: a small sealed ecosystem to test one factor. {k:Cyclical succession}: some places never reach one climax.
+@qa
+What is a keystone species? | One with an effect much larger than its numbers.
+Why does fertiliser kill fish? | Algae grow and die, decomposers use the oxygen (high BOD).
+Which organisms come first on bare rock? | Lichens and mosses (pioneers).
+Why are top predators most hurt by mercury? | It is not broken down and concentrates at each level.
+What must a mesocosm have to last? | Light, producers, decomposers and recycled nutrients.
+
+# d43 | 暖 | D4.3 Climate change | D Continuity and change | A blanket that keeps getting thicker
+@fig 50 The greenhouse effect
+circ s* 8,8 6
+curve m 0,44 25,41 50,40 75,41 100,44
+layer t 20,16 76,4
+arrow s 14,13 40,39
+arrow e 46,39 52,22
+arrow e 54,22 60,39
+arrow e 66,39 72,6
+lab s 26,25 14,31 20 | short waves: light passes through
+lab e 49,31 38,29 16 | Earth gives long waves (heat)
+lab t 82,18 86,8 20 | CO₂, CH₄, water vapour absorb
+lab e 57,31 78,32 22 | and send some heat back
+@plot 1960 2025 300 430 | The Keeling curve | year | CO₂ / ppm
+curve e 1960,317 1970,326 1980,339 1990,354 2000,370 2010,390 2020,414 2025,426 | yearly average
+note g 1992,310 | also wiggles each year: plants take CO₂ in summer
+@table Positive feedback: warming makes warming
+What | How
+Ice melts | dark sea absorbs more heat (less albedo)
+Permafrost thaws | releases CH₄ and CO₂
+Peat and forest fires | release CO₂, fewer trees
+Warm oceans | hold less CO₂
+@net 40 What it does to living things
+c | e | 50,20 | Warmer, faster | 
+p | s | 14,6 | Phenology | great tits hatch after the caterpillar peak
+r | o | 86,6 | Ranges | species move up mountains and to the poles
+k | m | 14,34 | Coral | bleaching, acid sea
+i | a | 86,34 | Sea ice | emperor penguins and walruses lose it
+c > p
+c > r
+c > k
+c > i
+@list Fighting it
+v | {k:Carbon sequestration}: forests, peat, seagrass. Native trees beat single-species plantations.
+v | {k:Afforestation}, less fossil fuel, less meat, protecting wetlands.
+n | HL {k:Phenology}: timing of life events, set by {k:photoperiod} or temperature. Mismatch hurts species.
+n | HL: spruce bark beetles get an extra generation per year in warm summers. Tawny owls: brown colour is spreading as snow falls less.
+@qa
+Which radiation do greenhouse gases absorb? | Long-wave (infrared) from the Earth.
+Why is melting ice a positive feedback? | Dark water reflects less and absorbs more heat, so more ice melts.
+What is ocean acidification bad for? | Organisms with calcium carbonate shells and corals.
+What is phenology? | The study of timing of seasonal events in living things.
+Name two natural carbon sinks. | Forests, peat bogs, oceans, seagrass (any two).

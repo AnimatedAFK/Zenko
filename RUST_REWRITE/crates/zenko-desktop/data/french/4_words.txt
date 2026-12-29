@@ -1,0 +1,763 @@
+# t_identity | 己 | Identities: me and my people | The 20 topics | Personal attributes and personal relationships
+@mind Moi et les autres
+s|Me présenter|Je m'appelle..., j'ai 17 ans, je suis né(e) en..., j'habite à...
+f|Mon physique|Je suis grand(e), petit(e). J'ai les yeux verts et les cheveux longs.
+v|Mon caractère|Je suis plutôt timide mais travailleur / travailleuse.
+o|Ma famille|J'ai un frère et une sœur. Je suis enfant unique.
+a|Je m'entends bien avec|ma mère parce qu'elle est patiente.
+n|Je me dispute avec|mon frère parce qu'il est égoïste.
+@vocab Family
+m|le père|father
+f|la mère|mother
+m|le frère|brother
+f|la sœur|sister
+m|le fils|son
+f|la fille|daughter, girl
+m|le mari|husband
+f|la femme|wife, woman
+m|l'oncle|uncle
+f|la tante|aunt
+m|le cousin|cousin (boy)
+f|la cousine|cousin (girl)
+l|les grands-parents|grandparents
+l|les jumeaux|twins
+m|le demi-frère|half-brother, stepbrother
+f|la belle-mère|stepmother, mother-in-law
+@vocab Character
+v|gentil / gentille|kind
+v|drôle|funny
+v|sympa|nice
+v|bavard(e)|talkative
+v|généreux / généreuse|generous
+v|honnête|honest
+v|fier / fière|proud
+v|sensible|sensitive (not "sensible")
+n|égoïste|selfish
+n|paresseux / paresseuse|lazy
+n|têtu(e)|stubborn
+n|méchant(e)|nasty
+@vocab Looks and life
+l|les cheveux courts / longs|short / long hair
+l|les cheveux raides / frisés|straight / curly hair
+l|des lunettes|glasses
+f|la barbe|beard
+k|célibataire|single
+k|marié(e)|married
+k|divorcé(e)|divorced
+f|l'amitié|friendship
+@ex Ready to use
+{s:Je} {o:m'}{v:entends} bien {p:avec} mes parents {p:parce qu'}ils {v:sont} ouverts. | I get on well with my parents because they are open-minded.
+{s:Un bon ami}, {v:c'est} quelqu'un {p:qui} {v:écoute}. | A good friend is someone who listens.
+{t:Quand j'étais petit(e)}, {s:j'}{p:étais} très timide. | When I was little, I was very shy.
+@qa
+Say "I am sixteen years old". | J'ai seize ans.
+Say "She has long black hair". | Elle a les cheveux longs et noirs.
+Say "I get on well with my brother". | Je m'entends bien avec mon frère.
+Give three words for a good character. | For example gentil, drôle, travailleur.
+
+# t_food | 食 | Eating and drinking | The 20 topics | Meals, tastes, restaurants and eating well
+@mind Manger et boire
+s|Les repas|le petit-déjeuner, le déjeuner, le goûter, le dîner
+v|Mes goûts|J'adore le chocolat. Je n'aime pas les épinards.
+m|Ce que je mange|Je mange du riz, de la soupe et des légumes.
+o|Au restaurant|Je voudrais..., l'addition s'il vous plaît.
+a|La santé|équilibré, sain, trop sucré, trop gras
+f|Je suis|végétarien(ne), végan(e), allergique aux noix
+@vocab Food
+m|le pain|bread
+m|le riz|rice
+f|les pâtes|pasta
+f|la viande|meat
+m|le poulet|chicken
+m|le poisson|fish
+m|l'œuf, les œufs|egg, eggs
+m|le fromage|cheese
+m|le beurre|butter
+m|les légumes|vegetables
+f|la pomme de terre|potato
+m|les haricots verts|green beans
+f|la tomate|tomato
+m|les fruits|fruit
+f|la pomme|apple
+f|la fraise|strawberry
+f|la glace|ice cream
+m|le gâteau|cake
+@vocab Drinks and the table
+f|l'eau|water
+m|le lait|milk
+m|le jus d'orange|orange juice
+f|la boisson|drink
+m|le verre|glass
+f|l'assiette|plate
+m|le couteau|knife
+f|la fourchette|fork
+f|la cuillère|spoon
+@steps At the restaurant
+s|Bonjour !|Une table pour deux, s'il vous plaît.
+o|La carte|Qu'est-ce que vous me conseillez ?
+v|Commander|Je voudrais / Je vais prendre le poisson.
+a|Pendant le repas|C'est délicieux ! Bon appétit !
+t|Payer|L'addition, s'il vous plaît.
+@ex
+{s:Je} {v:prends} {m:du} café et {l:des} tartines {t:le matin}. | I have coffee and slices of bread in the morning.
+{v:Il faut} manger cinq fruits et légumes {t:par jour}. | You must eat five fruit and vegetables a day.
+{s:Au Sénégal}, {s:le plat national} {v:est} le thiéboudienne. | In Senegal the national dish is thieboudienne (fish and rice).
+@qa
+Order politely: "I would like the soup". | Je voudrais la soupe, s'il vous plaît.
+Say "I'm hungry and thirsty". | J'ai faim et soif.
+Say "a kilo of apples". | un kilo de pommes
+Ask for the bill. | L'addition, s'il vous plaît.
+
+# t_health | 体 | Physical well-being | The 20 topics | The body, being ill, staying in shape
+@mind Être en forme
+v|Bonnes habitudes|dormir huit heures, faire du sport, boire de l'eau
+n|Mauvaises habitudes|fumer, sauter un repas, trop d'écrans
+a|J'ai mal...|à la tête, au ventre, à la gorge, aux dents
+o|Chez le médecin|J'ai de la fièvre. Je tousse. Je suis malade.
+s|Conseils|Il faut te reposer. Tu devrais dormir plus.
+f|Le moral|être stressé(e), se détendre, se sentir bien
+@table J'ai mal + à + the body part
+m:au (le) | f:à la | o:à l' | l:aux (les)
+au dos (back) | à la tête (head) | à l'oreille (ear) | aux dents (teeth)
+au bras (arm) | à la jambe (leg) | à l'épaule (shoulder) | aux pieds (feet)
+au ventre (stomach) | à la gorge (throat) | à l'œil (eye) | aux yeux (eyes)
+au genou (knee) | à la main (hand) | | aux mains (hands)
+@vocab
+f|la santé|health
+f|la maladie|illness
+m|le rhume|a cold
+f|la grippe|flu
+f|la fièvre|fever
+m|le médicament|medicine
+f|l'ordonnance|prescription
+m|le sommeil|sleep
+v|se détendre|to relax
+v|se blesser|to hurt oneself
+v|éviter|to avoid
+v|garder la forme|to stay fit
+@ex
+{s:J'}{v:ai} mal {f:à la} tête {t:depuis} deux jours. | I've had a headache for two days.
+{p:Pour} rester en forme, {s:je} {v:fais} du vélo. | To stay fit, I cycle.
+{s:Tu} {a:devrais} {v:boire} plus d'eau. | You should drink more water.
+@qa
+Say "I have a headache". | J'ai mal à la tête.
+Say "I feel tired". | Je me sens fatigué(e).
+Give one piece of health advice. | For example: Il faut dormir huit heures.
+Say "to stay fit". | rester en forme
+
+# t_routine | 日 | Daily routine | The 20 topics | A normal day, the house and helping at home
+@steps Ma journée
+t|{t:Le matin}|Je me lève, je prends mon petit-déjeuner.
+t|{t:À huit heures}|Je vais au lycée en bus.
+t|{t:À midi}|Je déjeune à la cantine.
+t|{t:L'après-midi}|J'ai cours, puis je rentre.
+t|{t:Le soir}|Je fais mes devoirs et je dîne.
+t|{t:La nuit}|Je me couche et je dors.
+@mind À la maison
+m|Les pièces|le salon, la cuisine, la chambre, la salle de bains, le jardin
+f|Les meubles|le lit, le bureau, l'armoire, la chaise, la table
+v|Les tâches|faire la vaisselle, ranger ma chambre, passer l'aspirateur
+o|Aider|mettre la table, sortir la poubelle, faire les courses
+@vocab
+v|se dépêcher|to hurry
+v|rentrer|to go home
+v|goûter|to have a snack
+v|faire le ménage|to do the housework
+v|faire la lessive|to do the laundry
+v|faire la grasse matinée|to have a lie-in
+v|se brosser les dents|to brush one's teeth
+f|la douche|shower
+m|l'appartement|flat
+m|l'étage|floor (of a building)
+m|le rez-de-chaussée|ground floor
+f|la fenêtre|window
+@ex
+{t:D'habitude}, {s:je} {o:me} {v:lève} {p:à} six heures et demie. | I usually get up at half past six.
+{t:Hier}, {s:je} {o:me} {a:suis} {v:couché(e)} {t:tard}. | Yesterday I went to bed late.
+{s:Mon frère} {n:ne} {v:range} {n:jamais} {f:sa} chambre. | My brother never tidies his room.
+@qa
+Say "I have breakfast at seven". | Je prends le petit déjeuner à sept heures.
+Say "I do the dishes". | Je fais la vaisselle.
+Say "Then I go to bed". | Ensuite, je me couche.
+Say "I tidy my room". | Je range ma chambre.
+
+# t_leisure | 遊 | Leisure | The 20 topics | Free time, sport, music and invitations
+@tree Jouer or faire?
+What is the activity?
+> a ball game or a board game :: {v:jouer} {m:au}: au foot, au tennis, aux échecs | m
+> an instrument :: {v:jouer} {f:du / de la}: du piano, de la guitare | f
+> another sport or activity :: {v:faire} {a:du / de la / de l'}: du vélo, de la natation, de l'escalade | a
+@mind Mon temps libre
+v|Je fais|du sport, de la danse, du théâtre
+o|J'aime|lire, dessiner, écouter de la musique
+s|Avec mes amis|aller au cinéma, faire les magasins, sortir
+t|Quand ?|le week-end, le mercredi, pendant mon temps libre
+a|Pourquoi ?|C'est relaxant, ça me détend.
+f|Je suis membre|d'un club, d'une équipe
+@vocab
+m|le loisir|hobby
+f|la natation|swimming
+f|la course à pied|running
+f|la randonnée|hiking
+m|le match|match
+f|l'équipe|team
+v|gagner|to win
+v|perdre|to lose
+v|s'entraîner|to train
+f|la lecture|reading
+m|le roman|novel
+v|dessiner|to draw
+v|chanter|to sing
+v|se reposer|to rest
+@steps Inviting a friend
+s|Inviter|Tu veux aller au ciné samedi ?
+v|Accepter|Avec plaisir ! Bonne idée !
+n|Refuser|Désolé(e), je ne peux pas, je dois...
+t|Le rendez-vous|On se retrouve à 18 h devant le cinéma ?
+@ex
+{s:Je} {v:joue} {p:au} basket {t:depuis} cinq ans. | I've been playing basketball for five years.
+{s:Le sport} {o:que} {s:je} {v:préfère}, c'est le volley. | The sport I prefer is volleyball.
+@qa
+Say "I play football" and "I play the guitar". | Je joue au foot. Je joue de la guitare.
+Say "Do you want to come with me?" | Tu veux venir avec moi ?
+Refuse politely. | Désolé(e), je ne peux pas, je dois...
+Say "in my free time". | pendant mon temps libre
+
+# t_holidays | 旅 | Holidays | The 20 topics | Travel, weather and telling a holiday story
+@steps Tell the story of a holiday
+t|Où et quand|L'été dernier, je suis allé(e) en Belgique.
+a|Comment|J'ai voyagé en train avec ma famille.
+o|Où dormir|Nous avons dormi dans un petit hôtel.
+v|Actions|J'ai visité un musée et j'ai mangé des gaufres.
+p|Décor|Il faisait beau et les gens étaient sympas.
+f|Opinion|C'était génial ! Je voudrais y retourner.
+@mind Quel temps fait-il ?
+s|Il fait + adjectif|beau, mauvais, chaud, froid, frais
+o|Il y a + nom|du soleil, du vent, des nuages, du brouillard, de l'orage
+v|Un verbe|il pleut (it's raining), il neige (it's snowing)
+p|Au passé|il faisait beau, il y avait du vent, il pleuvait
+@vocab
+l|les vacances|holidays (always plural)
+f|la plage|beach
+f|la mer|sea
+f|la montagne|mountain
+f|la campagne|countryside
+m|le séjour|stay
+f|l'auberge de jeunesse|youth hostel
+f|la valise|suitcase
+m|le billet|ticket
+m|le passeport|passport
+m|l'étranger|abroad (à l'étranger)
+v|réserver|to book
+v|se baigner|to go swimming (sea)
+v|bronzer|to sunbathe
+v|faire du camping|to camp
+v|visiter|to visit a place
+@ex
+{t:Pendant les vacances}, {s:je} {a:suis} {v:resté(e)} chez moi. | During the holidays I stayed at home.
+{t:L'année prochaine}, {s:nous} {a:allons} {v:visiter} {m:le} Maroc. | Next year we're going to visit Morocco.
+{p:Si} {s:j'}{p:avais} de l'argent, {s:j'}{f:irais} au Québec. | If I had money, I'd go to Quebec.
+@qa
+Say "Last summer I went to the seaside". | L'été dernier, je suis allé(e) au bord de la mer.
+Say "The weather was nice". | Il faisait beau.
+Say "It was unforgettable". | C'était inoubliable.
+Say "We stayed in a hotel". | Nous sommes restés dans un hôtel. (or Nous avons logé)
+
+# t_festivals | 祭 | Festivals and celebrations | The 20 topics | Your traditions and those of French-speaking countries
+@timeline !- Fêtes de l'année en France, from January to December
+3 | v | 1 janvier | le jour de l'An
+14 | f | février | la Chandeleur : des crêpes
+30 | s | mars ou avril | Pâques : des œufs en chocolat
+54 | o | 14 juillet | la fête nationale
+86 | p | 1 novembre | la Toussaint
+98 | n | 25 décembre | Noël
+@mind Comment on fête
+s|On mange|un repas de famille, un gâteau, des plats traditionnels
+v|On fait|la fête, un défilé, des feux d'artifice
+o|On offre|des cadeaux, des fleurs, une carte
+f|On porte|des vêtements traditionnels, un costume
+a|On va|à l'église, au temple, à la mosquée
+t|On dit|Joyeux Noël ! Bonne année ! Bon anniversaire !
+@vocab
+f|la fête|party, festival
+m|le cadeau|present
+m|l'anniversaire|birthday
+m|le mariage|wedding
+m|le défilé|parade
+m|les feux d'artifice|fireworks
+f|la coutume|custom
+v|célébrer, fêter|to celebrate
+v|décorer|to decorate
+v|partager|to share
+v|se déguiser|to dress up
+v|avoir lieu|to take place
+@cards 3 French-speaking festivals to mention in the oral
+f|Le Carnaval de Québec|en février, avec le Bonhomme et des sculptures de glace
+a|La Tabaski au Sénégal|une grande fête musulmane : on partage le mouton
+s|La fête nationale belge|le 21 juillet, à Bruxelles
+@ex
+{s:Diwali} {v:est} {f:la fête des lumières} {f:indienne}. | Diwali is the Indian festival of lights.
+{t:À Noël}, {s:ma famille} {o:se} {v:réunit} chez mes grands-parents. | At Christmas my family gets together at my grandparents'.
+@qa
+Say "We celebrate the New Year". | Nous fêtons le Nouvel An.
+What is le 14 juillet? | The French national day.
+Say "to give presents". | offrir des cadeaux
+Say "Happy birthday!" | Joyeux anniversaire ! (or Bon anniversaire !)
+
+# t_transport | 車 | Transport | The 20 topics | Getting around, comparing and buying a ticket
+@mind Se déplacer
+v|En|voiture, bus, métro, train, avion, bateau
+a|À|pied, vélo, moto
+s|Avantages|rapide, pratique, confortable, bon marché
+n|Inconvénients|cher, polluant, bruyant, les embouteillages
+o|À la gare|le quai, l'horaire, le retard, la correspondance
+f|Pour la planète|les transports en commun, le covoiturage, les pistes cyclables
+@cards 3 Compare them
+v|Le vélo|C'est {v:moins} polluant {p:que} la voiture, mais {n:plus} fatigant.
+a|Le train|C'est {v:plus} confortable {p:que} le bus.
+o|L'avion|C'est {v:le plus} rapide, mais c'est {n:le plus} polluant.
+@vocab
+m|un aller simple|single ticket
+m|un aller-retour|return ticket
+f|la gare|station
+m|l'arrêt de bus|bus stop
+m|l'aéroport|airport
+m|le quai|platform
+m|le vol|flight
+m|le trajet|journey
+m|l'embouteillage|traffic jam
+k|en retard|late
+k|en avance|early
+k|à l'heure|on time
+v|conduire|to drive
+v|rater, manquer|to miss (a train)
+v|monter dans|to get on
+v|descendre de|to get off
+@ex À la gare
+{s:Je} {f:voudrais} {m:un aller-retour} {p:pour} Lyon, s'il vous plaît. | I'd like a return ticket to Lyon, please.
+{p:À} quelle heure {v:part} {m:le prochain train} ? | What time does the next train leave?
+{s:Je} {v:vais} {p:au} lycée {p:à} pied {p:parce que} {v:c'est} écologique. | I walk to school because it's green.
+@qa
+Say "by train, by bike". | en train, à vélo
+Buy a return ticket to Lyon. | Je voudrais un aller-retour pour Lyon, s'il vous plaît.
+Say "The train is late". | Le train est en retard.
+Say "Public transport pollutes less". | Les transports en commun polluent moins.
+
+# t_entertainment | 楽 | Entertainment | The 20 topics | Films, music, series, books and saying what you think
+@steps Review a film in five moves
+s|Le titre|J'ai vu le film « Intouchables ».
+m|Le genre|C'est une comédie française.
+v|L'histoire|Il s'agit de deux amis très différents.
+f|Mon avis|Les acteurs sont excellents et l'histoire est touchante.
+a|Conseil|Je vous le recommande !
+@mind Les genres
+f|une comédie|a comedy
+m|un film d'action|an action film
+m|un film d'horreur|a horror film
+m|un dessin animé|a cartoon
+f|une série|a series
+m|un documentaire|a documentary
+@vocab
+m|l'acteur|actor
+f|l'actrice|actress
+m|le réalisateur|director
+m|le personnage|character
+f|l'histoire|story
+f|la chanson|song
+m|le chanteur|singer (man)
+f|la chanteuse|singer (woman)
+m|le concert|concert
+f|la pièce de théâtre|play
+f|l'exposition|exhibition
+f|la place|seat, ticket
+v|jouer le rôle de|to play the part of
+v|rire|to laugh
+v|pleurer|to cry
+v|recommander|to recommend
+@ex
+{v:Il s'agit d'}{f:une} fille {p:qui} {v:voyage} seule. | It's about a girl who travels alone.
+{s:Le film} {p:était} {p:un peu} long {p:mais} {s:la musique} {p:était} magnifique. | The film was a bit long but the music was wonderful.
+@qa
+Say "It's about a boy who..." | Il s'agit d'un garçon qui... (or Ça parle de...)
+Say "I recommend this film". | Je recommande ce film.
+Say "a series, a novel, an actor". | une série, un roman, un acteur
+Say "the ending is surprising". | La fin est surprenante.
+
+# t_media | 報 | Media | The 20 topics | News, television, social media and advertising
+@mind Les médias
+m|Traditionnels|le journal, le magazine, la radio, la télévision
+o|En ligne|un site, une vidéo, un podcast, les réseaux sociaux
+v|Avantages|s'informer, rester en contact, apprendre
+n|Dangers|les fausses informations, le cyberharcèlement, la dépendance
+a|Mes habitudes|Je passe deux heures par jour sur mon portable.
+s|Conseils|protéger sa vie privée, vérifier les sources
+@cards 2 Pour ou contre les réseaux sociaux ?
+v|Pour|On reste en contact avec ses amis.;;On s'informe rapidement.;;On partage des photos et des idées.
+n|Contre|On perd du temps.;;On dort moins bien.;;On se compare trop aux autres.
+@vocab
+l|les actualités, les infos|the news
+f|l'émission|programme
+f|la chaîne|channel
+f|la publicité, la pub|advertising
+m|l'article|article
+m|le titre|headline
+f|la vie privée|privacy
+m|l'écran|screen
+v|publier|to post
+v|partager|to share
+v|suivre|to follow
+v|vérifier|to check
+@ex
+{p:D'un côté}, {s:les réseaux sociaux} {v:sont} utiles ; {p:de l'autre}, ils {v:sont} dangereux. | On the one hand social media is useful; on the other it's dangerous.
+{s:Je} {v:passe} {n:trop de} temps devant {m:mon} écran. | I spend too much time in front of my screen.
+@qa
+Say "I read the news online". | Je lis les informations en ligne.
+Say "fake news". | les fausses informations (or les infox)
+Say "social media". | les réseaux sociaux
+Give one danger of social media. | For example le harcèlement en ligne, or perdre du temps.
+
+# t_technology | 機 | Technology | The 20 topics | Phones, the internet and artificial intelligence
+@mind La technologie
+m|Les appareils|l'ordinateur, le portable, la tablette, les écouteurs
+v|Les actions|télécharger, envoyer, cliquer, chercher, enregistrer
+s|Au lycée|faire des recherches, un cours en ligne
+o|Dans la vie|payer, trouver son chemin, traduire
+n|Problèmes|une panne, la batterie est vide, le piratage
+f|L'avenir|l'intelligence artificielle, les robots, les voitures électriques
+@vocab
+m|l'ordinateur portable|laptop
+m|le (téléphone) portable|mobile phone
+m|le clavier|keyboard
+m|le fichier|file
+m|le mot de passe|password
+f|l'application|app
+m|le courriel, le mail|email
+m|le réseau|network
+v|télécharger|to download
+v|envoyer|to send
+v|effacer|to delete
+v|allumer / éteindre|to turn on / to turn off
+v|sauvegarder|to save, to back up
+v|se connecter|to log in
+@ex
+{p:Grâce à} {o:Internet}, {s:on} {v:peut} étudier partout. | Thanks to the internet we can study anywhere.
+{s:Je} {n:ne} {f:pourrais} {n:pas} vivre {p:sans} mon portable. | I couldn't live without my phone.
+{t:À l'avenir}, {s:les robots} {t:feront} le ménage. | In the future robots will do the housework.
+@qa
+Say "my mobile phone". | mon portable
+Say "Artificial intelligence can help". | L'intelligence artificielle peut aider.
+Say "to download". | télécharger
+Say "I can't live without my phone". | Je ne peux pas vivre sans mon portable.
+
+# t_neighbourhood | 町 | Neighbourhood | The 20 topics | Your town, shops and giving directions
+@tiles Give directions
+v|Allez|go ; o|tout droit,|straight on ; t|puis|then ; v|tournez|turn ; o|à gauche.|left
+v|Prenez|take ; f|la deuxième rue|the second street ; o|à droite.|on the right
+s|La gare|the station ; v|est| ; p|en face de|opposite ; m|la banque.|the bank
+@mind Mon quartier
+v|Il y a|un parc, une bibliothèque, un cinéma, des magasins
+n|Il n'y a pas de|piscine, métro, centre commercial
+s|C'est|calme, animé, propre, sale, bruyant
+f|J'aime mon quartier|parce que tout est près de chez moi.
+a|J'aimerais|plus d'espaces verts et moins de voitures.
+o|En ville / à la campagne|En ville, il y a plus de choses à faire. À la campagne, c'est plus tranquille.
+@vocab Places in town
+f|la mairie|town hall
+f|la bibliothèque|library
+f|la librairie|bookshop (not library)
+f|la boulangerie|bakery
+f|la pharmacie|chemist's
+f|l'épicerie|grocer's
+m|le marché|market
+m|le supermarché|supermarket
+f|la poste|post office
+m|l'hôpital|hospital
+f|la piscine|swimming pool
+f|l'église|church
+m|le pont|bridge
+f|la rue|street
+f|la place|square
+m|le feu rouge|traffic light
+@vocab Shopping
+k|Ça coûte combien ?|How much is it?
+k|C'est trop cher|It's too expensive
+f|la taille|size (clothes)
+f|la pointure|shoe size
+v|essayer|to try on
+m|les soldes|the sales
+@ex
+{s:J'}{v:habite} {p:dans} {m:un quartier} {p:où} {v:il y a} beaucoup de jeunes. | I live in an area where there are lots of young people.
+{v:Il n'y a} {n:rien} {p:à} faire {t:le soir}. | There is nothing to do in the evening.
+@qa
+Say "Turn left, then go straight on". | Tournez à gauche, puis allez tout droit.
+Ask where the bank is. | Où est la banque, s'il vous plaît ?
+Say "There are many shops". | Il y a beaucoup de magasins.
+Say "There is no cinema". | Il n'y a pas de cinéma.
+
+# t_education | 学 | Education | The 20 topics | Subjects, rules, exams and plans
+@mind Le lycée
+m|Les matières|les maths, la biologie, la chimie, l'anglais, la psychologie
+v|J'aime|la bio parce que c'est utile et le prof explique bien.
+n|Je n'aime pas|avoir trop de devoirs.
+o|Le règlement|Il est interdit de fumer. On doit porter un uniforme.
+t|La journée|Les cours commencent à 8 h et finissent à 15 h 30.
+f|L'avenir|Après le bac, je voudrais étudier la médecine.
+@steps School in France, by age
+m|École maternelle|3 to 6
+f|École primaire|6 to 11: CP, CE1, CE2, CM1, CM2
+v|Collège|11 to 15: 6e, 5e, 4e, 3e. Exam: le brevet
+a|Lycée|15 to 18: seconde, première, terminale. Exam: le bac
+@vocab
+m|le cours|lesson
+f|la note|mark, grade
+m|les devoirs|homework
+m|l'élève|pupil
+m|l'emploi du temps|timetable
+f|la rentrée|start of the school year
+f|la récréation|break
+f|la cantine|canteen
+v|passer un examen|to TAKE an exam
+v|réussir un examen|to PASS an exam
+v|échouer|to fail
+v|apprendre|to learn
+v|réviser|to revise
+v|redoubler|to repeat a year
+k|fort(e) en|good at
+k|faible en|weak in
+@ex
+{s:Je} {v:suis} {v:fort(e)} {p:en} biologie {p:mais} {n:faible} {p:en} chimie. | I'm good at biology but weak in chemistry.
+{t:Si} {s:je} {v:réussis} {m:mes} examens, {s:j'}{t:irai} à l'université. | If I pass my exams, I'll go to university.
+@qa
+Say "My favourite subject is biology". | Ma matière préférée est la biologie.
+Say "to pass an exam" and "to sit an exam". | réussir un examen; passer un examen
+Say "You must not use your phone in class". | On ne doit pas utiliser son portable en classe.
+Say "My teacher is strict but fair". | Mon prof est strict mais juste.
+
+# t_work | 働 | The workplace | The 20 topics | Jobs, applying and future plans
+@mind Le travail
+m|Les métiers|médecin, avocat(e), ingénieur(e), infirmier / infirmière, professeur
+s|Qualités|organisé(e), responsable, patient(e), motivé(e)
+v|Avantages|bien payé, intéressant, aider les gens
+n|Inconvénients|fatigant, stressant, de longues heures
+o|Un petit boulot|serveur / serveuse, vendeur / vendeuse, baby-sitter
+f|Mon rêve|Plus tard, je voudrais devenir chercheur / chercheuse.
+@steps Finding a job
+s|L'annonce|On cherche un serveur pour l'été.
+o|La lettre|J'ai lu votre annonce et je suis intéressé(e).
+v|Le CV|formation, expérience, langues
+a|L'entretien|Parlez-moi de vous. Pourquoi ce travail ?
+t|L'embauche|Vous commencez lundi !
+@vocab
+m|le métier|job, profession
+m|le patron / la patronne|boss
+m|le salaire|salary
+f|l'entreprise|company
+m|le stage|internship
+m|le bureau|office, desk
+m|l'entretien|interview
+m|le chômage|unemployment
+f|l'expérience|experience
+v|gagner de l'argent|to earn money
+v|embaucher|to hire
+v|postuler|to apply
+@ex
+{t:L'été dernier}, {s:j'}{a:ai} {v:travaillé} {p:dans} {m:un café}. | Last summer I worked in a café.
+{s:Je} {f:voudrais} {v:devenir} médecin {p:pour} aider les gens. | I'd like to become a doctor to help people.
+{s:Je} {v:parle} trois langues et {s:je} {v:suis} motivé(e). | I speak three languages and I'm motivated.
+@qa
+Say "I would like to become a doctor". | Je voudrais devenir médecin. (no un)
+Say "a part-time job". | un travail à temps partiel
+Say "I worked in a shop". | J'ai travaillé dans un magasin.
+Start a formal letter. | Madame, Monsieur,
+
+# t_society | 社 | Social issues | The 20 topics | Fairness, poverty, volunteering
+@mind Problèmes et solutions
+n|La pauvreté|les sans-abri, la faim, le manque d'argent
+n|Les inégalités|entre les femmes et les hommes, entre les pays
+n|Le racisme|la discrimination, l'intolérance
+n|Le harcèlement|à l'école ou en ligne
+v|On peut agir|faire du bénévolat, donner des vêtements, collecter de l'argent
+o|Des associations|les Restos du Cœur, Médecins Sans Frontières
+@steps Problem, cause, solution: the shape of a strong answer
+n|Problème|Beaucoup de gens dorment dans la rue
+a|Cause|à cause du chômage.
+v|Solution|On devrait construire plus de logements.
+s|Moi|Je fais du bénévolat une fois par mois.
+@vocab
+m|le bénévole|volunteer
+m|le bénévolat|volunteering
+f|l'égalité|equality
+m|les droits|rights
+f|la loi|law
+f|la violence|violence
+m|le logement|housing
+m|les sans-abri|homeless people
+v|lutter contre|to fight against
+v|aider|to help
+v|donner|to give
+v|respecter|to respect
+v|soutenir|to support
+k|injuste|unfair
+@ex
+{s:Tout le monde} {v:a} {m:le droit} {p:à} l'éducation. | Everyone has the right to education.
+{v:Il faut} lutter {p:contre} {m:le racisme}. | We must fight against racism.
+{s:Les Restos du Cœur} {v:donnent} {l:des repas} {p:aux} pauvres. | The Restos du Coeur give meals to poor people.
+@qa
+Say "poverty" and "equality". | la pauvreté, l'égalité
+Say "homeless people". | les sans-abri
+Say "I do volunteer work". | Je fais du bénévolat.
+Say "Everyone has the right to..." | Tout le monde a le droit de...
+
+# t_climate | 天 | Climate and geography | The 20 topics | The climate and the shape of the land
+@mind Le climat et la nature
+s|Les saisons|le printemps, l'été, l'automne, l'hiver
+o|L'eau|la mer, l'océan, le lac, la rivière, le fleuve
+v|La terre|la forêt, la montagne, le désert, la vallée, l'île
+n|Les catastrophes|une inondation, un ouragan, un incendie, une sécheresse, un tremblement de terre
+a|Le climat|sec, humide, tropical, tempéré
+p|Situer|au nord, au sud, à l'est, à l'ouest
+@tiles Say where a place is
+s|Dakar|place ; v|se trouve|is located ; p|à l'ouest|in the west ; k|du Sénégal,|of Senegal ; o|au bord de la mer.|by the sea
+@table French-speaking places to talk about
+Place | ?Where | ?One fact
+la Martinique | aux Antilles | une île tropicale avec un volcan
+le Québec | au Canada | des hivers très froids
+le Maroc | en Afrique du Nord | le désert du Sahara
+la Suisse | en Europe | les Alpes et quatre langues officielles
+Madagascar | dans l'océan Indien | une nature unique au monde
+@vocab
+m|le temps|weather
+f|la météo|weather forecast
+f|la pluie|rain
+f|la neige|snow
+m|l'orage|storm
+f|la chaleur|heat
+f|l'inondation|flood
+f|la sécheresse|drought
+m|l'incendie|fire
+f|la colline|hill
+f|la côte|coast
+m|le paysage|landscape
+@ex
+{t:En hiver}, {v:il fait} {m:moins vingt degrés} au Québec. | In winter it's minus twenty degrees in Quebec.
+{f:L'inondation} {a:a} {v:détruit} {l:des maisons}. | The flood destroyed some houses.
+@qa
+Say "It's snowing" and "It's windy". | Il neige. Il y a du vent.
+Say "in the north, in the south". | au nord, au sud
+Say "global warming". | le réchauffement climatique
+Say "a mountain, a river, the sea". | une montagne, une rivière (or un fleuve), la mer
+
+# t_environment | 緑 | The environment | The 20 topics | Problems, causes and what we do about them
+@tree Que faire pour la planète ?
+What's the problem?
+> les déchets (waste) :: {v:recycler}, réutiliser, refuser le plastique | v
+> l'air (air pollution) :: prendre les transports en commun, {v:faire du covoiturage} | o
+> l'énergie :: {v:éteindre} la lumière, utiliser l'énergie solaire | s
+> l'eau :: prendre une douche, pas un bain; {v:fermer} le robinet | m
+> les animaux :: {v:protéger} les espèces menacées, manger moins de viande | f
+@steps Cause and effect: le changement climatique
+a|Les voitures et les usines|produisent du CO2
+n|Le climat se réchauffe|à cause de la pollution
+o|Les glaciers fondent|et la mer monte
+v|Il faut agir|réduire les émissions
+@vocab
+f|la pollution|pollution
+m|les déchets|waste
+f|la poubelle|bin
+m|le recyclage|recycling
+m|l'effet de serre|greenhouse effect
+m|le réchauffement climatique|global warming
+f|l'énergie renouvelable|renewable energy
+f|l'éolienne|wind turbine
+m|le panneau solaire|solar panel
+f|l'usine|factory
+f|l'espèce menacée|endangered species
+f|la déforestation|deforestation
+v|jeter|to throw away
+v|trier|to sort (rubbish)
+v|gaspiller|to waste
+v|protéger|to protect
+v|économiser|to save
+v|réduire|to reduce
+@ex
+{s:On} {f:devrait} {v:utiliser} {p:moins de} plastique. | We should use less plastic.
+{p:Si} {s:nous} {n:ne} {v:faisons} {n:rien}, {s:la mer} {t:montera}. | If we do nothing, the sea will rise.
+{t:Chez moi}, {s:nous} {v:trions} {m:nos déchets}. | At home we sort our rubbish.
+@qa
+Say "to recycle" and "to throw away". | recycler, jeter
+Say "We must save water". | Il faut économiser l'eau.
+Say "plastic pollutes the oceans". | Le plastique pollue les océans.
+Give one eco-friendly habit with je. | For example: Je vais à l'école à pied.
+
+# t_global | 世 | Global issues | The 20 topics | War, migration, hunger and working together
+@mind Les enjeux mondiaux
+n|La guerre|un conflit, les réfugiés, fuir son pays
+a|La migration|quitter son pays, chercher une vie meilleure
+s|La faim|le manque de nourriture, l'eau potable
+o|La mondialisation|voyager, le commerce, les langues
+v|La solidarité|aider, accueillir, partager
+f|La paix|le dialogue, les Nations unies
+@vocab
+f|la guerre|war
+f|la paix|peace
+m|le réfugié|refugee
+f|la frontière|border
+m|le pays en développement|developing country
+f|l'eau potable|drinking water
+m|le commerce équitable|fair trade
+f|l'aide humanitaire|humanitarian aid
+f|la faim|hunger
+m|le monde entier|the whole world
+v|accueillir|to welcome
+v|fuir|to flee
+v|survivre|to survive
+v|améliorer|to improve
+@ex
+{s:Des millions de personnes} {n:n'}{v:ont} {n:pas} {p:d'}eau potable. | Millions of people have no drinking water.
+{s:Les réfugiés} {a:ont} {v:quitté} leur pays {p:à cause de} la guerre. | The refugees left their country because of the war.
+{p:À mon avis}, {s:les pays riches} {f:devraient} aider {o:davantage}. | In my opinion rich countries should help more.
+@qa
+Say "war" and "peace". | la guerre, la paix
+Say "hunger in the world". | la faim dans le monde
+Say "Refugees leave their country". | Les réfugiés quittent leur pays.
+Say "We have to work together". | Il faut travailler ensemble.
+
+# falsefriends | 偽 | False friends and mix-ups | The 20 topics | Words that lie: the reading paper loves them
+@table They look English, but they are not
+French word | ?Really means | n:Not | ?The word you wanted
+actuellement | at the moment | actually | en fait
+assister à | to attend | to assist | aider
+attendre | to wait for | to attend | assister à
+blessé | injured | blessed | béni
+la chance | luck | chance | l'occasion
+le collège | middle school | college | l'université
+la journée | day | journey | le voyage
+la lecture | reading | lecture | la conférence
+la librairie | bookshop | library | la bibliothèque
+la monnaie | change (coins) | money | l'argent
+passer un examen | to take an exam | to pass | réussir
+rester | to stay | to rest | se reposer
+sensible | sensitive | sensible | raisonnable
+quitter | to leave | to quit | arrêter
+travailler | to work | to travel | voyager
+@table Small words that get mixed up
+One | Meaning | The other | ?Meaning
+a | has | à | to, at
+ou | or | où | where
+son | his, her | sont | are
+ces | these | ses | his, her (things)
+et | and | est | is
+on | we, people | ont | have
+la | the | là | there
+sur | on | sûr | sure
+peu | a little | peut | can
+an | year (counting) | année | year (the whole of it)
+@tree Visiter or rendre visite à?
+Who or what do you visit?
+> a place :: {v:visiter}: Je visite le Louvre. | v
+> a person :: {a:rendre visite à} or {a:aller voir}: Je vais voir ma tante. | a
+@qa
+What does la librairie mean? | The bookshop. (Library: la bibliothèque)
+What does rester mean? | To stay. (To rest: se reposer)
+What does actuellement mean? | At the moment. (Actually: en fait)
+Say "I visited my aunt". | J'ai rendu visite à ma tante. (visiter is for places)
