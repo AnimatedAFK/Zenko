@@ -77,6 +77,7 @@ impl Companion {
 
     pub fn end_session(&mut self, now: f64, completed: bool) {
         let Some(s) = self.session.take() else { return };
+        self.last_session_done = completed;
         if completed && self.cfg.b("focus_glow", true) && self.hub_page.is_some() {
             self.glow_burst = Some(now); // z19 end_session: petals along the window frame
         }
