@@ -292,11 +292,18 @@ pub(super) fn cmd(x: &mut HubW, c: &str) {
             }
             _ => {
                 cfg_set(key, json!(on));
+                match key {
+                    "painted_world" => out("run:reopen:settings"),
+                    "world_sway" => hubworld::settings(x),
+                    _ => {}
+                }
                 if matches!(key, "foxfire" | "glasses_in_session" | "headphones_with_music" | "belly_music" | "hd_art") {
                     crate::win::with_fox(|fox, _| fox.look_changed());
                 }
             }
         }
+    } else if c == "set_opening" {
+        hubworld::opening_start(x, true);
     } else if let Some(r) = c.strip_prefix("set_rad:") {
         let mut it = r.splitn(3, ':');
         let (key, ty, val) = (it.next().unwrap_or(""), it.next().unwrap_or("s"), it.next().unwrap_or(""));

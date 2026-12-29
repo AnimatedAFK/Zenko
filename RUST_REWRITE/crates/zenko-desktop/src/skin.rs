@@ -200,6 +200,24 @@ impl<'a> Surface<'a> {
         }
     }
 
+    /// the painted scenery: a plain copy
+    pub fn still(&mut self, x: i32, y: i32, img: &crate::stage::Still, clip: (i32, i32, i32, i32), tp: &mut dyn TextPainter) {
+        self.pre(tp);
+        let r = isect((x, y, img.w as i32, img.h as i32), clip);
+        if r.2 <= 0 || r.3 <= 0 {
+            return;
+        }
+        let n = r.2 as usize * 4;
+        for yy in r.1..r.1 + r.3 {
+            let o = (yy as usize * self.w + r.0 as usize) * 4;
+            let i = ((yy - y) as usize * img.w + (r.0 - x) as usize) * 4;
+            self.buf[o..o + n].copy_from_slice(&img.px[i..i + n]);
+            if img.bgr != self.bgr {
+                self.buf[o..o + n].chunks_exact_mut(4).for_each(|p| p.swap(0, 2));
+            }
+        }
+    }
+
     #[allow(clippy::too_many_arguments)]
     fn text(&mut self, x: i32, y: i32, baseline: bool, s: &str, f: &Font, c: [u8; 3], clip: (i32, i32, i32, i32),
             tp: &mut dyn TextPainter) {
@@ -406,6 +424,7 @@ pub fn paint_list(s: &mut Surface, d: &[Draw], tp: &mut dyn TextPainter) {
                 s.text(*x, *y, false, text, font, c, cl, tp);
             }
             Draw::Clip(c) => cl = c.map(|c| isect(area, c)).unwrap_or(area),
+            Draw::Scene { x, y, img } => s.still(*x, *y, img, cl, tp),
             Draw::Tk { x, y, ops } => paint_tk(s, ops, *x, *y, cl, tp),
         }
     }

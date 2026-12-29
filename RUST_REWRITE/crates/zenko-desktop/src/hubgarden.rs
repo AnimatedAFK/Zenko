@@ -239,7 +239,7 @@ pub(super) fn step(x: &mut HubW, n: f64) -> bool {
     if x.garden.is_none() {
         return false;
     }
-    if !on_page(x) || x.slide.is_some() {
+    if !on_page(x) || busy(x) {
         if !on_page(x) {
             if let Some(p) = x.garden.as_mut() {
                 p.anim_on = false;
