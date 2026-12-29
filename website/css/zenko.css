@@ -852,3 +852,54 @@ input[type=range]:active::-webkit-slider-thumb{box-shadow:0 0 0 8px rgba(212,177
   .mobile #sanct .g-12>.strip{order:-3}.mobile #sanct .g-12>.p-today,.mobile #sanct .g-12>.p-obj{order:-2;grid-column:span 6}
   .mobile #sanct .g-12:has(>.p-hour)>.c-4{grid-column:span 4}
 }
+
+/* ——— Zenko Browser and the stone fox (downloads and setup) ——— */
+.brw{width:100%;height:auto;filter:drop-shadow(0 30px 60px rgba(0,0,0,.45))}
+.wake{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:var(--s8);align-items:start}
+.wake-fox{position:sticky;top:112px;text-align:center}
+.wake-fox svg{width:100%;max-height:min(62vh,560px);overflow:visible}
+.wake-fox .stone,.wake-fox .gilt{fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.wake-fox .stone{stroke:var(--silver)}
+.wake-fox .gilt{stroke:url(#gGold);stroke-width:2;transition:opacity var(--d5) var(--e-out)}
+.wake-fox p{margin:var(--s4) 0 0;font:italic 400 1.125rem/1.4 var(--f-display);color:var(--gold-hi)}
+.sense{cursor:pointer;pointer-events:bounding-box}
+.sense .glow{opacity:0;transition:opacity var(--d4) var(--e-out)}
+.sense .gem{fill:var(--ink);stroke:var(--silver);transition:fill var(--d3),stroke var(--d3)}
+.sense .aim{fill:none;stroke:var(--gold);opacity:0;transform:scale(1.6);transition:opacity var(--d3),transform var(--d3) var(--e-out)}
+.sense.aimed .aim{opacity:.9;transform:none}
+.sense.on .glow{opacity:1}
+.sense.on .gem{fill:var(--gold-hi);stroke:var(--gold-hi)}
+.rites{border-top:1px solid var(--line)}
+.rite-first{display:flex;align-items:center;justify-content:space-between;gap:var(--s5);padding:var(--s5) 0;border-bottom:1px solid var(--line-2)}
+.rite-first p{margin:0;color:var(--moon-2);max-width:30em}
+.rite-first b,.rb b{font-weight:400;color:var(--gold-hi)}
+.rite-first .btn{flex:none}
+.rite{border-bottom:1px solid var(--line-2)}
+.rite summary{display:grid;grid-template-columns:auto 1fr auto;gap:var(--s4);align-items:center;padding:var(--s5) 0;cursor:pointer;list-style:none}
+.rite summary::-webkit-details-marker{display:none}
+.rt{display:grid;gap:4px}
+.rt b{font:400 1.5rem/1.2 var(--f-display);color:var(--moon);transition:color var(--d2)}
+.rite summary:hover .rt b,.rite[open] .rt b{color:var(--gold-hi)}
+.rt span{color:var(--silver);font-size:.9375rem;line-height:1.5}
+.rs{color:var(--silver);font-size:.875rem;white-space:nowrap}
+.ember{width:11px;height:11px;margin:0 6px;border:1px solid var(--silver);transform:rotate(45deg);transition:background var(--d3),box-shadow var(--d3),border-color var(--d3)}
+.rite.on .ember{background:var(--gold-hi);border-color:var(--gold-hi);box-shadow:0 0 18px 4px rgba(240,168,80,.55)}
+.rb{padding:0 0 var(--s6) 39px;color:var(--moon-2)}
+.rb p{margin:0 0 var(--s4);max-width:38em}
+.rb .row{margin-bottom:var(--s5)}
+.rb .steps{gap:var(--s4)}
+.rb .mend{font-size:.9375rem;color:var(--silver)}
+.cmd{display:flex;align-items:stretch;max-width:27em;margin:var(--s3) 0;border:1px solid var(--line);background:rgba(6,7,11,.72)}
+.cmd code{flex:1;min-width:0;padding:11px var(--s4);overflow-x:auto;white-space:nowrap;font:400 .875rem/1.5 Consolas,"Cascadia Mono",Menlo,monospace;letter-spacing:0;color:var(--gold-hi);user-select:all;-webkit-user-select:all}
+.cmd button{padding:0 var(--s4);border-left:1px solid var(--line);font-size:.8125rem;color:var(--moon);transition:background var(--d2)}
+.cmd button:hover{background:rgba(212,177,106,.14)}
+.toggle.lit{display:inline-flex;margin-top:var(--s3);cursor:pointer;color:var(--moon)}
+@media (max-width:860px){
+  .wake{grid-template-columns:1fr;gap:var(--s6)}
+  .wake-fox{position:static}.wake-fox svg{max-height:300px}
+}
+@media (max-width:560px){
+  .rite-first{flex-direction:column;align-items:flex-start}
+  .rite summary{grid-template-columns:auto 1fr;gap:var(--s3)}.rs{grid-column:2}
+  .rb{padding-left:0}
+}

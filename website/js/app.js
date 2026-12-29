@@ -61,7 +61,7 @@
   function navLinks(mode) {
     const box = $('#navlinks');
     const items = mode === 'home'
-      ? [['#tale', 'The tale', 'scroll'], ['#halls', 'Halls', 'crest'], ['#desk', 'Desktop', 'windows'], ['#phone', 'Phone', 'phone'], ['#/sanctuary', 'Sanctuary', 'torii']]
+      ? [['#tale', 'The tale', 'scroll'], ['#halls', 'Halls', 'crest'], ['#desk', 'Desktop', 'windows'], ['#browser', 'Browser', 'globe'], ['#setup', 'Set up', 'download'], ['#phone', 'Phone', 'phone'], ['#/sanctuary', 'Sanctuary', 'torii']]
       : HALLS.map((h) => ['#/' + h[0], h[1], h[2]]);
     const sig = mode + items.length; if (box.dataset.sig !== sig) {
       box.dataset.sig = sig;
@@ -110,6 +110,7 @@
         const open = curView ? await gate('善狐', 'Zenko Shrine') : () => {};
         $('#sanct').hidden = true; $('#home').hidden = false; curView = 'home'; curHall = null; navLinks('home'); W.go('home'); A.scene('sanctuary'); scrollTo(0, 0); Z.reveal(); requestAnimationFrame(() => placeInd(null)); open();
       }
+      if (['setup', 'browser', 'phone', 'desk'].includes(name)) { const t = $('#' + name); requestAnimationFrame(() => t.scrollIntoView()); } // zenkoshrine.vercel.app/#/setup
     }
     busy = false;
     if ((location.hash || '#/') !== h) route(); // tapped somewhere else during the gate
@@ -118,6 +119,7 @@
   document.addEventListener('click', (e) => {
     const a = e.target.closest('a[data-scroll]'); if (a) { e.preventDefault(); const go = () => { const t = $(a.getAttribute('href')); t && t.scrollIntoView({ behavior: Z.reduced() ? 'auto' : 'smooth' }); }; if (curView !== 'home') { location.hash = '#/'; setTimeout(go, 900); } else go(); }
     const s = e.target.closest('[data-sfx]'); if (s) Z.sfx(s.dataset.sfx);
+    if (e.target.closest('[data-dlb]')) Z.toast('Your download has begun', 'ZenkoBrowser.exe comes from the official GitHub release. Open it to start browsing.', 'download');
     if (e.target.closest('[data-dl]')) Z.toast('Your download has begun', 'Zenko.exe comes from the official GitHub release. Run it once and she installs herself.', 'download');
   });
   /* zenko:// opens the desktop app (registered by Zenko 23.1+ when it runs) */
@@ -267,9 +269,48 @@
     const ws = Z.weekStudyMins ? Z.weekStudyMins() : 0, goal = (S.subjects.reduce((a, s) => a + (+s.goal || 0), 0) || 10) * 60; W.setWindows(0.2 + 0.8 * Math.min(1, ws / goal));
   };
 
+  /* ——— the stone fox: setup steps you can tick, kept in this browser ——— */
+  function wake() {
+    const box = $('#setup'), KEY = 'zenko.wake.v1', all = $$('[data-lit]', box), names = { mind: 'mind', eyes: 'eyes', voice: 'voice', ears: 'ears', bond: 'bond' };
+    let lit = []; try { lit = JSON.parse(localStorage.getItem(KEY) || '[]').filter((k) => names[k]); } catch (e) { lit = []; }
+    const draw = () => {
+      all.forEach((c) => { const on = lit.includes(c.dataset.lit); c.checked = on; c.closest('.rite').classList.toggle('on', on); $(`.sense[data-k="${c.dataset.lit}"]`, box).classList.toggle('on', on); });
+      $('#wakeGilt').style.opacity = lit.length / all.length;
+      $('#wakeCap').textContent = !lit.length ? 'Still stone. Nothing is lit yet.' : lit.length === all.length ? 'She is fully awake.' : `${lit.length} of ${all.length} lit.`;
+    };
+    all.forEach((c) => (c.onchange = () => {
+      lit = lit.filter((k) => k !== c.dataset.lit); if (c.checked) lit.push(c.dataset.lit);
+      try { localStorage.setItem(KEY, JSON.stringify(lit)); } catch (e) { /* only the ticks are lost */ }
+      Z.sfx(c.checked ? (lit.length === all.length ? 'achieve' : 'chime') : 'undo'); draw();
+      if (lit.length === all.length) Z.toast('The stone fox is awake', 'Every sense is lit. She is ready when you are.', 'flame');
+    }));
+    const rites = $$('.rite', box);
+    const aim = () => rites.forEach((d) => $(`.sense[data-k="${d.dataset.k}"]`, box).classList.toggle('aimed', d.open));
+    rites.forEach((d) => d.addEventListener('toggle', () => { if (d.open) rites.forEach((x) => { if (x !== d) x.open = false; }); aim(); }));
+    $$('.sense', box).forEach((g) => (g.onclick = () => { const d = rites.find((x) => x.dataset.k === g.dataset.k); d.open = true; $('summary', d).focus({ preventScroll: true }); }));
+    $$('[data-copy]', box).forEach((b) => (b.onclick = async () => {
+      const code = b.previousElementSibling;
+      try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'Copied'; Z.sfx('tick'); } catch (e) { getSelection().selectAllChildren(code); b.textContent = 'Press Ctrl+C'; }
+      setTimeout(() => (b.textContent = 'Copy'), 2200);
+    }));
+    draw(); aim();
+  }
+  /* the browser's releases are pre-releases, so GitHub has no "latest" address for them: ask which one is newest */
+  async function newestBrowser() {
+    try {
+      const r = await fetch('https://api.github.com/repos/AnimatedAFK/Zenko/releases?per_page=40'); if (!r.ok) return;
+      const num = (t) => t.replace('browser-v', '').split('.').map(Number), newer = (a, b) => { for (let i = 0; i < 3; i++) if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) > (b[i] || 0); return false; };
+      let best = null;
+      (await r.json()).forEach((x) => { if (x.draft || !/^browser-v[\d.]+$/.test(x.tag_name)) return; const f = x.assets.find((a) => a.name === 'ZenkoBrowser.exe'); if (f && (!best || newer(num(x.tag_name), best.v))) best = { v: num(x.tag_name), f }; });
+      if (!best) return;
+      $$('[data-dlb]').forEach((a) => (a.href = best.f.browser_download_url));
+      $('#brInfo').textContent = `Version ${best.v.join('.')}, ${(best.f.size / 1048576).toFixed(1)} MB, for Windows 10 or 11. Free, one small file, and it keeps itself up to date.`;
+    } catch (e) { /* offline or GitHub is busy: the address in the page still works */ }
+  }
+
   /* ——— boot ——— */
   Z.applyPerf(); document.body.classList.toggle('sound-on', S.settings.sound);
-  W.init(); Z.cursor(); Z.edges(); Z.bindPointer(); if (!Z.app) { dial(); tale(); mandala(); road(); } Z.syncWorld();
+  W.init(); Z.cursor(); Z.edges(); Z.bindPointer(); if (!Z.app) { dial(); tale(); mandala(); road(); wake(); newestBrowser(); } Z.syncWorld();
   if (Z.ios && $('#iosHow')) { $('#iosHow').open = true; $$('#phone [data-apk],#apkInfo').forEach((x) => (x.style.display = 'none')); } Z.onChange(Z.syncWorld);
   addEventListener('resize', () => placeInd(curView === 'sanct' ? '#/' + curHall : null));
   intro();

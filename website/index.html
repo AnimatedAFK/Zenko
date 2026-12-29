@@ -70,6 +70,7 @@ if(ok)return;window.ZENKO_OLD=1;document.addEventListener('DOMContentLoaded',fun
   <symbol id="i-volume" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4zM15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></symbol>
   <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4zM16 9.5l5 5M21 9.5l-5 5"/></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.500c-5 5-5 12 0 17"/></symbol>
   <symbol id="i-phone" viewBox="0 0 24 24"><path d="M7.5 2.8h9a1.4 1.4 0 0 1 1.4 1.4v15.6a1.4 1.4 0 0 1-1.4 1.4h-9a1.4 1.4 0 0 1-1.4-1.4V4.2a1.4 1.4 0 0 1 1.4-1.4zM10.5 18.4h3"/></symbol>
   <symbol id="i-export" viewBox="0 0 24 24"><path d="M12 15V4M7.2 8.4L12 3.6l4.8 4.8M5 14v5.5h14V14"/></symbol>
 </svg>
@@ -224,6 +225,7 @@ if(ok)return;window.ZENKO_OLD=1;document.addEventListener('DOMContentLoaded',fun
         <p class="lede">The desktop app is the full guardian. She sits by your taskbar, keeps your timetable, tutors you subject by subject, and works offline. During lock-in she closes the tabs that pull you away.</p>
         <div class="specs"><div><b class="num">0</b><span>Cost, forever</span></div><div><b class="num">100%</b><span>Offline core</span></div><div><b class="num">1</b><span>File to run</span></div></div>
         <div class="hero-cta"><a class="btn solid mag" href="https://github.com/AnimatedAFK/Zenko/releases/latest/download/Zenko.exe" data-sfx="bell" data-dl><span class="shine"></span><span><svg class="ico"><use href="#i-download"/></svg>Download Zenko.exe</span></a><button class="btn ghost mag" data-app="open"><span class="shine"></span><span><svg class="ico"><use href="#i-windows"/></svg>Open Zenko</span></button></div>
+        <p class="small" style="margin:16px 0 0"><a class="link" href="#setup" data-scroll>Get the extras that give her a mind, eyes and a voice</a></p>
         <p class="honest"><svg class="ico"><use href="#i-info"/></svg><span>Already installed? “Open Zenko” and the “Open in the app” buttons in each hall wake her up on your PC and open the matching page. An honest note: a website can't block other sites or apps on your computer. The browser sanctuary tracks when you leave during focus and keeps you accountable. Real blocking lives in the desktop app.</span></p>
       </div>
       <div class="feat">
@@ -231,6 +233,121 @@ if(ok)return;window.ZENKO_OLD=1;document.addEventListener('DOMContentLoaded',fun
         <div class="panel tilt" data-rv style="--rd:90ms"><span class="fi"><svg class="ico"><use href="#i-path"/></svg></span><h4>Study planner</h4><p>Tell her an exam date and she spreads sessions across your free hours.</p></div>
         <div class="panel tilt" data-rv style="--rd:180ms"><span class="fi"><svg class="ico"><use href="#i-book"/></svg></span><h4>Subject tutors</h4><p>A book for every subject, with practice questions and notes that sort themselves.</p></div>
         <div class="panel tilt" data-rv style="--rd:270ms"><span class="fi"><svg class="ico"><use href="#i-chat"/></svg></span><h4>Offline voice</h4><p>Talk to her, ask her things, and hear her answer, without sending your words away.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sect" id="browser">
+    <div class="wrap desk">
+      <div data-rv>
+        <span class="kicker"><i class="lz"></i>For the open web</span>
+        <h2 class="h1" style="margin:24px 0 20px">Zenko Browser, a calmer way out.</h2>
+        <p class="lede">A fast browser for Windows that knows Zenko. It gathers your tabs by subject, blocks ads, and closes its shoji on distractions while you focus.</p>
+        <div class="hero-cta"><a class="btn solid mag" href="https://github.com/AnimatedAFK/Zenko/releases/download/browser-v0.4.0/ZenkoBrowser.exe" data-sfx="bell" data-dlb><span class="shine"></span><span><svg class="ico"><use href="#i-download"/></svg>Download Zenko Browser</span></a></div>
+        <p class="small" id="brInfo" style="margin:16px 0 0">Windows 10 or 11. Free, one small file, and it keeps itself up to date.</p>
+        <div class="howto">
+          <details><summary>Opening it the first time</summary><ol class="steps"><li>Open <b>ZenkoBrowser.exe</b> from your downloads. If your current browser holds it back, choose <b>Keep</b>.</li><li>If Windows says it protected your PC, choose <b>More info</b>, then <b>Run anyway</b>. It says this about small free apps it has not met before.</li><li>It brings your things over from Edge by itself. You can do it again in its <b>Settings</b>, under <b>Import from Edge</b>.</li></ol></details>
+        </div>
+      </div>
+      <svg class="brw" data-rv viewBox="0 0 560 400" role="img" aria-label="Drawing of Zenko Browser with tabs grouped by subject and a moonlit torii">
+        <defs><clipPath id="brClip"><path d="M14 92H546V374L534 386H26L14 374Z"/></clipPath><linearGradient id="brSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#161c38"/><stop offset="1" stop-color="#0b0d15"/></linearGradient></defs>
+        <path d="M26 14H534L546 26V374L534 386H26L14 374V26Z" fill="rgba(10,12,21,.92)" stroke="url(#gEdge)"/>
+        <g fill="none" stroke-width="1.2"><path d="M34 50V30H116V50M122 50V30H190V50" stroke="#8fd0b8" opacity=".75"/><path d="M204 50V30H292V50" stroke="#d4b16a"/><path d="M306 50V30H374V50M380 50V30H448V50" stroke="#c4555a" opacity=".85"/><path d="M14 50H204M292 50H546M14 92H546" stroke="rgba(212,177,106,.28)"/><path d="M502 36l8 8M510 36l-8 8" stroke="#8f97a8"/></g>
+        <g font-family="Zenko Sans,sans-serif" font-size="12" fill="#c9c4b8"><text x="46" y="45">Biology</text><text x="134" y="45">Cells</text><text x="216" y="45" fill="#f4e4b4">Shrine</text><text x="318" y="45">English</text><text x="392" y="45">Essay</text></g>
+        <g fill="none" stroke="#8f97a8" stroke-width="1.2"><path d="M42 64l-7 7 7 7M62 64l7 7-7 7"/><path d="M100 60H470L476 66V76L470 82H100L94 76V66Z" stroke="rgba(212,177,106,.4)"/></g>
+        <text x="110" y="75.500" font-family="Zenko Sans,sans-serif" font-size="12" fill="#8f97a8">zenkoshrine.vercel.app</text>
+        <path d="M506 64l5 7h-10zM520 64l5 7h-10zM503 72h20l-10 9z" fill="none" stroke="#f4e4b4" stroke-width="1.2" stroke-linejoin="round"/>
+        <g clip-path="url(#brClip)"><rect x="14" y="92" width="532" height="294" fill="url(#brSky)"/><circle cx="400" cy="172" r="90" fill="url(#gHalo)"/><circle cx="400" cy="172" r="30" fill="#f4e4b4" opacity=".92"/><path d="M14 330L120 250 190 300 280 226 372 306 446 262 546 326V386H14Z" fill="#10131f"/><path d="M14 352Q150 318 280 344T546 336V386H14Z" fill="#06070b"/>
+          <g fill="none" stroke="url(#gGoldV)" stroke-width="2"><path d="M206 236Q280 252 354 236M218 252H342M232 254L226 352M328 254L334 352M222 280H338"/></g><circle cx="280" cy="316" r="30" fill="url(#gFire)"/>
+          <g fill="#ece7da"><circle cx="70" cy="126" r="1"/><circle cx="140" cy="170" r="1.300"/><circle cx="196" cy="122" r="1"/><circle cx="258" cy="156" r="1.200"/><circle cx="318" cy="118" r="1"/><circle cx="492" cy="134" r="1.200"/><circle cx="92" cy="214" r="1"/></g></g>
+      </svg>
+    </div>
+  </section>
+
+  <section class="sect" id="setup">
+    <div class="wrap">
+      <div class="sect-h" data-rv>
+        <span class="kicker"><i class="lz"></i>Downloads and setup</span>
+        <h2 class="h1">Wake the stone fox.</h2>
+        <p class="lede">At Inari's shrines the foxes are carved from stone. Zenko works from the moment you install her, but some of her senses are still asleep. Each one below is free. Bring her the ones you want and light them as they wake.</p>
+      </div>
+      <div class="wake">
+        <div class="wake-fox">
+          <svg viewBox="76 0 316 344" role="img" aria-label="A stone fox whose senses light up as you set them up"><g class="stone"><path d="M120 330h160M132 330v-24h136v24M140 306h120"/><path d="M148 147C162 140 182 132 198 126C206 120 211 114 215 108L221 60L236 101C239 100 242 100 245 101L257 64L262 109C268 120 270 134 266 152C264 158 263 160 266 166C281 196 300 232 300 268C300 284 298 296 294 304H206V264C196 240 188 206 198 172C190 164 176 160 164 157C156 155 150 152 148 147Z"/><path d="M222 304V242M240 304C236 278 248 256 278 254M200 128Q208 122 215 127"/><path d="M296 292C362 300 382 210 342 148C354 204 346 252 300 276M316 280C340 262 352 226 344 186"/><path d="M196 166Q220 180 244 166L238 188Q218 204 202 190Z"/></g><g class="gilt" id="wakeGilt"><path d="M120 330h160M132 330v-24h136v24M140 306h120"/><path d="M148 147C162 140 182 132 198 126C206 120 211 114 215 108L221 60L236 101C239 100 242 100 245 101L257 64L262 109C268 120 270 134 266 152C264 158 263 160 266 166C281 196 300 232 300 268C300 284 298 296 294 304H206V264C196 240 188 206 198 172C190 164 176 160 164 157C156 155 150 152 148 147Z"/><path d="M222 304V242M240 304C236 278 248 256 278 254M200 128Q208 122 215 127"/><path d="M296 292C362 300 382 210 342 148C354 204 346 252 300 276M316 280C340 262 352 226 344 186"/><path d="M196 166Q220 180 244 166L238 188Q218 204 202 190Z"/></g><g class="sense" data-k="mind" transform="translate(228 30)"><circle class="glow" r="34" fill="url(#gFire)"/><path class="gem" d="M0-7L6 0 0 7-6 0Z"/><path class="aim" d="M0-15L13 0 0 15-13 0Z"/></g><g class="sense" data-k="ears" transform="translate(256 78)"><circle class="glow" r="34" fill="url(#gFire)"/><path class="gem" d="M0-7L6 0 0 7-6 0Z"/><path class="aim" d="M0-15L13 0 0 15-13 0Z"/></g><g class="sense" data-k="eyes" transform="translate(207 125)"><circle class="glow" r="34" fill="url(#gFire)"/><path class="gem" d="M0-7L6 0 0 7-6 0Z"/><path class="aim" d="M0-15L13 0 0 15-13 0Z"/></g><g class="sense" data-k="voice" transform="translate(160 158)"><circle class="glow" r="34" fill="url(#gFire)"/><path class="gem" d="M0-7L6 0 0 7-6 0Z"/><path class="aim" d="M0-15L13 0 0 15-13 0Z"/></g><g class="sense" data-k="bond" transform="translate(344 146)"><circle class="glow" r="34" fill="url(#gFire)"/><path class="gem" d="M0-7L6 0 0 7-6 0Z"/><path class="aim" d="M0-15L13 0 0 15-13 0Z"/></g></svg>
+          <p id="wakeCap" aria-live="polite"></p>
+        </div>
+        <div class="rites">
+          <div class="rite-first"><p>First, Zenko herself. Run the file once and she installs herself. If Windows says it protected your PC, choose <b>More info</b>, then <b>Run anyway</b>.</p><a class="btn small solid" href="https://github.com/AnimatedAFK/Zenko/releases/latest/download/Zenko.exe" data-sfx="bell" data-dl><span class="shine"></span><span><svg class="ico"><use href="#i-windows"/></svg>Download Zenko</span></a></div>
+          <details class="rite" name="rite" data-k="mind" open>
+            <summary><i class="ember" aria-hidden="true"></i><span class="rt"><b>Her mind</b><span>Ollama. She understands loose wording and explains things properly.</span></span><span class="rs">About 6 GB</span></summary>
+            <div class="rb">
+              <p>Ollama is a free app that lets her think on your own PC, with nothing sent away.</p>
+              <div class="row"><a class="btn small solid" href="https://ollama.com/download" target="_blank" rel="noopener" data-sfx="bell"><span class="shine"></span><span><svg class="ico"><use href="#i-download"/></svg>Get Ollama</span></a></div>
+              <ol class="steps">
+                <li>Install Ollama and leave it running. It sits quietly by the clock.</li>
+                <li>Press the <b>Windows key</b>, type <b>cmd</b> and press Enter. Paste this line and press Enter again.<div class="cmd"><code>ollama pull llama3.2:3b</code><button type="button" data-copy="ollama pull llama3.2:3b" aria-label="Copy the command ollama pull llama3.2:3b">Copy</button></div><span class="small">A 2 GB download, once. It needs about 3 GB of free memory. On a slower PC use this one instead.</span><div class="cmd"><code>ollama pull llama3.2:1b</code><button type="button" data-copy="ollama pull llama3.2:1b" aria-label="Copy the command ollama pull llama3.2:1b">Copy</button></div></li>
+                <li>In Zenko, open <b>Settings</b>, then <b>Smart brain setup</b>. Press <b>Check again</b>, then <b>Test it</b>.</li>
+              </ol>
+              <p class="mend"><b>If she says Ollama is not detected,</b> open Ollama from the Start menu, wait a few seconds and press Check again.</p>
+              <p class="mend"><b>If your PC is too small for it,</b> she can borrow a free online mind. In <b>Settings</b>, find <b>Online brain</b>, press <b>Get a free key</b>, paste the key and press <b>Test</b>. Then your questions do go online.</p>
+              <label class="toggle lit"><input type="checkbox" data-lit="mind"><span class="sw"><i></i></span><span>It works. Light this one.</span></label>
+            </div>
+          </details>
+          <details class="rite" name="rite" data-k="eyes">
+            <summary><i class="ember" aria-hidden="true"></i><span class="rt"><b>Her eyes</b><span>A seeing model for Ollama. She reads screenshots, pictures and handwriting.</span></span><span class="rs">3.2 GB</span></summary>
+            <div class="rb">
+              <p>Her eyes open through Ollama, so wake her mind first.</p>
+              <ol class="steps">
+                <li>Press the <b>Windows key</b>, type <b>cmd</b> and press Enter. Paste this line and press Enter again.<div class="cmd"><code>ollama pull qwen2.5vl:3b</code><button type="button" data-copy="ollama pull qwen2.5vl:3b" aria-label="Copy the command ollama pull qwen2.5vl:3b">Copy</button></div></li>
+                <li>Wait until it says <b>success</b>. There is nothing to switch on. Zenko finds it by herself.</li>
+                <li>Send her a screenshot in the chat and ask what it says.</li>
+              </ol>
+              <p class="mend"><b>The first look is slow</b> while the model loads. The next ones are quicker.</p>
+              <label class="toggle lit"><input type="checkbox" data-lit="eyes"><span class="sw"><i></i></span><span>It works. Light this one.</span></label>
+            </div>
+          </details>
+          <details class="rite" name="rite" data-k="voice">
+            <summary><i class="ember" aria-hidden="true"></i><span class="rt"><b>Her voice</b><span>VOICEVOX. She speaks aloud in Japanese while her bubble stays in English.</span></span><span class="rs">Free app</span></summary>
+            <div class="rb">
+              <p>Without it she still chirps. With it she has a real voice, made on your PC.</p>
+              <div class="row"><a class="btn small solid" href="https://voicevox.hiroshiba.jp/" target="_blank" rel="noopener" data-sfx="bell"><span class="shine"></span><span><svg class="ico"><use href="#i-download"/></svg>Get VOICEVOX</span></a></div>
+              <ol class="steps">
+                <li>The site is in Japanese. Press <b lang="ja">ダウンロード</b>, which means download. Choose <b>Windows</b>. The <b>CPU</b> version works on every PC.</li>
+                <li>Install it and open it once to accept its terms.</li>
+                <li>In Zenko, open <b>Customize</b> and find <b>Her voice</b>. Choose <b>VOICEVOX (free app)</b>, then press <b>Find VOICEVOX</b>. The first time can take a minute.</li>
+                <li>Pick a voice from the list and press <b>Hear her</b>. From now on Zenko opens VOICEVOX by herself.</li>
+              </ol>
+              <p class="mend"><b>If she cannot find it,</b> press <b>Browse for run.exe</b> and choose <b>run.exe</b> in the <b>vv-engine</b> folder where VOICEVOX was installed.</p>
+              <label class="toggle lit"><input type="checkbox" data-lit="voice"><span class="sw"><i></i></span><span>It works. Light this one.</span></label>
+            </div>
+          </details>
+          <details class="rite" name="rite" data-k="ears">
+            <summary><i class="ember" aria-hidden="true"></i><span class="rt"><b>Her ears</b><span>A small speech model. You talk, she listens.</span></span><span class="rs">From 57 MB</span></summary>
+            <div class="rb">
+              <p>Nothing to fetch here. Zenko downloads her own ears, and your words never leave the PC.</p>
+              <ol class="steps">
+                <li>In Zenko, open <b>Settings</b> and find <b>Talk with Zenko</b>.</li>
+                <li>Choose <b>Fast</b> or <b>More accurate</b>, then press <b>Set up</b> and wait for it to finish.</li>
+                <li>Press <b>Talk now</b> and say hello.</li>
+              </ol>
+              <p class="mend"><b>If your school network blocks it,</b> do this step once at home. After that it works without internet.</p>
+              <label class="toggle lit"><input type="checkbox" data-lit="ears"><span class="sw"><i></i></span><span>It works. Light this one.</span></label>
+            </div>
+          </details>
+          <details class="rite" name="rite" data-k="bond">
+            <summary><i class="ember" aria-hidden="true"></i><span class="rt"><b>The bond</b><span>This sanctuary, Zenko and her browser, sharing one memory.</span></span><span class="rs">No download</span></summary>
+            <div class="rb">
+              <p>Link them once and your timetable, deadlines and study time stay the same everywhere on this PC.</p>
+              <ol class="steps">
+                <li>Open Zenko on this PC. Linking needs version 24 or newer.</li>
+                <li>Open the settings of this website, find <b>Zenko on this PC</b> and link them. If your browser asks about devices on your network, choose <b>Allow</b>.</li>
+                <li>Zenko Browser needs no linking. Its fox button glows whenever Zenko is open.</li>
+              </ol>
+              <div class="row"><a class="btn small ghost" href="#/settings" ><span class="shine"></span><span><svg class="ico"><use href="#i-crest"/></svg>Open settings</span></a><button class="btn small ghost" data-app="open"><span class="shine"></span><span><svg class="ico"><use href="#i-windows"/></svg>Open Zenko</span></button></div>
+              <label class="toggle lit"><input type="checkbox" data-lit="bond"><span class="sw"><i></i></span><span>It works. Light this one.</span></label>
+            </div>
+          </details>
+        </div>
       </div>
     </div>
   </section>
@@ -260,7 +377,7 @@ if(ok)return;window.ZENKO_OLD=1;document.addEventListener('DOMContentLoaded',fun
   <footer class="foot">
     <svg class="seal" viewBox="0 0 120 120"><use href="#seal"/></svg>
     <span class="kicker center"><i class="lz"></i>Zenko Shrine<i class="lz"></i></span>
-    <nav><a class="link" href="#/sanctuary">Sanctuary</a><a class="link" href="#tale" data-scroll>The tale</a><a class="link" href="https://github.com/AnimatedAFK/Zenko" target="_blank" rel="noopener">Source</a><a class="link" href="#/settings">Settings</a></nav>
+    <nav><a class="link" href="#/sanctuary">Sanctuary</a><a class="link" href="#tale" data-scroll>The tale</a><a class="link" href="#setup" data-scroll>Downloads and setup</a><a class="link" href="#browser" data-scroll>Zenko Browser</a><a class="link" href="https://github.com/AnimatedAFK/Zenko" target="_blank" rel="noopener">Source</a><a class="link" href="#/settings">Settings</a></nav>
     <p>Every note of music and every sound here is synthesised live in your browser. The typefaces Zenko Display and Zenko Sans are modified from Bodoni Moda and Jost under the SIL Open Font License, with kanji from Shippori Mincho B1. Your sanctuary data stays in this browser.</p>
     <p>Inari, Tsukuyomi, kitsune and torii belong to living Japanese tradition. Zenko's tale is an original story inspired by them, told with respect.</p>
   </footer>
