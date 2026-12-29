@@ -96,6 +96,8 @@ pub struct DLine {
 
 #[derive(Clone, Debug)]
 pub struct Text {
+    /// the words were changed since the last layout (Ui::sync_texts lays them out again)
+    pub stale: bool,
     pub font: Font,
     pub fg: String,
     pub bg: String,
@@ -146,7 +148,7 @@ impl Text {
             tags: vec![TagCfg { name: "sel".into(), ..Default::default() }],
             lines: vec![vec![nl_run()]],
             top: (1, 0),
-            top_offset: 0,
+            stale: false, top_offset: 0,
             w: 1,
             h: 1,
             dlines: vec![],
@@ -240,6 +242,7 @@ impl Text {
         self.lines = vec![vec![nl_run()]];
         self.top = (1, 0);
         self.top_offset = 0;
+        self.stale = true;
     }
 
     /// insert at "end" (before the text's final newline)
@@ -247,6 +250,7 @@ impl Text {
         if s.is_empty() {
             return;
         }
+        self.stale = true;
         let mut ids: Vec<usize> = tags.iter().map(|t| self.tag_index(t)).collect();
         ids.sort();
         ids.dedup();
@@ -553,6 +557,7 @@ impl Text {
 
     /// UpdateDisplayInfo: lay out the lines in view from the top index, then fill a gap at the bottom by scrolling back
     pub fn update(&mut self, f: &dyn Fonts) {
+        self.stale = false;
         let (_, dy, _, max_y) = self.dinfo(f);
         let mut list: Vec<DLine> = vec![];
         let mut idx = self.top;

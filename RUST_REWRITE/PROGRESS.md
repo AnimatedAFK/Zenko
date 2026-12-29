@@ -3,6 +3,17 @@
 Branch `claude/project-thread-cxqzjv` (PR #18). Full plan: docs/MIGRATION_PLAN.md. Rules: RULES.md.
 402 of 1,798 zenko.py items ported by `python3 tools/audit_inventory.py` (its list was last updated at 3g; stages 4a-4e aren't in it yet).
 
+
+## Ollama brain + full screen (2026-12-29)
+- **Ollama:** since its new engine, Ollama answers HTTP 400 to a question longer than its window (4096 tokens) instead of cutting it. Zenko's prompts often are. New `ollama.rs`: asks for a window that fits, retries (bigger window, then a cut), falls to an installed model on 404, turns thinking off, skips embedding models, puts cloud models last, follows OLLAMA_HOST, opens a closed Ollama (`ollama app.exe hidden`, else `ollama serve`), plain-language errors. On after `ollama::modern(..)` (net.rs `register`), off in the goldens. WinHTTP's own 90 s first-byte limit raised.
+- Smart brain setup: Get the brain / Smaller brain buttons (the in-app download).
+- **Full screen:** WM_SIZE arrived while the page was borrowed and was lost, so nothing was laid out (`sync_size`); a click on the sidebar tore the window loose (now only dragging the title bar); F11; the window's own monitor.
+- Text boxes changed by code are laid out again (`Text::stale`): Notes showed the page clicked before.
+- Commands that open the window run after the app is free (`later`): Home and Timetable said 1 January 1970.
+- 125 to 150% scaling: full screen no longer enlarges the fonts twice (`zk_fit`), headings don't overlap; tool windows stay on the screen.
+- **Tested:** tests/ollama.rs; the real exe under Wine 9 at 1920x1080 (100 and 150%), every page maximised, against a real Ollama 0.40.26 with a tiny random model (examples/ollprobe.rs). Not on real Windows, not with a real language model.
+- **Wine works here:** `apt install wine64 xdotool imagemagick`, `mkdir /run/user/0`, Xvfb, `wine ZenkoRust.exe --portable`. Ollama comes from conda-forge.
+
 ## Stages left to completion (6, as of 2026-11-28; 4f done)
 1. ~~3e: zenko8 study tracking + study_route~~ (done)
 2. ~~3f: the remaining chat routes~~ (done)

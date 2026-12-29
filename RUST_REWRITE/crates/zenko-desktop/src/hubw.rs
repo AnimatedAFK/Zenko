@@ -1563,7 +1563,7 @@ pub fn open(page: Option<&str>, init: HubInit) {
         (hub.side.w, hub.side.h) = (1, 1);
         hub.side.layout(init.ctx.nav_compact);
         hub.side.status_text = init.status.clone();
-        hub.fit_fonts(zk_factor(w, h, init.text_scale, zen_maru));
+        hub.fit_fonts(zk_fit(w, h, init.text_scale, zen_maru, init.dpi));
         hub.layout(&fonts, w, h);
         let mut ctx = init.ctx.clone();
         ctx.zk_f = hub.zk_f;
@@ -1781,13 +1781,54 @@ fn toggle_max(x: &mut HubW) {
             let mut r: RECT = std::mem::zeroed();
             GetWindowRect(x.hwnd, &mut r);
             x.restore = (r.right - r.left, r.bottom - r.top, r.left, r.top);
-            let mut wa: RECT = std::mem::zeroed();
-            SystemParametersInfoW(SPI_GETWORKAREA, 0, &mut wa as *mut RECT as *mut _, 0);
+            let wa = work_area(x.hwnd);
             SetWindowPos(x.hwnd, std::ptr::null_mut(), wa.left, wa.top, wa.right - wa.left, wa.bottom - wa.top,
                          SWP_NOZORDER | SWP_NOACTIVATE);
             x.maxed = true;
         }
     }
+}
+
+/// the work area of the screen the window is on (the main screen's when that can't be read)
+unsafe fn work_area(hwnd: HWND) -> RECT {
+    unsafe {
+        let mut mi: MONITORINFO = std::mem::zeroed();
+        mi.cbSize = std::mem::size_of::<MONITORINFO>() as u32;
+        if GetMonitorInfoW(MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST), &mut mi) != 0 {
+            return mi.rcWork;
+        }
+        SystemParametersInfoW(SPI_GETWORKAREA, 0, &mut mi.rcWork as *mut RECT as *mut _, 0);
+        mi.rcWork
+    }
+}
+
+/// Windows sends WM_SIZE in the middle of SetWindowPos, while the page is still borrowed by whoever called it, so
+/// that message can't lay the page out. This does it afterwards, whenever the page isn't the size of its window.
+unsafe fn sync_size(hwnd: HWND) {
+    unsafe {
+        if IsIconic(hwnd) != 0 {
+            return;
+        }
+        let mut r: RECT = std::mem::zeroed();
+        GetClientRect(hwnd, &mut r);
+        let changed = with(|x| {
+            let old = x.size;
+            resized(x, r.right, r.bottom);
+            x.size != old
+        });
+        if changed == Some(true) {
+            InvalidateRect(hwnd, std::ptr::null(), 0);
+        }
+    }
+}
+
+/// zk_factor for a screen with Windows' scaling on: the fonts are bigger there already, so a big window gives the page
+/// more room instead of making them grow a second time
+fn zk_fit(w: i32, h: i32, text_scale: f64, zen_maru: bool, dpi: f64) -> f64 {
+    let s = (dpi / 96.0).max(1.0);
+    let f = zk_factor(w, h, text_scale, zen_maru);
+    let usual = zk_factor(1320, 900, text_scale, zen_maru);
+    f.min(usual.max(f / s))
 }
 
 fn window_rect(hwnd: HWND) -> RECT {
@@ -1932,7 +1973,7 @@ fn step(x: &mut HubW) -> bool {
         && n >= at {
         x.fit_at = None;
         let (w, h) = x.size;
-        let f = zk_factor(w, h, x.text_scale, x.zen_maru);
+        let f = zk_fit(w, h, x.text_scale, x.zen_maru, x.dpi);
         if (f - x.hub.zk_f).abs() > 1e-12 {
             x.hub.fit_fonts(f);
             x.ctx.zk_f = f;
@@ -2144,6 +2185,7 @@ unsafe extern "system" fn proc_(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) ->
             }
             WM_ERASEBKGND => 1,
             WM_TIMER => {
+                sync_size(hwnd);
                 if with(step) == Some(true)
                     && let Some(Some(r)) = with(damage) {
                     InvalidateRect(hwnd, &r, 0);
@@ -2207,6 +2249,14 @@ unsafe extern "system" fn proc_(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) ->
                                 return;
                             }
                             x.drag_moved = true;
+                            if x.maxed {
+                                let (gw, gh, _, _) = x.restore;
+                                x.maxed = false;
+                                SetWindowPos(x.hwnd, std::ptr::null_mut(), sx - gw / 2, (sy - 15).max(0), gw, gh,
+                                             SWP_NOZORDER | SWP_NOACTIVATE);
+                                x.drag = Some((gw / 2, 15));
+                                return;
+                            }
                         }
                         SetWindowPos(x.hwnd, std::ptr::null_mut(), sx - dx, (sy - dy).max(0), 0, 0,
                                      SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
@@ -2284,13 +2334,8 @@ unsafe extern "system" fn proc_(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) ->
                         return;
                     }
                     // hub_make_drag: the sidebar, the title bar and its name, and the shrine frame move the window
-                    if matches!(part, "side" | "bar" | "title" | "border") {
-                        if x.maxed {
-                            let (gw, gh, _, _) = x.restore;
-                            x.maxed = false;
-                            SetWindowPos(x.hwnd, std::ptr::null_mut(), sx - gw / 2, (sy - 15).max(0), gw, gh,
-                                         SWP_NOZORDER | SWP_NOACTIVATE);
-                        }
+                    // (maximised, only the title bar does, and only once it's really dragged)
+                    if matches!(part, "bar" | "title") || (matches!(part, "side" | "border") && !x.maxed) {
                         let r = window_rect(x.hwnd);
                         x.drag = Some((sx - r.left, sy - r.top));
                         x.drag_moved = false;
@@ -2436,6 +2481,7 @@ unsafe extern "system" fn proc_(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) ->
                     }
                     Some("max") => {
                         with(toggle_max);
+                        sync_size(hwnd);
                     }
                     Some("close") => close(),
                     _ => {}
@@ -2495,7 +2541,9 @@ unsafe extern "system" fn proc_(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) ->
                     let entry = x.chat.as_ref().map(|c| c.entry);
                     let home_task = x.home.as_ref().and_then(|h| h.task_entry);
                     let you_entry = x.you.as_ref().is_some_and(|y| y.fields.iter().any(|f| !f.2 && Some(f.1) == x.hub.ui.focus));
-                    if ctrl && vk == b'K' as u16 {
+                    if vk == VK_F11 {
+                        toggle_max(x);
+                    } else if ctrl && vk == b'K' as u16 {
                         palette_open(x);
                     } else if ctrl && (b'1' as u16..=b'9' as u16).contains(&vk) {
                         nav_jump(x, (vk - b'1' as u16) as usize);

@@ -589,7 +589,10 @@ pub fn brain_check(question: &str, said: &str, model: &str) -> Result<String, St
             return Ok(t);
         }
     }
-    Err(if last.is_empty() || last == "OFFLINE" {
+    let why = crate::ollama::why();
+    Err(if !why.is_empty() && (last.is_empty() || last == "OFFLINE") {
+        format!("My smart brain couldn't answer: {why}. Everything else here works without it.")
+    } else if last.is_empty() || last == "OFFLINE" {
         "This needs a smart brain: open Ollama (free, on this PC) or switch on the online brain in Settings. Everything else here works without it.".into()
     } else {
         format!("The smart brain didn't answer ({last}).")

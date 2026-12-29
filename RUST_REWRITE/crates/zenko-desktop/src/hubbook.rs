@@ -146,8 +146,10 @@ pub(super) fn render(x: &mut HubW) {
         // brain_card: which free brains are there (ollama_models, in the background)
         let slot = Arc::new(Mutex::new(None));
         let s2 = slot.clone();
+        // (Ollama is opened for the book's tutor, unless the smart brain is switched off)
+        let on = crate::win::with_fox(|fox, _| fox.cfg.b("llm_enabled", true)).unwrap_or(false);
         std::thread::spawn(move || {
-            let names = ollama_models();
+            let names = zenko_desktop::brain::models_now(on).unwrap_or_default();
             *s2.lock().unwrap() = Some(names);
         });
         nb.brains = Some(slot);
@@ -157,23 +159,6 @@ pub(super) fn render(x: &mut HubW) {
 
 fn zenko_mt(seed: u64) -> zenko_sound::mt::PyRandom {
     zenko_sound::mt::PyRandom::new(seed)
-}
-
-/// ollama_models(): GET http://127.0.0.1:11434/api/tags, the models' names ([] when Ollama isn't running)
-fn ollama_models() -> Vec<String> {
-    use std::io::{Read, Write};
-    let addr: std::net::SocketAddr = "127.0.0.1:11434".parse().unwrap();
-    let Ok(mut s) = std::net::TcpStream::connect_timeout(&addr, std::time::Duration::from_millis(800)) else { return vec![] };
-    let _ = s.set_read_timeout(Some(std::time::Duration::from_secs(3)));
-    if s.write_all(b"GET /api/tags HTTP/1.0\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n").is_err() {
-        return vec![];
-    }
-    let mut buf = vec![];
-    let _ = s.read_to_end(&mut buf);
-    let txt = String::from_utf8_lossy(&buf);
-    let body = txt.split_once("\r\n\r\n").map(|b| b.1).unwrap_or("");
-    let v: Value = serde_json::from_str(body).unwrap_or(Value::Null);
-    v["models"].as_array().map(|a| a.iter().filter_map(|m| m["name"].as_str().map(String::from)).collect()).unwrap_or_default()
 }
 
 /// the page laid out for the window's size: the book's fit (its scroll places kept), the shelf drawn again when its

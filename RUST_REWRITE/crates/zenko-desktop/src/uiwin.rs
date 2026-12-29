@@ -200,9 +200,16 @@ pub fn open_window(name: &str, title: &str, ui: Ui, t: Theme, dpi: f64, x: i32, 
         RegisterClassExW(&wc);
         let mut r = RECT { left: x, top: y, right: x + w, bottom: y + h };
         AdjustWindowRectEx(&mut r, WS_OVERLAPPEDWINDOW, 0, 0);
+        // never bigger than the screen, never past its edges (its title bar and its last buttons stay reachable)
+        let mut wa: RECT = std::mem::zeroed();
+        SystemParametersInfoW(SPI_GETWORKAREA, 0, &mut wa as *mut RECT as *mut _, 0);
+        let (fw, fh) = (r.right - r.left, r.bottom - r.top);
+        let (ow, oh) = if wa.right > wa.left { (fw.min(wa.right - wa.left), fh.min(wa.bottom - wa.top)) } else { (fw, fh) };
+        let (w, h) = (w - (fw - ow), h - (fh - oh));
+        let (x, y) = if wa.right > wa.left { (x.min(wa.right - ow).max(wa.left), y.min(wa.bottom - oh).max(wa.top)) } else { (x, y) };
         let tw = gdi::wide(title);
         let hwnd = CreateWindowExW(0, cls.as_ptr(), tw.as_ptr(), WS_OVERLAPPEDWINDOW, x, y,
-                                   r.right - r.left, r.bottom - r.top, std::ptr::null_mut(), std::ptr::null_mut(), hinst,
+                                   ow, oh, std::ptr::null_mut(), std::ptr::null_mut(), hinst,
                                    std::ptr::null());
         let mut ui = ui;
         ui.layout_at(&fonts, w, h);

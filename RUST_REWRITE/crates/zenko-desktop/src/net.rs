@@ -67,6 +67,9 @@ pub fn request(r: &Req, chunk: &mut dyn FnMut(&[u8]) -> bool) -> Result<u32, Str
             let q = WinHttpOpenRequest(c, wide(method).as_ptr(), wide(&path).as_ptr(), std::ptr::null(), std::ptr::null(),
                                        std::ptr::null(), if secure { WINHTTP_FLAG_SECURE } else { 0 });
             if !q.is_null() {
+                // Windows gives up on an answer's first byte after 90 s on its own, and a brain on a slow PC needs longer
+                let first = t as u32;
+                WinHttpSetOption(q, WINHTTP_OPTION_RECEIVE_RESPONSE_TIMEOUT, &first as *const u32 as *const _, 4);
                 let hdr = wide(r.headers);
                 let (hp, hl) = if r.headers.is_empty() { (std::ptr::null(), 0) } else { (hdr.as_ptr(), u32::MAX) };
                 if WinHttpSendRequest(q, hp, hl, r.body.as_ptr() as *const _, r.body.len() as u32, r.body.len() as u32, 0) != 0
@@ -153,8 +156,29 @@ pub fn weather_poll(city: String) {
     });
 }
 
+/// opens the installed Ollama the way Windows does at sign-in: its own program, without its window
+pub fn start_ollama() -> bool {
+    use std::os::windows::process::CommandExt;
+    let dirs = ["LOCALAPPDATA", "ProgramFiles"].iter().filter_map(|v| std::env::var_os(v)).map(std::path::PathBuf::from);
+    let mut at: Vec<std::path::PathBuf> = dirs.flat_map(|d| [d.join("Programs").join("Ollama"), d.join("Ollama")]).collect();
+    at.extend(std::env::var_os("PATH").iter().flat_map(std::env::split_paths));
+    let nul = std::process::Stdio::null;
+    for (exe, arg) in [("ollama app.exe", "hidden"), ("ollama.exe", "serve")] {
+        for d in &at {
+            let p = d.join(exe);
+            if p.is_file()
+                && std::process::Command::new(&p).arg(arg).current_dir(d).creation_flags(0x0800_0000)
+                    .stdin(nul()).stdout(nul()).stderr(nul()).spawn().is_ok() {
+                return true;
+            }
+        }
+    }
+    false
+}
+
 /// web.rs's requests (the Bible, the translator, downloads) go through WinHTTP
 pub fn register() {
+    zenko_desktop::ollama::modern(start_ollama);
     zenko_desktop::web::set_fetch(std::sync::Arc::new(|r: &zenko_desktop::web::Req, chunk: &mut dyn FnMut(&[u8], u64) -> bool| {
         let len = std::cell::Cell::new(0u64);
         request(&Req { url: &r.url, method: &r.method, ua: &r.ua, headers: &r.headers, body: &r.body, timeout_ms: r.timeout_ms,

@@ -123,6 +123,7 @@ pub mod skin;
 pub mod dayscroll;
 pub mod booklet;
 pub mod syllabus;
+pub mod ollama;
 pub mod oral;
 pub mod oralwin;
 pub mod planpaste;

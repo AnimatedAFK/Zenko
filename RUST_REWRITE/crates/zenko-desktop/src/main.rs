@@ -160,6 +160,15 @@ mod win {
 
     thread_local! {
         pub static APP: RefCell<Option<App>> = const { RefCell::new(None) };
+        static LATER: RefCell<Vec<Box<dyn FnOnce()>>> = const { RefCell::new(vec![]) };
+    }
+    const WM_LATER: u32 = WM_APP + 70;
+
+    /// runs `f` as soon as the app is free again. The Zenko window's pages ask the app for what they show, so they
+    /// can't be built from inside one of its commands (they came up empty, dated 1 January 1970).
+    fn later(hwnd: HWND, f: impl FnOnce() + 'static) {
+        LATER.with(|l| l.borrow_mut().push(Box::new(f)));
+        unsafe { PostMessageW(hwnd, WM_LATER, 0, 0) };
     }
 
     fn wide(s: &str) -> Vec<u16> {
@@ -1061,8 +1070,11 @@ mod win {
             if k == "shelf" || zenko_desktop::shelfpage::book(k).is_some() {
                 let key = k.to_string();
                 app.fox.life_do(|l| l["nb_last"] = serde_json::json!(key));
-                crate::hubw::book_open(k);
-                if !crate::hubw::is_open() {
+                let k = k.to_string();
+                if crate::hubw::is_open() {
+                    later(app.hwnd, move || crate::hubw::book_open(&k));
+                } else {
+                    crate::hubw::book_open(&k);
                     open_hub(app, Some("notebook"));
                 }
             }
@@ -1141,7 +1153,8 @@ mod win {
         } else if c.starts_with("breath:") || matches!(c, "grounding" | "fish_cast" | "koi_book") {
             // breath_start / the 5-4-3-2-1 steps / fish_cast / koi_book: on the Zen garden page
             open_hub(app, Some("garden"));
-            crate::hubw::garden_cmd(c);
+            let c = c.to_string();
+            later(app.hwnd, move || crate::hubw::garden_cmd(&c));
             return;
         } else if c == "open_hub" || c.starts_with("open_hub:") || c.starts_with("hub:") {
             let page = c.strip_prefix("open_hub:").or_else(|| c.strip_prefix("hub:"));
@@ -1275,7 +1288,8 @@ mod win {
                 (c.b("page_fx", true) && lvl != "saver").then_some(if lvl == "smooth" { 0.230 } else { 0.230 * 0.75 })
             },
         };
-        crate::hubw::open(page, init);
+        let page = page.map(String::from);
+        later(app.hwnd, move || crate::hubw::open(page.as_deref(), init));
     }
 
     /// open_checkin(force): the daily "how are you feeling?" card beside her
@@ -1477,6 +1491,12 @@ mod win {
                 WM_TIMER => {
                     tick(hwnd);
                     crate::eyeshost::pick_pending(hwnd);
+                    0
+                }
+                WM_LATER => {
+                    for f in LATER.with(|l| std::mem::take(&mut *l.borrow_mut())) {
+                        f();
+                    }
                     0
                 }
                 0x0233 => {
