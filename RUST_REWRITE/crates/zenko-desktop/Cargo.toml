@@ -24,6 +24,7 @@ aes-gcm = "0.10"
 qrcode = { version = "0.14", default-features = false }
 base64 = "0.22"
 tiny-skia = { version = "0.11", default-features = false, features = ["std", "simd"] }
+lewton = "0.10.2"
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.59", features = [

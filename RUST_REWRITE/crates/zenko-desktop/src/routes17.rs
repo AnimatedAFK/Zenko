@@ -517,6 +517,10 @@ impl Companion {
             cmd(self, "open_ptable");
             return Some("Here's the periodic table~ click an element for its details.".into());
         }
+        if rx!(r"^(?:open |show |start |practi[sc]e |let'?s (?:do|practi[sc]e) )?(?:the |my |a )?(?:french (?:mock )?oral|(?:french )?oral (?:practice|exam)|mock oral|french speaking)(?: practice| exam)?$").is_match(&lw) {
+            cmd(self, "open_french_oral");
+            return Some("On y va! Pick a mock oral, a picture, or quick questions~".into());
+        }
         // (Rust) the syllabus window: "bio syllabus", "open my chemistry flashcards", "syllabus"
         if let Some(m) = rx!(r"^(?:open |show )?(?:the |my )?(?:(\w+(?: aa)?) )?(?:syllabus|syllabi|topic list|topics|flashcards|topic flashcards)$").captures(&lw) {
             let k = m.get(1).and_then(|w| crate::syllabus::key_of(w.as_str()));

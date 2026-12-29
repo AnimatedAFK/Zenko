@@ -1,0 +1,1170 @@
+# start | 聖 | The library in one picture | Start here | 66 books, about 40 writers, one long story
+@fig 74 The shelves
+line a 4,24 96,24
+line a 4,50 96,50
+line a 4,72 96,72
+rect m 5,6 2.6,18 0.4
+rect m 8,6 2.6,18 0.4
+rect m 11,6 2.6,18 0.4
+rect m 14,6 2.6,18 0.4
+rect m 17,6 2.6,18 0.4
+rect a 24,8 2.2,16 0.4
+rect a 26.6,8 2.2,16 0.4
+rect a 29.2,8 2.2,16 0.4
+rect a 31.8,8 2.2,16 0.4
+rect a 34.4,8 2.2,16 0.4
+rect a 37,8 2.2,16 0.4
+rect a 39.6,8 2.2,16 0.4
+rect a 42.2,8 2.2,16 0.4
+rect a 44.8,8 2.2,16 0.4
+rect a 47.4,8 2.2,16 0.4
+rect a 50,8 2.2,16 0.4
+rect a 52.6,8 2.2,16 0.4
+rect f 60,5 3,19 0.4
+rect f 63.5,5 3,19 0.4
+rect f 67,5 3,19 0.4
+rect f 70.5,5 3,19 0.4
+rect f 74,5 3,19 0.4
+rect n 5,31 4,19 0.4
+rect n 9.5,31 4,19 0.4
+rect n 14,31 4,19 0.4
+rect n 18.5,31 4,19 0.4
+rect n 23,31 4,19 0.4
+rect n 34,36 2.2,14 0.4
+rect n 36.7,36 2.2,14 0.4
+rect n 39.4,36 2.2,14 0.4
+rect n 42.1,36 2.2,14 0.4
+rect n 44.8,36 2.2,14 0.4
+rect n 47.5,36 2.2,14 0.4
+rect n 50.2,36 2.2,14 0.4
+rect n 52.9,36 2.2,14 0.4
+rect n 55.6,36 2.2,14 0.4
+rect n 58.3,36 2.2,14 0.4
+rect n 61,36 2.2,14 0.4
+rect n 63.7,36 2.2,14 0.4
+rect s 5,55 3.4,17 0.4
+rect s 9,55 3.4,17 0.4
+rect s 13,55 3.4,17 0.4
+rect s 17,55 3.4,17 0.4
+rect o 22,55 3.4,17 0.4
+rect v 34,58 2.2,14 0.4
+rect v 36.6,58 2.2,14 0.4
+rect v 39.2,58 2.2,14 0.4
+rect v 41.8,58 2.2,14 0.4
+rect v 44.4,58 2.2,14 0.4
+rect v 47,58 2.2,14 0.4
+rect v 49.6,58 2.2,14 0.4
+rect v 52.2,58 2.2,14 0.4
+rect v 54.8,58 2.2,14 0.4
+rect v 57.4,58 2.2,14 0.4
+rect v 60,58 2.2,14 0.4
+rect v 62.6,58 2.2,14 0.4
+rect v 65.2,58 2.2,14 0.4
+rect p 71,60 2,12 0.4
+rect p 73.4,60 2,12 0.4
+rect p 75.8,60 2,12 0.4
+rect p 78.2,60 2,12 0.4
+rect p 80.6,60 2,12 0.4
+rect p 83,60 2,12 0.4
+rect p 85.4,60 2,12 0.4
+rect p 87.8,60 2,12 0.4
+rect e 92,56 3.4,16 0.4
+small m 12,3 16 | Law 5
+small a 39,5 26 | History 12
+small f 70,2.5 26 | Wisdom, Psalms 5
+small n 16,28 26 | Major prophets 5
+small n 49,33 34 | Minor prophets 12
+small s 12,52.5 20 | Gospels 4
+small o 25,52.5 12 | Acts
+small v 50,55 30 | Paul's letters 13
+small p 79,57.5 22 | Other letters 8
+small e 93,53.5 16 | Revelation
+@bars Chapters: the Old Testament is three quarters of the Bible
+a | Old Testament | 929 | 39 books, Hebrew and some Aramaic
+s | New Testament | 260 | 27 books, Greek
+@steps Where should I start?
+s | Mark | the shortest life of Jesus
+m | Genesis | how it all begins
+o | Acts | what happened next
+f | Psalms | one a day, to pray with
+v | Romans | the message explained
+@refs Click a verse to open it
+Genesis 1:1 | In the beginning God created the heaven and the earth.
+John 3:16 | For God so loved the world...
+Psalm 23:1 | The LORD is my shepherd; I shall not want.
+@tip How this window works
+Click {k:Read} for a wide page, {k:Study} for the page with the Hebrew or Greek beside it, and {k:Guide} for these pictures. {k:About this book} opens the page for the book you're reading.
+@qa
+How many books are in the Old and the New Testament? | 39 and 27: 66 in all.
+Which languages was the Bible written in? | Hebrew, a little Aramaic, and Greek.
+Which four books tell the life of Jesus? | Matthew, Mark, Luke and John.
+
+# story | 道 | The whole story in six acts | The big story | Good, broken, promised, rescued, sent, made new
+@cycle From garden to city | The arc of the Bible
+v | Creation | it was very good
+e | Fall | trust is broken
+m | Israel | a promise to bless all nations
+s | Jesus | the promise kept
+o | Church | the news goes out
+n | New creation | God with people again
+@timeline !- About two thousand years (dates are rough)
+3 | m | 2000 BC | Abraham
+20 | a | 1400 or 1250 BC | Exodus
+37 | s | 1000 BC | King David
+51 | e | 586 BC | exile in Babylon
+64 | v | 538 BC | the return
+80 | s | about 5 BC | Jesus is born
+92 | o | AD 33 | cross, resurrection, church
+@table One thread through all of it
+Act | Where God lives with people
+Garden | walks with them
+Tabernacle | a tent in the middle of the camp
+Temple | a house in Jerusalem
+Jesus | "the Word was made flesh, and dwelt among us"
+Church | the Holy Spirit in believers
+New city | "the tabernacle of God is with men"
+@refs The hinges
+Genesis 12:3 | in thee shall all families of the earth be blessed
+John 1:14 | the Word was made flesh, and dwelt among us
+Revelation 21:3 | the tabernacle of God is with men
+@qa
+Name the six acts. | Creation, fall, Israel, Jesus, church, new creation.
+Who came first: David or Abraham? | Abraham, about a thousand years earlier.
+What happened in 586 BC? | Babylon destroyed Jerusalem and the temple; the people went into exile.
+
+# creation | 光 | Creation, fall, flood | The big story | Genesis 1 to 11
+@table Six days and a rest: first the rooms, then what fills them
+ | m:Made ready | v:Filled
+Light | Day 1: light and dark | Day 4: sun, moon, stars
+Sky and sea | Day 2: sky, waters | Day 5: birds, fish
+Land | Day 3: land, plants | Day 6: animals, people
+Rest | Day 7 | God rests: it is holy
+@net 60 What broke in Genesis 3
+g | s | 50,10 | God | hiding from Him
+m | m | 16,30 | Each other | blame
+s | f | 84,30 | Self | shame
+e | v | 50,50 | The earth | hard work, thorns
+c | e | 50,30 | Distrust | "Yea, hath God said?"
+c > g
+c > m
+c > s
+c > e
+@steps Things get worse, and grace goes on
+e | Cain | kills Abel, and is still protected
+e | Flood | violence fills the earth
+v | Noah | saved in the ark, rainbow promise
+e | Babel | pride, languages divided
+s | Abraham | one family chosen to bless all
+@cards 2 Being human
+s | Image of God | every person has worth ;; male and female, Genesis 1:27
+v | A job | care for the garden ;; Genesis 2:15
+@refs Read
+Genesis 1:27 | So God created man in his own image
+Genesis 3:15 | the first promise: the serpent's head will be bruised
+Genesis 9:13 | I do set my bow in the cloud
+@qa
+What was made on day 1 and what on day 4? | Light; then sun, moon and stars.
+Which four relationships broke in Genesis 3? | With God, with each other, with ourselves, with the earth.
+What is the sign of the promise to Noah? | The rainbow.
+
+# covenants | 約 | Five covenants | The big story | A covenant is a promise that makes a family
+@net 78 Each one builds on the last
+n | o | 14,10 | Noah | never again a flood
+a | m | 50,10 | Abraham | land, family, blessing
+m | a | 86,10 | Moses | how to live as God's people
+d | f | 30,40 | David | a king for ever
+w | s | 66,40 | New covenant | law in the heart, sins forgiven
+j | s | 50,66 | Jesus | all of them meet here
+n > a
+a > m
+m > w
+a > d
+d > j
+w > j
+@table Side by side
+With | Sign | Where
+Noah | rainbow | Genesis 9
+Abraham | circumcision, stars | Genesis 12, 15, 17
+Moses | Sabbath, tablets of stone | Exodus 19 to 24
+David | a son on the throne | 2 Samuel 7
+New | bread and cup | Jeremiah 31, Luke 22
+@refs Hear them
+Genesis 15:5 | look now toward heaven, and tell the stars
+2 Samuel 7:16 | thy throne shall be established for ever
+Jeremiah 31:33 | I will put my law in their inward parts
+Luke 22:20 | This cup is the new testament in my blood
+@qa
+What is a covenant? | A binding promise that makes a relationship.
+What three things did God promise Abraham? | Land, a great family, and blessing for all nations.
+Where is the new covenant first promised? | Jeremiah 31.
+
+# family | 族 | Abraham's family | The big story | Genesis 12 to 50
+@net 84 The family tree
+a | s | 34,8 | Abraham | father of many
+s | f | 66,8 | Sarah | laughed, then a son
+h | g | 10,8 | Hagar
+i | g | 10,34 | Ishmael
+c | v | 50,34 | Isaac
+r | f | 80,34 | Rebekah
+e | g | 24,58 | Esau
+j | m | 60,58 | Jacob = Israel | wrestled with God
+t | a | 60,80 | Twelve sons | the twelve tribes
+a = s
+h - i
+a - i
+a - c
+s - c
+c = r
+c - e
+c - j
+j - t
+@list The twelve sons, by mother
+m | {k:Leah}: Reuben, Simeon, Levi, Judah, Issachar, Zebulun.
+f | {k:Rachel}: Joseph, Benjamin.
+o | {k:Bilhah}: Dan, Naphtali. {k:Zilpah}: Gad, Asher.
+@steps Joseph: from pit to palace
+e | Sold | his brothers sell him
+a | Slave | Potiphar's house
+e | Prison | tells dreams
+s | Ruler | saves Egypt from famine
+v | Forgives | "God meant it unto good"
+@refs Read
+Genesis 22:14 | Jehovah-jireh: the LORD will provide
+Genesis 32:28 | Thy name shall be called no more Jacob, but Israel
+Genesis 50:20 | ye thought evil against me; but God meant it unto good
+@qa
+Who are Abraham, Isaac and Jacob to each other? | Grandfather, father, son.
+What is Jacob's other name? | Israel.
+From which son did David and Jesus come? | Judah.
+
+# exodus | 渡 | The exodus | The big story | From slaves to a people
+@fig 70 The way out
+poly o 34,4 60,4 44,14 40,30 47,50 41,64 34,62 26,30 22,10
+blob g- 6,18 20,14 24,26 18,36 6,34
+text a 13,24 20 | Egypt
+text o 38,22 12 | sea
+circ e* 21,20 1.4
+arrow s 22,20 34,33
+arrow s 38,37 46,44
+arrow s 47,44 56,56
+circ m* 57,57 1.8
+text m 63,63 20 | Sinai
+arrow s 58,54 66,34
+circ a* 67,32 1.4
+text a 75,33 14 | Kadesh
+curve s 68,30 78,26 84,18 80,10
+ell v 84,10 11,7
+text v 84,8 22 | Promised Land
+lab e 21,20 4,46 24 | Passover night
+lab s 36,35 4,60 26 | through the sea
+lab a 74,28 98,44 22 | 40 years in the desert
+@table Ten plagues
+1 to 3 | 4 to 6 | 7 to 9 | 10
+Blood, frogs, lice | flies, dead cattle, boils | hail, locusts, darkness | death of the firstborn
+@steps Passover: read it twice
+e | A lamb | without blemish
+e | Blood on the door | death passes over
+a | Bread in a hurry | no yeast
+s | Later | "Christ our passover is sacrificed for us"
+@table The Ten Commandments (numbers as most Protestants count them)
+m:Loving God (1 to 4) | f:Loving people (5 to 10)
+no other gods | honour father and mother
+no idols | do not murder
+God's name | do not commit adultery
+keep the Sabbath | do not steal, do not lie, do not covet
+@refs Read
+Exodus 3:14 | I AM THAT I AM
+Exodus 14:14 | The LORD shall fight for you, and ye shall hold your peace
+Exodus 20:2 | I am the LORD thy God, which have brought thee out... of the house of bondage
+1 Corinthians 5:7 | Christ our passover is sacrificed for us
+@qa
+What came first: the rescue or the law? | The rescue. The law was given to people already saved.
+What name does God give Moses at the bush? | I AM THAT I AM.
+What was put on the doors at Passover? | The blood of a lamb.
+
+# tabernacle | 幕 | The tabernacle | The big story | A tent you can walk through
+@fig 66 The plan, entered from the east (right)
+rect k- 6,8 88,46 0.5
+rect a 12,17 40,28 0.5
+line n 27,17 27,45
+rect s* 17,28 5,6 0.3
+rect a* 45,20 3,4 0.3
+rect s* 45,38 3,4 0.3
+circ e* 31,31 1.6
+circ o 64,31 4
+rect e 76,26 10,10 0.5
+arrow v 98,31 88,31
+text s 19,22 14 | Most Holy
+text a 38,31 12 | Holy Place
+lab s 19,33 5,62 20 | ark of the covenant
+lab n 27,42 30,62 18 | veil
+lab e 31,31 38,4 24 | altar of incense
+lab a 46,22 60,4 20 | table of bread
+lab s 46,41 55,62 18 | lampstand
+lab o 64,33 76,62 18 | basin: washing
+lab e 81,28 92,4 20 | altar: sacrifice
+@steps Walking in
+v | Gate | one way in
+e | Altar | a life for a life
+o | Basin | made clean
+a | Holy Place | bread, light, prayer
+s | Most Holy Place | once a year, the high priest only
+@table What the New Testament says it points to
+In the tent | In Jesus
+one gate | "I am the door"
+altar | the Lamb of God
+bread | "I am the bread of life"
+lampstand | "I am the light of the world"
+veil | torn in two when He died
+@table Five offerings (Leviticus 1 to 7)
+Offering | About
+Burnt | all given to God
+Grain | thanks for food
+Peace | a shared meal
+Sin | being made clean
+Guilt | putting a wrong right
+@refs Read
+Exodus 25:8 | let them make me a sanctuary; that I may dwell among them
+Matthew 27:51 | the veil of the temple was rent in twain
+Hebrews 10:19 | boldness to enter into the holiest by the blood of Jesus
+@qa
+What stood in the Most Holy Place? | The ark of the covenant.
+How often could the high priest go in? | Once a year, on the Day of Atonement.
+What happened to the temple veil when Jesus died? | It was torn in two from top to bottom.
+
+# judges | 回 | Judges: going in circles | The big story | Joshua, Judges, Ruth
+@cycle "Every man did that which was right in his own eyes" | The loop
+e | Turn away | other gods
+e | Trouble | enemies rule
+a | Cry out | "save us"
+s | A judge | God sends help
+v | Peace | for a while
+@table Judges to know
+Judge | Known for | Where
+Deborah | prophet, leads Israel with Barak | Judges 4, 5
+Gideon | 300 men, jars and torches | Judges 6 to 8
+Jephthah | a terrible promise | Judges 11
+Samson | strength, hair, Delilah | Judges 13 to 16
+@steps Before: Joshua goes in
+o | Jordan | the river stops
+s | Jericho | walls fall
+e | Ai | hidden sin, defeat
+a | The land | shared by tribes
+v | Choose | "as for me and my house..."
+@net 40 Ruth: a light in dark days
+n | f | 13,20 | Naomi | empty, bitter
+r | v | 38,20 | Ruth | from Moab, loyal
+b | m | 63,20 | Boaz | the redeemer
+d | s | 88,20 | David | her great-grandson
+n = r
+r = b
+b > d
+@refs Read
+Joshua 1:9 | Be strong and of a good courage
+Judges 21:25 | every man did that which was right in his own eyes
+Ruth 1:16 | whither thou goest, I will go
+@qa
+What are the five steps of the loop? | Turn away, trouble, cry out, a judge, peace.
+Which judge was also a prophet? | Deborah.
+How is Ruth related to David? | She is his great-grandmother.
+
+# kings | 王 | Kings and a divided land | The big story | Samuel, Kings, Chronicles
+@net 74 One kingdom becomes two
+s | e | 14,8 | Saul | looks the part
+d | s | 44,8 | David | after God's own heart
+o | a | 76,8 | Solomon | wisdom, temple, many gods
+n | f | 22,38 | Israel (north) | 10 tribes, Samaria
+j | m | 72,38 | Judah (south) | Jerusalem, David's line
+a | e | 22,64 | 722 BC | taken by Assyria
+b | e | 72,64 | 586 BC | taken by Babylon
+s > d
+d > o
+o > n
+o > j
+n > a
+j > b
+@table Kings to remember
+King | Of | Verdict
+Jeroboam I | Israel | golden calves
+Ahab | Israel | Baal, Jezebel, against Elijah
+Jehoshaphat | Judah | trusted God, bad friends
+Hezekiah | Judah | prayed; Jerusalem saved
+Manasseh | Judah | the worst, then sorry
+Josiah | Judah | found the book of the law
+@plot 0 10 0 10 | David's life | time | 
+bare
+curve s 0,1.5 1.6,6 2.5,5 3.6,3.2 5,9 6.2,8.4 7,3 8.4,2.4 10,5
+note v 1.5,7.3 | Goliath
+note e 3.5,2 | hunted
+note s 5,10 | king, promise
+note e 7.2,4.8 | Bathsheba
+note a 8.6,1.2 | Absalom
+@refs Read
+1 Samuel 16:7 | man looketh on the outward appearance, but the LORD looketh on the heart
+2 Samuel 7:16 | thy throne shall be established for ever
+1 Kings 18:39 | The LORD, he is the God
+Psalm 51:10 | Create in me a clean heart, O God
+@qa
+Name the first three kings. | Saul, David, Solomon.
+Which kingdom fell first, and to whom? | Israel in the north, to Assyria in 722 BC.
+Which king found the book of the law again? | Josiah.
+
+# prophets | 叫 | The prophets | The big story | Less about guessing the future, more about coming back
+@timeline !- Who spoke when (rough dates)
+4 | e | 760 BC | Amos, Hosea, Jonah
+24 | m | 730 BC | Isaiah, Micah
+44 | n | 620 BC | Jeremiah, Zephaniah, Habakkuk, Nahum
+64 | o | 580 BC | Ezekiel, Daniel
+80 | v | 520 BC | Haggai, Zechariah
+95 | s | 450 BC | Malachi
+@cycle Return! | What they nearly all say
+e | You broke the covenant | idols, injustice
+a | Turn back | it is not too late
+e | Or judgement comes | the Day of the LORD
+v | Yet hope | a remnant, a new heart, a King
+@table To whom?
+Prophet | Spoke to | In a word
+Amos | Israel | justice
+Hosea | Israel | faithful love
+Isaiah | Judah | the Holy One, the Servant
+Jeremiah | Judah | tears, a new covenant
+Ezekiel | the exiles | glory, new heart
+Jonah | Nineveh | mercy for enemies
+Haggai | those who returned | build the temple
+@table Promises the New Testament sees in Jesus
+Promise | Where | Fulfilled
+born in Bethlehem | Micah 5:2 | Matthew 2
+suffering servant | Isaiah 53 | Acts 8
+king on a donkey | Zechariah 9:9 | Matthew 21
+the Spirit poured out | Joel 2:28 | Acts 2
+@refs Read
+Amos 5:24 | let judgment run down as waters, and righteousness as a mighty stream
+Isaiah 53:5 | he was wounded for our transgressions
+Micah 6:8 | do justly, and to love mercy, and to walk humbly with thy God
+Ezekiel 36:26 | A new heart also will I give you
+@qa
+What does "major" prophet mean? | A longer book, not a more important one.
+Which prophet is known for justice? | Amos.
+Who preached to Nineveh? | Jonah.
+
+# exile | 帰 | Exile and coming home | The big story | Daniel, Esther, Ezra, Nehemiah
+@timeline !- Broken and rebuilt
+4 | e | 605 BC | Daniel taken
+24 | e | 586 BC | temple burnt
+44 | v | 538 BC | Cyrus says go home
+62 | s | 516 BC | second temple
+78 | a | 458 BC | Ezra teaches
+95 | m | 445 BC | Nehemiah's wall
+@fig 40 There and back
+circ m* 12,24 2
+text m 12,31 20 | Jerusalem
+circ e* 88,22 2
+text e 88,29 18 | Babylon
+curve e 14,22 34,8 60,6 84,18
+arrow e 80,14 86,20
+small e 50,4 40 | exile, 586 BC
+curve v 86,25 62,32 36,32 16,27
+arrow v 20,28.5 14,26
+small v 50,36 50 | return, 538 BC: about 1500 km on foot
+@cards 3 Faith far from home
+o | Daniel | prays, faces lions
+f | Three friends | the fiery furnace
+n | Esther | "for such a time as this"
+@steps Nehemiah: how to rebuild
+f | Weep | hears the news
+s | Pray | before he acts
+a | Ask | the king, for wood and letters
+m | Build | half work, half guard
+v | Read | the law aloud, great joy
+@refs Read
+Jeremiah 29:11 | thoughts of peace, and not of evil, to give you an expected end
+Daniel 3:18 | But if not... we will not serve thy gods
+Esther 4:14 | for such a time as this
+Nehemiah 8:10 | the joy of the LORD is your strength
+@qa
+Which king let the exiles go home? | Cyrus of Persia, in 538 BC.
+What did Nehemiah rebuild? | The walls of Jerusalem.
+Which book never names God? | Esther.
+
+# psalms | 詩 | Psalms and wisdom | The big story | Songs, sayings and hard questions
+@bars Kinds of psalm (very roughly)
+m | Lament | 40 | help me, Lord
+s | Praise | 25 | how great you are
+v | Thanks | 15 | you saved me
+a | Wisdom, king, others | 20 | teaching, royal songs
+@steps The path of a lament (try it on Psalm 13)
+e | Cry | "How long, O LORD?"
+f | Complain | honest pain
+a | Ask | "Consider and hear me"
+v | Trust | "I have trusted in thy mercy"
+s | Praise | "I will sing"
+@table Hebrew poetry rhymes ideas, not sounds
+Pattern | Example
+Same idea twice | The heavens declare the glory of God; and the firmament sheweth his handywork.
+Opposites | A soft answer turneth away wrath: but grievous words stir up anger.
+Step by step | Blessed is the man that walketh not... nor standeth... nor sitteth...
+@venn Proverbs | Job, Ecclesiastes
+l | how life usually works
+l | work hard, speak well
+m | fear God
+r | when life doesn't work
+r | why do good people suffer?
+@refs Read
+Psalm 23:4 | though I walk through the valley of the shadow of death, I will fear no evil
+Psalm 119:105 | Thy word is a lamp unto my feet
+Proverbs 3:5 | Trust in the LORD with all thine heart
+Ecclesiastes 3:1 | To every thing there is a season
+Job 19:25 | I know that my redeemer liveth
+@qa
+What is the most common kind of psalm? | The lament.
+What does Hebrew poetry repeat? | Ideas (parallelism), not sounds.
+Is a proverb a promise? | No, it says how life usually works.
+
+# land | 地 | The land of Jesus | Jesus | About 200 km from top to bottom
+@fig 84 A map to remember
+poly o 4,2 34,2 32,14 36,28 30,44 26,60 16,82 4,82
+text o 14,40 18 | Great Sea
+rect v 38,6 24,20 1
+text v 48,11 18 | Galilee
+rect a 38,28 24,16 1
+text a 50,38 20 | Samaria
+rect m 38,46 24,28 1
+text m 47,69 16 | Judea
+ell o* 66,18 2.6,5
+curve o 66,23 67,34 65,44 67,55
+ell o* 68,64 3,9
+circ s* 45,17 1
+circ s* 60,14 1
+circ s* 53,54 1.3
+circ s* 52,62 1
+circ s* 63,54 1
+lab s 45,17 34,8 16 | Nazareth: grew up
+lab s 60,14 84,6 24 | Capernaum: His base
+lab o 66,20 90,20 20 | Sea of Galilee
+lab o 66,38 88,38 18 | River Jordan: baptism
+lab s 63,54 88,52 16 | Jericho
+lab s 53,54 32,52 18 | Jerusalem: temple
+lab s 52,62 30,66 20 | Bethlehem: born
+lab o 68,66 90,68 16 | Dead Sea
+@table Who's who
+Group | What they cared about | Met Jesus
+Pharisees | keeping every rule | argued about the Sabbath
+Sadducees | the temple; no resurrection | asked trick questions
+Zealots | throwing out Rome | one became a disciple
+Samaritans | their own temple, hated by many Jews | a good neighbour, a woman at a well
+Tax collectors | collected for Rome | He ate with them
+@net 40 Who had the power?
+r | e | 14,12 | Rome | Caesar
+p | a | 50,12 | Pilate | governor of Judea
+h | f | 14,34 | Herod | Galilee
+c | m | 50,34 | High priest | Caiaphas
+s | s | 86,34 | Sanhedrin | the council
+r > p
+r > h
+p = c
+c - s
+@qa
+Where was Jesus born, and where did He grow up? | Born in Bethlehem, grew up in Nazareth.
+Why was a good Samaritan a shocking hero? | Jews and Samaritans despised each other.
+Who was the Roman governor? | Pontius Pilate.
+
+# life | 主 | The life of Jesus | Jesus | About 33 years, three of them in public
+@timeline !- From manger to throne
+3 | s | 5 BC | born in Bethlehem
+17 | a | age 12 | in the temple
+30 | o | about 30 | baptised, tempted
+45 | v | year 1 to 2 | Galilee: teaches, heals
+60 | m | year 3 | to Jerusalem
+75 | e | Friday | the cross
+86 | s | Sunday | risen
+97 | n | 40 days | ascends
+@plot 0 10 0 10 | Crowds rise, then fall | time | crowds
+bare
+curve v 0,1 2,3.5 4,8.6 5,9 6,5.6 7.6,4.4 8.4,9 9,3 10,0.6
+note v 4.6,10.3 | feeds 5000
+note e 6.2,7 | hard words
+note s 8.3,10.3 | Hosanna
+note e 9.6,2.2 | cross
+@net 60 Who is He?
+j | s | 50,30 | Jesus | "Who do you say I am?"
+k | a | 14,10 | Messiah | the promised King
+m | f | 86,10 | Son of Man | human, and Daniel 7
+g | m | 14,52 | Son of God | one with the Father
+l | e | 86,52 | Lamb | takes away sin
+t | v | 50,54 | Teacher | with authority
+k - j
+m - j
+g - j
+l - j
+t - j
+@table The Twelve
+Fishermen | Others | Less known
+Peter, Andrew | Matthew (tax collector) | Bartholomew
+James, John | Thomas, Philip | James son of Alphaeus
+ | Simon the Zealot | Thaddaeus (Judas son of James)
+ | Judas Iscariot | later Matthias (Acts 1)
+@refs Read
+Luke 2:11 | unto you is born this day in the city of David a Saviour
+Mark 1:15 | The time is fulfilled, and the kingdom of God is at hand
+Mark 8:29 | Thou art the Christ
+Mark 10:45 | to give his life a ransom for many
+@qa
+About how old was Jesus when He began to teach? | About thirty.
+Who said "Thou art the Christ"? | Peter.
+Who replaced Judas? | Matthias.
+
+# gospels | 四 | Four Gospels, one Jesus | Jesus | Four portraits of the same face
+@cards 2 The four portraits
+m | Matthew: the King | for Jewish readers ;; "that it might be fulfilled" ;; five long talks
+e | Mark: the Servant | short, fast, "straightway" ;; for Romans ;; half is the road to the cross
+v | Luke: the Friend of the poor | a doctor's careful report ;; women, outsiders, prayer
+s | John: the Son of God | seven signs, seven "I am" ;; written so that you believe
+@plot 0 4.4 0 105 | How much of each Gospel is only there? (about) | | %
+bare
+bar m 0.4 0.7 42
+bar e 1.4 0.7 7
+bar v 2.4 0.7 59
+bar s 3.4 0.7 92
+note m 0.75,49 | Matthew 42
+note e 1.75,14 | Mark 7
+note v 2.75,66 | Luke 59
+note s 3.75,99 | John 92
+@table Where do I find...?
+Story | Mt | Mk | Lk | Jn
+Birth | 1, 2 |  | 1, 2 | 
+Sermon on the Mount | 5 to 7 |  | 6 | 
+Feeding the 5000 | 14 | 6 | 9 | 6
+Good Samaritan |  |  | 10 | 
+Prodigal son |  |  | 15 | 
+Lazarus |  |  |  | 11
+Resurrection | 28 | 16 | 24 | 20, 21
+@fig 34 The Synoptics see together
+circ m 28,15 12
+circ e 42,15 9
+circ v 56,15 12
+circ s 84,15 9
+text m 22,15 14 | Matthew
+text e 42,15 12 | Mark
+text v 62,15 12 | Luke
+text s 84,15 14 | John
+small k 42,31 50 | share many stories: Synoptic
+small k 84,31 24 | his own path
+@refs Read
+Luke 1:3 | to write unto thee in order
+John 20:31 | that ye might believe that Jesus is the Christ
+@qa
+Which three are the Synoptic Gospels? | Matthew, Mark and Luke.
+Which Gospel is the shortest? | Mark.
+Where is the prodigal son? | Luke 15.
+
+# parables | 種 | Parables | Jesus | Small stories with a hidden door
+@fig 56 The sower: four soils (Mark 4)
+rect a 3,34 20,12 0
+rect g 27,34 20,12 0
+rect e 51,34 20,12 0
+rect v 75,34 22,12 0
+circ s* 8,32 1
+circ s* 14,32 1
+circ s* 18,32 1
+line n 11,28 14,31 17,28
+line v 37,34 37,28
+line a 35,29 37,28 39,30
+line v 61,34 61,24
+curve e 56,34 60,28 58,22 64,20 66,30 64,34
+line v 80,34 80,14
+line v 86,34 86,12
+line v 92,34 92,15
+circ s* 80,13 1.6
+circ s* 86,11 1.6
+circ s* 92,14 1.6
+small a 13,50 22 | path: birds take it
+small k 37,50 22 | rock: no root
+small e 61,50 22 | thorns: worries, money
+small v 86,50 24 | good soil: 30, 60, 100 times
+@table Parables to know
+Parable | Where | One idea
+Good Samaritan | Luke 10 | be a neighbour to anyone
+Prodigal son | Luke 15 | the Father runs to meet you
+Lost sheep | Luke 15 | one matters
+Mustard seed | Matthew 13 | small start, big kingdom
+Talents | Matthew 25 | use what you have
+Unforgiving servant | Matthew 18 | forgiven people forgive
+Ten virgins | Matthew 25 | be ready
+Pharisee and tax collector | Luke 18 | humble prayer
+@steps How to read one
+a | Who hears it? | crowd, Pharisees, friends
+m | What is normal? | farms, coins, feasts
+e | Where is the shock? | a father who runs
+s | What does it ask of me? | usually one main thing
+@refs Read
+Luke 15:20 | when he was yet a great way off, his father saw him
+Luke 10:37 | Go, and do thou likewise
+Matthew 13:44 | the kingdom of heaven is like unto treasure hid in a field
+@qa
+What are the four soils? | Path, rocky ground, thorns, good soil.
+Which three "lost" stories are in Luke 15? | The lost sheep, the lost coin and the lost son.
+How many main points does a parable usually have? | One, sometimes one for each main person.
+
+# teach | 山 | What Jesus taught | Jesus | The kingdom turned upside down
+@pyramid The Sermon on the Mount climbs (Matthew 5 to 7)
+s | Build on the rock | hear and do (7)
+o | Trust, don't worry | birds, lilies (6)
+f | Secret goodness | give, pray, fast (6)
+m | A deeper law | not only murder, but anger (5)
+v | The blessed | poor in spirit, the meek (5)
+@swap Upside down
+k|The world says:*1| ; e|the great are served.*2|
+k|Jesus says:*1| ; s|the great serve.*2|
+= "Whosoever will be great among you, let him be your minister." (Matthew 20:26)
+@table Seven times "I am" (John)
+I am the... | Where
+bread of life | 6:35
+light of the world | 8:12
+door | 10:9
+good shepherd | 10:11
+resurrection and the life | 11:25
+way, the truth and the life | 14:6
+true vine | 15:1
+@table Seven signs (John)
+Sign | Where
+water into wine | 2
+the official's son | 4
+man at the pool | 5
+feeding 5000 | 6
+walking on water | 6
+man born blind | 9
+Lazarus raised | 11
+@net 40 The two greatest commandments
+l | s | 50,8 | Love
+g | m | 20,32 | God | heart, soul, mind, strength
+n | f | 80,32 | Your neighbour | as yourself
+l > g
+l > n
+@refs Read
+Matthew 5:3 | Blessed are the poor in spirit
+Matthew 6:33 | seek ye first the kingdom of God
+Matthew 22:37 | Thou shalt love the Lord thy God with all thy heart
+John 14:6 | I am the way, the truth, and the life
+@qa
+Name four of the seven "I am" sayings. | Any four: bread, light, door, shepherd, resurrection, way, vine.
+What are the two greatest commandments? | Love God, and love your neighbour as yourself.
+Where is the Sermon on the Mount? | Matthew 5 to 7.
+
+# week | 十 | Holy Week | Jesus | Eight days that take up a third of the Gospels
+@timeline !- Sunday to Sunday
+4 | v | Sunday | palms, donkey
+19 | e | Monday | clears the temple
+33 | m | Tuesday | teaches, is tested
+47 | g | Wednesday | Judas is paid
+61 | s | Thursday | supper, garden, arrest
+76 | e | Friday | cross, tomb
+88 | g | Saturday | silence
+97 | s | Sunday | risen
+@net 58 From trial to cross
+a | m | 12,10 | Caiaphas | "blasphemy"
+p | a | 38,10 | Pilate | "no fault in this man"
+h | f | 64,10 | Herod | mocks Him
+q | a | 88,10 | Pilate | washes his hands
+g | e | 64,46 | Golgotha | between two thieves
+t | g | 30,46 | Tomb | Joseph of Arimathea
+a > p
+p > h
+h > q
+q > g
+g > t
+@list Seven words from the cross
+e | Father, forgive them; for they know not what they do. (Luke 23)
+v | To day shalt thou be with me in paradise. (Luke 23)
+f | Woman, behold thy son! (John 19)
+m | My God, my God, why hast thou forsaken me? (Matthew 27, Psalm 22)
+a | I thirst. (John 19)
+s | It is finished. (John 19)
+o | Father, into thy hands I commend my spirit. (Luke 23)
+@fig 40 The empty tomb
+curve a 6,34 14,12 34,6 56,12 64,34
+circ k 34,24 8
+circ g 48,25 8
+line a 4,34 96,34
+arrow s 36,22 74,14
+lab g 50,27 78,30 20 | stone rolled away
+lab s 74,14 92,8 14 | He is risen
+@table Who saw Him alive?
+Who | Where
+Mary Magdalene | John 20
+two on the road to Emmaus | Luke 24
+the disciples, then Thomas | John 20
+Peter and others by the lake | John 21
+more than 500 at once | 1 Corinthians 15
+@refs Read
+Isaiah 53:5 | with his stripes we are healed
+John 19:30 | It is finished
+Luke 24:6 | He is not here, but is risen
+@qa
+On which day was the Last Supper? | Thursday evening.
+Who saw the risen Jesus first in John's Gospel? | Mary Magdalene.
+Which psalm does "why hast thou forsaken me" come from? | Psalm 22.
+
+# acts | 風 | Acts: the news travels | The church | Jerusalem, Judea and Samaria, the ends of the earth
+@fig 54 Acts 1:8 is the plan of the book
+circ n 50,27 26
+circ a 50,27 18
+circ s 50,27 9
+text s 50,27 14 | Jerusalem
+small a 50,14 24 | Judea, Samaria
+small n 50,5 24 | the world
+lab s 57,29 80,40 24 | chapters 1 to 7
+lab a 36,34 6,42 24 | chapters 8 to 12
+lab n 71,14 82,8 26 | chapters 13 to 28
+@steps Turning points
+o | Pentecost (2) | Spirit, tongues, 3000 baptised
+e | Stephen (7) | first martyr; believers scatter
+m | Saul (9) | blinded, turned round, sent
+v | Cornelius (10) | the Spirit for non-Jews too
+s | Council (15) | saved by grace, not by the law
+a | Rome (28) | preaching "no man forbidding him"
+@net 44 The first church (Acts 2:42)
+c | s | 50,22 | One heart
+t | m | 14,8 | Teaching | the apostles
+f | f | 86,8 | Fellowship | shared goods
+b | a | 14,38 | Breaking bread | in homes
+p | o | 86,38 | Prayer | together
+t - c
+f - c
+b - c
+p - c
+@refs Read
+Acts 1:8 | ye shall be witnesses unto me
+Acts 2:4 | they were all filled with the Holy Ghost
+Acts 9:4 | Saul, Saul, why persecutest thou me?
+Acts 16:31 | Believe on the Lord Jesus Christ, and thou shalt be saved
+@qa
+Which verse is the plan of Acts? | Acts 1:8.
+Who was the first Christian martyr? | Stephen.
+What did the council in Acts 15 decide? | Non-Jews don't have to keep the law of Moses to be saved.
+
+# paul | 旅 | Paul and his journeys | The church | About 16 000 km, mostly on foot and by ship
+@fig 72 Round the sea (not to scale)
+poly o 6,40 20,34 34,44 46,40 56,48 70,44 84,50 90,66 60,69 20,69 6,60
+text o 38,60 30 | Mediterranean Sea
+circ s* 12,20 1.2
+circ s* 34,18 1.2
+circ s* 40,24 1.2
+circ s* 38,33 1.2
+circ s* 44,37 1.2
+circ s* 57,30 1.2
+circ s* 72,28 1.2
+circ s* 86,34 1.4
+circ s* 88,58 1.4
+small k 12,15 12 | Rome
+small k 30,13 14 | Philippi
+small k 47,20 20 | Thessalonica
+small k 31,33 14 | Athens
+small k 37,41 14 | Corinth
+small k 60,25 14 | Ephesus
+small k 74,22 14 | Galatia
+small k 92,29 14 | Antioch
+small k 78,62 18 | Jerusalem
+curve v 86,35 78,42 72,29
+curve m 86,33 72,25 57,29 40,23 34,18
+curve m 34,18 38,33 44,37 57,31
+curve e 88,58 66,58 44,50 20,46 13,21
+@keys The lines on the map
+v | first journey: Cyprus, Galatia
+m | second and third: Greece, Ephesus
+e | as a prisoner to Rome
+@table Three journeys and a voyage
+Trip | Acts | With | New
+First | 13, 14 | Barnabas, Mark | Cyprus, Galatia
+Second | 15 to 18 | Silas, Timothy, Luke | Philippi, Athens, Corinth
+Third | 18 to 21 | many friends | Ephesus, almost 3 years
+To Rome | 27, 28 | Luke | shipwreck on Malta
+@steps From Saul to Paul
+e | Pharisee | hunts Christians
+s | Damascus road | meets Jesus
+a | Quiet years | Arabia, Tarsus
+m | Sent | from Antioch
+o | Letters | thirteen carry his name
+@refs Read
+Acts 13:2 | Separate me Barnabas and Saul
+Acts 17:23 | TO THE UNKNOWN GOD
+Philippians 1:21 | For to me to live is Christ, and to die is gain
+2 Timothy 4:7 | I have fought a good fight, I have finished my course
+@qa
+Which church sent Paul out? | Antioch.
+Who went with him on the first journey? | Barnabas (and Mark for a part).
+How did Paul get to Rome? | As a prisoner, after a shipwreck on Malta.
+
+# letters | 手 | Reading the letters | The church | Somebody else's post, still for us
+@steps The shape of a letter
+a | From, to | Paul, to the church at...
+v | Grace and peace | thanks and prayer
+m | What God has done | teaching
+s | "Therefore" | how to live now
+f | Greetings | names, a blessing
+@table When you need...
+Need | Read
+the gospel explained | Romans
+unity in a divided church | 1 Corinthians
+freedom from earning it | Galatians
+who we are in Christ | Ephesians
+joy in hard times | Philippians
+Jesus above everything | Colossians
+hope about those who died | 1 Thessalonians
+help to keep going | Hebrews, 1 Peter
+faith you can see | James
+being sure of God's love | 1 John
+@net 62 The words of salvation
+j | s | 50,8 | Grace | God's gift, not earned
+f | v | 50,32 | Faith | trust, the open hand
+a | m | 14,32 | Justified | declared right
+b | f | 86,32 | Adopted | made a child
+c | o | 30,56 | Sanctified | being made holy
+d | n | 70,56 | Glorified | one day complete
+j > f
+f > a
+f > b
+a > c
+b > d
+@table Paul and James: friends, not enemies
+ | m:Paul (Romans 4) | v:James (James 2)
+Asks | how do I get right with God? | how do I know faith is real?
+Fights | earning salvation | empty words
+Says | not by works | faith without works is dead
+@refs Read
+Romans 3:23 | For all have sinned, and come short of the glory of God
+Romans 5:8 | while we were yet sinners, Christ died for us
+Romans 8:28 | all things work together for good to them that love God
+Ephesians 2:8 | For by grace are ye saved through faith
+@qa
+What word turns teaching into living in many letters? | "Therefore".
+What does justified mean? | Declared right with God.
+Which letter would you open for joy? | Philippians.
+
+# spirit | 実 | Fruit, armour, body | The church | Living by the Spirit
+@fig 66 The whole armour of God (Ephesians 6)
+circ s 50,10 6
+poly m 41,18 59,18 57,38 43,38
+rect a 42,38 16,4 0.5
+line g 45,42 43,58
+line g 55,42 57,58
+rect v 40,58 6,4 1
+rect v 54,58 6,4 1
+circ f 32,30 9
+line n 66,40 80,14
+line n 66,34 73,38
+lab s 50,8 72,4 26 | helmet: salvation
+lab m 50,26 90,28 20 | breastplate: righteousness
+lab a 50,40 88,48 22 | belt: truth
+lab v 57,60 88,63 26 | shoes: the gospel of peace
+lab f 28,30 6,14 20 | shield: faith
+lab n 76,21 94,12 18 | sword: the word of God
+@cards 3 The fruit of the Spirit (Galatians 5:22)
+e | Love
+s | Joy
+o | Peace
+m | Patience | longsuffering
+f | Kindness | gentleness
+v | Goodness
+a | Faithfulness | faith
+n | Gentleness | meekness
+t | Self-control | temperance
+@net 44 One body, many parts (1 Corinthians 12)
+h | s | 50,8 | Christ | the head
+a | m | 14,34 | Teaching
+b | f | 38,34 | Helping
+c | v | 62,34 | Giving
+d | o | 86,34 | Leading
+h > a
+h > b
+h > c
+h > d
+@refs Read
+Galatians 5:22 | But the fruit of the Spirit is love, joy, peace
+Ephesians 6:11 | Put on the whole armour of God
+1 Corinthians 13:4 | Charity suffereth long, and is kind
+@qa
+Name the nine fruits. | Love, joy, peace, patience, kindness, goodness, faithfulness, gentleness, self-control.
+Which piece of armour is for attack? | The sword: the word of God.
+What picture does Paul use for the church? | A body with many parts.
+
+# revelation | 終 | Revelation | The church | A book to comfort people in trouble
+@steps The road through the book
+s | Seven letters (2, 3) | to real churches
+m | Throne and Lamb (4, 5) | who is really in charge
+e | Seals, trumpets, bowls (6 to 16) | evil and judgement
+n | Babylon falls (17, 18) | proud power ends
+o | The King comes (19, 20) | evil is judged
+v | New heaven, new earth (21, 22) | no more tears
+@table Signs, not a code book
+Picture | Often means
+7 | complete
+12 | God's people (tribes, apostles)
+1000 | a very great number
+Lamb | Jesus, killed and alive
+Beast | power against God
+Babylon | the proud city, Rome and others like it
+White robes | made clean
+@cards 2 Four ways Christians read it
+a | Past | mostly about Rome in John's own day
+m | History | a map of the church's centuries
+e | Future | mostly still to come
+v | Always | the battle in every age
+@venn Genesis 1 to 3 | Revelation 21, 22
+l | a garden
+l | tree lost
+l | death enters
+m | God with people
+r | a city
+r | tree of life again
+r | no more death
+@refs Read
+Revelation 1:8 | I am Alpha and Omega
+Revelation 3:20 | Behold, I stand at the door, and knock
+Revelation 5:12 | Worthy is the Lamb that was slain
+Revelation 21:4 | God shall wipe away all tears from their eyes
+@qa
+Who is the Lamb? | Jesus.
+What does the number 7 often mean? | Completeness.
+What is the last picture of the Bible? | God living with people in a new creation.
+
+# howto | 読 | How to study a passage | Reading well | Look, ask, live
+@cycle Look, ask, live | Three steps, again and again
+m | Look | what does it say?
+a | Ask | what did it mean to them?
+s | Live | what does it mean today?
+@list Look for
+m | {k:Repeated words} and lists.
+m | {k:Joining words}: but, therefore, so that.
+m | {k:Who, where, when}: underline each one.
+m | {k:Surprises}: what would you not expect?
+@tree What kind of writing is it?
+How is it written?
+> a story :: what does God do? Not everything done is approved | a
+> a poem :: feel the picture, look for pairs | f
+> a law :: what does it protect? How does Jesus treat it? | m
+> a prophet :: who heard it first? Is it fulfilled? | n
+> a letter :: what problem is it answering? | v
+> a vision :: look for the picture in the Old Testament | e
+@annot Marked up: Psalm 23:1-2 (KJV)
+> {s:The LORD is my shepherd;} {v:I shall not want.}
+> {m:He maketh me to lie down in green pastures: he leadeth me beside the still waters.}
+picture | God as shepherd: David was one, so he knows the job
+result | because of who God is, not because life is easy
+verbs | he makes, he leads: the sheep only follows
+@warn Three traps
+{k:One verse alone} can say anything: read what's before and after. {k:"To me it means..."} comes after "to them it meant...". {k:Every promise} is not written to every person.
+@steps Use this window for one verse
+a | Read | the whole chapter first
+m | Click | the verse, see the Hebrew or Greek
+o | Click a word | its dictionary entry
+s | Write | one line in My note
+@refs Read
+Psalm 119:18 | Open thou mine eyes, that I may behold wondrous things
+2 Timothy 3:16 | All scripture is given by inspiration of God
+James 1:22 | be ye doers of the word, and not hearers only
+@qa
+What are the three steps? | Look, ask, live.
+What should you read before one verse? | The verses around it.
+Which question comes first with a letter? | What problem is it answering?
+
+# prayer | 祈 | Prayer | Reading well | The Lord's Prayer, piece by piece
+@annot Matthew 6:9-13 (KJV)
+> {s:Our Father which art in heaven, Hallowed be thy name.}
+> {m:Thy kingdom come. Thy will be done in earth, as it is in heaven.}
+> {a:Give us this day our daily bread.}
+> {e:And forgive us our debts, as we forgive our debtors.}
+> {n:And lead us not into temptation, but deliver us from evil.}
+who He is | close (Father) and holy
+His plan first | before my list
+today's needs | enough for one day
+the past | forgiven, and forgiving
+the future | help before I fall
+@steps A.C.T.S.
+s | Adoration | You are...
+e | Confession | I'm sorry for...
+v | Thanksgiving | Thank you for...
+m | Supplication | Please help...
+@table Prayers to borrow
+When | Who prayed | Where
+Afraid | David | Psalm 56
+Sorry | David | Psalm 51
+Need wisdom | Solomon | 1 Kings 3
+A hard choice | Jesus | Matthew 26:39
+Full of joy | Mary | Luke 1:46
+For friends | Paul | Ephesians 3:14
+@refs Read
+Philippians 4:6 | Be careful for nothing; but in every thing by prayer
+1 Thessalonians 5:17 | Pray without ceasing
+Matthew 26:39 | not as I will, but as thou wilt
+@qa
+What do the letters A.C.T.S. stand for? | Adoration, confession, thanksgiving, supplication.
+What comes before "daily bread" in the Lord's Prayer? | God's name, kingdom and will.
+Which psalm is for saying sorry? | Psalm 51.
+
+# words | 語 | Hebrew and Greek words to know | Reading well | Small words that open big doors
+@table Hebrew
+Word | ?Meaning | Note
+shalom | peace, wholeness | more than no war
+hesed | loyal love | "lovingkindness", "mercy" in the KJV
+ruach | breath, wind, spirit | Genesis 1:2
+torah | teaching, law | the first five books
+mashiach | anointed one | Messiah
+emunah | faithfulness, trust | Habakkuk 2:4
+kadosh | holy, set apart | Isaiah 6:3
+@table Greek
+Word | ?Meaning | Note
+agape | love that gives | 1 Corinthians 13
+charis | grace, gift | Ephesians 2:8
+pistis | faith, trust | Hebrews 11
+euangelion | good news | gospel
+logos | word, reason | John 1:1
+metanoia | a change of mind | repentance
+ekklesia | a called gathering | church
+christos | anointed one | the same as Messiah
+@net 46 One title, three languages
+h | m | 14,12 | mashiach | Hebrew
+g | s | 50,12 | christos | Greek
+e | v | 86,12 | anointed | English
+j | f | 50,40 | Jesus Christ | Jesus the anointed King
+h = g
+g = e
+g > j
+@warn Careful with word studies
+A word means what it means {k:in its sentence}. Greek writers can use agape and philia for almost the same thing.
+@qa
+What does Messiah mean, and what is it in Greek? | Anointed one; Christos.
+What does hesed describe? | God's loyal, steady love.
+What does metanoia mean? | A change of mind: repentance.
+
+# measures | 量 | Money, weights, calendar | Reading well | What did it cost, how far was it?
+@table About how much?
+Word | About
+cubit | 45 cm, elbow to fingertip
+span | 23 cm
+a Sabbath day's journey | 1 km
+shekel | 11 g
+talent | 34 kg: a huge sum
+denarius ("penny" in the KJV) | one day's pay
+ephah | 22 litres, dry
+bath | 22 litres, liquid
+@fig 36 How big was Noah's ark?
+rect a 6,12 84,9 1
+rect g 6,25 18.7,4 0.5
+small a 48,6 70 | 300 cubits: about 135 m
+small g 16,33 40 | a blue whale: about 30 m
+@cycle The year of feasts | God's calendar
+e | Passover | spring: the rescue
+v | Pentecost | 50 days on: first harvest
+s | Trumpets | autumn: wake up
+g | Day of Atonement | sins covered
+a | Tabernacles | tents, joy, harvest
+@table Hours of the day
+They said | We say
+third hour | 9 in the morning
+sixth hour | noon
+ninth hour | 3 in the afternoon
+a watch of the night | 3 hours (Romans had four)
+@qa
+How long is a cubit? | About 45 cm.
+What is a denarius worth? | About a day's pay.
+What time is "the ninth hour"? | Three in the afternoon.

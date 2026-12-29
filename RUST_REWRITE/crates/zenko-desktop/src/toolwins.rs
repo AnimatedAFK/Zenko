@@ -6,11 +6,13 @@
 use std::cell::RefCell;
 use std::sync::Mutex;
 use serde_json::Value;
+use zenko_desktop::bibleview::Ask;
 use zenko_desktop::biblewin::{self, BibleFonts, BibleWin, OrigWant, Want};
 use zenko_desktop::casio::{self, Casio};
 use zenko_desktop::booklet::{self, Book, BookletWin};
 use zenko_desktop::planpaste::{self, PlanWin};
 use zenko_desktop::syllabus::{self, SylWin, Want as SylWant};
+use zenko_desktop::oralwin::{self, OralWin, Want as OrWant};
 use zenko_desktop::frwin::{self, FrWin};
 use zenko_desktop::Companion;
 use zenko_desktop::ptwin::{self, PtWin};
@@ -25,6 +27,9 @@ enum Done {
     Word { i: usize, res: Option<Value> },
     Prog(String, f64),
     GetAll(((i64, i64), Vec<String>)),
+    Heard(usize, Result<String, String>),
+    OralBrain(usize, Result<String, String>),
+    OralEars(Option<bool>, String),
 }
 
 static DONE: Mutex<Vec<Done>> = Mutex::new(vec![]);
@@ -41,6 +46,8 @@ struct Tools {
     math: Option<BookletWin>,
     syl: Option<SylWin>,
     plan: Option<PlanWin>,
+    oral: Option<OralWin>,
+    next_oral: f64,
     cg: Option<(Casio, Option<usize>)>,
     bible: Option<BibleWin>,
     /// the Bible's note window: (its text box, the verse key, the verse's ref)
@@ -69,6 +76,7 @@ const CHEM: &str = "chem_booklet";
 const MATH: &str = "math_booklet";
 const SYL: &str = "syllabus";
 const PLAN: &str = "plan_paste";
+const ORAL: &str = "french_oral";
 
 fn screen() -> (i32, i32) {
     unsafe {
@@ -100,6 +108,7 @@ pub fn open(c: &str, fox: &mut Companion, th: &Theme, font_ui: &str, dpi: f64) -
         _ if Book::of(c) == Some(Book::Chem) => (CHEM, None),
         _ if Book::of(c) == Some(Book::Math) => (MATH, None),
         "open_syllabus" | "syllabus" => (SYL, None),
+        "open_french_oral" | "french_oral" => (ORAL, None),
         "plan_paste" | "paste_plan" | "open_plan_paste" => (PLAN, None),
         _ if c.starts_with("open_syllabus:") => (SYL, c.strip_prefix("open_syllabus:").map(String::from)),
         _ => match c.strip_prefix("open_bible:") {
@@ -141,6 +150,7 @@ pub fn open(c: &str, fox: &mut Companion, th: &Theme, font_ui: &str, dpi: f64) -
         MATH => (booklet::SIZE, Book::Math.title()),
         SYL => (syllabus::SIZE, syllabus::TITLE),
         PLAN => (planpaste::SIZE, planpaste::TITLE),
+        ORAL => ((((oralwin::SIZE.0 as f64) * dpi.clamp(1.0, 1.75)) as i32, ((oralwin::SIZE.1 as f64) * dpi.clamp(1.0, 1.75)) as i32), oralwin::TITLE),
         _ => (biblewin::SIZE, biblewin::TITLE),
     };
     let (w, h, x, y) = geometry(sz, sw, sh);
@@ -160,12 +170,18 @@ pub fn open(c: &str, fox: &mut Companion, th: &Theme, font_ui: &str, dpi: f64) -
             MATH => t.math = Some(BookletWin::build(&mut ui, th, &f, Book::Math)),
             SYL => t.syl = Some(SylWin::build(&mut ui, th, &f, arg.as_deref().unwrap_or("bio"), &life)),
             PLAN => t.plan = Some(PlanWin::build(&mut ui, th, &f)),
+            ORAL => {
+                let ears = zenko_desktop::voice::stt_ready_fr(&fox.cfg.s("stt_dir", ""));
+                let seed = (zenko_desktop::unix_now() * 1000.0) as u64;
+                t.oral = Some(OralWin::build(&mut ui, th, &f, dpi, ears, &zenko_desktop::oral::coming(&zenko_desktop::plan::load_deadlines(), &zenko_desktop::today_iso()), seed, &life));
+            }
             _ => {
                 let bf = BibleFonts {
                     heb: pick(&["SBL Hebrew", "Ezra SIL", "Taamey Frank CLM", "Times New Roman", "David", "Arial", "Segoe UI"], font_ui),
                     grk: pick(&["SBL Greek", "Gentium Plus", "Gentium", "Cambria", "Times New Roman", "Palatino Linotype", "Segoe UI"], font_ui),
                 };
                 let mut b = BibleWin::build(&mut ui, th, &f, &bf, &life["bible_pos"], cm10);
+                b.set_view(&mut ui, &life["bible_view"]);
                 first = Some(b.load_chapter(&mut ui));
                 t.bible = Some(b);
             }
@@ -235,6 +251,187 @@ fn syl_out(o: &crate::uiwin::UiOut, a: &[&str], fox: &mut Companion) {
     });
     syl_apply(wants, fox);
     refit(SYL);
+}
+
+/// the oral window closed or left: no recording, no voice, and its recordings deleted
+fn oral_quiet() {
+    let _ = crate::ears::oral_stop();
+    crate::voicehost::play_oral(&[]);
+    crate::voicehost::ORAL.store(false, std::sync::atomic::Ordering::Relaxed);
+    let _ = std::fs::remove_dir_all(oral_dir());
+}
+
+fn oral_dir() -> std::path::PathBuf {
+    zenko_desktop::data_dir().join("oral_tmp")
+}
+
+fn oral_wav(n: usize) -> std::path::PathBuf {
+    oral_dir().join(format!("answer_{n}.wav"))
+}
+
+/// one recording after another as one WAV (they share a format), with a breath between them
+fn oral_clips(ids: &[String]) -> Vec<u8> {
+    let mut out: Vec<u8> = vec![];
+    for id in ids {
+        let Some(w) = zenko_desktop::oral::clip_wav(id) else { continue };
+        if out.is_empty() {
+            out = w;
+        } else {
+            let rate = u32::from_le_bytes([out[24], out[25], out[26], out[27]]) as usize;
+            out.extend(std::iter::repeat_n(0u8, rate * 2 * 15 / 100 / 2 * 2));
+            out.extend(&w[44..]);
+        }
+    }
+    if out.len() > 44 {
+        let n = out.len() as u32;
+        out[4..8].copy_from_slice(&(n - 8).to_le_bytes());
+        out[40..44].copy_from_slice(&(n - 44).to_le_bytes());
+    }
+    out
+}
+
+/// whisper jobs, one at a time (a mock's answers queue up while the next question is asked)
+fn oral_write_down(n: usize, extra: String) {
+    static ONE: Mutex<()> = Mutex::new(());
+    std::thread::spawn(move || {
+        let _g = ONE.lock().unwrap_or_else(|e| e.into_inner());
+        let p = oral_wav(n);
+        if p.is_file() {
+            send(Done::Heard(n, crate::ears::oral_text(&p, &extra)));
+        }
+    });
+}
+
+fn oral_apply(wants: Vec<OrWant>, fox: &mut Companion, t: f64) {
+    for w in wants {
+        match w {
+            OrWant::Say(ids) => crate::voicehost::play_oral(&oral_clips(&ids)),
+            OrWant::Hush => crate::voicehost::play_oral(&[]),
+            OrWant::Rec(_) => crate::ears::oral_start(fox, t),
+            OrWant::Stop(n, keep) => {
+                let r = crate::ears::oral_stop();
+                if !keep {
+                    continue;
+                }
+                let r = r.and_then(|pcm| {
+                    let _ = std::fs::create_dir_all(oral_dir());
+                    zenko_desktop::voice::pcm_to_wav(&pcm, &oral_wav(n), 16000).map_err(|e| format!("I couldn't save the recording ({e})."))
+                });
+                let extra = fox.cfg.s("stt_dir", "");
+                match r {
+                    Ok(()) if zenko_desktop::voice::stt_ready_fr(&extra) => oral_write_down(n, extra),
+                    Ok(()) => {}
+                    Err(e) if e.is_empty() => {}
+                    Err(e) => send(Done::Heard(n, Err(e))),
+                }
+            }
+            OrWant::Hear(n) => {
+                if let Ok(b) = std::fs::read(oral_wav(n)) {
+                    crate::voicehost::play_oral(&b);
+                }
+            }
+            OrWant::Brain(n, q, said) => {
+                let m = fox.cfg.s("llm_model", "");
+                std::thread::spawn(move || send(Done::OralBrain(n, zenko_desktop::oral::brain_check(&q, &said, &m))));
+            }
+            OrWant::Deck(q, a) => {
+                let have = fox.life_now()["cards"].as_array().is_some_and(|c| c.iter().any(|x| x["q"].as_str() == Some(q.as_str())));
+                if !have {
+                    let _ = fox.card_add(&q, &a);
+                }
+            }
+            OrWant::Note(id, sc) => {
+                let day = zenko_desktop::today_iso();
+                fox.life_do(|l| zenko_desktop::oral::note(l, &id, sc, &day));
+            }
+            OrWant::Mock(scene, secs, words, sc) => {
+                let day = zenko_desktop::today_iso();
+                fox.life_do(|l| zenko_desktop::oral::note_mock(l, &day, &scene, secs, words, sc));
+            }
+            OrWant::Ears(k) => {
+                static BUSY: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+                if BUSY.swap(true, std::sync::atomic::Ordering::SeqCst) {
+                    continue;
+                }
+                send(Done::OralEars(None, "Downloading the French ears... you can practise meanwhile.".into()));
+                std::thread::spawn(move || {
+                    let mut last = std::time::Instant::now();
+                    let r = zenko_desktop::voice::stt_install_fr(k, &mut |label, f| {
+                        if last.elapsed().as_secs_f64() > 1.0 {
+                            last = std::time::Instant::now();
+                            send(Done::OralEars(None, format!("Downloading {label}... {}%", (f * 100.0) as i64)));
+                        }
+                    });
+                    BUSY.store(false, std::sync::atomic::Ordering::SeqCst);
+                    send(match r {
+                        Ok(()) => Done::OralEars(Some(true), String::new()),
+                        Err(e) => Done::OralEars(None, format!("{e} If your school network blocks it, try once at home.")),
+                    });
+                });
+            }
+        }
+    }
+}
+
+/// run something on the oral window, then do what it asks
+fn with_oral(fox: &mut Companion, t: f64, f: impl FnOnce(&mut OralWin, &mut Ui, &Value) -> Vec<OrWant>) {
+    let life = fox.life_now();
+    let mut wants = vec![];
+    T.with(|x| {
+        if let Some(p) = x.borrow_mut().oral.as_mut() {
+            crate::uiwin::with_ui(ORAL, |ui, _| wants = f(p, ui, &life));
+            crate::voicehost::ORAL.store(p.stage == oralwin::Stage::Speak, std::sync::atomic::Ordering::Relaxed);
+        }
+    });
+    oral_apply(wants, fox, t);
+}
+
+fn oral_out(o: &crate::uiwin::UiOut, a: &[&str], fox: &mut Companion, t: f64) {
+    let vk = a.get(1).and_then(|v| v.parse::<i32>().ok()).unwrap_or(0);
+    match a[0] {
+        "key" if vk == 0x1b => {
+            crate::uiwin::close(ORAL);
+            T.with(|t| t.borrow_mut().oral = None);
+            oral_quiet();
+            return;
+        }
+        "key" => with_oral(fox, t, |p, ui, life| p.key(ui, vk, t, life)),
+        c if c.starts_with("or_") => with_oral(fox, t, |p, ui, life| p.cmd(ui, &o.cmd, t, life)),
+        "char" => {}
+        _ => return,
+    }
+    refit(ORAL);
+}
+
+/// ten times a second while the oral window is open: the clock, the microphone's level
+fn oral_tick(fox: &mut Companion, t: f64) {
+    let due = T.with(|x| {
+        let mut x = x.borrow_mut();
+        let due = t >= x.next_oral && x.oral.is_some();
+        if due {
+            x.next_oral = t + 0.1;
+        }
+        due
+    });
+    if !due || !T.with(|x| x.borrow().oral.as_ref().is_some_and(|p| matches!(p.stage, oralwin::Stage::Prep | oralwin::Stage::Speak))) {
+        return;
+    }
+    let mut changed = false;
+    with_oral(fox, t, |p, ui, life| {
+        let (w, c) = p.tick(ui, t, life);
+        changed = c;
+        if p.talking() {
+            match crate::ears::oral_level() {
+                Some(Ok(v)) => p.level(ui, v),
+                Some(Err(e)) => p.mic_failed(ui, &e),
+                None => {}
+            }
+        }
+        w
+    });
+    if changed {
+        refit(ORAL);
+    }
 }
 
 fn plan_out(a: &[&str], fox: &mut Companion) {
@@ -349,6 +546,11 @@ fn fit(name: &str, w: i32, h: i32) {
                     p.fit(ui, fo, w, h);
                 }
             }
+            ORAL => {
+                if let Some(p) = t.oral.as_mut() {
+                    p.fit(ui, fo, w, h);
+                }
+            }
             STUDY => {
                 ui.layout_at(fo, w, h);
                 if let Some((_, tool)) = &t.study {
@@ -370,9 +572,15 @@ fn life_set(fox: &mut Companion, k: &str, v: Value) {
 }
 
 fn save_pos() {
-    let p = T.with(|t| t.borrow().bible.as_ref().map(|b| b.pos_value()));
-    if let Some(p) = p {
-        crate::win::with_fox(move |fox, _| life_set(fox, "bible_pos", p));
+    let p = T.with(|t| t.borrow().bible.as_ref().map(|b| (b.pos_value(), b.sh.as_ref().map(|s| s.value()))));
+    if let Some((p, v)) = p {
+        crate::win::with_fox(move |fox, _| {
+            life_set(fox, "bible_pos", p);
+            // (Rust) the view, the letters' size and the guide's page
+            if let Some(v) = v {
+                life_set(fox, "bible_view", v);
+            }
+        });
     }
 }
 
@@ -401,7 +609,7 @@ const NO_BRAIN: &str = "For this I need a brain: open Ollama (free, on this PC) 
 /// what a tool window sent: true when it was one of them
 pub fn out(o: &crate::uiwin::UiOut, fox: &mut Companion, t: f64) -> bool {
     let name = o.win.as_str();
-    if ![PT, FR, CG, BI, NOTE, STUDY, CHEM, MATH, SYL, PLAN].contains(&name) {
+    if ![PT, FR, CG, BI, NOTE, STUDY, CHEM, MATH, SYL, PLAN, ORAL].contains(&name) {
         return false;
     }
     let a: Vec<&str> = o.cmd.splitn(3, ':').collect();
@@ -428,6 +636,10 @@ pub fn out(o: &crate::uiwin::UiOut, fox: &mut Companion, t: f64) -> bool {
                     MATH => t.math = None,
                     SYL => t.syl = None,
                     PLAN => t.plan = None,
+                    ORAL => {
+                        t.oral = None;
+                        oral_quiet();
+                    }
                     _ => t.study = None,
                 }
             });
@@ -452,6 +664,7 @@ pub fn out(o: &crate::uiwin::UiOut, fox: &mut Companion, t: f64) -> bool {
         CHEM | MATH => booklet_out(if name == CHEM { CHEM } else { MATH }, &a),
         SYL => syl_out(o, &a, fox),
         PLAN => plan_out(&a, fox),
+        ORAL => oral_out(o, &a, fox, t),
         _ => {
             if a[0] == "key" && num(1) == 0x1b {
                 crate::uiwin::close(STUDY);
@@ -602,7 +815,7 @@ fn fr_out(o: &crate::uiwin::UiOut, a: &[&str], fox: &mut Companion) {
 /// (Rust) the scrolling every tool window gets: true when the event was used up by it
 fn scroll_out(name: &str, a: &[&str]) -> bool {
     let num = |i: usize| a.get(i).and_then(|v| v.parse::<i32>().ok()).unwrap_or(0);
-    let win: &'static str = match [PT, FR, CG, BI, NOTE, STUDY, CHEM, MATH, SYL, PLAN].iter().find(|w| **w == name) {
+    let win: &'static str = match [PT, FR, CG, BI, NOTE, STUDY, CHEM, MATH, SYL, PLAN, ORAL].iter().find(|w| **w == name) {
         Some(w) => w,
         None => return false,
     };
@@ -758,6 +971,7 @@ fn bible_out(a: &[&str], fox: &mut Companion) {
     let mut orig: Option<OrigWant> = None;
     let mut word: Option<(usize, String, String)> = None;
     let mut refit_now = true;
+    let mouse = T.with(|t| t.borrow().mouse);
     // the two menu buttons open their menus on a click
     let menu = if a[0] == "click" {
         with_bible(|b, ui| match ui.hit(num(1), num(2)) {
@@ -769,6 +983,50 @@ fn bible_out(a: &[&str], fox: &mut Companion) {
         ""
     };
     let cmd = if menu.is_empty() { a[0] } else { menu };
+    // (Rust) the views, the picture pages and the scrollbars (bibleview.rs)
+    let ask = with_bible_f(|b, ui, fo| match cmd {
+        "click" if b.view_release() => Some(Ask::Nothing),
+        "click" => b.view_click(ui, num(1), num(2)),
+        "down" => b.view_press(ui, fo, num(1), num(2)).then_some(Ask::Nothing),
+        "motion" => {
+            let (x, y) = (num(1), num(2));
+            if let Some(h) = ui.hit(x, y).filter(|_| b.sh.is_some()) {
+                if b.sh.as_ref().is_some_and(|s| h == s.head || h == s.list.page || h == s.body.page) {
+                    ui.ws[h].hand = b.over_link(ui, x, y);
+                }
+            }
+            b.view_drag(ui, fo, y).then_some(Ask::Nothing)
+        }
+        "wheel" => {
+            let (mx, my) = mouse;
+            b.view_wheel(ui, mx, my, num(1)).then_some(Ask::Nothing)
+        }
+        "key" if num(1) == 13 && b.sh.as_ref().is_some_and(|s| ui.focus == Some(s.find)) => b.view_cmd(ui, "bible_find", ""),
+        "key" => b.view_key(ui, fo, num(1)).then_some(Ask::Nothing),
+        c => b.view_cmd(ui, c, a.get(1).copied().unwrap_or("")),
+    }).flatten();
+    if let Some(ask) = ask {
+        match ask {
+            Ask::Chapter(w) => {
+                save_pos();
+                run_chapter(w);
+            }
+            Ask::Save => save_pos(),
+            Ask::Cards(page) => {
+                let all = zenko_desktop::guide::cards(zenko_desktop::guide::page("bible", &page));
+                let have: std::collections::HashSet<String> = fox.life_now()["cards"].as_array().into_iter().flatten()
+                    .filter_map(|c| c["q"].as_str().map(String::from)).collect();
+                let new: Vec<_> = all.iter().filter(|c| !have.contains(&c.0)).collect();
+                for (q, a) in &new {
+                    let _ = fox.card_add(q, a);
+                }
+                let s = if new.is_empty() { "Already in your deck".to_string() } else { format!("{} cards added", new.len()) };
+                with_bible(|b, _| if let Some(v) = b.sh.as_mut() { v.note = s });
+            }
+            Ask::Nothing => {}
+        }
+        return refit(BI);
+    }
     match cmd {
         "bible_books" => {
             let items: Vec<crate::menu::Item> = BibleWin::book_menu().into_iter().map(|(tm, groups)| crate::menu::Item::Sub {
@@ -1065,6 +1323,7 @@ pub fn tick(fox: &mut Companion, t: f64) {
     if prog {
         with_bible(|b, ui| b.status_prog(ui));
     }
+    oral_tick(fox, t);
     let done: Vec<Done> = std::mem::take(&mut *DONE.lock().unwrap_or_else(|e| e.into_inner()));
     for d in done {
         match d {
@@ -1094,6 +1353,24 @@ pub fn tick(fox: &mut Companion, t: f64) {
                 with_bible(|b, ui| b.word_done(ui, i, res));
                 refit(BI);
             }
+            Done::Heard(n, r) => {
+                with_oral(fox, t, |p, ui, life| p.heard(ui, n, r, t, life));
+                refit(ORAL);
+            }
+            Done::OralBrain(n, r) => {
+                with_oral(fox, t, |p, ui, life| {
+                    p.brain_said(ui, n, r, t, life);
+                    vec![]
+                });
+                refit(ORAL);
+            }
+            Done::OralEars(ready, m) => {
+                with_oral(fox, t, |p, ui, life| {
+                    p.set_ears(ui, ready, &m, t, life);
+                    vec![]
+                });
+                refit(ORAL);
+            }
             Done::Prog(l, f) => {
                 with_bible(|b, _| b.prog = Some((l, f)));
             }
@@ -1116,5 +1393,4 @@ pub fn tick(fox: &mut Companion, t: f64) {
             }
         }
     }
-    let _ = fox;
 }

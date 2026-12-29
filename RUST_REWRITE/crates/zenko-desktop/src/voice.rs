@@ -714,11 +714,108 @@ pub fn stt_args(cli: &Path, model: &Path, wav: &Path, threads: usize) -> (Vec<St
           "-of".into(), s(&out_base)], out_base)
 }
 
+// ---- (Rust) French ears, for the oral practice ---------------------------------------------------------------------
+
+/// whisper models that know French: (key, file, MB, label)
+pub const FR_MODELS: [(&str, &str, i64, &str); 2] = [("small", "ggml-small-q5_1.bin", 190, "the French ears (190 MB)"),
+                                                     ("base", "ggml-base-q5_1.bin", 60, "the French ears (60 MB)")];
+
+/// (whisper-cli, a model that isn't English only): the best one found in the speech folder or the user's own
+pub fn stt_paths_fr(extra_dir: &str) -> (Option<PathBuf>, Option<PathBuf>) {
+    let mut found: Vec<(usize, PathBuf)> = vec![];
+    for root in [PathBuf::from(extra_dir), stt_dir()] {
+        if root.as_os_str().is_empty() || !root.is_dir() {
+            continue;
+        }
+        let mut stack = vec![(root, 0)];
+        while let Some((d, dep)) = stack.pop() {
+            for e in std::fs::read_dir(&d).into_iter().flatten().flatten() {
+                let n = e.file_name().to_string_lossy().to_lowercase();
+                if e.path().is_dir() {
+                    if dep < 3 {
+                        stack.push((e.path(), dep + 1));
+                    }
+                } else if n.starts_with("ggml-") && n.ends_with(".bin") && !n.contains(".en") {
+                    // good enough for a learner's French and quick enough on a laptop, in that order
+                    if let Some(k) = ["small", "base", "medium", "turbo", "large", "tiny"].iter().position(|k| n.contains(k)) {
+                        found.push((k, e.path()));
+                    }
+                }
+            }
+        }
+    }
+    found.sort();
+    (stt_paths("fast", extra_dir).0, found.into_iter().next().map(|f| f.1))
+}
+
+pub fn stt_ready_fr(extra_dir: &str) -> bool {
+    let (c, m) = stt_paths_fr(extra_dir);
+    c.is_some() && m.is_some()
+}
+
+/// whisper-cli's arguments for a French recording
+pub fn stt_args_fr(cli: &Path, model: &Path, wav: &Path, threads: usize) -> (Vec<String>, PathBuf) {
+    let (mut a, out) = stt_args(cli, model, wav, threads);
+    for i in 1..a.len() {
+        match a[i - 1].as_str() {
+            "-l" => a[i] = "fr".into(),
+            "--prompt" => a[i] = "Bonjour. Je parle de ma famille, de mon lycée et de mes vacances.".into(),
+            _ => {}
+        }
+    }
+    (a, out)
+}
+
+/// whisper.cpp (when it isn't there) and one French model into the speech folder
+pub fn stt_install_fr(key: &str, progress: &mut dyn FnMut(&str, f64)) -> Result<(), String> {
+    let m = FR_MODELS.iter().find(|m| m.0 == key).unwrap_or(&FR_MODELS[0]);
+    stt_install_cli(progress)?;
+    let dest = stt_dir().join(m.1);
+    if !dest.is_file() {
+        download(&format!("https://huggingface.co/ggerganov/whisper.cpp/resolve/main/{}", m.1), &dest, "",
+                 (m.2 * 1000000 / 2) as u64, Some(progress), m.3)?;
+        if !is_ggml(&dest) {
+            let _ = std::fs::remove_file(&dest);
+            return Err("The model file isn't a whisper model (the network may have sent a web page instead).".into());
+        }
+    }
+    if stt_ready_fr("") { Ok(()) } else { Err("I couldn't find whisper-cli.exe in the speech engine download.".into()) }
+}
+
+fn is_ggml(p: &Path) -> bool {
+    use std::io::Read;
+    let mut b = [0u8; 4];
+    std::fs::File::open(p).and_then(|mut f| f.read_exact(&mut b)).is_ok() && &b == b"lmgg"
+}
+
 /// stt_install(model_key, progress): whisper.cpp's Windows build and one English model into the speech folder
 pub fn stt_install(model_key: &str, progress: &mut dyn FnMut(&str, f64)) -> Result<(PathBuf, PathBuf), String> {
     let sd = stt_dir();
+    stt_install_cli(progress)?;
+    let (_, model) = stt_paths(model_key, "");
+    let want = stt_model(model_key);
+    if model.as_ref().and_then(|m| m.file_name()).is_none_or(|n| n.to_string_lossy() != want.0) {
+        let dest = sd.join(&want.0);
+        download(&format!("https://huggingface.co/ggerganov/whisper.cpp/resolve/main/{}", want.0), &dest, "",
+                 (want.1 * 1000000 / 2) as u64, Some(progress), "the English model")?;
+        let head = std::fs::read(&dest).map(|b| b.get(..4).map(|x| x.to_vec()).unwrap_or_default()).unwrap_or_default();
+        if head != b"lmgg" {
+            let _ = std::fs::remove_file(&dest);
+            return Err("The model file isn't a whisper model (the network may have sent a web page instead).".into());
+        }
+    }
+    match stt_paths(model_key, "") {
+        (Some(c), Some(m)) => Ok((c, m)),
+        (None, _) => Err("I couldn't find whisper-cli.exe in the speech engine download.".into()),
+        (Some(_), None) => Err("I couldn't find whisper-cli.exe in the speech engine download.".into()),
+    }
+}
+
+/// whisper.cpp's Windows build into the speech folder, when it isn't there
+fn stt_install_cli(progress: &mut dyn FnMut(&str, f64)) -> Result<(), String> {
+    let sd = stt_dir();
     let _ = std::fs::create_dir_all(&sd);
-    let (cli, _) = stt_paths(model_key, "");
+    let (cli, _) = stt_paths("fast", "");
     if cli.is_none() {
         let zip_name = "whisper-bin-x64.zip";
         let mut url = format!("https://github.com/ggml-org/whisper.cpp/releases/latest/download/{zip_name}");
@@ -752,23 +849,7 @@ pub fn stt_install(model_key: &str, progress: &mut dyn FnMut(&str, f64)) -> Resu
             std::fs::write(&out, data).map_err(|e| e.to_string())?;
         }
     }
-    let (_, model) = stt_paths(model_key, "");
-    let want = stt_model(model_key);
-    if model.as_ref().and_then(|m| m.file_name()).is_none_or(|n| n.to_string_lossy() != want.0) {
-        let dest = sd.join(&want.0);
-        download(&format!("https://huggingface.co/ggerganov/whisper.cpp/resolve/main/{}", want.0), &dest, "",
-                 (want.1 * 1000000 / 2) as u64, Some(progress), "the English model")?;
-        let head = std::fs::read(&dest).map(|b| b.get(..4).map(|x| x.to_vec()).unwrap_or_default()).unwrap_or_default();
-        if head != b"lmgg" {
-            let _ = std::fs::remove_file(&dest);
-            return Err("The model file isn't a whisper model (the network may have sent a web page instead).".into());
-        }
-    }
-    match stt_paths(model_key, "") {
-        (Some(c), Some(m)) => Ok((c, m)),
-        (None, _) => Err("I couldn't find whisper-cli.exe in the speech engine download.".into()),
-        (Some(_), None) => Err("I couldn't find whisper-cli.exe in the speech engine download.".into()),
-    }
+    Ok(())
 }
 
 /// hashlib.sha1 (the speech cache's file names)
