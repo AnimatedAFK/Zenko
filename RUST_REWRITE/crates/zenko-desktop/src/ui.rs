@@ -859,7 +859,7 @@ impl Ui {
             let w = &mut self.ws[i];
             let (ww, hh) = if shown { (w.w, w.h) } else { (1, 1) };
             if let Kind::Text { t, .. } = &mut w.kind
-                && ((t.w, t.h) != (ww, hh) || t.stale) {
+                && ((t.w, t.h) != (ww, hh) || (t.stale && crate::tktext::RELAY.load(std::sync::atomic::Ordering::Relaxed))) {
                 (t.w, t.h) = (ww, hh);
                 t.relayout(fonts);
             }

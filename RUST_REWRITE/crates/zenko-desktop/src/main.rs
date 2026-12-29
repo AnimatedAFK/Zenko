@@ -1623,6 +1623,7 @@ mod win {
             let u = (dpi / 96.0).max(1.0);
             crate::gdi::load_fonts();
             crate::net::register();
+            zenko_desktop::tktext::RELAY.store(true, std::sync::atomic::Ordering::Relaxed);
             let t0 = Instant::now();
             let mut cfg = Cfg::load();
             zenko_desktop::sound::migrate_mutes(&mut cfg);

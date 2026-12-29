@@ -94,6 +94,10 @@ pub struct DLine {
     pub chunks: Vec<Chunk>,
 }
 
+/// (Rust) lay out text changed by code even when its box keeps its size (on in the app; the goldens measure only the
+/// words zenko.py had on screen when they were recorded)
+pub static RELAY: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
 #[derive(Clone, Debug)]
 pub struct Text {
     /// the words were changed since the last layout (Ui::sync_texts lays them out again)
