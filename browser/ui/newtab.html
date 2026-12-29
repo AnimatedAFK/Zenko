@@ -21,9 +21,10 @@
   .search { display: flex; align-items: center; gap: .8rem; height: 3.5rem; padding: 0 1.2rem; color: var(--gold);
     --b: color-mix(in srgb, var(--line) 50%, var(--gold) 50%); --c: color-mix(in srgb, var(--panel) 94%, transparent); }
   .search:focus-within { --b: var(--gold); }
-  .search::after { content: ""; position: absolute; inset: 2px; pointer-events: none; background: linear-gradient(100deg, transparent 40%, color-mix(in srgb, var(--gold) 12%, transparent) 50%, transparent 60%);
-    background-size: 250% 100%; animation: sweep 6s cubic-bezier(.2,.8,.2,1) infinite; }
-  @keyframes sweep { from { background-position: 130% 0; } to { background-position: -30% 0; } }
+  .search { overflow: hidden; }
+  .search::after { content: ""; position: absolute; left: 2px; top: 2px; bottom: 2px; width: 250%; pointer-events: none; background: linear-gradient(100deg, transparent 40%, color-mix(in srgb, var(--gold) 12%, transparent) 50%, transparent 60%);
+    animation: sweep 6s cubic-bezier(.2,.8,.2,1) infinite; }
+  @keyframes sweep { from { transform: translateX(-78%); } to { transform: translateX(18%); } }
   .search input { flex: 1; height: 100%; background: none; border: 0; outline: 0; font-size: 1.2rem; min-width: 0; caret-color: var(--gold); }
   .search input::placeholder { color: var(--grey); }
   .calc { height: 1.7rem; margin-top: .5rem; text-align: center; color: var(--gold); font-size: 1.2rem; font-weight: 600; }

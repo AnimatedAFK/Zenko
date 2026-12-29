@@ -133,7 +133,7 @@ impl ChatPage {
         ui.pack(entry, Pack::default().side(Side::Left).fill(Fill::X).expand().ipady(3));
         let mut mute = 0;
         for (i, (lab, cmd)) in [("Send", "chat_send"), ("Mic", "chat_mic"), ("Talk", "chat_talk"), ("Image", "chat_image"),
-                                ("Screen", "chat_screen"), (if muted { "Unmute" } else { "Mute" }, "chat_mute")].iter().enumerate() {
+                                ("Screen", "chat_screen"), (mute_text(th, !muted), "chat_mute")].iter().enumerate() {
             let (bg, fg, padx) = if i == 0 || (i == 5 && muted) { (&th.acc, &th.onacc, if i == 0 { 14 } else { 12 }) }
                                  else { (&th.start, &th.ink, 12) };
             let b = ui.button(row, lab, cmd, bg, fg, font_ui, 10, padx, 3, true);
@@ -260,5 +260,15 @@ impl ChatPage {
             "pages" => t.scroll_pages(fonts, v as i32),
             _ => t.moveto(fonts, v),
         }
+    }
+}
+
+/// the mute button's word: zenko.py's, or (with the three mutes) which one it is
+pub fn mute_text(th: &Theme, on: bool) -> &'static str {
+    match (th.shrine, on) {
+        (true, true) => "Mute speech",
+        (true, false) => "Unmute speech",
+        (false, true) => "Mute",
+        (false, false) => "Unmute",
     }
 }

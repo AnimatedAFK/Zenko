@@ -934,6 +934,16 @@ impl Companion {
         if let Some(f) = self.life_forget(lw) {
             return Some(f);
         }
+        // (Rust) mute / unmute her sounds, her speech, the music, each on its own
+        if self.cfg.b("mute_split", false)
+            && let Some((which, off)) = crate::sound::mute_words(low) {
+            for m in &which {
+                m.set(&mut self.cfg, off);
+            }
+            let what = which.iter().map(|m| m.label().to_lowercase()).collect::<Vec<_>>().join(", ");
+            return Some(if off { format!("Muted: {what}. (Say \u{201c}unmute {}\u{201d} to bring it back.)", if which.len() == 1 { what.as_str() } else { "everything" }) }
+                        else { format!("Kon! Back on: {what}~") });
+        }
         // music
         if rx!(r"\b(?:background|bgm|japanese|shrine|zen|calm|relaxing|soothing|study) music\b|\bbgm\b").is_match(low) {
             if rx!(r"\b(off|stop|quiet|pause|no more|disable|turn off|mute)\b").is_match(low) {

@@ -96,6 +96,9 @@ pub fn pull_run(name: &str) -> Result<String, String> {
     let r = crate::web::Req { url: format!("{}/api/pull", crate::brain::ollama_base()), method: "POST".into(),
                               ua: "Python-urllib/3.12".into(), headers: "content-type: application/json".into(), body,
                               timeout_ms: 120_000, no_proxy: true };
+    if crate::ollama::is_modern() {
+        crate::ollama::tags(true)?;
+    }
     let mut buf: Vec<u8> = vec![];
     let mut err: Option<String> = None;
     let line = |l: &[u8], err: &mut Option<String>| {
@@ -166,6 +169,7 @@ impl Companion {
         });
         let msg = match &e {
             None => format!("Got {name}! The tutor in this book uses it now~"),
+            Some(e) if crate::ollama::is_modern() => format!("Couldn't download {name}: {e}."),
             Some(e) => format!("Couldn't download {name} ({e}). Is Ollama running?"),
         };
         self.say(&msg, 10.0);

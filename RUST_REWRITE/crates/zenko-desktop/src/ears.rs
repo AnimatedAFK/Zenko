@@ -134,10 +134,17 @@ fn transcribe(wav: &std::path::Path, key: &str, extra: &str) -> Result<String, S
     let (Some(cli), Some(model)) = voice::stt_paths(key, extra) else {
         return Err("My offline ears aren't set up yet (Settings > Talk with Zenko).".into());
     };
-    let threads = std::thread::available_parallelism().map(|n| n.get()).unwrap_or(2).saturating_sub(1).clamp(1, 4);
-    let (args, txt) = voice::stt_args(&cli, &model, wav, threads);
+    run_cli(&cli, voice::stt_args(&cli, &model, wav, threads()))
+}
+
+fn threads() -> usize {
+    std::thread::available_parallelism().map(|n| n.get()).unwrap_or(2).saturating_sub(1).clamp(1, 4)
+}
+
+/// whisper-cli run on one recording: its text
+fn run_cli(cli: &std::path::Path, (args, txt): (Vec<String>, std::path::PathBuf)) -> Result<String, String> {
     let _ = std::fs::remove_file(&txt);
-    let r = std::process::Command::new(&cli).args(&args[1..]).current_dir(cli.parent().unwrap_or(&cli))
+    let r = std::process::Command::new(cli).args(&args[1..]).current_dir(cli.parent().unwrap_or(cli))
         .creation_flags(NO_WINDOW).output().map_err(|e| format!("The speech engine stopped with an error: {e}"))?;
     let mut out = String::from_utf8_lossy(&r.stdout).into_owned();
     if let Ok(t) = std::fs::read(&txt) {
@@ -152,6 +159,56 @@ fn transcribe(wav: &std::path::Path, key: &str, extra: &str) -> Result<String, S
         return Err(format!("The speech engine stopped with an error: {e}"));
     }
     Ok(text)
+}
+
+// ---- (Rust) the French oral's recordings --------------------------------------------------------------------------
+
+thread_local! {
+    static OREC: RefCell<Option<Rec>> = const { RefCell::new(None) };
+}
+
+/// start recording a spoken answer (no automatic stop: learners pause); a voice chat in progress ends first
+pub fn oral_start(fox: &mut Companion, t: f64) {
+    if conv_on() {
+        conv_stop(fox, t, None, false);
+    }
+    with(cancel);
+    let _ = oral_stop();
+    OREC.with(|r| *r.borrow_mut() = Some(Rec::start(false, u64::MAX)));
+}
+
+/// stop it: the recording, or why there's none
+pub fn oral_stop() -> Result<Vec<u8>, String> {
+    let Some(mut r) = OREC.with(|r| r.borrow_mut().take()) else { return Err(String::new()) };
+    let pcm = r.stop();
+    if let Some(e) = r.err.lock().unwrap().clone() {
+        return Err(e);
+    }
+    if pcm.len() >= 16000 && voice::mic_peak(&pcm) < 24 {
+        return Err("I only heard silence. Is the microphone muted? Check Windows Settings > Privacy & security > Microphone.".into());
+    }
+    Ok(pcm)
+}
+
+/// how loud the last fifth of a second was, or the microphone's error
+pub fn oral_level() -> Option<Result<i32, String>> {
+    OREC.with(|r| {
+        let r = r.borrow();
+        let r = r.as_ref()?;
+        if let Some(e) = r.err.lock().unwrap().clone() {
+            return Some(Err(e));
+        }
+        let c = r.chunks.lock().unwrap();
+        Some(Ok(voice::mic_peak(&c[c.len().saturating_sub(6400) & !1..])))
+    })
+}
+
+/// a French recording written down (on a thread)
+pub fn oral_text(wav: &std::path::Path, extra: &str) -> Result<String, String> {
+    let (Some(cli), Some(model)) = voice::stt_paths_fr(extra) else {
+        return Err("The French ears aren't set up yet.".into());
+    };
+    run_cli(&cli, voice::stt_args_fr(&cli, &model, wav, threads()))
 }
 
 // ---- the helper processes (VoiceEngine) --------------------------------------------------------------------------

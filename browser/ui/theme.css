@@ -14,7 +14,7 @@ svg.px { display: block; image-rendering: pixelated; }
 ::-webkit-scrollbar-thumb:hover { background: var(--accdim); background-clip: padding-box; border: 3px solid transparent; }
 ::-webkit-scrollbar-track { background: transparent; }
 [data-motion="reduced"] *, [data-motion="reduced"] *::before, [data-motion="reduced"] *::after {
-  animation-duration: 0.001s !important; transition-duration: 0.001s !important;
+  animation-duration: 0.001s !important; animation-iteration-count: 1 !important; transition-duration: 0.001s !important;
 }
 .sky {
   position: fixed; inset: 0; pointer-events: none; z-index: 0;

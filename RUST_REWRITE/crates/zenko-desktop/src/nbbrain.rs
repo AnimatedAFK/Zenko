@@ -421,6 +421,12 @@ pub fn nb_answer(j: &NbJob) -> NbRes {
             return Ok((txt, sources));
         }
     }
+    // the brain is switched on but couldn't answer: the notes' answer says why
+    let why = if j.model.is_some() { crate::ollama::why() } else { String::new() };
+    if !why.is_empty() {
+        let a = nb_compose(j, &ct, &notes, &docs, true);
+        return Ok((format!("{a}\n\n(This is from my notes, because my smart brain couldn't answer: {why}.)"), sources));
+    }
     let had = names.as_ref().is_some_and(|n| !n.is_empty()) || j.model.is_none();
     Ok((nb_compose(j, &ct, &notes, &docs, had), sources))
 }

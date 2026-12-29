@@ -24,8 +24,9 @@ pub fn load(path: &Path) -> HashMap<String, Entry> {
 
 pub fn save(path: &Path, h: &HashMap<String, Entry>) {
     // keep the 6000 most useful entries
-    let mut v: Vec<(&String, &Entry)> = h.iter().collect();
-    v.sort_by(|a, b| score(b.1).partial_cmp(&score(a.1)).unwrap_or(std::cmp::Ordering::Equal));
+    let mut v: Vec<(&String, &Entry)> = h.iter().filter(|(u, _)| !ours(u)).collect();
+    let t = now();
+    v.sort_by(|a, b| score_at(b.1, t).total_cmp(&score_at(a.1, t)));
     let keep: HashMap<&String, &Entry> = v.into_iter().take(6000).collect();
     if let Ok(t) = serde_json::to_string(&keep) {
         let tmp = path.with_extension("tmp");
@@ -36,12 +37,20 @@ pub fn save(path: &Path, h: &HashMap<String, Entry>) {
 }
 
 pub fn score(e: &Entry) -> f64 {
-    let age_days = (now().saturating_sub(e.l)) as f64 / 86400.0;
+    score_at(e, now())
+}
+fn score_at(e: &Entry, t: u64) -> f64 {
+    let age_days = (t.saturating_sub(e.l)) as f64 / 86400.0;
     (e.c as f64 + 4.0 * e.y as f64) / (1.0 + age_days / 30.0)
 }
 
+/// our own pages (new tab, settings) are not history
+fn ours(url: &str) -> bool {
+    url.starts_with("http://zenko.localhost/") || url.starts_with("https://zenko.localhost/")
+}
+
 pub fn visit(h: &mut HashMap<String, Entry>, url: &str, title: &str) {
-    if !(url.starts_with("http://") || url.starts_with("https://")) || url.len() > 2000 {
+    if !(url.starts_with("http://") || url.starts_with("https://")) || url.len() > 2000 || ours(url) {
         return;
     }
     let e = h.entry(url.to_string()).or_default();
@@ -60,8 +69,9 @@ pub fn set_title(h: &mut HashMap<String, Entry>, url: &str, title: &str) {
 
 /// The list the address bar uses, best first.
 pub fn for_ui(h: &HashMap<String, Entry>) -> Value {
-    let mut v: Vec<(&String, &Entry)> = h.iter().collect();
-    v.sort_by(|a, b| score(b.1).partial_cmp(&score(a.1)).unwrap_or(std::cmp::Ordering::Equal));
+    let mut v: Vec<(&String, &Entry)> = h.iter().filter(|(u, _)| !ours(u)).collect();
+    let t = now();
+    v.sort_by(|a, b| score_at(b.1, t).total_cmp(&score_at(a.1, t)));
     Value::Array(v.into_iter().take(4000).map(|(u, e)| json!({"u": u, "t": e.t, "s": (score(e) * 10.0).round() / 10.0, "l": e.l})).collect())
 }
 

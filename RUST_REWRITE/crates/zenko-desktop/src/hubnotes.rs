@@ -31,7 +31,7 @@ pub(super) struct NotesState {
 }
 
 fn life() -> Value {
-    crate::win::with_fox(|fox, _| fox.life_now()).unwrap_or(Value::Null)
+    crate::win::with_fox(|fox, _| fox.life_now()).unwrap_or_else(|| zenko_desktop::read_json("zenko_life.json"))
 }
 
 fn shown(x: &HubW) -> bool {

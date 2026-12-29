@@ -488,6 +488,15 @@ pub fn zoom(wv: &WebView, f: f64) {
     }
 }
 
+/// The page's zoom right now (Ctrl + wheel changes it too).
+pub fn zoom_now(wv: &WebView) -> f64 {
+    let mut f = 1.0;
+    unsafe {
+        let _ = wv.controller().ZoomFactor(&mut f);
+    }
+    f
+}
+
 /// On battery power?
 pub fn on_battery() -> bool {
     use windows::Win32::System::Power::{GetSystemPowerStatus, SYSTEM_POWER_STATUS};

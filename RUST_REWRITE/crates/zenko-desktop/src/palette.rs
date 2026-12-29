@@ -140,6 +140,8 @@ pub struct ItemsIn<'a> {
     /// _z20_cards: (page, card title) in the order they were made
     pub cards: &'a [(String, String)],
     pub session: bool,
+    /// (Rust) the three mute rows
+    pub mutes: bool,
     pub fox: &'a str,
 }
 
@@ -198,6 +200,11 @@ pub fn items(inp: &ItemsIn) -> Vec<PItem> {
     act("Box breathing", "do:breath_box", "breathe calm anxious relax", "");
     act("4-7-8 breathing before sleep", "do:breath_478", "breathe sleep", "");
     act(&format!("Talk out loud with {}", inp.fox), "do:talk", "voice speak microphone talk", "");
+    if inp.mutes {
+        for k in ["sounds", "speech", "music"] {
+            act(&format!("Mute or unmute her {k}"), &format!("do:mute:{k}"), "mute unmute quiet silence sound voice volume bgm", "");
+        }
+    }
     for (title, run, w) in [("Periodic table", "do:ptable", "chemistry elements"),
                             ("French dictionary", "do:french", "french words translate"),
                             ("Calculator (fx-CG50 style)", "do:calc", "math maths calculator casio"),

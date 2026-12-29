@@ -7,7 +7,35 @@ A fast everyday browser in Zenko's night-shrine style that talks to Zenko.
   Chromium's GPU compositor, so animations run at your screen's full refresh rate.
 - **Built by GitHub Actions** (`.github/workflows/browser.yml`): nothing to install on your PC.
 
-## 0.5.4 (this version)
+## 0.5.5 (this version)
+
+A full check of the browser: every button, menu and shortcut was tried, and what didn't work was fixed.
+
+**Faster**
+
+- **Starts light.** Tabs from last time wake up when you click them, instead of all loading at once. Pinned tabs and
+  Outlook (for the new mail chime) still open straight away.
+- **Uses about a third of the power while you read.** The same stars and little animations, drawn in a cheaper way,
+  and all of them rest while another window is in front.
+- Writes to your disk far less often while you browse.
+
+**Fixed**
+
+- Zoom in and out starts from the page's own zoom, not from the last tab you zoomed.
+- Skipping a YouTube ad no longer leaves the video muted or running at the wrong speed.
+- A tab can be dragged to the very end of the row.
+- "Close other tabs" leaves the tabs in your other spaces alone.
+- Right-clicking or pressing Ctrl+K while peeking at a link keeps the peek open, and its menu opens under the mouse.
+- Changing a shortcut and clicking away without pressing keys no longer switches every shortcut off.
+- "20 marks" isn't read as 20 March any more when you add something to Zenko.
+- Reopen closed tab skips empty new tabs, and those no longer fill your history.
+- Archived tabs show up in Ctrl+K at once, and restore the right one.
+- The blocked-ads number counts for the page you are on, and "Summarize" reads the page you are on.
+- "Show in folder" works when the path has spaces, and the download message names the subject folder.
+- The battery saver switches off again on mains power, and a focus break isn't cut short by changing a setting.
+- The calculator gets -2^2 right (-4).
+
+## 0.5.4
 
 - Another new icon, so the three Zenko apps no longer look alike: a round gold compass badge with Zenko mid-dash
   over the curve of the world, a trail of blue foxfire behind her and little browser windows floating past.

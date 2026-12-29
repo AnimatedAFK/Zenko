@@ -493,7 +493,9 @@ impl Companion {
         status_done();
         match res {
             Err(e) => {
-                let msg = if e == "NO_OLLAMA" {
+                let msg = if e == "NO_OLLAMA" && !crate::ollama::why().is_empty() {
+                    format!("I couldn't look at it: {}.", crate::ollama::why())
+                } else if e == "NO_OLLAMA" {
                     "To read screenshots I need the free Ollama app running on your PC (Settings > Smart brain setup). \
 Everything stays on your computer.".to_string()
                 } else if e.starts_with("NO_VISION") {
@@ -527,7 +529,9 @@ download it with a progress bar~", brain::text("VISION_PULL"))
         self.screen_busy = false;
         match res {
             Err(e) => {
-                let msg = if e == "NO_OLLAMA" {
+                let msg = if e == "NO_OLLAMA" && !crate::ollama::why().is_empty() {
+                    format!("I couldn't look at it: {}.", crate::ollama::why())
+                } else if e == "NO_OLLAMA" {
                     "To look at your screen I need the free Ollama app running (Settings > Smart brain).".to_string()
                 } else if e.starts_with("NO_VISION") {
                     format!("I need my 'eyes' first. Open Command Prompt and run:  ollama pull {model}   (about 3 GB, one time).")

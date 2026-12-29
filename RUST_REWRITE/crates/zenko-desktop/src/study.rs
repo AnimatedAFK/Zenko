@@ -281,8 +281,64 @@ fn vowel_start(w: &str) -> bool {
     w.chars().next().is_none_or(|c| "aeiouéèêh".contains(c))
 }
 
+/// (Rust) a verb's building blocks for the French guide, from the same tables as conjugate_fr
+pub struct VerbParts {
+    pub pres: Vec<String>,
+    pub pp: String,
+    pub fut: String,
+    pub imp: String,
+    pub etre: bool,
+    /// the helper verb's own present
+    pub aux: Vec<String>,
+}
+
+pub fn verb_parts(verb: &str) -> Option<VerbParts> {
+    let (_, _, pres, pp, fut, imp, aux) = fr_parts(verb)?;
+    let aux_f = strs(&routes_data()["FR_IRREG"][aux.as_str()][0]);
+    Some(VerbParts { pres, pp, fut, imp, etre: aux == "être", aux: aux_f })
+}
+
 /// conjugate_fr(verb): présent, passé composé, imparfait and futur of a French verb (regular + common irregulars)
 pub fn conjugate_fr(verb: &str) -> Option<String> {
+    let d = routes_data();
+    let (v, reflexive, pres, pp, fut, imp, aux) = fr_parts(verb)?;
+    let aux_f = strs(&d["FR_IRREG"][aux.as_str()][0]);
+    let pron = strs(&d["FR_PRONOUNS"]);
+    let ends_i = ["ais", "ais", "ait", "ions", "iez", "aient"];
+    let ends_f = ["ai", "as", "a", "ons", "ez", "ont"];
+    let refl = ["me", "te", "se", "nous", "vous", "se"];
+    let subj = |i: usize, word: String| -> String {
+        let mut word = word;
+        if reflexive {
+            let r = refl[i];
+            word = if ["me", "te", "se"].contains(&r) && vowel_start(&word) {
+                format!("{}'{word}", &r[..1])
+            } else {
+                format!("{r} {word}")
+            };
+        }
+        if i == 0 && vowel_start(&word) {
+            return format!("j'{word}");
+        }
+        format!("{} {word}", pron[i])
+    };
+    let etre = aux == "être";
+    let agree: [&str; 6] = if etre { ["", "", "(e)", "(e)s", "(e)(s)", "(e)s"] } else { [""; 6] };
+    let row = |f: &dyn Fn(usize) -> String| (0..6).map(|i| subj(i, f(i))).collect::<Vec<_>>().join(", ");
+    let mut lines = vec![format!("{}{v} ({})", if reflexive { "se " } else { "" },
+                                 if etre { "conjugated with être" } else { "conjugated with avoir" })];
+    lines.push(format!("Présent: {}", row(&|i| pres[i].clone())));
+    lines.push(format!("Passé composé: {}", row(&|i| format!("{} {pp}{}", aux_f[i], agree[i]))));
+    lines.push(format!("Imparfait: {}", row(&|i| format!("{imp}{}", ends_i[i]))));
+    lines.push(format!("Futur simple: {}", row(&|i| format!("{fut}{}", ends_f[i]))));
+    lines.push(format!("Futur proche: je vais {}, nous allons {}", if reflexive { format!("me {v}") } else { v.clone() },
+                       if reflexive { format!("nous {v}") } else { v.clone() }));
+    Some(lines.join("\n"))
+}
+
+/// (the verb, reflexive, présent, participle, future stem, imparfait stem, helper)
+#[allow(clippy::type_complexity)]
+fn fr_parts(verb: &str) -> Option<(String, bool, Vec<String>, String, String, String, String)> {
     let d = routes_data();
     let mut v = verb.trim().to_lowercase();
     let reflexive = v.starts_with("se ") || v.starts_with("s'");
@@ -338,38 +394,7 @@ pub fn conjugate_fr(verb: &str) -> Option<String> {
     if strs(&d["FR_ETRE_VERBS"]).contains(&v) || reflexive {
         aux = "être".into();
     }
-    let aux_f = strs(&d["FR_IRREG"][aux.as_str()][0]);
-    let pron = strs(&d["FR_PRONOUNS"]);
-    let ends_i = ["ais", "ais", "ait", "ions", "iez", "aient"];
-    let ends_f = ["ai", "as", "a", "ons", "ez", "ont"];
-    let refl = ["me", "te", "se", "nous", "vous", "se"];
-    let subj = |i: usize, word: String| -> String {
-        let mut word = word;
-        if reflexive {
-            let r = refl[i];
-            word = if ["me", "te", "se"].contains(&r) && vowel_start(&word) {
-                format!("{}'{word}", &r[..1])
-            } else {
-                format!("{r} {word}")
-            };
-        }
-        if i == 0 && vowel_start(&word) {
-            return format!("j'{word}");
-        }
-        format!("{} {word}", pron[i])
-    };
-    let etre = aux == "être";
-    let agree: [&str; 6] = if etre { ["", "", "(e)", "(e)s", "(e)(s)", "(e)s"] } else { [""; 6] };
-    let row = |f: &dyn Fn(usize) -> String| (0..6).map(|i| subj(i, f(i))).collect::<Vec<_>>().join(", ");
-    let mut lines = vec![format!("{}{v} ({})", if reflexive { "se " } else { "" },
-                                 if etre { "conjugated with être" } else { "conjugated with avoir" })];
-    lines.push(format!("Présent: {}", row(&|i| pres[i].clone())));
-    lines.push(format!("Passé composé: {}", row(&|i| format!("{} {pp}{}", aux_f[i], agree[i]))));
-    lines.push(format!("Imparfait: {}", row(&|i| format!("{imp}{}", ends_i[i]))));
-    lines.push(format!("Futur simple: {}", row(&|i| format!("{fut}{}", ends_f[i]))));
-    lines.push(format!("Futur proche: je vais {}, nous allons {}", if reflexive { format!("me {v}") } else { v.clone() },
-                       if reflexive { format!("nous {v}") } else { v.clone() }));
-    Some(lines.join("\n"))
+    Some((v, reflexive, pres, pp, fut, imp, aux))
 }
 
 fn word_num(n: &str) -> f64 {
