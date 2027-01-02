@@ -151,3 +151,17 @@ fn hey_zenko() {
         assert_eq!(wake::called(t).as_deref(), a, "{t}");
     }
 }
+
+#[test]
+fn hey_zenko_heard_twice() {
+    use zenko_desktop::wake::sure;
+    // (what whisper really wrote, with and without the hint)
+    for p in ["Hey Manko, what is on my timetable tomorrow?", "Hey Minko, what am I on my timetable tomorrow?", "Hey Nanko, what in on my timetable tomorrow?"] {
+        assert!(sure("Hey Zenko, what am I talking about tomorrow?", p).unwrap().ends_with("on my timetable tomorrow?"), "{p}");
+    }
+    assert_eq!(sure("Hey Zenko.", "Hey Zanko."), Some(String::new()));
+    for (h, p) in [("Hey Zenko, what's next?", ""), ("Hey Zenko.", "machinery whirring"), ("Hey Zen, can you send me the notes?", "Hey man, can you send me the notes?"),
+                   ("Hey Zenko.", "Thank you."), ("Hey Zenko, can you send me the notes?", "Hey Ben, can you send me the notes?")] {
+        assert_eq!(sure(h, p), None, "{h} / {p}");
+    }
+}

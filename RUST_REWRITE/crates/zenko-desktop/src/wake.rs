@@ -27,9 +27,8 @@ fn is_name(w: &str, hello: bool) -> bool {
         && w.ends_with(['o', 'a', 'u', 'w', 'e', 'h']) && dist(w, "zenko") <= 2
 }
 
-/// Some(what comes after "Hey Zenko", "" when nothing does), None when she wasn't called
-pub fn called(heard: &str) -> Option<String> {
-    // (word, where it ends in the text)
+/// (word, where it ends in the text)
+fn words(heard: &str) -> Vec<(String, usize)> {
     let mut w: Vec<(String, usize)> = vec![];
     let mut cur = String::new();
     for (i, c) in heard.char_indices() {
@@ -42,6 +41,16 @@ pub fn called(heard: &str) -> Option<String> {
     if !cur.is_empty() {
         w.push((cur, heard.len()));
     }
+    w
+}
+
+fn after(heard: &str, at: usize) -> String {
+    heard[at..].trim_start_matches(|c: char| !c.is_alphanumeric()).trim().to_string()
+}
+
+/// Some(what comes after "Hey Zenko", "" when nothing does), None when she wasn't called
+pub fn called(heard: &str) -> Option<String> {
+    let w = words(heard);
     for i in 0..w.len().min(5) {
         let hello = i > 0 && matches!(w[i - 1].0.as_str(), "hey" | "hi" | "hay" | "ok" | "okay" | "hello" | "yo" | "hei" | "ey" | "heya" | "a" | "kon");
         let name = if is_name(&w[i].0, hello) { Some(i) } else {
@@ -49,11 +58,31 @@ pub fn called(heard: &str) -> Option<String> {
         };
         // without a hello only her name as the very first word counts
         if let Some(k) = name.filter(|_| hello || i == 0) {
-            return Some(heard[w[k].1..].trim_start_matches(|c: char| !c.is_alphanumeric()).trim().to_string());
+            return Some(after(heard, w[k].1));
         }
     }
     None
 }
+
+/// whisper hears "Hey Manko" unless it is told the name first, and told the name it hears it in plain noise too.
+/// So a call counts only when the same sound read without the hint is a sentence of about that length
+pub fn sure(hinted: &str, plain: &str) -> Option<String> {
+    let n = |s: &str| s.split(|c: char| !c.is_alphanumeric() && c != '\'' && c != '\u{2019}').filter(|w| !w.is_empty()).count();
+    called(hinted)?;
+    if let Some(r) = called(plain) {
+        return Some(r);
+    }
+    if n(plain) * 2 < n(hinted) {
+        return None;
+    }
+    let w = words(plain);
+    let hello = |i: usize| i > 0 && matches!(w[i - 1].0.as_str(), "hey" | "hi" | "hay" | "okay" | "ok" | "hello" | "a");
+    let i = (0..w.len().min(3)).find(|&i| dist(&w[i].0, "zenko") <= 2 || (hello(i) && w[i].0.len() >= 4 && dist(&w[i].0, "zenko") <= 3))?;
+    Some(after(plain, w[i].1))
+}
+
+/// what whisper is told before it listens for her
+pub const HINT: &str = "Hey Zenko, start a session. Hey Zenko, how are you?";
 
 /// the microphone's 0.1 s pieces cut into sentences: a little before the first loud one up to a second of quiet
 #[derive(Default)]

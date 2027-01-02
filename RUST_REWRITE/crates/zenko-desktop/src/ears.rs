@@ -185,7 +185,13 @@ thread_local! {
 }
 
 pub fn wake_ready(fox: &Companion) -> bool {
-    voice::stt_ready(&fox.cfg.s("stt_model", "fast"), &fox.cfg.s("stt_dir", ""))
+    // (asked every second, and it walks the speech folder: looked up again after 5 s)
+    thread_local!(static SEEN: std::cell::Cell<(f64, bool)> = const { std::cell::Cell::new((-9.0, false)) });
+    let n = mono();
+    if n - SEEN.get().0 > 5.0 {
+        SEEN.set((n, voice::stt_ready(&fox.cfg.s("stt_model", "fast"), &fox.cfg.s("stt_dir", ""))));
+    }
+    SEEN.get().1
 }
 
 impl Wake {
@@ -217,12 +223,22 @@ impl Wake {
                 if stop.load(Ordering::SeqCst) {
                     break;
                 }
-                let r = voice::pcm_to_wav(&pcm, &wav, 16000).map_err(|e| e.to_string()).and_then(|_| transcribe(&wav, &key, &extra));
+                let (Some(cli), Some(model)) = voice::stt_paths(&key, &extra) else { continue };
+                let hear = |hint: bool| {
+                    let (mut a, txt) = voice::stt_args(&cli, &model, &wav, threads());
+                    if hint && let Some(i) = a.iter().position(|x| x == "--prompt") {
+                        a[i + 1] = zenko_desktop::wake::HINT.into();
+                    }
+                    run_cli(&cli, (a, txt)).unwrap_or_default()
+                };
+                let rest = voice::pcm_to_wav(&pcm, &wav, 16000).ok().map(|_| hear(true))
+                    .filter(|h| zenko_desktop::wake::called(h).is_some()).and_then(|h| zenko_desktop::wake::sure(&h, &hear(false)));
                 // neither the sound nor the words stay
                 let _ = std::fs::remove_file(&wav);
-                let _ = std::fs::remove_file(wav.with_extension("txt"));
-                let _ = std::fs::remove_file(wav.with_extension("wav.txt"));
-                if let Some(rest) = r.ok().and_then(|t| zenko_desktop::wake::called(&t)).filter(|_| !stop.load(Ordering::SeqCst) && !hold.load(Ordering::SeqCst)) {
+                for n in ["wake_text", "wake_text.txt"] {
+                    let _ = std::fs::remove_file(wav.with_file_name(n));
+                }
+                if let Some(rest) = rest.filter(|_| !stop.load(Ordering::SeqCst) && !hold.load(Ordering::SeqCst)) {
                     put("wake", &rest);
                 }
             }

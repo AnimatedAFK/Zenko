@@ -15,6 +15,10 @@ Branch `claude/project-thread-cxqzjv` (PR #18). Full plan: docs/MIGRATION_PLAN.m
 - cfg keys `agent_on`, `memory_on`, `recall_on` are on in `Cfg::load` only (goldens unchanged); `wake_on` is off.
 - **Fixed on the way:** spoken questions never reached the chat (`chat_send_voice` ran while the app was borrowed): now deferred.
 - **Tests:** smartfox, smartnotes, mindwin. Real models: `examples/smartlive` (agent | notes | exam) against a local Ollama.
+- **Hey Zenko's two passes:** whisper writes "Hey Manko" unless the prompt names her (`wake::HINT`), and with it can hear her in noise, so a call is checked against an unhinted pass (`wake::sure`). 5 of 5 synthetic voices, no false call in 6 other sounds.
+- **Also fixed:** the gold main buttons were black on black in every tool window (uiwin painted the website look with plain GDI, now skin_paint); whisper.cpp's newest release has no Windows zip, so the ears fall back to v1.8.3; the examiner says "estimate" when the question isn't in the given markscheme.
+- **Run for real:** the exe under Wine with Ollama + qwen3.5:4b (chat actions, the windows, a markscheme PDF, marking) and a virtual microphone (Hey Zenko). Not on real Windows; no real person's voice or handwriting yet.
+- **Next:** the user's Windows test (graphics card, speed, microphone). French oral window opens at 1.75x size because `dpi` is 96-based there (mindhost.rs divides by 96).
 - **Measured here** (4 processor cores, no graphics card, qwen3.5:4b): an action 16 to 42 s, 10 cards 101 s, a handwritten page 72 s (read word for word), marking 100 s (3/4, correct), a notes search under 1 s, its written answer 52 s. The model's slips are caught in code: wrong day (`names_day`), uninvited reminders and plans (`wanted`), other days in "clear tomorrow" (`day_said`).
 
 ## Ollama brain + full screen (2026-12-29)

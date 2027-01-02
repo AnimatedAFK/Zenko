@@ -831,7 +831,12 @@ fn stt_install_cli(progress: &mut dyn FnMut(&str, f64)) -> Result<(), String> {
                 }
             }
         }
-        let zp = download(&url, &sd.join(zip_name), &sha, 500000, Some(progress), "the speech engine")?;
+        let zp = match download(&url, &sd.join(zip_name), &sha, 500000, Some(progress), "the speech engine") {
+            Ok(p) => p,
+            // (Rust) some releases come without the Windows build (v1.9.6 did): one that is known to have it
+            Err(e) => download(&format!("https://github.com/ggml-org/whisper.cpp/releases/download/v1.8.3/{zip_name}"), &sd.join(zip_name), "",
+                               500000, Some(progress), "the speech engine").map_err(|_| e)?,
+        };
         let bin = sd.join("bin");
         let _ = std::fs::create_dir_all(&bin);
         let res = std::fs::read(&zp).map_err(|e| e.to_string()).and_then(|b| crate::unzip::entries(&b));
