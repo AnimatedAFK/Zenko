@@ -106,6 +106,7 @@ fn search_finds_opens_and_answers() {
     m.update(&mut ui, v.clone());
     m.fit(&mut ui, &F, 900, 680);
     assert!(ui.text_mut(m.out).plain().contains("high pressure lifts the haber yield"));
+    assert!(ui.text_mut(m.out).plain().contains("$5") && !ui.text_mut(m.out).plain().contains("\\$"));
     m.cmd(&mut ui, "mi_row:1");
     assert!(ui.text_mut(m.out).plain().contains("other"));
     assert!(matches!(&m.cmd(&mut ui, "mi_open")[..], [Want::Open(h)] if h.name == "b.pdf" && h.page == 3));

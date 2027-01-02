@@ -119,6 +119,7 @@ fn marks_are_checked_and_added_up() {
     let m = examiner::judge(&Task { marks: 4, ..t.clone() }, &raw).unwrap();
     assert_eq!((m.got, m.max, m.lost.len()), (2, 4, 1));
     assert!(examiner::report(&m).starts_with("# 2 / 4\n"));
+    assert!(examiner::judge(&Task { scheme: "1 (a) mitochondrion; [1]\n1 (b) ATP is produced; [1]".into(), ..t.clone() }, &raw).unwrap().guess, "another question's markscheme");
     assert!(examiner::judge(&Task { scheme: String::new(), ..t.clone() }, &raw).unwrap().guess);
     assert!(examiner::judge(&t, "{\"a_points\": [{").is_err());
     assert!(!examiner::said(&t.answer, "the enzyme is reused"));

@@ -25,6 +25,7 @@ struct S {
     asking: bool,
     pulling: bool,
     counts: Option<(usize, usize, usize, usize)>,
+    read: bool,
     next: f64,
     next_counts: f64,
     mouse: (i32, i32),
@@ -125,7 +126,7 @@ pub fn open(c: &str, fox: &mut Companion, th: &Theme, font_ui: &str, dpi: f64) -
         (GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN))
     };
     let (sz, title) = if kind == MIND { (mindwin::SIZE, mindwin::TITLE) } else { (examwin::SIZE, examwin::TITLE) };
-    let z = dpi.clamp(1.0, 1.75);
+    let z = (dpi / 96.0).clamp(1.0, 2.0);
     let (w, h, x, y) = geometry(((sz.0 as f64 * z) as i32, (sz.1 as f64 * z) as i32), sw, sh);
     let mut ui = Ui::new(&th.paper);
     if kind == MIND {
@@ -366,7 +367,17 @@ pub fn tick(fox: &mut Companion, t: f64) {
         }
         go
     }) {
-        bg(recall::counts, |_, _, c| with(|s| s.counts = Some(c)));
+        bg(recall::counts, |fox, _, c| {
+            // the search model is here but hasn't read the notes yet: it starts now
+            let go = with(|s| {
+                s.counts = Some(c);
+                let has = s.models.iter().flatten().any(|m| m.0.starts_with(pcfit::EMBED));
+                has && c.2 < c.1.max(1) && !std::mem::replace(&mut s.read, true)
+            });
+            if go && !fox.smart.setup.testing {
+                fox.recall_refresh(true);
+            }
+        });
     }
     if show(fox) {
         refit(MIND);

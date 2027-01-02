@@ -10,7 +10,7 @@ use crate::ui::{Anchor, Fill, Font, Fonts, Kind, Pack, Side, Ui};
 
 pub const SIZE: (i32, i32) = (900, 680);
 pub const TITLE: &str = "Zenko's mind";
-pub const TABS: [(&str, &str); 4] = [("brain", "\u{8133}  Brain"), ("memory", "\u{8a18}  Memory"), ("search", "\u{66f8}  My stuff"), ("wake", "\u{8033}  Hey Zenko")];
+pub const TABS: [(&str, &str); 4] = [("brain", "Brain"), ("memory", "Memory"), ("search", "My stuff"), ("wake", "Hey Zenko")];
 
 /// what the window shows, gathered by the window side
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -252,7 +252,7 @@ impl MindWin {
         for (n, g) in chat.iter().take(6).map(|m| (&m.0, m.1)) {
             let r = self.row(ui, c, (1, 1));
             let on = *n == v.cur;
-            let l = lab_w(ui, r, &format!("{}  {n}  \u{b7}  {g:.1} GB{}", if on { "\u{25cf}" } else { "\u{25cb}" }, if on { "  \u{b7}  in use" } else { "" }), &self.t.th.card,
+            let l = lab_w(ui, r, &format!("{n}  \u{b7}  {g:.1} GB{}", if on { "  \u{b7}  in use" } else { "" }), &self.t.th.card,
                           &self.t.th.ink, Font::new(&self.t.f.ui, 10, on), Anchor::W, true, 0);
             ui.pack(l, Pack::default().side(Side::Left));
             if !on {
@@ -384,10 +384,12 @@ impl MindWin {
         match self.sel.and_then(|i| f.hits.get(i).map(|h| (i, h))) {
             Some((i, h)) => {
                 let line = recall::best_line(&h.text, &f.q);
-                // file text isn't Markdown: only the best line is bold
-                let t = h.text.replace('*', "\u{2217}").replace('_', "\u{ff3f}").replace('$', "\u{ff04}").replace('#', "");
-                let l = line.replace('*', "\u{2217}").replace('_', "\u{ff3f}").replace('$', "\u{ff04}").replace('#', "");
-                let t = if !l.trim().is_empty() && !l.contains('\n') { t.replacen(l.trim(), &format!("**{}**", l.trim()), 1) } else { t };
+                // only the best line is bold; a file's own * and $ aren't formatting
+                let own = matches!(h.kind.as_str(), "syllabus" | "booklet" | "notebook" | "source");
+                let clean = |s: &str| if own { s.replace("**", "") } else { s.replace("**", "").replace('*', " ").replace('$', if h.text.matches('$').count() > 1 { "\u{ff04}" } else { "$" }).replace('_', " ").replace('#', "") };
+                let (t, l) = (clean(&h.text), clean(&line));
+                let l = l.trim().trim_start_matches(['-', '#', ' ']).trim();
+                let t = if !l.is_empty() && !l.contains('\n') { t.replacen(l, &format!("**{l}**"), 1) } else { t };
                 md += &format!("## [{}] {}\n{}\n", i + 1, recall::place(h), t.replace('\n', "\n\n"));
             }
             None if f.q.is_empty() => md += "*What you find shows up here, with the page it's on.*",
@@ -513,6 +515,10 @@ impl MindWin {
             }
             "mi_erase" => {
                 let id = self.sel.and_then(|i| self.rows.get(i).cloned().flatten());
+                // (nothing stays picked, so a second press can't take the next line too)
+                if id.as_ref().is_some_and(|i| !i.is_empty()) {
+                    self.sel = None;
+                }
                 return id.filter(|i| !i.is_empty()).map(Want::Erase).into_iter().collect();
             }
             "mi_erase_all" => {

@@ -347,9 +347,26 @@ unsafe extern "system" fn proc_(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) ->
                     let d = x.ui.draw(&x.fonts, &x.t, now(x));
                     let (w, h) = (x.ui.ws[0].w, x.ui.ws[0].h);
                     let mdc = CreateCompatibleDC(dc);
-                    let bmp = CreateCompatibleBitmap(dc, w, h);
+                    // the website look paints materials plain GDI can't (the gold buttons came out black): as the hub does
+                    let mut bits: *mut std::ffi::c_void = std::ptr::null_mut();
+                    let mut bmp: HBITMAP = std::ptr::null_mut();
+                    if x.t.shrine && w > 0 && h > 0 {
+                        let mut bi: BITMAPINFO = std::mem::zeroed();
+                        bi.bmiHeader = BITMAPINFOHEADER { biSize: std::mem::size_of::<BITMAPINFOHEADER>() as u32, biWidth: w, biHeight: -h,
+                                                          biPlanes: 1, biBitCount: 32, ..std::mem::zeroed() };
+                        bmp = CreateDIBSection(dc, &bi, DIB_RGB_COLORS, &mut bits, std::ptr::null_mut(), 0);
+                    }
+                    let smooth = !bmp.is_null() && !bits.is_null();
+                    if !smooth {
+                        bmp = CreateCompatibleBitmap(dc, w, h);
+                    }
                     let ob = SelectObject(mdc, bmp as _);
-                    paint_list(mdc, &x.fonts, d);
+                    if smooth {
+                        skin_paint(mdc, bits as *mut u8, w, h, (0, 0, w, h), &d, &x.fonts);
+                        SelectClipRgn(mdc, std::ptr::null_mut());
+                    } else {
+                        paint_list(mdc, &x.fonts, d);
+                    }
                     BitBlt(dc, 0, 0, w, h, mdc, 0, 0, SRCCOPY);
                     SelectObject(mdc, ob);
                     DeleteObject(bmp as _);

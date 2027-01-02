@@ -213,7 +213,14 @@ pub fn judge(t: &Task, raw: &str) -> Result<Marked, String> {
         v["b_lost"].as_array().into_iter().flatten().map(|l| Lost { topic: st(l, "l1_topic"), fix: st(l, "l2_fix"), ask: st(l, "l3_ask") })
             .filter(|l| !l.topic.is_empty() && !l.fix.is_empty()).collect()
     };
-    Ok(Marked { got, max, points, lost, better: st(&v, "c_better"), guess: t.scheme.trim().is_empty(), subject: t.subject.clone(), question: t.question.clone() })
+    // the wrong markscheme (or the wrong question number): its words aren't in the points she marked by
+    let have: std::collections::HashSet<String> = crate::memory::words(&t.scheme).into_iter().collect();
+    let from = points.iter().filter(|p| {
+        let w = crate::memory::words(&p.point);
+        w.iter().filter(|x| have.contains(*x)).count() * 2 >= w.len().max(1)
+    }).count();
+    let guess = from * 2 < points.len() || have.is_empty();
+    Ok(Marked { got, max, points, lost, better: st(&v, "c_better"), guess, subject: t.subject.clone(), question: t.question.clone() })
 }
 
 pub fn mark(t: &Task) -> Result<Marked, String> {
@@ -262,7 +269,7 @@ pub fn read_scheme(p: &std::path::Path, model: &str) -> Result<String, String> {
 pub fn report(m: &Marked) -> String {
     let mut s = format!("# {} / {}\n", m.got, m.max);
     if m.guess {
-        s += "*An estimate: you gave no markscheme, so I worked out the likely points myself. Add the real one for a fair mark.*\n";
+        s += "*An estimate: I didn't find this question in a markscheme from you, so I worked out the likely points myself. Add the right markscheme and the question's number for a fair mark.*\n";
     }
     s += "\n## Point by point\n";
     for p in &m.points {

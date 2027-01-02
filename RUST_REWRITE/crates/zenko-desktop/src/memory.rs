@@ -319,6 +319,10 @@ pub fn everything(cfg: &Value) -> Vec<Group> {
         }
     }
     for (k, v) in life["facts"].as_object().into_iter().flatten() {
+        // (the chat's older memory keeps a goal too: shown once, erased together)
+        if k == "goal" && mem.iter().any(|m| m.kind == Kind::Goal && alike(&m.text, &vs(v)) > 0.8) {
+            continue;
+        }
         facts.push(Row { id: format!("fact:{k}"), text: format!("Your {k}: {}", vs(v)), note: "you told me".into() });
     }
     for n in life["notes"].as_array().into_iter().flatten().filter_map(|n| n.as_str()) {
@@ -410,7 +414,13 @@ impl Companion {
             }
         };
         match k {
-            "mem" => remove(&v),
+            "mem" => {
+                if let Some(m) = load().into_iter().find(|m| m.id == v && m.kind == Kind::Goal)
+                    && alike(&m.text, &vs(&self.life_now()["facts"]["goal"])) > 0.8 {
+                    self.life_do(|l| drop(&mut l["facts"], "goal"));
+                }
+                remove(&v)
+            }
             "fact" => self.life_do(|l| drop(&mut l["facts"], &v)),
             "note" => self.life_do(|l| {
                 if let Some(a) = l["notes"].as_array_mut()
