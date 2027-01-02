@@ -120,7 +120,7 @@ pub(super) fn step(x: &mut HubW, n: f64) -> bool {
         paint(x);
         did = true;
     }
-    if x.slide.is_none() && n >= x.sq_next {
+    if !busy(x) && n >= x.sq_next {
         x.sq_next = n + 0.09;
         let d = x.square.as_ref().unwrap().d.clone();
         let p = x.square.as_mut().unwrap();

@@ -421,6 +421,12 @@ pub fn nb_answer(j: &NbJob) -> NbRes {
             return Ok((txt, sources));
         }
     }
+    // the brain is switched on but couldn't answer: the notes' answer says why
+    let why = if j.model.is_some() { crate::ollama::why() } else { String::new() };
+    if !why.is_empty() {
+        let a = nb_compose(j, &ct, &notes, &docs, true);
+        return Ok((format!("{a}\n\n(This is from my notes, because my smart brain couldn't answer: {why}.)"), sources));
+    }
     let had = names.as_ref().is_some_and(|n| !n.is_empty()) || j.model.is_none();
     Ok((nb_compose(j, &ct, &notes, &docs, had), sources))
 }
@@ -483,7 +489,7 @@ impl Companion {
             name: sid.as_deref().map(|s| crate::notes::subject_name(s, &life, false)).unwrap_or_else(|| "your subjects".into()),
             sid: sid.clone(), q: q.to_string(), mode: mode.to_string(),
             model: self.cfg.b("llm_enabled", true).then_some(model),
-            web: self.cfg.b("web_enabled", true), hist, prof: self.user_profile_text(),
+            web: self.cfg.b("web_enabled", true), hist, prof: { let m = self.memory_brief(q, 500); if m.is_empty() { self.user_profile_text() } else { format!("{} {m}", self.user_profile_text()) } },
             subject_models: self.cfg.b("subject_models", true), online_check: self.cfg.b("online_check", true),
             llm_model: self.cfg.s("llm_model", ""), web_enabled: self.cfg.b("web_enabled", true), to_chat,
         };

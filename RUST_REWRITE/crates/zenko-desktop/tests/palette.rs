@@ -30,7 +30,7 @@ fn rust_items(c: &Value) -> Vec<PItem> {
             let lab = v["sub"].as_str().unwrap();
             (nav.iter().find(|n| n.1 == lab).unwrap().0.clone(), v["words"].as_str().unwrap().to_string())
         }).collect();
-    items(&ItemsIn { nav_all: &nav, visible: &visible, cards: &cards, session: false, fox: c["fox_name"].as_str().unwrap() })
+    items(&ItemsIn { nav_all: &nav, visible: &visible, cards: &cards, session: false, mutes: false, fox: c["fox_name"].as_str().unwrap() })
 }
 
 #[test]

@@ -146,8 +146,10 @@ pub(super) fn render(x: &mut HubW) {
         // brain_card: which free brains are there (ollama_models, in the background)
         let slot = Arc::new(Mutex::new(None));
         let s2 = slot.clone();
+        // (Ollama is opened for the book's tutor, unless the smart brain is switched off)
+        let on = crate::win::with_fox(|fox, _| fox.cfg.b("llm_enabled", true)).unwrap_or(false);
         std::thread::spawn(move || {
-            let names = ollama_models();
+            let names = zenko_desktop::brain::models_now(on).unwrap_or_default();
             *s2.lock().unwrap() = Some(names);
         });
         nb.brains = Some(slot);
@@ -157,23 +159,6 @@ pub(super) fn render(x: &mut HubW) {
 
 fn zenko_mt(seed: u64) -> zenko_sound::mt::PyRandom {
     zenko_sound::mt::PyRandom::new(seed)
-}
-
-/// ollama_models(): GET http://127.0.0.1:11434/api/tags, the models' names ([] when Ollama isn't running)
-fn ollama_models() -> Vec<String> {
-    use std::io::{Read, Write};
-    let addr: std::net::SocketAddr = "127.0.0.1:11434".parse().unwrap();
-    let Ok(mut s) = std::net::TcpStream::connect_timeout(&addr, std::time::Duration::from_millis(800)) else { return vec![] };
-    let _ = s.set_read_timeout(Some(std::time::Duration::from_secs(3)));
-    if s.write_all(b"GET /api/tags HTTP/1.0\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n").is_err() {
-        return vec![];
-    }
-    let mut buf = vec![];
-    let _ = s.read_to_end(&mut buf);
-    let txt = String::from_utf8_lossy(&buf);
-    let body = txt.split_once("\r\n\r\n").map(|b| b.1).unwrap_or("");
-    let v: Value = serde_json::from_str(body).unwrap_or(Value::Null);
-    v["models"].as_array().map(|a| a.iter().filter_map(|m| m["name"].as_str().map(String::from)).collect()).unwrap_or_default()
 }
 
 /// the page laid out for the window's size: the book's fit (its scroll places kept), the shelf drawn again when its
@@ -375,10 +360,45 @@ fn apply(x: &mut HubW, acts: Vec<Act>) {
     }
 }
 
+fn guide_note(x: &mut HubW, t: &str) {
+    if let Some(p) = x.nb.as_mut().and_then(|n| n.book.as_mut()) {
+        p.guide_note(&mut x.hub.ui, t);
+    }
+}
+
 fn run(x: &mut HubW, c: &str) {
     let parts: Vec<String> = c.split('\t').map(String::from).collect();
     let un = zenko_desktop::unix_now();
     match parts[0].as_str() {
+        "frg_say" if parts.len() == 2 => {
+            if !crate::speak::say_french(&parts[1]) {
+                guide_note(x, "No French voice on this PC yet. In Windows: Settings > Time & language > Language > add French (France) with its speech option, then restart Zenko.");
+            }
+        }
+        "frg_cards" if parts.len() == 3 => {
+            let all = zenko_desktop::guide::cards(zenko_desktop::guide::page(&parts[1], &parts[2]));
+            let n = crate::win::with_fox(|fox, _| {
+                let have: std::collections::HashSet<String> = fox.life_now()["cards"].as_array().into_iter().flatten()
+                    .filter_map(|c| c["q"].as_str().map(String::from)).collect();
+                let new: Vec<_> = all.iter().filter(|c| !have.contains(&c.0)).collect();
+                for (q, a) in &new {
+                    let _ = fox.card_add(q, a);
+                }
+                new.len()
+            }).unwrap_or(0);
+            // (the book's own copy of the deck follows)
+            let cards = crate::win::with_fox(|fox, _| fox.life_now()["cards"].clone()).unwrap_or(Value::Null);
+            if let Some(p) = x.nb.as_mut().and_then(|n| n.book.as_mut()) {
+                p.life["cards"] = cards;
+            }
+            guide_note(x, &if all.is_empty() {
+                "This page has no word list to turn into cards. Try a topic page.".to_string()
+            } else if n == 0 {
+                "These cards are already in your review deck.".to_string()
+            } else {
+                format!("{n} new cards in your review deck. Say \u{201c}review flashcards\u{201d} in chat to practise them.")
+            });
+        }
         "nb_mistake" if parts.len() == 4 => {
             let (sid, q, a) = (parts[1].clone(), parts[2].clone(), parts[3].clone());
             crate::win::with_fox(move |fox, _| fox.nb_mistake(un, &sid, &q, &a));
@@ -505,6 +525,11 @@ pub(super) fn click(x: &mut HubW, mx: i32, my: i32) -> bool {
         apply(x, acts);
         return true;
     }
+    let acts = x.nb.as_mut().unwrap().book.as_mut().and_then(|p| p.guide_click(&mut x.hub.ui, mx, my));
+    if let Some(acts) = acts {
+        apply(x, acts);
+        return true;
+    }
     false
 }
 
@@ -530,7 +555,7 @@ pub(super) fn motion(x: &mut HubW, mx: i32, my: i32) {
     }
     if let Some(p) = nb.book.as_mut() {
         p.hover(&mut x.hub.ui, over);
-        if over.is_some() {
+        if over.is_some() || p.guide_at(&x.hub.ui, mx, my).is_some() {
             x.cursor = IDC_HAND;
         }
     }

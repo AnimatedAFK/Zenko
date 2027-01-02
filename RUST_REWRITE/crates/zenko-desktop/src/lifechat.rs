@@ -453,6 +453,7 @@ impl Companion {
             "\n(I used my guess of your free hours. Mark your real ones on the Upcoming clock, or say 'I'm free 4-7pm on weekdays'.)"
         };
         self.later(now + 0.3, Later::Command("open_hub:deadlines".into()));
+        let tip = format!("{tip}{}", self.weak_tip(&targets.iter().map(|t| t.title.clone()).collect::<Vec<_>>()));
         format!("Kon! Here's your study plan~\n{}{}{tip}", lines.join("\n"),
                 if body.is_empty() { String::new() } else { format!("\n\nNext up:\n{body}") })
     }
@@ -636,6 +637,7 @@ impl Companion {
 
     /// srs_update(card, ok, from_deck)
     pub fn srs_update(&mut self, now: f64, card: &Value, ok: bool, topic: &str) {
+        self.memory_card(&s_of(&card["q"]), &s_of(&card["a"]), ok, topic);
         let today = self.today();
         let mut cards = self.cards();
         let pos = cards.iter().position(|c| (truthy(&card["id"]) && c["id"] == card["id"]) || (c["q"] == card["q"] && c["a"] == card["a"]));
@@ -736,6 +738,11 @@ impl Companion {
         let key = rx!(r"\s+").replace_all(key.to_lowercase().trim_matches([' ', '.', '!']), " ").chars().take(40).collect::<String>();
         let key = key.replace("favorite", "favourite").replace("color", "colour");
         let val: String = val.trim_matches([' ', '.', '!', '~']).chars().take(120).collect();
+        // (Rust) "my goal is a 7 in bio and i keep messing up ..." : the goal is only its own part
+        let val = match val.to_lowercase().find(" and i ").or_else(|| val.to_lowercase().find(" but i ")) {
+            Some(i) if self.memory_on() && i > 2 && val.is_char_boundary(i) => val[..i].to_string(),
+            _ => val,
+        };
         if key == "birthday" {
             let ds = find_dates(&val, self.today(), true);
             let Some(d) = ds.first() else { return "Ehh? When is it? Like 'my birthday is 14 May'.".into() };
@@ -933,6 +940,16 @@ impl Companion {
         }
         if let Some(f) = self.life_forget(lw) {
             return Some(f);
+        }
+        // (Rust) mute / unmute her sounds, her speech, the music, each on its own
+        if self.cfg.b("mute_split", false)
+            && let Some((which, off)) = crate::sound::mute_words(low) {
+            for m in &which {
+                m.set(&mut self.cfg, off);
+            }
+            let what = which.iter().map(|m| m.label().to_lowercase()).collect::<Vec<_>>().join(", ");
+            return Some(if off { format!("Muted: {what}. (Say \u{201c}unmute {}\u{201d} to bring it back.)", if which.len() == 1 { what.as_str() } else { "everything" }) }
+                        else { format!("Kon! Back on: {what}~") });
         }
         // music
         if rx!(r"\b(?:background|bgm|japanese|shrine|zen|calm|relaxing|soothing|study) music\b|\bbgm\b").is_match(low) {

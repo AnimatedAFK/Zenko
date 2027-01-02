@@ -40,6 +40,12 @@ pub enum Job {
     Files(Box<crate::files::FilesJob>),
     /// gym_food_add's online lookup
     Food(Box<crate::food::FoodJob>),
+    /// "summarise that file"
+    Sum(Box<crate::filetalk::SumJob>),
+    /// flashcards from a notes file
+    Cards(Box<crate::filetalk::CardsJob>),
+    /// (Rust) the smart fox's jobs (smart.rs)
+    Smart(Box<crate::smart::SmartJob>),
 }
 
 #[derive(Clone, Debug)]
@@ -56,6 +62,8 @@ pub enum JobOut {
     Pull(String, Result<String, String>),
     Src(crate::sources::SrcRes),
     Food(Box<crate::food::FoodJob>, crate::food::FoodRes),
+    CardsFile(crate::filetalk::CardsRes),
+    Smart(Box<crate::smart::SmartOut>),
 }
 
 fn rand_pick(rng: &mut zenko_sound::mt::PyRandom, v: &[&str]) -> String {
@@ -72,10 +80,13 @@ impl Job {
                 let r = crate::nbbrain::nb_answer(&j);
                 JobOut::Nb(j, r)
             }
+            Job::Smart(j) => JobOut::Smart(Box::new(j.run())),
             Job::Food(j) => {
                 let r = crate::food::food_job(&j);
                 JobOut::Food(j, r)
             }
+            Job::Sum(j) => JobOut::Reply(crate::filetalk::sum_job(&j)),
+            Job::Cards(j) => JobOut::CardsFile(crate::filetalk::cards_job(&j)),
             Job::Src(j) => JobOut::Src(crate::sources::src_job(&j)),
             Job::Pull(n) => {
                 let r = crate::pull::pull_run(&n);
@@ -141,6 +152,9 @@ fn web_worker(kind: &str, arg: &WebArg, unit: &str, learn: bool, model: Option<S
 fn llm_worker(text: &str, ctx: &str, model: &str, hist: Vec<Value>) -> JobOut {
     let Some(names) = brain::brain_names() else { return JobOut::Llm("none".into(), text.into(), String::new()) };
     if names.is_empty() {
+        if crate::ollama::is_modern() {
+            return JobOut::Llm("err".into(), format!("{}.", crate::ollama::NO_MODEL), String::new());
+        }
         return JobOut::Llm("err".into(), "Ollama is running but has no model yet. Open Command Prompt and run:  ollama pull llama3.2:3b".into(), String::new());
     }
     let mut model = model.to_string();
@@ -154,6 +168,7 @@ fn llm_worker(text: &str, ctx: &str, model: &str, hist: Vec<Value>) -> JobOut {
     match ollama_json("/api/chat", Some(json!({"model": model, "messages": msgs, "stream": false, "format": "json", "online": true,
                                                "options": {"temperature": 0.2, "num_predict": 300}})), 180.0) {
         Ok(j) => JobOut::Llm("ok".into(), text.into(), j["message"]["content"].as_str().unwrap_or("").to_string()),
+        Err(e) if crate::ollama::is_modern() => JobOut::Llm("err".into(), format!("My smart brain couldn't answer: {e}."), String::new()),
         Err(e) => JobOut::Llm("err".into(), format!("The smart brain had a problem ({e})."), String::new()),
     }
 }
@@ -258,7 +273,7 @@ impl Companion {
             format!("The user's shorthand: {}.", al.iter().skip(al.len().saturating_sub(10)).map(|(a, b)| format!("{a} = {b}")).collect::<Vec<_>>().join(", "))
         };
         let (_, _, _, h, m, _) = crate::local_now();
-        format!("{} {ctx} Today's timetable: {}. Time now: {h:02}:{m:02}. {} {talk}", self.user_profile_text(), self.tt_text().replace('\n', "; "),
+        format!("{}{} {ctx} Today's timetable: {}. Time now: {h:02}:{m:02}. {} {talk}", self.user_profile_text(), { let m = self.memory_brief("", 400); if m.is_empty() { m } else { format!(" {m}") } }, self.tt_text().replace('\n', "; "),
                 if learned.is_empty() { String::new() } else { format!("What Zenko has learned about the user: {learned}") })
     }
 
@@ -269,11 +284,18 @@ impl Companion {
     /// lookup_or_fallback(q, brain_hint)
     pub fn lookup_or_fallback(&mut self, now: f64, q: &str, brain_hint: bool) -> String {
         if self.can_auto_search() && lookup::wants_lookup(q) {
-            return self.start_web(now, "search", WebArg::Search(q.into(), q.into(), false));
+            let m = self.start_web(now, "search", WebArg::Search(q.into(), q.into(), false));
+            let why = if brain_hint { crate::ollama::why() } else { String::new() };
+            return if why.is_empty() { m } else { format!("{m}\n(My smart brain can't help yet: {why}.)") };
         }
         let mut m = rand_pick(&mut self.brain.rng, &FALLBACK);
         if brain_hint || !self.cfg.b("llm_enabled", true) {
-            m += brain::text("NO_BRAIN");
+            let why = crate::ollama::why();
+            if brain_hint && !why.is_empty() {
+                m += &format!("\n(My smart brain can't help yet: {why}.)");
+            } else {
+                m += brain::text("NO_BRAIN");
+            }
         }
         m
     }
@@ -283,6 +305,11 @@ impl Companion {
         if !self.cfg.b("llm_enabled", true) {
             let m = self.lookup_or_fallback(now, text, false);
             self.chat_line(now, "Fox", &m);
+            return;
+        }
+        if self.agent_on() {
+            let many = self.smart.pending.take().is_some_and(|p| p.1);
+            self.agent_ask(now, text, many);
             return;
         }
         if self.bstate.llm_busy {
@@ -381,9 +408,11 @@ impl Companion {
     pub fn job_done(&mut self, now: f64, out: JobOut) {
         match out {
             JobOut::Nb(j, r) => self.nb_finish(now, &j, r),
+            JobOut::Smart(o) => self.smart_done(now, *o),
             JobOut::Food(j, r) => self.food_done(now, &j, r),
             JobOut::Files(r) => self.files_done(now, r),
             JobOut::Pull(n, r) => self.pull_fin(now, &n, r),
+            JobOut::CardsFile(r) => self.cards_file_done(now, r),
             JobOut::Src(r) => self.src_done(now, r),
             JobOut::Shot(r) => self.shot_finish(now, r),
             JobOut::Screen(m, r) => self.screen_finish(now, &m, r),

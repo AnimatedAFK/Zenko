@@ -47,6 +47,8 @@ pub struct Wx {
 pub struct Slow {
     pub started: f64,
     pub next_event: f64,
+    /// the next idle yawn (0 = not planned yet)
+    pub next_yawn: f64,
     pub next_mood: f64,
     pub night_t: f64,
     pub visitor: Option<Visitor>,
@@ -278,6 +280,14 @@ impl Companion {
                 self.say(&l, 7.0);
             }
             return;
+        }
+        // extras_tick's idle yawn (Customize > "Big sleepy yawns now and then"), every 2 to 5 minutes
+        if self.cfg.b("shrine_look", false) && self.cfg.b("idle_yawn", true) && self.play.is_none() && now >= self.slow.next_yawn {
+            let first = self.slow.next_yawn == 0.0;
+            self.slow.next_yawn = now + 120.0 + 180.0 * self.rand();
+            if !first && self.current_mood(now) == "idle" {
+                self.play_now(now, "yawn", play_dur("yawn"));
+            }
         }
         if self.cfg.b("random_events", true) && now >= self.slow.next_event && self.play.is_none() {
             self.slow.next_event = now + (50.0 + 60.0 * self.rand()) * 60.0;

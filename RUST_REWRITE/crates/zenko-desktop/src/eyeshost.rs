@@ -31,6 +31,8 @@ thread_local! {
     /// ask_screen hid the hub: it comes back when she has answered
     static HID: RefCell<bool> = const { RefCell::new(false) };
     static PTR: RefCell<Option<Pointer>> = const { RefCell::new(None) };
+    /// flashcards from a file: the subject, once the file is picked
+    static PICK_CARDS: RefCell<Option<String>> = const { RefCell::new(None) };
     static PICK: RefCell<bool> = const { RefCell::new(false) };
     static PTR_DRAW: RefCell<Option<(String, String, String, String, String, f64)>> = const { RefCell::new(None) };
 }
@@ -150,6 +152,10 @@ pub fn command(fox: &mut Companion, t: f64, c: &str, fox_pos: (i32, i32), dpi: f
     }
     if c == "gym_refresh" {
         crate::hubw::gym_refresh();
+        return true;
+    }
+    if let Some(sid) = c.strip_prefix("nb_cards_from_file:") {
+        PICK_CARDS.with(|p| *p.borrow_mut() = Some(sid.into()));
         return true;
     }
     if c == "pick_files" {
@@ -417,6 +423,13 @@ pub fn pick_pending(owner: HWND) {
     let fs: Vec<Box<dyn FnOnce()>> = DEFER.with(|d| std::mem::take(&mut *d.borrow_mut()));
     for f in fs {
         f();
+    }
+    if let Some(sid) = PICK_CARDS.with(|p| p.borrow_mut().take()) {
+        let home = std::env::var_os("USERPROFILE").map(std::path::PathBuf::from).unwrap_or_default();
+        let types = [("Notes", "*.pdf;*.docx;*.pptx;*.txt;*.md;*.rtf;*.html"), ("All files", "*.*")];
+        if let Some(p) = crate::voicehost::open_file(owner, "Pick your notes", &home, &types) {
+            crate::win::with_fox(move |fox, _| fox.cards_from_file(p, &sid));
+        }
     }
     if !PICK.with(|p| std::mem::take(&mut *p.borrow_mut())) {
         return;

@@ -223,7 +223,16 @@ impl Companion {
     /// yet, so she does what zenko.py does when VOICEVOX is off: her little recorded "kon kon~". "english" = the
     /// Windows voice (zenko18), "off" = silent.
     pub fn remind_aloud(&mut self, text: &str) {
-        if !self.cfg.b("remind_aloud", true) || !self.cfg.b("sound", true) {
+        // (Rust) with the three mutes her sounds and her speech don't depend on each other: a muted reminder voice still
+        // chimes (the beep checks the sounds mute itself)
+        let split = self.cfg.b("mute_split", false);
+        if !self.cfg.b("remind_aloud", true) || (!split && !self.cfg.b("sound", true)) {
+            return;
+        }
+        if split && self.cfg.b("voice_muted", false) {
+            if self.cfg.s("remind_voice", "zenko") != "off" {
+                self.events.push(Ev::Beep { kind: "hello".into(), variety: false });
+            }
             return;
         }
         match self.cfg.s("remind_voice", "zenko").as_str() {

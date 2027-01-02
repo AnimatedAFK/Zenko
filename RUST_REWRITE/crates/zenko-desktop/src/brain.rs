@@ -28,7 +28,14 @@ pub fn text(k: &str) -> &'static str {
 
 /// OLLAMA (FOX_OLLAMA points it elsewhere for tests)
 pub fn ollama_base() -> String {
-    std::env::var("FOX_OLLAMA").unwrap_or_else(|_| text("OLLAMA").to_string())
+    if let Ok(u) = std::env::var("FOX_OLLAMA") {
+        return u;
+    }
+    if crate::ollama::is_modern()
+        && let Some(u) = std::env::var("OLLAMA_HOST").ok().and_then(|h| crate::ollama::host_url(&h)) {
+        return u;
+    }
+    text("OLLAMA").to_string()
 }
 
 // ---- the online brain's state (ONLINE) -----------------------------------------------------------------------------
@@ -183,7 +190,9 @@ pub fn online_chat(messages: &[Value], json_mode: bool, search: bool, timeout: f
     }
     let o = online();
     let key = o.keys[&o.provider].as_str().unwrap_or("").trim().to_string();
-    let messages = ib_msgs(messages);
+    let mut ms = Value::Array(ib_msgs(messages));
+    crate::memory::strip_msgs(&mut ms, true); // what she remembers about you stays on this PC
+    let messages = ms.as_array().cloned().unwrap_or_default();
     if o.provider == "gemini" {
         let system = messages.iter().filter(|m| m["role"] == "system").map(|m| m["content"].as_str().unwrap_or("").to_string())
             .collect::<Vec<_>>().join("\n\n");
@@ -334,14 +343,13 @@ pub fn ollama_json(path: &str, payload: Option<Value>, timeout: f64) -> Result<V
         && let Some(ms) = p["messages"].as_array().filter(|a| !a.is_empty()).cloned()
         && !ms.iter().any(|m| m["images"].as_array().is_some_and(|a| !a.is_empty()) || m["images"].as_str().is_some_and(|s| !s.is_empty())) {
         p["messages"] = Value::Array(ib_msgs(&ms));
+        crate::memory::strip_msgs(&mut p["messages"], false);
     }
-    let data = payload.as_ref().map(crate::squarelink::py_dumps);
-    let (st, b) = send(&(ollama_base() + path), if data.is_some() { "POST" } else { "GET" }, data.as_deref().map(|s| s.as_bytes()),
-                       "content-type: application/json", "Python-urllib/3.12", timeout, true)?;
-    if st >= 400 {
-        return Err(format!("HTTP Error {st}: {}", http_reason(st)));
-    }
-    let mut j: Value = serde_json::from_slice(&b).map_err(|e| format!("Expecting value: {e}"))?;
+    let mut j = if path == "/api/chat" && crate::ollama::is_modern() {
+        crate::ollama::chat(payload.unwrap_or(Value::Null), timeout)?
+    } else {
+        ollama_raw(path, payload.as_ref(), timeout).map_err(|(st, e)| if st >= 400 { format!("HTTP Error {st}: {}", http_reason(st)) } else { e })?
+    };
     if let Some(c) = j["message"]["content"].as_str().map(strip_think) {
         j["message"]["content"] = c.into();
     }
@@ -349,6 +357,21 @@ pub fn ollama_json(path: &str, payload: Option<Value>, timeout: f64) -> Result<V
         j["response"] = r.into();
     }
     Ok(j)
+}
+
+/// one request to Ollama: its JSON, or (HTTP status, what it said); status 0 when there was no answer at all
+pub fn ollama_raw(path: &str, payload: Option<&Value>, timeout: f64) -> Result<Value, (u32, String)> {
+    let data = payload.map(crate::squarelink::py_dumps);
+    let (st, b) = send(&(ollama_base() + path), if data.is_some() { "POST" } else { "GET" }, data.as_deref().map(|s| s.as_bytes()),
+                       "content-type: application/json", "Python-urllib/3.12", timeout, true).map_err(|e| (0, e))?;
+    if st >= 400 {
+        let said = serde_json::from_slice::<Value>(&b).ok().map(|j| match &j["error"] {
+            Value::String(s) => s.clone(),
+            o => o["message"].as_str().unwrap_or("").to_string(),
+        });
+        return Err((st, said.unwrap_or_default()));
+    }
+    serde_json::from_slice(&b).map_err(|e| (0, format!("Expecting value: {e}")))
 }
 
 fn http_reason(st: u32) -> &'static str {
@@ -362,11 +385,29 @@ fn http_reason(st: u32) -> &'static str {
 
 /// ollama_models(): installed model names, or None when Ollama isn't running
 pub fn ollama_models() -> Option<Vec<String>> {
+    if crate::ollama::is_modern() {
+        return models_now(true);
+    }
     let j = ollama_json("/api/tags", None, 1.5).ok()?;
     if !j.is_object() {
         return None;
     }
     Some(j["models"].as_array().cloned().unwrap_or_default().iter().map(|m| m["name"].as_str().unwrap_or("").to_string()).collect())
+}
+
+/// (Rust) the models that can chat. `start`: open Ollama first when it's closed (takes seconds, so only on a thread)
+pub fn models_now(start: bool) -> Option<Vec<String>> {
+    match crate::ollama::tags(start) {
+        Ok(j) => {
+            let v = crate::ollama::chat_models(&j);
+            crate::ollama::set_why(if v.is_empty() { crate::ollama::NO_MODEL } else { "" });
+            Some(v)
+        }
+        Err(e) => {
+            crate::ollama::set_why(&e);
+            None
+        }
+    }
 }
 
 /// brain_names(): like ollama_models, but ["online"] when only the online brain is there
@@ -418,6 +459,12 @@ pub fn pick_vision(names: &[String], wanted: &str) -> Option<String> {
             if b == fam && !n.contains("cloud") && !((fam == "gemma3" || fam == "gemma4") && (tag.starts_with("1b") || tag.starts_with("270m"))) {
                 return Some(n.clone());
             }
+        }
+    }
+    // (Rust) the newer families that see pictures (brain.json's list is zenko.py's)
+    for fam in ["qwen3.5", "bonsai-2"] {
+        if let Some(n) = names.iter().find(|n| n.split(':').next() == Some(fam) && !n.contains("cloud")) {
+            return Some(n.clone());
         }
     }
     None

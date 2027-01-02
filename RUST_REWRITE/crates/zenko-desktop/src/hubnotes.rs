@@ -31,7 +31,7 @@ pub(super) struct NotesState {
 }
 
 fn life() -> Value {
-    crate::win::with_fox(|fox, _| fox.life_now()).unwrap_or(Value::Null)
+    crate::win::with_fox(|fox, _| fox.life_now()).unwrap_or_else(|| zenko_desktop::read_json("zenko_life.json"))
 }
 
 fn shown(x: &HubW) -> bool {
@@ -383,7 +383,7 @@ pub(super) unsafe fn pick_folder(hwnd: HWND) -> Option<PathBuf> {
 }
 
 /// filedialog.askdirectory(title)
-pub(super) unsafe fn pick_folder_titled(hwnd: HWND, title: &str) -> Option<PathBuf> {
+pub(crate) unsafe fn pick_folder_titled(hwnd: HWND, title: &str) -> Option<PathBuf> {
     use windows_sys::Win32::UI::Shell::*;
     let title: Vec<u16> = title.encode_utf16().chain(Some(0)).collect();
     let mut bi: BROWSEINFOW = unsafe { std::mem::zeroed() };

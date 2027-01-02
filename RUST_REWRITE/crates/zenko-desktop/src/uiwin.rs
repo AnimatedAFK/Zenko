@@ -74,7 +74,7 @@ impl Fonts for GdiFonts {
 /// the display list as GDI ops
 /// the plain drawing calls (a Tk canvas's own calls, Draw::Tk, are painted by tkpaint and left out here)
 pub fn to_ops(fonts: &GdiFonts, d: &[Draw]) -> Vec<Op> {
-    d.iter().filter(|x| !matches!(x, Draw::Tk { .. })).map(|x| match x {
+    d.iter().filter(|x| !matches!(x, Draw::Tk { .. } | Draw::Scene { .. })).map(|x| match x {
         Draw::Rect { x, y, w, h, color } => Op::Rect { x: *x, y: *y, w: *w, h: *h, color: rgb(color) },
         Draw::Poly { pts, fill, outline } => Op::Poly { pts: pts.clone(), fill: fill.as_deref().map(rgb),
                                                         outline: outline.as_deref().map(rgb), width: 1 },
@@ -85,7 +85,7 @@ pub fn to_ops(fonts: &GdiFonts, d: &[Draw]) -> Vec<Op> {
             Op::Text { x: *x, y: *y, lay: gdi::layout(h, text, 0), font: h, color: rgb(color), right: false }
         }
         Draw::Clip(c) => Op::Clip(*c),
-        Draw::Tk { .. } => unreachable!(),
+        Draw::Tk { .. } | Draw::Scene { .. } => unreachable!(),
     }).collect()
 }
 
@@ -200,9 +200,16 @@ pub fn open_window(name: &str, title: &str, ui: Ui, t: Theme, dpi: f64, x: i32, 
         RegisterClassExW(&wc);
         let mut r = RECT { left: x, top: y, right: x + w, bottom: y + h };
         AdjustWindowRectEx(&mut r, WS_OVERLAPPEDWINDOW, 0, 0);
+        // never bigger than the screen, never past its edges (its title bar and its last buttons stay reachable)
+        let mut wa: RECT = std::mem::zeroed();
+        SystemParametersInfoW(SPI_GETWORKAREA, 0, &mut wa as *mut RECT as *mut _, 0);
+        let (fw, fh) = (r.right - r.left, r.bottom - r.top);
+        let (ow, oh) = if wa.right > wa.left { (fw.min(wa.right - wa.left), fh.min(wa.bottom - wa.top)) } else { (fw, fh) };
+        let (w, h) = (w - (fw - ow), h - (fh - oh));
+        let (x, y) = if wa.right > wa.left { (x.min(wa.right - ow).max(wa.left), y.min(wa.bottom - oh).max(wa.top)) } else { (x, y) };
         let tw = gdi::wide(title);
         let hwnd = CreateWindowExW(0, cls.as_ptr(), tw.as_ptr(), WS_OVERLAPPEDWINDOW, x, y,
-                                   r.right - r.left, r.bottom - r.top, std::ptr::null_mut(), std::ptr::null_mut(), hinst,
+                                   ow, oh, std::ptr::null_mut(), std::ptr::null_mut(), hinst,
                                    std::ptr::null());
         let mut ui = ui;
         ui.layout_at(&fonts, w, h);
@@ -340,9 +347,26 @@ unsafe extern "system" fn proc_(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) ->
                     let d = x.ui.draw(&x.fonts, &x.t, now(x));
                     let (w, h) = (x.ui.ws[0].w, x.ui.ws[0].h);
                     let mdc = CreateCompatibleDC(dc);
-                    let bmp = CreateCompatibleBitmap(dc, w, h);
+                    // the website look paints materials plain GDI can't (the gold buttons came out black): as the hub does
+                    let mut bits: *mut std::ffi::c_void = std::ptr::null_mut();
+                    let mut bmp: HBITMAP = std::ptr::null_mut();
+                    if x.t.shrine && w > 0 && h > 0 {
+                        let mut bi: BITMAPINFO = std::mem::zeroed();
+                        bi.bmiHeader = BITMAPINFOHEADER { biSize: std::mem::size_of::<BITMAPINFOHEADER>() as u32, biWidth: w, biHeight: -h,
+                                                          biPlanes: 1, biBitCount: 32, ..std::mem::zeroed() };
+                        bmp = CreateDIBSection(dc, &bi, DIB_RGB_COLORS, &mut bits, std::ptr::null_mut(), 0);
+                    }
+                    let smooth = !bmp.is_null() && !bits.is_null();
+                    if !smooth {
+                        bmp = CreateCompatibleBitmap(dc, w, h);
+                    }
                     let ob = SelectObject(mdc, bmp as _);
-                    paint_list(mdc, &x.fonts, d);
+                    if smooth {
+                        skin_paint(mdc, bits as *mut u8, w, h, (0, 0, w, h), &d, &x.fonts);
+                        SelectClipRgn(mdc, std::ptr::null_mut());
+                    } else {
+                        paint_list(mdc, &x.fonts, d);
+                    }
                     BitBlt(dc, 0, 0, w, h, mdc, 0, 0, SRCCOPY);
                     SelectObject(mdc, ob);
                     DeleteObject(bmp as _);

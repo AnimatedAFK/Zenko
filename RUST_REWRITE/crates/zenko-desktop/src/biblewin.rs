@@ -78,6 +78,8 @@ pub struct BibleWin {
     pub hover: Option<i64>,
     /// the read text's lines that hold each verse: verse -> (first index, last index)
     pub ranges: Vec<(i64, (usize, usize), (usize, usize))>,
+    /// (Rust) the new views, with the website look (bibleview.rs)
+    pub sh: Option<Box<crate::bibleview::Shrine>>,
 }
 
 impl BibleWin {
@@ -93,7 +95,7 @@ impl BibleWin {
         let vs = match n(2, 1) { 0 => 1, v => v };
         let trans = pos[3].as_str().filter(|s| TRANS.iter().any(|(k, _)| k == s)).unwrap_or("NKJV").to_string();
         let hdr = t.header(ui, win, "\u{8056}\u{66f8}", "The Holy Bible",
-                           "Click any verse to see it in the original Hebrew, Aramaic or Greek, word by word, with notes for study.");
+                           if th.shrine { "" } else { "Click any verse to see it in the original Hebrew, Aramaic or Greek, word by word, with notes for study." });
         let nav = ui.frame(hdr, &th.night);
         ui.pack(nav, Pack::default().side(Side::Right).padx(14, 14));
         let book_btn = ui.menubutton(nav, "", "bible_books", Font::new(&f.ui, 10, true), &th.field, &th.ink, "", 0, cm10);
@@ -123,6 +125,12 @@ impl BibleWin {
             e.pos = e.text.len();
         }
         ui.pack(ref_e, Pack::default().side(Side::Left).ipady(2));
+        // (Rust) the bar with the three views goes under the header
+        let bar = th.shrine.then(|| {
+            let bar = ui.frame(win, &th.paper);
+            ui.pack(bar, Pack::default().fill(Fill::X));
+            bar
+        });
         // the paned window: a frame (the sash colour) with the two panes placed side by side
         let pw = ui.frame(win, &mixhex(&th.paper, &th.gold, 0.25));
         ui.pack(pw, Pack::default().fill(Fill::Both).expand());
@@ -130,9 +138,13 @@ impl BibleWin {
         let right = ui.frame(pw, &th.card);
         let (parch, ink) = (PARCH, PINK);
         let title_lbl = lab_w(ui, left, "", parch, ink, Font::new(&f.serif, 20, false), Anchor::W, false, 0);
-        ui.pack(title_lbl, Pack::default().fill(Fill::X).padx(30, 30).pady(16, 0));
+        if !th.shrine {
+            ui.pack(title_lbl, Pack::default().fill(Fill::X).padx(30, 30).pady(16, 0));
+        }
         let sub_lbl = lab_w(ui, left, "", parch, &mixhex(ink, parch, 0.45), t.fi(&f.serif, 9, false, true), Anchor::W, false, 0);
-        ui.pack(sub_lbl, Pack::default().fill(Fill::X).padx(30, 30));
+        if !th.shrine {
+            ui.pack(sub_lbl, Pack::default().fill(Fill::X).padx(30, 30));
+        }
         let mut tx = Text::new(Font::new(&f.serif, 13, false), ink, parch);
         (tx.wrap, tx.hl, tx.bd, tx.padx, tx.pady, tx.spacing1, tx.spacing3) = (Wrap::Word, 0, 1, 30, 12, 3, 7);
         (tx.width_ch, tx.height_ln) = (80, 24);
@@ -194,7 +206,8 @@ impl BibleWin {
         ui.pack(br2, Pack::default().fill(Fill::X).padx(16, 16).pady(0, 12));
         let b = t.btn(ui, br2, "Save all Hebrew + Greek for offline", "bible_get_all", false, 9);
         ui.pack(b, Pack::default().side(Side::Left));
-        BibleWin { t, bf: bf.clone(), bi, ch, vs, trans: trans.clone(), used: trans, verses: vec![], words: vec![], prog: None,
+        let sh = bar.map(|b| Box::new(crate::bibleview::Shrine::build(ui, th, &f.ui, b, left, read)));
+        BibleWin { sh, t, bf: bf.clone(), bi, ch, vs, trans: trans.clone(), used: trans, verses: vec![], words: vec![], prog: None,
                    book_btn, ch_e, tr_btn, ref_e, pw, left, right, title_lbl, sub_lbl, read, foot, st_title, st_sub, outer,
                    st_cv, sb, inner, status, flow: None, cards: vec![], lex_box: None, picked: None, body: None,
                    flow_due: false, hover: None, ranges: vec![] }
@@ -231,6 +244,10 @@ impl BibleWin {
     }
 
     pub fn go(&mut self, ui: &mut Ui, bi: usize, ch: i64, vs: i64) -> Want {
+        // (Rust) a chapter asked for from the picture pages opens the reading page
+        if let Some(s) = self.sh.as_mut().filter(|s| s.mode == crate::bibleview::Mode::Guide) {
+            s.mode = crate::bibleview::Mode::Read;
+        }
         self.bi = bi;
         self.ch = ch.min(book(bi).2).max(1);
         self.vs = if vs == 0 { 1 } else { vs };
@@ -457,14 +474,17 @@ impl BibleWin {
         if self.bi < 39 { &self.bf.heb } else { &self.bf.grk }
     }
 
-    fn show_cards(&mut self, ui: &mut Ui, notes: &Map<String, Value>) {
+    pub(crate) fn show_cards(&mut self, ui: &mut Ui, notes: &Map<String, Value>) {
         self.clear_cards(ui);
+        if let Some(s) = self.sh.as_mut() {
+            s.notes = notes.clone();
+        }
         let th = self.t.th.clone();
         let bg = th.card.clone();
         let heb = self.bi < 39;
         let fam = self.word_font().to_string();
         let line: Vec<&str> = self.words.iter().filter(|w| !truthy(&w["var"])).map(|w| w["w"].as_str().unwrap_or("")).collect();
-        let l = lab_w(ui, self.inner, &line.join(" "), &bg, &th.ink, Font::new(&fam, 17, false),
+        let l = lab_w(ui, self.inner, &line.join(" "), &bg, &th.ink, Font::new(&fam, self.fs(17), false),
                       if heb { Anchor::E } else { Anchor::W }, !heb, 460);
         ui.pack(l, Pack::default().fill(Fill::X).padx(8, 8).pady(6, 10));
         let flow = ui.frame(self.inner, &bg);
@@ -479,25 +499,46 @@ impl BibleWin {
             let s = |k: &str| w[k].as_str().unwrap_or("").to_string();
             let sm = strip_chars(&format!("{} \u{b7} {}", s("s"), s("m")), &[' ', '\u{b7}']);
             let labs = [
-                ui.label(c, &s("w"), &cbg, &col, Font::new(&fam, 16, false)),
-                ui.label(c, &s("t"), &cbg, &th.grey, self.t.fi(&self.t.f.ui, 8, false, true)),
-                ui.label(c, &clip(&s("g"), 26), &cbg, &th.ink, Font::new(&self.t.f.ui, 9, true)),
+                ui.label(c, &s("w"), &cbg, &col, Font::new(&fam, self.fs(16), false)),
+                ui.label(c, &s("t"), &cbg, &th.grey, self.t.fi(&self.t.f.ui, self.fs(8), false, true)),
+                ui.label(c, &clip(&s("g"), 26), &cbg, &th.ink, Font::new(&self.t.f.ui, self.fs(9), true)),
                 ui.label(c, &(sm + if truthy(&w["var"]) { "  variant" } else { "" }), &cbg, &mixhex(&th.grey, &bg, 0.2),
-                         Font::new(&self.t.f.ui, 7, false)),
+                         Font::new(&self.t.f.ui, self.fs(7), false)),
             ];
+            if self.sh.is_some() {
+                // a strip in the colour of the kind of word it is
+                let kind = crate::bibleview::word_kind(&s("m"), !heb).0;
+                let strip = ui.frame(c, &crate::guide::ink(kind, &th));
+                (ui.ws[strip].opt_h, ui.ws[strip].hand) = (4, true);
+                ui.pack(strip, Pack::default().fill(Fill::X).pady(0, 3));
+            }
             for lb in labs {
                 ui.ws[lb].hand = true;
                 ui.pack(lb, Pack::default());
             }
             self.cards.push(c);
         }
+        if self.sh.is_some() {
+            // what the colours mean, for the kinds in this verse
+            let key = ui.frame(self.inner, &bg);
+            ui.pack(key, Pack::default().fill(Fill::X).padx(8, 8).pady(8, 0));
+            let mut seen = vec![];
+            for w in &self.words {
+                let k = crate::bibleview::word_kind(w["m"].as_str().unwrap_or(""), !heb);
+                if !seen.contains(&k) && seen.len() < 6 {
+                    seen.push(k);
+                    let l = ui.label(key, &format!("\u{25a0} {}", k.1), &bg, &crate::guide::ink(k.0, &th), Font::new(&self.t.f.ui, self.fs(7), false));
+                    ui.pack(l, Pack::default().side(Side::Left).padx(0, 8));
+                }
+            }
+        }
         let lb = ui.frame(self.inner, &bg);
         ui.pack(lb, Pack::default().fill(Fill::X).padx(8, 8).pady(12, 8));
         self.lex_box = Some(lb);
         if let Some(n) = notes.get(&self.key(None)).and_then(|v| v.as_str()).filter(|s| !s.is_empty()) {
-            let a = lab_w(ui, lb, "\u{270e} My note", &bg, &th.gold, Font::new(&self.t.f.ui, 8, true), Anchor::W, false, 0);
+            let a = lab_w(ui, lb, "\u{270e} My note", &bg, &th.gold, Font::new(&self.t.f.ui, self.fs(8), true), Anchor::W, false, 0);
             ui.pack(a, Pack::default().fill(Fill::X));
-            let b = lab_w(ui, lb, n, &bg, &th.ink, self.t.fi(&self.t.f.serif, 10, false, true), Anchor::W, true, 440);
+            let b = lab_w(ui, lb, n, &bg, &th.ink, self.t.fi(&self.t.f.serif, self.fs(10), false, true), Anchor::W, true, 440);
             ui.pack(b, Pack::default().fill(Fill::X));
         }
         self.flow_due = true;
@@ -557,12 +598,12 @@ impl BibleWin {
         let bg = th.card.clone();
         let s = |k: &str| w[k].as_str().unwrap_or("").to_string();
         let lemma = if s("l").is_empty() { s("w") } else { s("l") };
-        let a = lab_w(ui, lb, &format!("{lemma}   {}", s("t")), &bg, &th.ink, Font::new(self.word_font(), 15, false), Anchor::W, false, 0);
+        let a = lab_w(ui, lb, &format!("{lemma}   {}", s("t")), &bg, &th.ink, Font::new(self.word_font(), self.fs(15), false), Anchor::W, false, 0);
         ui.pack(a, Pack::default().fill(Fill::X));
         let meta = format!("{}  \u{b7}  {}  \u{b7}  {}", s("s"), s("lang"), morph_text(&s("m"), &s("lang")));
-        let b = lab_w(ui, lb, &meta, &bg, &th.grey, Font::new(&self.t.f.ui, 8, false), Anchor::W, true, 440);
+        let b = lab_w(ui, lb, &meta, &bg, &th.grey, Font::new(&self.t.f.ui, self.fs(8), false), Anchor::W, true, 440);
         ui.pack(b, Pack::default().fill(Fill::X));
-        let body = lab_w(ui, lb, "Opening the lexicon...", &bg, &th.ink, Font::new(&self.t.f.ui, 9, false), Anchor::W, true, 440);
+        let body = lab_w(ui, lb, "Opening the lexicon...", &bg, &th.ink, Font::new(&self.t.f.ui, self.fs(9), false), Anchor::W, true, 440);
         ui.pack(body, Pack::default().fill(Fill::X).pady(4, 0));
         self.body = Some(body);
         let lang = if w["lang"].is_null() { "Hebrew".to_string() } else { s("lang") };
@@ -610,6 +651,9 @@ impl BibleWin {
     /// lay the window out at w x h: the sash at half the width, the panes' wraplengths from their sizes, the cards
     /// flowed once their sizes are known, then the scrollbars
     pub fn fit(&mut self, ui: &mut Ui, fonts: &dyn Fonts, w: i32, h: i32) {
+        if self.sh.is_some() {
+            return self.fit_shrine(ui, fonts, w, h);
+        }
         let sash = (w as f64 * 0.5) as i32;
         ui.ws[self.left].place = Some(Place { x: 0, w: Some(sash), relh: Some(1.0), ..Default::default() });
         ui.ws[self.right].place = Some(Place { x: sash + 5, w: Some(w - sash - 5), relh: Some(1.0), ..Default::default() });

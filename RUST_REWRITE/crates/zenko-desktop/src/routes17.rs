@@ -517,6 +517,22 @@ impl Companion {
             cmd(self, "open_ptable");
             return Some("Here's the periodic table~ click an element for its details.".into());
         }
+        if rx!(r"^(?:open |show |start |practi[sc]e |let'?s (?:do|practi[sc]e) )?(?:the |my |a )?(?:french (?:mock )?oral|(?:french )?oral (?:practice|exam)|mock oral|french speaking)(?: practice| exam)?$").is_match(&lw) {
+            cmd(self, "open_french_oral");
+            return Some("On y va! Pick a mock oral, a picture, or quick questions~".into());
+        }
+        if rx!(r"^(?:open |show |start )?(?:the |my |an? )?(?:ib )?examiner$|^(?:can you |please )?mark my (?:answer|essay|paper|past paper)$").is_match(&lw) {
+            cmd(self, "open_examiner");
+            return Some("Here's the examiner. Give me the question, the markscheme and a photo of your answer~".into());
+        }
+        if rx!(r"^(?:open |show )?(?:me )?(?:zenko'?s |your )(?:mind|brain)$").is_match(&lw) {
+            cmd(self, "open_mind:brain");
+            return Some("This is my mind~ my brain, what I remember, and everything I can find for you.".into());
+        }
+        if rx!(r"^(?:open |turn on |turn off |set ?up )?hey zenko(?: mode| listening)?$").is_match(&lw) {
+            cmd(self, "open_mind:wake");
+            return Some("Here's the switch for \u{201c}Hey Zenko\u{201d}~".into());
+        }
         // (Rust) the syllabus window: "bio syllabus", "open my chemistry flashcards", "syllabus"
         if let Some(m) = rx!(r"^(?:open |show )?(?:the |my )?(?:(\w+(?: aa)?) )?(?:syllabus|syllabi|topic list|topics|flashcards|topic flashcards)$").captures(&lw) {
             let k = m.get(1).and_then(|w| crate::syllabus::key_of(w.as_str()));

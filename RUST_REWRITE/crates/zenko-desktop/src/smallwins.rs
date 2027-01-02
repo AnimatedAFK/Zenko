@@ -64,8 +64,9 @@ fn fonts(font_ui: &str) -> ToolFonts {
 
 /// check(): what Ollama says
 fn brain_status() -> String {
-    match zenko_desktop::brain::ollama_models() {
-        None => "Status: Ollama not detected. Without it I still understand typos and all the normal commands.".into(),
+    match zenko_desktop::brain::models_now(false) {
+        None if crate::net::start_ollama() => "Status: Ollama was closed, so I've opened it. Give it a few seconds, then press Check again.".into(),
+        None => "Status: Ollama isn't installed yet (step 1). Without it I still understand typos and all the normal commands.".into(),
         Some(n) if n.is_empty() => "Status: Ollama is running, but no model is installed yet (step 2).".into(),
         Some(n) => format!("Status: ready!  Installed: {}", n.iter().take(4).cloned().collect::<Vec<_>>().join(", ")),
     }
@@ -100,10 +101,9 @@ fn open_brain(fox: &mut Companion, th: &Theme, font_ui: &str, dpi: f64) {
     let steps = "Switch it on (one time):\n\
                  1.  Install Ollama - a free, open-source app that runs AI models on your own PC.\n     \
                  Download it ONLY from ollama.com (copies on other sites can be unsafe).\n\
-                 2.  Open Command Prompt and type:   ollama pull llama3.2:3b\n     \
-                 (about 2 GB, downloaded once; needs about 3 GB of free RAM)\n     \
-                 Slow, or not much RAM free? Use the smaller one instead:  ollama pull llama3.2:1b\n\
-                 3.  Leave Ollama running (it starts with Windows). Then chat with me:\n     \
+                 2.  Press Get the brain below and I'll download it (llama3.2:3b, about 2 GB, once;\n     \
+                 it needs about 3 GB of free memory). Slow PC? Press Smaller brain instead.\n\
+                 3.  That's it. If Ollama is closed I open it myself. Then chat with me:\n     \
                  I'll understand typos and everyday wording, e.g. \"remind me to study renal at 5 for an hour\",\n     \
                  and I'll write much better summaries when I search the web for you.\n\n\
                  It all runs on this PC. I only talk to Ollama at 127.0.0.1 (this computer) -\n\
@@ -114,7 +114,8 @@ fn open_brain(fox: &mut Companion, th: &Theme, font_ui: &str, dpi: f64) {
     let bar = ui.frame(0, &th.paper);
     ui.pack(bar, Pack::default().fill(Fill::X).padx(14, 14).pady(10, 12));
     let faces = zenko_desktop::pagekit::Faces { ui: f.ui.clone(), title: String::new() };
-    for (i, (t, cmd)) in [("Open ollama.com", "brain_site"), ("Check again", "brain_check"), ("Test it", "brain_test")].iter().enumerate() {
+    for (i, (t, cmd)) in [("Open ollama.com", "brain_site"), ("Get the brain", "brain_get"), ("Smaller brain", "brain_get1"),
+                               ("Check again", "brain_check"), ("Test it", "brain_test")].iter().enumerate() {
         let x = zenko_desktop::pagekit::tt_btn(&mut ui, bar, t, cmd, None, None, 9, 10, 3, th, &faces);
         ui.pack(x, Pack::default().side(Side::Left).padx(if i == 0 { 0 } else { 6 }, 6));
     }
@@ -495,6 +496,12 @@ pub fn out(o: &crate::uiwin::UiOut, fox: &mut Companion, t: f64) -> bool {
                     let st = S.with(|s| s.borrow().0);
                     let m = brain_status();
                     crate::uiwin::with_ui(BRAIN, |ui, _| set_text(ui, st, &m));
+                }
+                "brain_get" | "brain_get1" => {
+                    let m = if o.cmd == "brain_get" { "llama3.2:3b" } else { "llama3.2:1b" };
+                    fox.cfg_set("llm_model", json!(m));
+                    fox.brain_pull(t, m);
+                    fox.events.push(zenko_desktop::Ev::Command("open_hub:chat".into()));
                 }
                 "brain_test" => {
                     fox.events.push(zenko_desktop::Ev::Command("open_hub:chat".into()));

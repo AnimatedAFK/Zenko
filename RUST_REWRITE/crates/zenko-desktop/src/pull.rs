@@ -96,6 +96,9 @@ pub fn pull_run(name: &str) -> Result<String, String> {
     let r = crate::web::Req { url: format!("{}/api/pull", crate::brain::ollama_base()), method: "POST".into(),
                               ua: "Python-urllib/3.12".into(), headers: "content-type: application/json".into(), body,
                               timeout_ms: 120_000, no_proxy: true };
+    if crate::ollama::is_modern() {
+        crate::ollama::tags(true)?;
+    }
     let mut buf: Vec<u8> = vec![];
     let mut err: Option<String> = None;
     let line = |l: &[u8], err: &mut Option<String>| {
@@ -164,11 +167,16 @@ impl Companion {
             p.end = Some(now);
             p.err = e.clone();
         });
+        let name_done = self.setup_pulled(_now, name, e.as_deref());
         let msg = match &e {
+            None if name_done => format!("Got {name}!"),
             None => format!("Got {name}! The tutor in this book uses it now~"),
+            Some(e) if crate::ollama::is_modern() => format!("Couldn't download {name}: {e}."),
             Some(e) => format!("Couldn't download {name} ({e}). Is Ollama running?"),
         };
-        self.say(&msg, 10.0);
+        if !name_done || e.is_some() {
+            self.say(&msg, 10.0);
+        }
         self.events.push(Ev::Beep { kind: if e.is_none() { "happy" } else { "sad" }.into(), variety: false });
         self.events.push(Ev::Command("hub_refresh_page:notebook".into()));
     }

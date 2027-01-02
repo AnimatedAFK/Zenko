@@ -243,10 +243,22 @@
       const k = document.createElement("kbd"); k.textContent = ZB.keyName(km[a]); k.dataset.a = a;
       const r = document.createElement("button"); r.className = "btn"; r.textContent = "Default"; r.style.height = "1.8rem";
       r.onclick = () => { const ks = Object.assign({}, ZB.load().keys); delete ks[a]; set("keys", ks); };
-      k.onclick = () => { if (rec) return; rec = a; k.classList.add("rec"); k.textContent = "Press keys..."; send({ c: "keys", list: [] }); };
+      k.onclick = () => { if (rec) stopRec(); rec = a; const k = $(`#keys kbd[data-a="${a}"]`); k.classList.add("rec"); k.textContent = "Press keys..."; send({ c: "keys", list: [] }); };
       box.append(l, k, r);
     }
   }
+  // while a shortcut is being recorded all of them are off; leaving in any way turns them back on
+  const sendKeys = () => send({ c: "keys", list: Object.values(ZB.keymap(ZB.load())).filter(Boolean) });
+  function stopRec() {
+    if (!rec) return;
+    const k = $(`#keys kbd[data-a="${rec}"]`);
+    if (k) { k.classList.remove("rec"); k.textContent = ZB.keyName(ZB.keymap(ZB.load())[rec]); }
+    rec = null; sendKeys();
+  }
+  document.addEventListener("mousedown", (e) => { if (rec && e.target.dataset.a !== rec) stopRec(); }, true);
+  window.addEventListener("blur", stopRec);
+  window.addEventListener("pagehide", stopRec);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) stopRec(); });
   document.addEventListener("keydown", (e) => {
     if (!rec) return;
     e.preventDefault();
@@ -259,7 +271,7 @@
       rec = null; const ks = Object.assign({}, ZB.load().keys); ks[a] = c; set("keys", ks);
     }
     rec = null;
-    send({ c: "keys", list: Object.values(ZB.keymap(ZB.load())).filter(Boolean) });
+    sendKeys();
     drawKeys();
   }, true);
   $("#keysReset").onclick = () => set("keys", {});
