@@ -738,6 +738,11 @@ impl Companion {
         let key = rx!(r"\s+").replace_all(key.to_lowercase().trim_matches([' ', '.', '!']), " ").chars().take(40).collect::<String>();
         let key = key.replace("favorite", "favourite").replace("color", "colour");
         let val: String = val.trim_matches([' ', '.', '!', '~']).chars().take(120).collect();
+        // (Rust) "my goal is a 7 in bio and i keep messing up ..." : the goal is only its own part
+        let val = match val.to_lowercase().find(" and i ").or_else(|| val.to_lowercase().find(" but i ")) {
+            Some(i) if self.memory_on() && i > 2 && val.is_char_boundary(i) => val[..i].to_string(),
+            _ => val,
+        };
         if key == "birthday" {
             let ds = find_dates(&val, self.today(), true);
             let Some(d) = ds.first() else { return "Ehh? When is it? Like 'my birthday is 14 May'.".into() };

@@ -129,6 +129,9 @@ impl MindWin {
 
     fn button(&self, ui: &mut Ui, parent: usize, s: &str, cmd: &str, accent: bool) -> usize {
         let b = self.t.btn(ui, parent, s, cmd, accent, 10);
+        if accent {
+            btn_colors(ui, b, &self.t.th.acc, &self.t.th.onacc);
+        }
         ui.pack(b, Pack::default().side(Side::Left).padx(0, 6));
         b
     }
@@ -496,7 +499,7 @@ impl MindWin {
             "mi_again" => return vec![Want::Again],
             "mi_ears" => return vec![Want::Ears],
             "mi_chk" => {
-                let on = ui.ws.iter().find_map(|w| match &w.kind { Kind::Check { cmd, on, .. } if cmd == c && w.parent.is_some() => Some(*on), _ => None });
+                let on = ui.ws.iter().find_map(|w| match &w.kind { Kind::Check { cmd, on, .. } if cmd == c && w.mapped => Some(*on), _ => None });
                 return on.map(|on| Want::Cfg(a.into(), on)).into_iter().collect();
             }
             "mi_row" => {

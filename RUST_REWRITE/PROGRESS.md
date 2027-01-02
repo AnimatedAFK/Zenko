@@ -4,6 +4,19 @@ Branch `claude/project-thread-cxqzjv` (PR #18). Full plan: docs/MIGRATION_PLAN.m
 402 of 1,798 zenko.py items ported by `python3 tools/audit_inventory.py` (its list was last updated at 3g; stages 4a-4e aren't in it yet).
 
 
+## The smart fox (2027-01-02, six features beyond zenko.py)
+- **Brain that fits the PC** (`pcfit.rs`, bin `pc.rs`): memory, disk and graphics card read from Windows, then qwen3.5 0.8b / 2b / 4b / 9b; one click gets it and `qwen3-embedding:0.6b`, then tests its speed and offers a better size. Nothing is used before it is downloaded.
+- **Actions from one message** (`agent.rs`): the model fills a JSON list of actions over numbered items; times and minutes are checked against what was typed; every delete waits for a yes (`agent_yes` / `agent_no`), typed deletes too (`sure_first`); "undo that" puts the plan back.
+- **Memory** (`memory.rs`, `zenko_memory.json`): goals, weak topics, mistakes, facts. Goes only to the local model: private parts sit between U+E000/U+E001 and are cut before anything online. Seen and erased in the window.
+- **Search by meaning** (`recall.rs`, `<data>/recall/`): notebooks, sources, reMarkable, syllabus, booklets and chosen folders; words and vectors together; PDFs in a child process (`ZenkoRust.exe --pdftext in out`, the release build aborts on a panic).
+- **IB examiner** (`examiner.rs`, `examwin.rs`, `photo.rs`): photo -> words (corrected by the student) -> marked point by point; a mark needs a quote that is really in the answer; lost marks go to memory and can become cards.
+- **Hey Zenko** (`wake.rs`, bin `ears.rs`): off by default; the microphone is cut into sentences, whisper.cpp reads each, only what follows her name leaves the thread, the sound is deleted. Holds while she talks or anything else records; rests under 20% battery.
+- Windows: `mindwin.rs` / `examwin.rs` (lib), `mindhost.rs` (bin). Openers: right-click menu, Ctrl+K, chat words, Settings' Smart brain button (`open_brain` opens the new window).
+- cfg keys `agent_on`, `memory_on`, `recall_on` are on in `Cfg::load` only (goldens unchanged); `wake_on` is off.
+- **Fixed on the way:** spoken questions never reached the chat (`chat_send_voice` ran while the app was borrowed): now deferred.
+- **Tests:** smartfox, smartnotes, mindwin. Real models: `examples/smartlive` (agent | notes | exam) against a local Ollama.
+- **Measured here** (4 processor cores, no graphics card, qwen3.5:4b): an action 16 to 42 s, 10 cards 101 s, a handwritten page 72 s (read word for word), marking 100 s (3/4, correct), a notes search under 1 s, its written answer 52 s. The model's slips are caught in code: wrong day (`names_day`), uninvited reminders and plans (`wanted`), other days in "clear tomorrow" (`day_said`).
+
 ## Ollama brain + full screen (2026-12-29)
 - **Ollama:** since its new engine, Ollama answers HTTP 400 to a question longer than its window (4096 tokens) instead of cutting it. Zenko's prompts often are. New `ollama.rs`: asks for a window that fits, retries (bigger window, then a cut), falls to an installed model on 404, turns thinking off, skips embedding models, puts cloud models last, follows OLLAMA_HOST, opens a closed Ollama (`ollama app.exe hidden`, else `ollama serve`), plain-language errors. On after `ollama::modern(..)` (net.rs `register`), off in the goldens. WinHTTP's own 90 s first-byte limit raised.
 - Smart brain setup: Get the brain / Smaller brain buttons (the in-app download).

@@ -158,6 +158,51 @@ fn main() {
         save(&out, w, h, &d, &fonts);
         return;
     }
+    if let Some(tab) = page.strip_prefix("mind_") {
+        // "Zenko's mind" with made-up facts (arg 6 "new": nothing installed yet)
+        use zenko_desktop::{mindwin::{MindWin, View}, pcfit::Pc, recall::{Found, Hit}};
+        let new = args.get(6).is_some();
+        let tf = zenko_desktop::toolwin::ToolFonts { ui: font_ui.clone(), serif: "Georgia".into(), jp: "Zen Old Mincho".into() };
+        let mut ui = zenko_desktop::ui::Ui::new(&t.paper);
+        let hit = |n: &str, k: &str, p: u32, x: &str| Hit { name: n.into(), kind: k.into(), path: "a.pdf".into(), cmd: String::new(), page: p, text: x.into(), score: 1.0 };
+        let row = |a: &str, b: &str, c: &str| (a.to_string(), b.to_string(), c.to_string());
+        let v = View {
+            pc: Some(Pc { ram: 16.9e9, free: 9.1e9, cores: 8, gpu: None, disk: 210e9 }),
+            models: if new { None } else { Some(vec![("qwen3.5:4b".into(), 3.4), ("llama3.2:3b".into(), 2.0), ("qwen3-embedding:0.6b".into(), 0.6)]) },
+            why: "I can't find Ollama on this PC. It's the free program that runs the brain.".into(), cur: "qwen3.5:4b".into(),
+            pull: new.then(|| ("Downloading qwen3.5:4b: 1.2 of 3.4 GB".into(), 0.35)), note: "qwen3.5:4b works! It writes about 8 words a second on this PC.".into(),
+            llm: true, agent: true, online: "Gemini".into(), memory_on: true, recall_on: true, ears: !new, wake_on: !new, wake_note: "On. Say \u{201c}Hey Zenko\u{201d} and what you need.".into(),
+            memory: vec![("Goals".into(), vec![row("1", "get a 7 in Biology HL", "you said so, 2 Jan")]), ("Weak topics".into(), vec![row("2", "genetics: dihybrid crosses", "missed 3 times"), row("3", "buffer calculations", "IB examiner, 1 Jan")])],
+            folders: vec!["C:\\Users\\me\\Documents\\School".into()], counts: Some((42, 1310, 1310, 2)), progress: None, index_note: "42 documents read. 2 are scans without words.".into(),
+            found: Found { q: "why does yield go up under pressure".into(), meaning: true, hits: vec![
+                hit("Chemistry notes.pdf", "file", 12, "The Haber process makes ammonia.\nIncreasing the pressure shifts the equilibrium towards the side with fewer gas molecules, so the yield of ammonia rises.\nA catalyst of iron speeds up both directions equally."),
+                hit("Equilibrium", "notebook", 1, "Le Chatelier"), hit("R2.3 How far?", "syllabus", 1, "K only changes with temperature")], ..Default::default() },
+            ..Default::default()
+        };
+        let mut m = MindWin::build(&mut ui, &t, &tf, tab, v);
+        m.fit(&mut ui, &fonts, w, h);
+        save(&out, w, h, &ui.draw(&fonts, &t, 1.0), &fonts);
+        return;
+    }
+    if page == "exam" {
+        use zenko_desktop::{examiner::{Lost, Marked, Point}, examwin::ExamWin, smart::ExamState};
+        let tf = zenko_desktop::toolwin::ToolFonts { ui: font_ui.clone(), serif: "Georgia".into(), jp: "Zen Old Mincho".into() };
+        let mut ui = zenko_desktop::ui::Ui::new(&t.paper);
+        let mut m = ExamWin::build(&mut ui, &t, &tf);
+        if args.get(6).is_some() {
+            let pt = |p: &str, q: &str, w: &str, g: i64| Point { point: p.into(), quote: q.into(), why: w.into(), worth: 1, given: g };
+            ui.text_mut(m.question).set_plain(&fonts, "Explain how temperature affects the rate of an enzyme-controlled reaction. [4]");
+            m.set_scheme(&mut ui, "bio_markscheme.pdf", "a b c d e f");
+            m.update(&mut ui, &fonts, &ExamState { rev: 1, read: Some(Ok("As temperature rises the molecules have more kinetic energy so there are more collisions. Above the optimum the enzyme dies.".into())), ..Default::default() });
+            m.update(&mut ui, &fonts, &ExamState { rev: 2, marked: Some(Ok(Marked { got: 2, max: 4, points: vec![pt("higher temperature gives more kinetic energy", "more kinetic energy", "", 1), pt("more frequent collisions between substrate and active site", "more collisions", "", 1),
+                pt("bonds break and the active site changes shape / denatures", "the enzyme dies", "An enzyme isn't alive. Say it denatures.", 0), pt("rate falls above the optimum", "", "You didn't say what happens to the rate.", 0)],
+                lost: vec![Lost { topic: "denaturation".into(), fix: "Write \u{201c}denatures\u{201d} and say the active site changes shape.".into(), ask: "What happens above the optimum?".into() }],
+                better: "As temperature rises, enzyme and substrate gain kinetic energy and collide more often, so the rate rises. Above the optimum the enzyme denatures.".into(), guess: false, subject: "Biology HL".into(), question: "x".into() })), ..Default::default() });
+        }
+        m.fit(&mut ui, &fonts, w, h);
+        save(&out, w, h, &ui.draw(&fonts, &t, 1.0), &fonts);
+        return;
+    }
     if let Some(m) = page.strip_prefix("bible_") {
         // the Bible window: bible_read, bible_study or bible_<guide page>; arg 6: commands split by ',', e.g. "bible_test,bible_size:1"
         let tf = zenko_desktop::toolwin::ToolFonts { ui: font_ui.clone(), serif: "Georgia".into(), jp: "Zen Old Mincho".into() };

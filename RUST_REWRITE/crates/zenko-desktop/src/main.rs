@@ -1657,6 +1657,9 @@ mod win {
             let u = (dpi / 96.0).max(1.0);
             crate::gdi::load_fonts();
             crate::net::register();
+            zenko_desktop::ollama::FLOOR.store(8192, std::sync::atomic::Ordering::Relaxed);
+            zenko_desktop::recall::set_pdf_reader(crate::pc::pdf_pages);
+            zenko_desktop::pcfit::set_reader(crate::pc::read);
             zenko_desktop::tktext::RELAY.store(true, std::sync::atomic::Ordering::Relaxed);
             let t0 = Instant::now();
             let mut cfg = Cfg::load();

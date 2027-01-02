@@ -43,6 +43,7 @@ Rules:
 - Times are 24-hour HH:MM and dates are YYYY-MM-DD, taken from the Dates list. "5" for studying means 17:00.
 - Use ids exactly as listed. If they mean something that is not listed, don't guess: ask in "reply".
 - Never say something is done unless it is in "do".
+- When they ask what to do, study or focus on: name the nearest exam or deadline and their weak topics from the lists below, and say what to start with and for how long. Never empty praise.
 - "reply" is one or two short, warm sentences in a cute fox voice ("Kon!", "ehehe~", at most one per reply). If they just want to talk, reply properly to what they said.
 Terminology rule: use IB Diploma terms for anything academic."#;
 
@@ -228,6 +229,22 @@ pub fn fix_time(t: &str, msg: &str) -> Option<String> {
         return Some(format!("{:02}{}", h + 12, &t[2..]));
     }
     Some(t)
+}
+
+/// the message says which day
+pub fn names_day(msg: &str) -> bool {
+    rx!(r"(?i)\b(?:yesterday|tomorrow|tmrw?|tmrow|tonight|today|mon|tues?|wed(?:nes)?|thu(?:rs)?|fri|sat(?:ur)?|sun|(?:mon|tues|wednes|thurs|fri|satur|sun)days?|next|week(?:end|days?)?|month|days?|daily|every|\d{1,2}(?:st|nd|rd|th)|\d{1,2}[/.-]\d{1,2}|\d{4}-\d\d-\d\d|jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b").is_match(msg)
+}
+
+/// small models like to set reminders and plans nobody asked for
+pub fn wanted(act: &str, msg: &str) -> bool {
+    let advice = rx!(r"(?i)\b(?:what|which|how|where|when)\b.{0,30}\b(?:should|do|can|could|would|shall) i\b|\bshould i\b|\bwhat (?:now|next)\b|\badvice\b").is_match(msg);
+    let orders = rx!(r"(?i)\b(?:add|plan|put|schedule|move|shift|push|start|begin|set|delete|remove|cancel|clear|remind|book|block|lock|make|reschedule|change|finish(?:ed)?|done|tick)\b").is_match(msg);
+    match act {
+        "remind" => rx!(r"(?i)\b(?:re-?mind(?:er|ers|s)?|remember to|forget|nudge|ping|alert|alarm|wake me|tell me (?:to|at|when)|let me know|note|to-?do|emas?|list)\b").is_match(msg),
+        "plan" | "exam" | "start_session" | "lock_in" | "move" | "delete" | "done" | "stop" | "pause" | "break" => orders || !advice,
+        _ => true,
+    }
 }
 
 pub fn has_clock(msg: &str) -> bool {
@@ -538,6 +555,35 @@ impl Companion {
         Some(self.hold(now, Ask::Again(q.into()), &format!("Delete {list}{more}?")))
     }
 
+    /// the one day a message names
+    fn day_said(&self, msg: &str) -> Option<String> {
+        let low = msg.to_lowercase();
+        let w: Vec<&str> = low.split(|c: char| !c.is_alphanumeric()).collect();
+        let today = self.today_day();
+        let mut d: Vec<i64> = vec![];
+        for x in &w {
+            d.extend(match *x {
+                "today" | "tonight" => Some(0),
+                "tomorrow" | "tmrw" | "tmr" | "tmrow" => Some(1),
+                _ => (x.len() >= 3).then(|| (0..7).find(|n| {
+                    let n = crate::lifechat::a_d_b(today + n)[..3].to_lowercase();
+                    *x == n || (x.ends_with("day") && x.starts_with(&n))
+                })).flatten(),
+            });
+        }
+        d.dedup();
+        if d.len() == 1 { Some(iso(today + d[0])) } else { None }
+    }
+
+    fn on_day(&self, i: &Item, day: &str) -> bool {
+        match &i.what {
+            What::Tt(v) => !tt_today(std::slice::from_ref(v), day).is_empty(),
+            What::Ema(id) => self.ema_active().iter().find(|e| e["id"] == id.as_str()).and_then(|e| e["at"].as_f64())
+                .is_some_and(|t| { let (y, m, d) = crate::civil_from_days_pub((t as i64 + crate::local_offset_pub()).div_euclid(86400)); format!("{y:04}-{m:02}-{d:02}") == day }),
+            What::Due(v) => st(v, "date") == day,
+        }
+    }
+
     fn erase_item(&mut self, now: f64, it: &Item) -> bool {
         match &it.what {
             What::Tt(v) => {
@@ -599,6 +645,7 @@ impl Companion {
     /// does the actions that are safe, holds the deletes, and tells what really happened
     pub fn agent_do(&mut self, now: f64, j: &AgentJob, acts: Vec<Value>, reply: &str) -> String {
         let before = self.snap(&j.q);
+        let acts: Vec<Value> = acts.into_iter().filter(|a| wanted(st(a, "a"), &j.q)).collect();
         let (mut ok, mut soon, mut no, mut del) = (vec![], vec![], vec![], vec![]);
         let mut seen: Vec<Value> = vec![];
         for a in acts.iter().take(10) {
@@ -618,6 +665,12 @@ impl Companion {
                 Did::Soon(s) => soon.push(s),
                 Did::No(s) => no.push(s),
             }
+        }
+        // "clear everything tomorrow": only that day's, whatever the brain picked
+        if del.len() > 1
+            && let Some(day) = self.day_said(&j.q) {
+            let (on, off): (Vec<_>, Vec<_>) = del.drain(..).partition(|(_, i)| self.on_day(i, &day));
+            del = if on.is_empty() { off } else { on };
         }
         let after = self.snap("");
         if after.tt != before.tt || after.due != before.due || after.ema != before.ema {
@@ -725,7 +778,7 @@ impl Companion {
                 let Some(start) = fix_time(st(a, "time"), q) else {
                     return Did::No(format!("What time should I put \u{201c}{t}\u{201d}?"));
                 };
-                let mut d = day_of(st(a, "date")).unwrap_or(today);
+                let mut d = day_of(st(a, "date")).filter(|_| names_day(q)).unwrap_or(today);
                 if t.is_empty() {
                     return Did::No("What should I plan?".into());
                 }
@@ -790,6 +843,12 @@ impl Companion {
                         (t.clone(), at, rep)
                     }
                 };
+                // "remind me at 7pm" is the next 7 pm, whatever day the brain made of it
+                let at = at.map(|a| {
+                    let day = |x: f64| (x as i64 + crate::local_offset_pub()).div_euclid(86400);
+                    let near = a - (day(a) - day(unix_now())) as f64 * 86400.0;
+                    if day(a) > day(unix_now()) && !names_day(q) && has_clock(q) && near > unix_now() { near } else { a }
+                });
                 if at.is_some_and(|a| a < unix_now() - 60.0) {
                     return Did::No(format!("That time has passed already, so I didn't set \u{201c}{t}\u{201d}"));
                 }

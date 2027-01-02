@@ -85,8 +85,8 @@ impl Cutter {
             return None;
         }
         let loud = rms > (self.floor * 2.6).max(380.0);
-        // steady noise (a fan, rain) becomes the new quiet within half a minute
-        self.floor = if loud { self.floor * 0.99 + rms.min(self.floor * 4.0 + 40.0) * 0.01 } else { self.floor * 0.97 + rms * 0.03 };
+        // steady noise (a fan, rain) becomes the new quiet within a minute
+        self.floor = if loud { self.floor * 0.997 + rms.min(self.floor * 4.0 + 40.0) * 0.003 } else { self.floor * 0.97 + rms * 0.03 };
         if loud {
             (self.loud, self.quiet) = (self.loud + 1, 0);
         } else {

@@ -1998,6 +1998,10 @@ fn step(x: &mut HubW) -> bool {
     let living = x.living;
     let anim = &mut x.anim;
     if let Some((lf, pal, t)) = crate::win::with_fox(|fox, t| {
+        // (Rust) the chat is open: her brain gets ready, so the first answer doesn't wait for it
+        if shown.as_deref() == Some("chat") && fox.hub_page.as_deref() != Some("chat") {
+            fox.smart_warm();
+        }
         fox.hub_page = shown;
         (fox.hub_logo(t, page.as_deref(), anim, living), fox.pal.clone(), t)
     }) {

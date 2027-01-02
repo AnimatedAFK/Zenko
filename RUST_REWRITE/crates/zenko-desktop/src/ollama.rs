@@ -23,9 +23,9 @@ const MAX_CTX: i64 = 16384;
 /// the app keeps every request at this window, so that Ollama needn't load the model again for a longer one (0: off)
 pub static FLOOR: std::sync::atomic::AtomicI64 = std::sync::atomic::AtomicI64::new(0);
 
-pub const NOT_INSTALLED: &str = "Ollama isn't installed on this PC yet (right-click me > Smart brain setup)";
+pub const NOT_INSTALLED: &str = "Ollama isn't installed on this PC yet (right-click me > Zenko's mind)";
 pub const NOT_RUNNING: &str = "Ollama is installed but isn't answering. Open Ollama from the Start menu, then ask me again";
-pub const NO_MODEL: &str = "Ollama is running but has no model yet. Right-click me > Smart brain setup > Get the brain (once)";
+pub const NO_MODEL: &str = "Ollama is running but has no model yet. Right-click me > Zenko's mind > Get the brain (once)";
 
 pub fn modern(s: Starter) {
     *STARTER.write().unwrap() = Some(s);
@@ -229,7 +229,7 @@ pub fn plain(st: u32, msg: &str, model: &str) -> String {
     let l = msg.to_lowercase();
     if st == 0 {
         return if l.contains("timed out") || l.contains("12002") {
-            "it took too long. Close a few big programs, or pick a smaller brain in Smart brain setup".into()
+            "it took too long. Close a few big programs, or pick a smaller brain in Zenko's mind".into()
         } else if NOT_INSTALLED == msg || NOT_RUNNING == msg {
             msg.into()
         } else {
@@ -237,11 +237,11 @@ pub fn plain(st: u32, msg: &str, model: &str) -> String {
         };
     }
     if l.contains("memory") || l.contains("unable to allocate") || l.contains("failed to allocate") {
-        format!("there isn't enough free memory for {model}. Close a few big programs, or pick a smaller brain in Smart brain setup")
+        format!("there isn't enough free memory for {model}. Close a few big programs, or pick a smaller brain in Zenko's mind")
     } else if model.contains("cloud") && matches!(st, 401 | 402 | 403 | 429 | 502) {
-        format!("{model} runs on Ollama's own servers and they said no. Get a brain of your own in Smart brain setup, it runs on this PC")
+        format!("{model} runs on Ollama's own servers and they said no. Get a brain of your own in Zenko's mind, it runs on this PC")
     } else if st == 404 {
-        format!("the model {model} isn't on this PC. Get it in Smart brain setup")
+        format!("the model {model} isn't on this PC. Get it in Zenko's mind")
     } else if l.contains("exceeds the available context") {
         "that was too long for the model to read in one go".into()
     } else if msg.is_empty() {

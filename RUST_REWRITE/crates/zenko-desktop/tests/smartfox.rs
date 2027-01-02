@@ -227,3 +227,29 @@ fn what_the_brain_is_told() {
     assert!(s.contains("\"T3\"") && !s.contains("\"T4\""));
     assert!(!agent::schema(&[]).to_string().contains("delete"));
 }
+
+#[test]
+fn clearing_a_day_leaves_the_other_days() {
+    let (_g, mut f) = fox("day");
+    let acts: Vec<Value> = f.agent_items().iter().map(|i| json!({"a": "delete", "id": i.id})).collect();
+    let r = talk(&mut f, "can you clear everything i have tomorrow", json!(acts), "ok");
+    assert!(r.contains("Math: integration") && r.contains("print EE draft") && !r.contains("Bio") && !r.contains("Psych"), "{r}");
+    assert_eq!(f.tt.len(), 3);
+    f.agent_answer(12.0, true);
+    assert_eq!(f.tt.len(), 2);
+}
+
+#[test]
+fn nothing_nobody_asked_for() {
+    let (_g, mut f) = fox("asked");
+    let n = f.ema_active().len();
+    let r = talk(&mut f, "my psych IA is stressing me. what should i focus on this week?",
+                 json!([{"a": "remind", "text": "Submit the IA", "when": "11 Jan 9am"}, {"a": "plan", "task": "Psych", "date": "2027-01-04", "time": "16:00"}]), "Start with the IA draft, 45 minutes today.");
+    assert!(r.starts_with("Start with the IA draft") && f.ema_active().len() == n && f.tt.len() == 3, "{r}");
+    // the day the brain made up
+    let r = talk(&mut f, "what's the difference between mitosis and meiosis, and remind me to revise it at 7pm", json!([{"a": "remind", "text": "Revise mitosis", "when": "tomorrow 7pm"}]), "ok");
+    assert!(r.contains("Today 7:00 PM"), "{r}");
+    let r = talk(&mut f, "remind me tomorrow at 7pm to revise osmosis and plan 30 min of bio at 20:00", json!([{"a": "remind", "text": "Revise osmosis", "when": "tomorrow 7pm"}, {"a": "plan", "task": "Bio", "time": "20:00", "minutes": 30, "date": "2027-01-02"}]), "ok");
+    assert!(r.contains("Tomorrow 7:00 PM") && r.contains("today at 20:00"), "{r}");
+    assert!(agent::names_day("chem on friday") && !agent::names_day("remind me at 7pm to revise"));
+}

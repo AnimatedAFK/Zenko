@@ -107,6 +107,7 @@ impl ExamWin {
             ui.pack(b, Pack::default().side(Side::Left).padx(0, 6));
         }
         let b = t.btn(ui, r, "Mark it", "ex_mark", true, 10);
+        btn_colors(ui, b, &th.acc, &th.onacc);
         ui.pack(b, Pack::default().side(Side::Right));
         let l = lab(ui, left, "Check the words here before you press Mark it: fix anything she misread, or just type your answer.", false);
         ui.pack(l, Pack::default().fill(Fill::X).pady(0, 4));
