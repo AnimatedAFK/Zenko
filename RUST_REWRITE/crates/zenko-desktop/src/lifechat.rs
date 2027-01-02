@@ -453,6 +453,7 @@ impl Companion {
             "\n(I used my guess of your free hours. Mark your real ones on the Upcoming clock, or say 'I'm free 4-7pm on weekdays'.)"
         };
         self.later(now + 0.3, Later::Command("open_hub:deadlines".into()));
+        let tip = format!("{tip}{}", self.weak_tip(&targets.iter().map(|t| t.title.clone()).collect::<Vec<_>>()));
         format!("Kon! Here's your study plan~\n{}{}{tip}", lines.join("\n"),
                 if body.is_empty() { String::new() } else { format!("\n\nNext up:\n{body}") })
     }
@@ -636,6 +637,7 @@ impl Companion {
 
     /// srs_update(card, ok, from_deck)
     pub fn srs_update(&mut self, now: f64, card: &Value, ok: bool, topic: &str) {
+        self.memory_card(&s_of(&card["q"]), &s_of(&card["a"]), ok, topic);
         let today = self.today();
         let mut cards = self.cards();
         let pos = cards.iter().position(|c| (truthy(&card["id"]) && c["id"] == card["id"]) || (c["q"] == card["q"] && c["a"] == card["a"]));

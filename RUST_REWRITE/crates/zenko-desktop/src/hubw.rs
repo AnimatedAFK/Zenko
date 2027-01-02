@@ -33,7 +33,7 @@ mod hubcust;
 #[path = "hubbook.rs"]
 mod hubbook;
 #[path = "hubnotes.rs"]
-mod hubnotes;
+pub(crate) mod hubnotes;
 #[path = "hubscreen.rs"]
 mod hubscreen;
 #[path = "hubgym.rs"]
@@ -2646,6 +2646,13 @@ fn palette_open(x: &mut HubW) {
     }
     its.push(zenko_desktop::palette::PItem { title: "French oral practice".into(), kind: "Tool window".into(), sub: String::new(),
                                             words: "french oral speaking practice mock exam picture questions examiner ab initio talk".into(), boost: 0.0, run: "do:open_french_oral".into() });
+    for (title, run, w) in [("Zenko's mind: the smart brain", "do:open_mind:brain", "brain model ollama download smart ai llm offline setup mind"),
+                            ("Zenko's mind: what she remembers", "do:open_mind:memory", "memory remember forget erase goals weak topics mistakes privacy mind"),
+                            ("Search my notes and books", "do:open_mind:search", "search find notes books pdf pages meaning my stuff folder where"),
+                            ("Hey Zenko (talk hands-free)", "do:open_mind:wake", "hey zenko listen microphone voice wake word hands free off switch"),
+                            ("IB examiner", "do:open_examiner", "ib examiner mark my answer markscheme past paper photo handwriting marks grade")] {
+        its.push(zenko_desktop::palette::PItem { title: title.into(), kind: "Tool window".into(), sub: String::new(), words: w.into(), boost: 0.0, run: run.into() });
+    }
     its.push(zenko_desktop::palette::PItem { title: "Paste a plan".into(), kind: "Tool window".into(), sub: String::new(),
                                             words: "paste plan import schedule timetable exams deadlines claude text".into(), boost: 0.0, run: "do:plan_paste".into() });
     if x.hub.t.shrine {

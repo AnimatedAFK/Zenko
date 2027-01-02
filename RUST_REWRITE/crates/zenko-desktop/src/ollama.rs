@@ -20,9 +20,12 @@ const START_S: u64 = 25;
 /// what a request may grow to
 const MAX_CTX: i64 = 16384;
 
+/// the app keeps every request at this window, so that Ollama needn't load the model again for a longer one (0: off)
+pub static FLOOR: std::sync::atomic::AtomicI64 = std::sync::atomic::AtomicI64::new(0);
+
 pub const NOT_INSTALLED: &str = "Ollama isn't installed on this PC yet (right-click me > Smart brain setup)";
 pub const NOT_RUNNING: &str = "Ollama is installed but isn't answering. Open Ollama from the Start menu, then ask me again";
-pub const NO_MODEL: &str = "Ollama is running but has no model yet. Right-click me > Smart brain setup > Get the brain (about 2 GB, once)";
+pub const NO_MODEL: &str = "Ollama is running but has no model yet. Right-click me > Smart brain setup > Get the brain (once)";
 
 pub fn modern(s: Starter) {
     *STARTER.write().unwrap() = Some(s);
@@ -121,7 +124,7 @@ fn window(n: i64) -> i64 {
 
 /// asks for a big enough window when Ollama's usual one is too small
 pub fn fit(p: &mut Value) {
-    let n = need(p);
+    let n = need(p).max(FLOOR.load(std::sync::atomic::Ordering::Relaxed));
     let has = p["options"]["num_ctx"].as_i64().unwrap_or(4096);
     if n > has {
         if !p["options"].is_object() {
@@ -164,6 +167,9 @@ pub fn chat(p: Value, timeout: f64) -> Result<Value, String> {
     let mut p = p;
     if p.get("think").is_none() {
         p["think"] = false.into();
+    }
+    if p.get("keep_alive").is_none() && FLOOR.load(std::sync::atomic::Ordering::Relaxed) > 0 {
+        p["keep_alive"] = "15m".into();
     }
     fit(&mut p);
     let mut renamed = false;
@@ -223,7 +229,7 @@ pub fn plain(st: u32, msg: &str, model: &str) -> String {
     let l = msg.to_lowercase();
     if st == 0 {
         return if l.contains("timed out") || l.contains("12002") {
-            "it took too long. Close a few big programs, or use the smaller model llama3.2:1b".into()
+            "it took too long. Close a few big programs, or pick a smaller brain in Smart brain setup".into()
         } else if NOT_INSTALLED == msg || NOT_RUNNING == msg {
             msg.into()
         } else {
@@ -231,9 +237,9 @@ pub fn plain(st: u32, msg: &str, model: &str) -> String {
         };
     }
     if l.contains("memory") || l.contains("unable to allocate") || l.contains("failed to allocate") {
-        format!("there isn't enough free memory for {model}. Close a few big programs, or use the smaller model llama3.2:1b")
+        format!("there isn't enough free memory for {model}. Close a few big programs, or pick a smaller brain in Smart brain setup")
     } else if model.contains("cloud") && matches!(st, 401 | 402 | 403 | 429 | 502) {
-        format!("{model} runs on Ollama's own servers and they said no. Get llama3.2:3b in Smart brain setup, it runs on this PC")
+        format!("{model} runs on Ollama's own servers and they said no. Get a brain of your own in Smart brain setup, it runs on this PC")
     } else if st == 404 {
         format!("the model {model} isn't on this PC. Get it in Smart brain setup")
     } else if l.contains("exceeds the available context") {

@@ -383,7 +383,7 @@ pub(super) unsafe fn pick_folder(hwnd: HWND) -> Option<PathBuf> {
 }
 
 /// filedialog.askdirectory(title)
-pub(super) unsafe fn pick_folder_titled(hwnd: HWND, title: &str) -> Option<PathBuf> {
+pub(crate) unsafe fn pick_folder_titled(hwnd: HWND, title: &str) -> Option<PathBuf> {
     use windows_sys::Win32::UI::Shell::*;
     let title: Vec<u16> = title.encode_utf16().chain(Some(0)).collect();
     let mut bi: BROWSEINFOW = unsafe { std::mem::zeroed() };

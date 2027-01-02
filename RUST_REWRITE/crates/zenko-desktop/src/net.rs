@@ -179,6 +179,9 @@ pub fn start_ollama() -> bool {
 /// web.rs's requests (the Bible, the translator, downloads) go through WinHTTP
 pub fn register() {
     zenko_desktop::ollama::modern(start_ollama);
+    zenko_desktop::ollama::FLOOR.store(8192, std::sync::atomic::Ordering::Relaxed);
+    zenko_desktop::recall::set_pdf_reader(crate::pc::pdf_pages);
+    zenko_desktop::pcfit::set_reader(crate::pc::read);
     zenko_desktop::web::set_fetch(std::sync::Arc::new(|r: &zenko_desktop::web::Req, chunk: &mut dyn FnMut(&[u8], u64) -> bool| {
         let len = std::cell::Cell::new(0u64);
         request(&Req { url: &r.url, method: &r.method, ua: &r.ua, headers: &r.headers, body: &r.body, timeout_ms: r.timeout_ms,

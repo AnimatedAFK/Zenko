@@ -127,6 +127,16 @@ pub mod ollama;
 pub mod oral;
 pub mod oralwin;
 pub mod planpaste;
+pub mod agent;
+pub mod examiner;
+pub mod memory;
+pub mod mindwin;
+pub mod examwin;
+pub mod pcfit;
+pub mod photo;
+pub mod recall;
+pub mod smart;
+pub mod wake;
 pub use play::{Play, Pose, Prop};
 
 /// Things the desktop fox asks the window side to do (the bubble, sounds, menu commands).
@@ -353,7 +363,7 @@ impl Cfg {
         }
         // Rust-only defaults the golden tests (built with Cfg::from) keep off for zenko.py parity
         for k in ["plan_smart", "smooth_anim", "peek_windows", "tt_popup", "shrine_look", "frame_fox", "focus_scene", "live_wallpaper",
-                  "painted_world", "world_sway", "opening_scene"] {
+                  "painted_world", "world_sway", "opening_scene", "agent_on", "memory_on", "recall_on"] {
             if raw.get(k).is_none() {
                 raw[k] = serde_json::json!(true);
             }
@@ -586,6 +596,8 @@ pub struct Companion {
     pub zb: zblink::Zb,
     /// the smart brain's and web lookups' state, and the slow jobs waiting for a thread (brainflow.rs)
     pub bstate: brainflow::BrainState,
+    /// (Rust) the actions, memory, search and examiner (smart.rs)
+    pub smart: smart::SmartState,
     pub jobs: Vec<brainflow::Job>,
     /// nb_ask answers for the study book page: (sid, text, asked from chat)
     /// screen_busy: ask_screen is still looking at the last one
@@ -694,6 +706,7 @@ impl Companion {
             lockin: None,
             zb: Default::default(),
             bstate: Default::default(),
+            smart: Default::default(),
             jobs: vec![],
             screen_busy: false,
             dl_review: None,

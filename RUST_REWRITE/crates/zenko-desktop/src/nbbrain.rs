@@ -489,7 +489,7 @@ impl Companion {
             name: sid.as_deref().map(|s| crate::notes::subject_name(s, &life, false)).unwrap_or_else(|| "your subjects".into()),
             sid: sid.clone(), q: q.to_string(), mode: mode.to_string(),
             model: self.cfg.b("llm_enabled", true).then_some(model),
-            web: self.cfg.b("web_enabled", true), hist, prof: self.user_profile_text(),
+            web: self.cfg.b("web_enabled", true), hist, prof: { let m = self.memory_brief(q, 500); if m.is_empty() { self.user_profile_text() } else { format!("{} {m}", self.user_profile_text()) } },
             subject_models: self.cfg.b("subject_models", true), online_check: self.cfg.b("online_check", true),
             llm_model: self.cfg.s("llm_model", ""), web_enabled: self.cfg.b("web_enabled", true), to_chat,
         };

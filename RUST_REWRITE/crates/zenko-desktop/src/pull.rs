@@ -167,12 +167,16 @@ impl Companion {
             p.end = Some(now);
             p.err = e.clone();
         });
+        let name_done = self.setup_pulled(_now, name, e.as_deref());
         let msg = match &e {
+            None if name_done => format!("Got {name}!"),
             None => format!("Got {name}! The tutor in this book uses it now~"),
             Some(e) if crate::ollama::is_modern() => format!("Couldn't download {name}: {e}."),
             Some(e) => format!("Couldn't download {name} ({e}). Is Ollama running?"),
         };
-        self.say(&msg, 10.0);
+        if !name_done || e.is_some() {
+            self.say(&msg, 10.0);
+        }
         self.events.push(Ev::Beep { kind: if e.is_none() { "happy" } else { "sad" }.into(), variety: false });
         self.events.push(Ev::Command("hub_refresh_page:notebook".into()));
     }

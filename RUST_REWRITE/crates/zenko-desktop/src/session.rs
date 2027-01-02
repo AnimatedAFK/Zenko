@@ -111,11 +111,14 @@ impl Companion {
                                clip(&s.task, 30), (s.dist / 60.0).floor() as i64, verdict);
             self.say(&line, 14.0);
             if self.pomo_session_done(now, true) {
+            } else if let Some(m) = self.smart.break_after.take() {
+                self.watch.auto_break = Some((now + 7.0, m)); // "a session, then a 10 minute break"
             } else if self.cfg.b("auto_break_after_session", true) && self.brk.is_none() {
                 let bm = self.cfg.f("break_minutes", 5.0) as i64 * if s.planned >= 3000.0 { 2 } else { 1 };
                 self.watch.auto_break = Some((now + 7.0, bm));
             }
         } else {
+            self.smart.break_after = None;
             self.pomo_session_done(now, false);
             self.set_mood(now, "sad", 4.0);
             self.events.push(Ev::Beep { kind: "sad".into(), variety: false });

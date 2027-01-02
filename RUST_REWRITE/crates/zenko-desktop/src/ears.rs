@@ -71,6 +71,16 @@ impl Rec {
 /// MicRecorder._run_win: 16 kHz mono 16-bit; true when the voice detector ended it
 unsafe fn run_win(stop: &AtomicBool, chunks: &Mutex<Vec<u8>>, vad: &mut voice::Vad, auto_stop: bool, max_secs: f64)
                   -> Result<bool, String> {
+    unsafe {
+        capture(stop, &mut |data| {
+            chunks.lock().unwrap().extend_from_slice(data);
+            vad.feed(data, auto_stop, max_secs)
+        })
+    }
+}
+
+/// the microphone's 100 ms pieces to `each`, until it says true (then true) or `stop`
+unsafe fn capture(stop: &AtomicBool, each: &mut dyn FnMut(&[u8]) -> bool) -> Result<bool, String> {
     use windows_sys::Win32::Media::Audio::*;
     const RATE: u32 = 16000;
     let fmt = WAVEFORMATEX { wFormatTag: 1, nChannels: 1, nSamplesPerSec: RATE, nAvgBytesPerSec: RATE * 2, nBlockAlign: 2,
@@ -105,12 +115,11 @@ unsafe fn run_win(stop: &AtomicBool, chunks: &Mutex<Vec<u8>>, vad: &mut voice::V
         if flags & WHDR_DONE != 0 {
             let n = unsafe { std::ptr::addr_of!(hd.dwBytesRecorded).read_unaligned() } as usize;
             let data = bufs[i][..n.min(size)].to_vec();
-            chunks.lock().unwrap().extend_from_slice(&data);
             hd.dwBytesRecorded = 0;
             hd.dwFlags &= !WHDR_DONE; // cleared ourselves before handing it back
             unsafe { waveInAddBuffer(h, &mut **hd, hs) };
             i = (i + 1) % n_buf;
-            if vad.feed(&data, auto_stop, max_secs) {
+            if each(&data) {
                 auto = true;
                 break;
             }
@@ -159,6 +168,142 @@ fn run_cli(cli: &std::path::Path, (args, txt): (Vec<String>, std::path::PathBuf)
         return Err(format!("The speech engine stopped with an error: {e}"));
     }
     Ok(text)
+}
+
+// ---- (Rust) "Hey Zenko" --------------------------------------------------------------------------------------------
+
+struct Wake {
+    stop: Arc<AtomicBool>,
+    /// dropped pieces while she talks or something else listens
+    hold: Arc<AtomicBool>,
+    err: Arc<Mutex<Option<String>>>,
+}
+
+thread_local! {
+    static WAKE: RefCell<Option<Wake>> = const { RefCell::new(None) };
+    static WAKE_WHY: RefCell<(&'static str, f64)> = const { RefCell::new(("", 0.0)) };
+}
+
+pub fn wake_ready(fox: &Companion) -> bool {
+    voice::stt_ready(&fox.cfg.s("stt_model", "fast"), &fox.cfg.s("stt_dir", ""))
+}
+
+impl Wake {
+    fn start(key: String, extra: String) -> Wake {
+        let w = Wake { stop: Arc::new(AtomicBool::new(false)), hold: Arc::new(AtomicBool::new(false)), err: Arc::new(Mutex::new(None)) };
+        let (tx, rx) = std::sync::mpsc::sync_channel::<Vec<u8>>(1);
+        let (stop, hold, err) = (w.stop.clone(), w.hold.clone(), w.err.clone());
+        std::thread::spawn(move || {
+            let mut cut = zenko_desktop::wake::Cutter::default();
+            let r = unsafe {
+                capture(&stop, &mut |d| {
+                    if hold.load(Ordering::SeqCst) {
+                        cut.clear();
+                    } else if let Some(s) = cut.feed(d) {
+                        // (still busy with the last sentences: this one is let go)
+                        let _ = tx.try_send(s);
+                    }
+                    false
+                })
+            };
+            if let Err(e) = r {
+                *err.lock().unwrap() = Some(e);
+            }
+        });
+        let (stop, hold) = (w.stop.clone(), w.hold.clone());
+        std::thread::spawn(move || {
+            let wav = voice::ext_dir("speech_tmp").join("wake.wav");
+            while let Ok(pcm) = rx.recv() {
+                if stop.load(Ordering::SeqCst) {
+                    break;
+                }
+                let r = voice::pcm_to_wav(&pcm, &wav, 16000).map_err(|e| e.to_string()).and_then(|_| transcribe(&wav, &key, &extra));
+                // neither the sound nor the words stay
+                let _ = std::fs::remove_file(&wav);
+                let _ = std::fs::remove_file(wav.with_extension("txt"));
+                let _ = std::fs::remove_file(wav.with_extension("wav.txt"));
+                if let Some(rest) = r.ok().and_then(|t| zenko_desktop::wake::called(&t)).filter(|_| !stop.load(Ordering::SeqCst) && !hold.load(Ordering::SeqCst)) {
+                    put("wake", &rest);
+                }
+            }
+        });
+        w
+    }
+}
+
+/// what the window says about it
+pub fn wake_status(fox: &Companion) -> String {
+    if !wake_ready(fox) {
+        return if with(|e| e.stt_busy) { "Downloading her ears... you can keep working.".into() } else { String::new() };
+    }
+    if !fox.cfg.b("wake_on", false) {
+        return "Off. Your microphone is closed.".into();
+    }
+    WAKE.with(|w| match w.borrow().as_ref() {
+        Some(w) => match w.err.lock().unwrap().as_ref() {
+            Some(e) => e.clone(),
+            None => WAKE_WHY.with(|y| y.borrow().0).to_string(),
+        },
+        None => WAKE_WHY.with(|y| y.borrow().0).to_string(),
+    })
+}
+
+/// the switch was pressed
+pub fn wake_switch(fox: &mut Companion, on: bool) {
+    WAKE.with(|w| if let Some(w) = w.borrow_mut().take() {
+        w.stop.store(true, Ordering::SeqCst);
+    });
+    WAKE_WHY.with(|y| *y.borrow_mut() = ("Starting...", 0.0));
+    fox.say(if on { "My ears are up! Say \u{201c}Hey Zenko\u{201d} and what you need~" } else { "Okay, I stopped listening. Your microphone is closed." }, 6.0);
+}
+
+/// once a second: the listening starts, rests or stops
+pub fn wake_tick(fox: &mut Companion, batt: Option<(i64, bool)>) {
+    let on = fox.cfg.b("wake_on", false) && wake_ready(fox);
+    let low = batt.is_some_and(|(p, plugged)| !plugged && p < 20);
+    let why = if low { "Resting: your battery is under 20%." } else { "On. Say \u{201c}Hey Zenko\u{201d} and what you need." };
+    WAKE_WHY.with(|y| y.borrow_mut().0 = why);
+    WAKE.with(|w| {
+        let mut w = w.borrow_mut();
+        if !on || low {
+            if let Some(w) = w.take() {
+                w.stop.store(true, Ordering::SeqCst);
+            }
+            return;
+        }
+        let broken = w.as_ref().is_some_and(|w| w.err.lock().unwrap().is_some());
+        let n = mono();
+        if w.is_none() || (broken && n >= WAKE_WHY.with(|y| y.borrow().1)) {
+            // (no microphone: looked for again every half minute)
+            WAKE_WHY.with(|y| y.borrow_mut().1 = n + 30.0);
+            *w = Some(Wake::start(fox.cfg.s("stt_model", "fast"), fox.cfg.s("stt_dir", "")));
+        }
+    });
+}
+
+/// every frame: quiet while she talks, while another recording runs, and right after
+fn wake_hold() {
+    let h = with(|e| e.listening || e.conv.is_some() || e.busy.load(Ordering::SeqCst) || mono() < e.speak_end + 0.4)
+        || OREC.with(|r| r.borrow().is_some());
+    WAKE.with(|w| if let Some(w) = w.borrow().as_ref() {
+        w.hold.store(h, Ordering::SeqCst);
+    });
+}
+
+fn woken(fox: &mut Companion, t: f64, rest: &str) {
+    if zenko_desktop::wake::stops(rest) {
+        fox.cfg_set("wake_on", serde_json::json!(false));
+        wake_switch(fox, false);
+    } else if rest.chars().filter(|c| c.is_alphanumeric()).count() < 2 {
+        fox.events.push(Ev::Beep { kind: "hello".into(), variety: false });
+        voice_press(fox, t, "button");
+    } else {
+        fox.events.push(Ev::Beep { kind: "hello".into(), variety: false });
+        fox.say(&format!("\u{201c}{rest}\u{201d}... on it~"), 6.0);
+        fox.voice_reply_until = mono() + 120.0;
+        let q = rest.to_string();
+        crate::eyeshost::defer(Box::new(move || crate::hubw::chat_send_voice(&q)));
+    }
 }
 
 // ---- (Rust) the French oral's recordings --------------------------------------------------------------------------
@@ -705,7 +850,9 @@ fn on_event(fox: &mut Companion, t: f64, kind: &str, val: &str) {
         }
         // (mode "screen" asks the vision brain: stage 5b; until then it's a normal question)
         fox.voice_reply_until = mono() + 120.0;
-        crate::hubw::chat_send_voice(tx);
+        // (the chat needs the app, which this tick holds: right after it)
+        let q = tx.to_string();
+        crate::eyeshost::defer(Box::new(move || crate::hubw::chat_send_voice(&q)));
     }
 }
 
@@ -715,11 +862,13 @@ fn key_down(vk: i32) -> bool {
 
 /// every frame: the helpers' news, push-to-talk keys (40 ms), the conversation (300 ms), the little waits
 pub fn tick(fox: &mut Companion, t: f64) {
+    wake_hold();
     let evs: Vec<(String, String)> = std::mem::take(&mut *Q.lock().unwrap());
     for (k, v) in evs {
         match k.as_str() {
             "_ready" => with(|e| e.ready = true),
             "_idle" => with(|e| e.listening = false),
+            "wake" => woken(fox, t, &v),
             "auto_end" => {
                 let id: u64 = v.parse().unwrap_or(0);
                 with(|e| {

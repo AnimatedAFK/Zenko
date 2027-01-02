@@ -42,6 +42,10 @@ mod toolwins;
 #[cfg(windows)]
 mod smallwins;
 #[cfg(windows)]
+mod mindhost;
+#[cfg(windows)]
+mod pc;
+#[cfg(windows)]
 mod eyeshost;
 #[cfg(windows)]
 mod rmwin;
@@ -66,6 +70,9 @@ mod scenes;
 
 #[cfg(windows)]
 fn main() {
+    if pc::pdf_child() {
+        return;
+    }
     if !install::startup() {
         return;
     }
@@ -670,6 +677,9 @@ mod win {
                 let idle = if crate::scenes::focus_front() { 0.0 } else { idle_seconds() };
                 app.fox.tick_1s(t, dt, idle, &title, &proc_);
                 app.fox.study_tick(t);
+                let batt = battery_status();
+                app.fox.smart_tick(idle, batt.is_none_or(|b| b.1));
+                crate::ears::wake_tick(&mut app.fox, batt);
                 zenko_desktop::brain::online_set(&app.fox.cfg.raw);
                 let (hwnd, own) = unsafe {
                     use windows_sys::Win32::System::Threading::GetCurrentProcessId;
@@ -709,6 +719,9 @@ mod win {
                     continue;
                 }
                 if crate::toolwins::out(&o, &mut app.fox, t) {
+                    continue;
+                }
+                if crate::mindhost::out(&o, &mut app.fox, t) {
                     continue;
                 }
                 if crate::smallwins::out(&o, &mut app.fox, t) {
@@ -759,6 +772,7 @@ mod win {
             crate::sqnet::boot(t, &app.fox.cfg);
             crate::phonenet::tick(&mut app.fox, t);
             crate::toolwins::tick(&mut app.fox, t);
+            crate::mindhost::tick(&mut app.fox, t);
             crate::smallwins::tick(&mut app.fox, t);
             crate::eyeshost::tick(&mut app.fox, t);
             crate::rmwin::tick();
@@ -910,7 +924,7 @@ mod win {
     /// what the hub's Settings page asks of the app: the fox's size and colours (as the menu does), the font (the hub
     /// opens again with it), a voice test
     fn hub_run(app: &mut App, c: &str) {
-        if c.starts_with("size:") || c.starts_with("ema_edit\t") || c.starts_with("open_syllabus") || matches!(c, "plan_paste" | "paste_plan" | "ptable" | "calc" | "open_bible" | "french_dict" | "open_ptable" | "open_calc"
+        if c.starts_with("size:") || c.starts_with("ema_edit\t") || c.starts_with("open_syllabus") || c.starts_with("open_mind") || c == "open_examiner" || c.starts_with("wake:") || matches!(c, "plan_paste" | "paste_plan" | "ptable" | "calc" | "open_bible" | "french_dict" | "open_ptable" | "open_calc"
                                                    | "open_french_dict" | "open_french_oral" | "french" | "bible" | "open_chem_booklet" | "open_math_booklet") {
             run_command(app, c);
         } else if c.starts_with("theme:") {
@@ -1012,6 +1026,23 @@ mod win {
             let th = theme(&app.fox.cfg);
             let fu = crate::gdi::app_font(&app.fox.cfg);
             if crate::toolwins::open(c, &mut app.fox, &th, &fu, app.dpi) {
+                return;
+            }
+            if crate::mindhost::open(c, &mut app.fox, &th, &fu, app.dpi) {
+                return;
+            }
+            if c == "agent_yes" || c == "agent_no" {
+                let r = app.fox.agent_answer(t, c == "agent_yes");
+                app.fox.fox_reply(t, &r);
+                return;
+            }
+            if let Some(on) = c.strip_prefix("wake:") {
+                if crate::ears::wake_ready(&app.fox) {
+                    app.fox.cfg_set("wake_on", serde_json::json!(on == "1"));
+                    crate::ears::wake_switch(&mut app.fox, on == "1");
+                } else {
+                    run_command(app, "open_mind:wake");
+                }
                 return;
             }
             if crate::smallwins::open(c, &mut app.fox, &th, &fu, app.dpi) {
@@ -1477,7 +1508,10 @@ mod win {
         m.push(check("Start with Windows", "autostart", crate::install::autostart_enabled()));
         m.push(Item::Sep);
         m.push(check("Internet lookups (weather, search...)", "toggle:web_enabled", c.b("web_enabled", true)));
-        m.push(cmd("Smart brain (offline AI) setup...", "open_brain"));
+        m.push(cmd("Zenko's mind (brain, memory, search)...", "open_mind"));
+        m.push(cmd("IB examiner (marks your answers)...", "open_examiner"));
+        let wake = c.b("wake_on", false);
+        m.push(check("Listen for \u{201c}Hey Zenko\u{201d}", if wake { "wake:0" } else { "wake:1" }, wake));
         m.push(cmd("Edit settings (distraction list)...", "edit_settings"));
         m.push(cmd("Reload settings", "reload_settings"));
         m.push(Item::Sep);

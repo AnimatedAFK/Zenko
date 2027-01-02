@@ -44,6 +44,8 @@ pub enum Job {
     Sum(Box<crate::filetalk::SumJob>),
     /// flashcards from a notes file
     Cards(Box<crate::filetalk::CardsJob>),
+    /// (Rust) the smart fox's jobs (smart.rs)
+    Smart(Box<crate::smart::SmartJob>),
 }
 
 #[derive(Clone, Debug)]
@@ -61,6 +63,7 @@ pub enum JobOut {
     Src(crate::sources::SrcRes),
     Food(Box<crate::food::FoodJob>, crate::food::FoodRes),
     CardsFile(crate::filetalk::CardsRes),
+    Smart(Box<crate::smart::SmartOut>),
 }
 
 fn rand_pick(rng: &mut zenko_sound::mt::PyRandom, v: &[&str]) -> String {
@@ -77,6 +80,7 @@ impl Job {
                 let r = crate::nbbrain::nb_answer(&j);
                 JobOut::Nb(j, r)
             }
+            Job::Smart(j) => JobOut::Smart(Box::new(j.run())),
             Job::Food(j) => {
                 let r = crate::food::food_job(&j);
                 JobOut::Food(j, r)
@@ -269,7 +273,7 @@ impl Companion {
             format!("The user's shorthand: {}.", al.iter().skip(al.len().saturating_sub(10)).map(|(a, b)| format!("{a} = {b}")).collect::<Vec<_>>().join(", "))
         };
         let (_, _, _, h, m, _) = crate::local_now();
-        format!("{} {ctx} Today's timetable: {}. Time now: {h:02}:{m:02}. {} {talk}", self.user_profile_text(), self.tt_text().replace('\n', "; "),
+        format!("{}{} {ctx} Today's timetable: {}. Time now: {h:02}:{m:02}. {} {talk}", self.user_profile_text(), { let m = self.memory_brief("", 400); if m.is_empty() { m } else { format!(" {m}") } }, self.tt_text().replace('\n', "; "),
                 if learned.is_empty() { String::new() } else { format!("What Zenko has learned about the user: {learned}") })
     }
 
@@ -301,6 +305,11 @@ impl Companion {
         if !self.cfg.b("llm_enabled", true) {
             let m = self.lookup_or_fallback(now, text, false);
             self.chat_line(now, "Fox", &m);
+            return;
+        }
+        if self.agent_on() {
+            let many = self.smart.pending.take().is_some_and(|p| p.1);
+            self.agent_ask(now, text, many);
             return;
         }
         if self.bstate.llm_busy {
@@ -399,6 +408,7 @@ impl Companion {
     pub fn job_done(&mut self, now: f64, out: JobOut) {
         match out {
             JobOut::Nb(j, r) => self.nb_finish(now, &j, r),
+            JobOut::Smart(o) => self.smart_done(now, *o),
             JobOut::Food(j, r) => self.food_done(now, &j, r),
             JobOut::Files(r) => self.files_done(now, r),
             JobOut::Pull(n, r) => self.pull_fin(now, &n, r),

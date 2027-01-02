@@ -415,13 +415,18 @@ impl Companion {
         self.planner.asked_at = Some(now);
         self.chat_line(now, "You", q);
         let learning = self.cfg.b("learn_style", true);
-        let mut ans = self.answer_local(now, q, win);
-        if ans.is_none() {
+        // (Rust) a yes or no she waits for, undo, her memory, and messages with several jobs in them
+        self.smart.pending = None;
+        let first = self.smart_first(now, q);
+        let to_brain = self.smart.pending.is_some();
+        let mut ans = if first.is_some() || to_brain { first } else { self.sure_first(now, q, |s| s.answer_local(now, q, win)) };
+        if ans.is_none() && !to_brain {
             let alt = expand_shorthand(q);
             if alt.to_lowercase() != q.to_lowercase() {
-                ans = self.answer_local(now, &alt, win);
+                ans = self.sure_first(now, &alt, |s| s.answer_local(now, &alt, win));
             }
         }
+        let noted = if ans.is_some() { std::mem::take(&mut self.smart.noted) } else { vec![] };
         let Some(mut ans) = ans else {
             self.brain.miss = Some((q.to_string(), now));
             return Sent::Brain(q.to_string());
@@ -430,6 +435,9 @@ impl Companion {
             let sad = rx!(r"(?i)^(no |nothing|i couldn|i can'?t|sorry)").is_match(&ans);
             let lvl = self.cfg.f("voice_level", 1.0) as i64;
             ans = fox_voice(&ans, if sad { "sad" } else { "happy" }, true, lvl, &mut self.brain.rng);
+        }
+        if !noted.is_empty() && !ans.contains("remember") {
+            ans += &format!("\n(I'll remember {}.)", noted.join(" and "));
         }
         let miss = self.brain.miss.take();
         if let Some((mq, mt)) = miss {

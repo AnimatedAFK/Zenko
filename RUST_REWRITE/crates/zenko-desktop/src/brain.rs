@@ -190,7 +190,9 @@ pub fn online_chat(messages: &[Value], json_mode: bool, search: bool, timeout: f
     }
     let o = online();
     let key = o.keys[&o.provider].as_str().unwrap_or("").trim().to_string();
-    let messages = ib_msgs(messages);
+    let mut ms = Value::Array(ib_msgs(messages));
+    crate::memory::strip_msgs(&mut ms, true); // what she remembers about you stays on this PC
+    let messages = ms.as_array().cloned().unwrap_or_default();
     if o.provider == "gemini" {
         let system = messages.iter().filter(|m| m["role"] == "system").map(|m| m["content"].as_str().unwrap_or("").to_string())
             .collect::<Vec<_>>().join("\n\n");
@@ -341,6 +343,7 @@ pub fn ollama_json(path: &str, payload: Option<Value>, timeout: f64) -> Result<V
         && let Some(ms) = p["messages"].as_array().filter(|a| !a.is_empty()).cloned()
         && !ms.iter().any(|m| m["images"].as_array().is_some_and(|a| !a.is_empty()) || m["images"].as_str().is_some_and(|s| !s.is_empty())) {
         p["messages"] = Value::Array(ib_msgs(&ms));
+        crate::memory::strip_msgs(&mut p["messages"], false);
     }
     let mut j = if path == "/api/chat" && crate::ollama::is_modern() {
         crate::ollama::chat(payload.unwrap_or(Value::Null), timeout)?
@@ -456,6 +459,12 @@ pub fn pick_vision(names: &[String], wanted: &str) -> Option<String> {
             if b == fam && !n.contains("cloud") && !((fam == "gemma3" || fam == "gemma4") && (tag.starts_with("1b") || tag.starts_with("270m"))) {
                 return Some(n.clone());
             }
+        }
+    }
+    // (Rust) the newer families that see pictures (brain.json's list is zenko.py's)
+    for fam in ["qwen3.5", "bonsai-2"] {
+        if let Some(n) = names.iter().find(|n| n.split(':').next() == Some(fam) && !n.contains("cloud")) {
+            return Some(n.clone());
         }
     }
     None
